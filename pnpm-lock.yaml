@@ -161,6 +161,12 @@ importers:
       '@owned/auth':
         specifier: workspace:*
         version: link:../../libs/auth
+      '@owned/catalog-application':
+        specifier: workspace:*
+        version: link:../../libs/catalog/application
+      '@owned/catalog-infrastructure':
+        specifier: workspace:*
+        version: link:../../libs/catalog/infrastructure
       '@owned/database':
         specifier: workspace:*
         version: link:../../libs/database
@@ -213,6 +219,9 @@ importers:
       '@owned/custom-types':
         specifier: workspace:*
         version: link:../../libs/custom-types
+      '@owned/shared-kernel':
+        specifier: workspace:*
+        version: link:../../libs/shared-kernel
       '@types/node':
         specifier: 'catalog:'
         version: 24.0.0
@@ -373,6 +382,15 @@ importers:
 
   libs/catalog/infrastructure:
     dependencies:
+      '@nestjs/common':
+        specifier: 'catalog:'
+        version: 12.1.3(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/swagger':
+        specifier: 'catalog:'
+        version: 12.0.2(@nestjs/common@12.1.3(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.1.3)(reflect-metadata@0.2.2)(typescript@5.9.3)
+      '@owned/auth':
+        specifier: workspace:*
+        version: link:../../auth
       '@owned/catalog-application':
         specifier: workspace:*
         version: link:../application
@@ -382,19 +400,31 @@ importers:
       '@owned/database':
         specifier: workspace:*
         version: link:../../database
+      '@owned/domain-driven-design-application':
+        specifier: workspace:*
+        version: link:../../domain-driven-design/application
       '@owned/kysely-unit-of-work':
         specifier: workspace:*
         version: link:../../kysely-unit-of-work
       '@owned/schema':
         specifier: workspace:*
         version: link:../../schema
+      '@owned/schema-validation-pipe':
+        specifier: workspace:*
+        version: link:../../schema-validation-pipe
       '@owned/shared-kernel':
         specifier: workspace:*
         version: link:../../shared-kernel
+      '@sinclair/typebox':
+        specifier: 'catalog:'
+        version: 0.34.52
     devDependencies:
       '@electric-sql/pglite':
         specifier: 'catalog:'
         version: 0.6.3
+      '@nestjs/core':
+        specifier: 'catalog:'
+        version: 12.1.3(@nestjs/common@12.1.3(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.1.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       '@owned/custom-types':
         specifier: workspace:*
         version: link:../../custom-types
@@ -404,6 +434,12 @@ importers:
       kysely:
         specifier: 'catalog:'
         version: 0.29.6
+      reflect-metadata:
+        specifier: 'catalog:'
+        version: 0.2.2
+      rxjs:
+        specifier: 'catalog:'
+        version: 7.8.2
       tsx:
         specifier: 'catalog:'
         version: 4.23.15

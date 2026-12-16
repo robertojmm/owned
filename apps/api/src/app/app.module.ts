@@ -4,6 +4,7 @@ import { TerminusModule } from '@nestjs/terminus';
 import { LoggerModule } from 'nestjs-pino';
 
 import { AuthModule } from '@owned/auth';
+import { CatalogModule } from '@owned/catalog-infrastructure';
 import { DatabaseModule } from '@owned/database';
 import { TemporaryStoreModule } from '@owned/temporary-store';
 
@@ -44,6 +45,7 @@ export class AppModule {
         ),
         DatabaseModule.forRoot({ url: config.databaseUrl }, { global: true }),
         TemporaryStoreModule.forRoot({ redisUrl: config.redisUrl }, { global: true }),
+        CatalogModule,
       ],
       controllers: [HealthCheckController],
       providers: [

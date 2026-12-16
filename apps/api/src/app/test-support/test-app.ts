@@ -5,10 +5,12 @@ import type { NestApplication } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
 import { CamelCasePlugin, Kysely, PGliteDialect } from 'kysely';
 
+import { MetadataProvider } from '@owned/catalog-application';
 import { DATABASE_CONNECTION, type Database } from '@owned/database';
 
 import { configureApp } from '../../configure-app.js';
 import { AppModule } from '../app.module.js';
+import { FakeMetadataProvider } from './fake-metadata-provider.js';
 
 export const BACKEND_URL = 'http://localhost:3000';
 
@@ -18,6 +20,7 @@ export async function startTestApp() {
     dialect: new PGliteDialect({ pglite: await PGlite.create() }),
     plugins: [new CamelCasePlugin()],
   });
+  const metadataProvider = new FakeMetadataProvider();
   const module = await Test.createTestingModule({
     imports: [
       AppModule.forRoot({
@@ -31,13 +34,20 @@ export async function startTestApp() {
   })
     .overrideProvider(DATABASE_CONNECTION)
     .useValue(db)
+    .overrideProvider(MetadataProvider)
+    .useValue(metadataProvider)
     .compile();
 
   const app = module.createNestApplication<NestApplication>({ bodyParser: false, logger: false });
   configureApp(app);
   await app.listen(0);
 
-  return { app, db, url: `http://localhost:${app.getHttpServer().address().port}` };
+  return {
+    app,
+    db,
+    metadataProvider,
+    url: `http://localhost:${app.getHttpServer().address().port}`,
+  };
 }
 
 /** Calls an endpoint of Better Auth, as the web does. */

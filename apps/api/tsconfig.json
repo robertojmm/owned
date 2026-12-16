@@ -4,5 +4,5 @@
     "outDir": "dist",
     "types": ["node"]
   },
-  "include": ["src/**/*.ts", "../../libs/*/src/**/*.ts"]
+  "include": ["src/**/*.ts", "../../libs/*/src/**/*.ts", "../../libs/*/*/src/**/*.ts"]
 }

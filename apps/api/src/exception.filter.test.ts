@@ -7,6 +7,7 @@ import {
   ApplicationException,
   ConflictException,
   NotFoundException,
+  UnavailableException,
 } from '@owned/domain-driven-design-application';
 import { DomainException, InvariantViolationException } from '@owned/domain-driven-design-domain';
 
@@ -40,6 +41,7 @@ describe('ExceptionFilter', () => {
       message: `Book not found: '1'`,
     });
     assert.equal(handle(new ConflictException('x')).statusCode, 409);
+    assert.equal(handle(new UnavailableException('x')).statusCode, 503);
     assert.deepEqual(handle(new IllegalThing('not allowed')), {
       statusCode: 422,
       error: 'IllegalThing',

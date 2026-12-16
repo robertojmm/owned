@@ -1,0 +1,49 @@
+import { Type } from '@sinclair/typebox';
+
+import { Schema } from '@owned/schema';
+
+const EDITION_DETAILS = {
+  title: Type.String({ description: 'As printed in this edition' }),
+  subtitle: Type.Optional(Type.String()),
+  publisher: Type.Optional(Type.String()),
+  publishedYear: Type.Optional(Type.Integer()),
+  language: Type.Optional(Type.String({ description: 'Language code, such as es' })),
+  coverUrl: Type.Optional(Type.String()),
+};
+
+const BOOK_DETAILS = {
+  title: Type.String({ description: 'Often in the original language' }),
+  authors: Type.Array(Type.String()),
+};
+
+export const EditionResponseSchema = Schema.create(Type =>
+  Type.Object(
+    {
+      isbn: Type.String({ description: 'Always an ISBN-13, without separators' }),
+      ...EDITION_DETAILS,
+      book: Type.Object({ id: Type.String(), ...BOOK_DETAILS }, { additionalProperties: false }),
+    },
+    { additionalProperties: false },
+  ),
+);
+
+export const BookMatchesResponseSchema = Schema.create(Type =>
+  Type.Array(
+    Type.Object(
+      {
+        book: Type.Object(
+          {
+            source: Type.Object({ provider: Type.String(), bookId: Type.String() }),
+            ...BOOK_DETAILS,
+          },
+          { additionalProperties: false },
+        ),
+        edition: Type.Object(EDITION_DETAILS, {
+          additionalProperties: false,
+          description: 'One of its editions, in the language asked for if there is any',
+        }),
+      },
+      { additionalProperties: false },
+    ),
+  ),
+);

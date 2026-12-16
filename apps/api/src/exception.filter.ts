@@ -10,6 +10,7 @@ import {
   ApplicationException,
   ConflictException,
   NotFoundException,
+  UnavailableException,
 } from '@owned/domain-driven-design-application';
 import { DomainException, InvariantViolationException } from '@owned/domain-driven-design-domain';
 
@@ -27,6 +28,10 @@ export class ExceptionFilter implements NestExceptionFilter {
       return;
     }
 
+    if (statusCode === HttpStatus.SERVICE_UNAVAILABLE) {
+      this.logger.warn({ message: exception.message, cause: String(exception.cause) });
+    }
+
     response
       .status(statusCode)
       .json({ statusCode, error: exception.name, message: exception.message });
@@ -39,6 +44,9 @@ function getStatusCode(exception: DomainException | ApplicationException): HttpS
   }
   if (exception instanceof ConflictException) {
     return HttpStatus.CONFLICT;
+  }
+  if (exception instanceof UnavailableException) {
+    return HttpStatus.SERVICE_UNAVAILABLE;
   }
   // Requests are validated beforehand, so a broken invariant is a bug of ours.
   if (exception instanceof DomainException && !(exception instanceof InvariantViolationException)) {

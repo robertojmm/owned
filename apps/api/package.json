@@ -12,6 +12,8 @@
   },
   "dependencies": {
     "@owned/auth": "workspace:*",
+    "@owned/catalog-application": "workspace:*",
+    "@owned/catalog-infrastructure": "workspace:*",
     "@owned/database": "workspace:*",
     "@owned/domain-driven-design-application": "workspace:*",
     "@owned/domain-driven-design-domain": "workspace:*",
@@ -35,6 +37,7 @@
   },
   "devDependencies": {
     "@owned/custom-types": "workspace:*",
+    "@owned/shared-kernel": "workspace:*",
 
     "@electric-sql/pglite": "catalog:",
     "@nestjs/testing": "catalog:",

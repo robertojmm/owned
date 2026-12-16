@@ -15,3 +15,5 @@ export class NotFoundException extends ApplicationException {
 }
 
 export class ConflictException extends ApplicationException {}
+
+export class UnavailableException extends ApplicationException {}

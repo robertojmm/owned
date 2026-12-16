@@ -10,12 +10,18 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
+    "@owned/auth": "workspace:*",
     "@owned/catalog-application": "workspace:*",
     "@owned/catalog-domain": "workspace:*",
     "@owned/database": "workspace:*",
+    "@owned/domain-driven-design-application": "workspace:*",
     "@owned/kysely-unit-of-work": "workspace:*",
     "@owned/schema": "workspace:*",
-    "@owned/shared-kernel": "workspace:*"
+    "@owned/schema-validation-pipe": "workspace:*",
+    "@owned/shared-kernel": "workspace:*",
+    "@nestjs/common": "catalog:",
+    "@nestjs/swagger": "catalog:",
+    "@sinclair/typebox": "catalog:"
   },
   "devDependencies": {
     "@owned/custom-types": "workspace:*",
@@ -23,6 +29,9 @@
     "@types/node": "catalog:",
     "kysely": "catalog:",
     "tsx": "catalog:",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "@nestjs/core": "catalog:",
+    "reflect-metadata": "catalog:",
+    "rxjs": "catalog:"
   }
 }
