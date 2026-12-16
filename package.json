@@ -1,0 +1,28 @@
+{
+  "name": "owned",
+  "private": true,
+  "version": "0.1.0",
+  "license": "MIT",
+  "packageManager": "pnpm@10.34.6",
+  "engines": {
+    "node": ">=22.20.0",
+    "pnpm": ">=10"
+  },
+  "scripts": {
+    "start:db": "pglite-server --db=.pglite --port=5433 --max-connections=20",
+    "start:api": "pnpm --filter @owned/api dev",
+    "start:web": "pnpm --filter @owned/web dev",
+    "build": "pnpm -r --if-present build",
+    "test": "pnpm -r --if-present test",
+    "lint": "biome lint .",
+    "format": "biome format --write .",
+    "check": "biome check .",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "version:minor": "node scripts/version-minor.mjs"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "catalog:",
+    "@electric-sql/pglite": "catalog:",
+    "@electric-sql/pglite-socket": "catalog:"
+  }
+}

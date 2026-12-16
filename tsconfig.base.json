@@ -1,0 +1,23 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "lib": ["ES2022"],
+    "strict": true,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true,
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "sourceMap": true,
+    "baseUrl": ".",
+    "paths": {
+      "@owned/domain-driven-design-application": [
+        "libs/domain-driven-design/application/src/index.ts"
+      ],
+      "@owned/domain-driven-design-domain": ["libs/domain-driven-design/domain/src/index.ts"],
+      "@owned/*": ["libs/*/src/index.ts"]
+    }
+  }
+}

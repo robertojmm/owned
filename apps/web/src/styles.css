@@ -1,0 +1,18 @@
+@import "tailwindcss";
+
+@theme {
+  --color-surface: #24324a;
+  --color-surface-deep: #141c2b;
+  --color-ink: #f4efe6;
+  --color-accent: #f0a868;
+  --font-display: Georgia, "Times New Roman", serif;
+}
+
+html {
+  background: var(--color-surface-deep)
+    radial-gradient(circle at 50% 0, var(--color-surface), var(--color-surface-deep)) fixed;
+}
+
+body {
+  color: var(--color-ink);
+}

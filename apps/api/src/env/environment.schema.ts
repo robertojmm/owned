@@ -1,0 +1,27 @@
+import { Type } from '@sinclair/typebox';
+
+import { GetSchema, Schema } from '@owned/schema';
+
+const WellKnownSchemas = {
+  NonEmptyString: Type.String({ minLength: 1 }),
+};
+
+export const EnvSchema = Schema.create(Type =>
+  Type.Object({
+    // environment
+    ENV: Type.Union([Type.Literal('dev'), Type.Literal('staging'), Type.Literal('prod')]),
+
+    // app
+    BACKEND_URL: Type.Optional(WellKnownSchemas.NonEmptyString),
+    VERCEL_PROJECT_PRODUCTION_URL: Type.Optional(WellKnownSchemas.NonEmptyString),
+    SECRET: WellKnownSchemas.NonEmptyString,
+
+    // database
+    DATABASE_URL: WellKnownSchemas.NonEmptyString,
+
+    // redis
+    REDIS_URL: Type.Optional(WellKnownSchemas.NonEmptyString),
+  }),
+);
+
+export type EnvSchema = GetSchema<typeof EnvSchema>;

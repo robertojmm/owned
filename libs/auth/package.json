@@ -1,0 +1,27 @@
+{
+  "name": "@owned/auth",
+  "private": true,
+  "version": "0.1.0",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "tsx --test \"src/**/*.spec.ts\"",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@owned/database": "workspace:*",
+    "@owned/temporary-store": "workspace:*",
+    "better-auth": "catalog:",
+    "kysely": "catalog:",
+    "uuid": "catalog:",
+    "@nestjs/common": "catalog:",
+    "@nestjs/core": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "@owned/custom-types": "workspace:*",
+    "typescript": "catalog:",
+    "tsx": "catalog:"
+  }
+}

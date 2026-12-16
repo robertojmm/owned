@@ -1,0 +1,48 @@
+{
+  "name": "@owned/api",
+  "private": true,
+  "version": "0.1.0",
+  "main": "./dist/main.js",
+  "scripts": {
+    "dev": "tsx watch --env-file=.local.env src/main.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/main.js",
+    "test": "tsx --test \"src/**/*.test.ts\"",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@owned/auth": "workspace:*",
+    "@owned/database": "workspace:*",
+    "@owned/domain-driven-design-application": "workspace:*",
+    "@owned/domain-driven-design-domain": "workspace:*",
+    "@owned/schema": "workspace:*",
+    "@owned/temporary-store": "workspace:*",
+
+    "@nestjs/common": "catalog:",
+    "@nestjs/core": "catalog:",
+    "@nestjs/platform-express": "catalog:",
+    "@nestjs/swagger": "catalog:",
+    "@nestjs/terminus": "catalog:",
+    "nestjs-pino": "catalog:",
+    "pino": "catalog:",
+    "@sinclair/typebox": "catalog:",
+    "kysely": "catalog:",
+    "pg": "catalog:",
+    "reflect-metadata": "catalog:",
+    "rxjs": "catalog:",
+    "swagger-ui-express": "catalog:",
+    "better-auth": "catalog:"
+  },
+  "devDependencies": {
+    "@owned/custom-types": "workspace:*",
+
+    "@electric-sql/pglite": "catalog:",
+    "@nestjs/testing": "catalog:",
+    "pino-pretty": "catalog:",
+    "@types/node": "catalog:",
+    "@types/pg": "catalog:",
+    "@types/swagger-ui-express": "catalog:",
+    "tsx": "catalog:",
+    "typescript": "catalog:"
+  }
+}

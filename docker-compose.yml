@@ -1,0 +1,23 @@
+name: owned
+
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: owned-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-owned}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-owned_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-owned}
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - owned_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-owned} -d ${POSTGRES_DB:-owned}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  owned_pgdata:
