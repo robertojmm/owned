@@ -1,0 +1,31 @@
+{
+  "numFound": 1,
+  "start": 0,
+  "numFoundExact": true,
+  "num_found": 1,
+  "documentation_url": "https://openlibrary.org/dev/docs/api/search",
+  "q": "",
+  "offset": null,
+  "docs": [
+    {
+      "author_name": ["Andy Weir"],
+      "key": "/works/OL21745884W",
+      "title": "Project Hail Mary",
+      "editions": {
+        "numFound": 1,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "title": "Proyecto Hail Mary",
+            "cover_i": 11482074,
+            "language": ["spa"],
+            "publisher": ["Nova"],
+            "publish_date": ["Aug 24, 2021"],
+            "isbn": ["9788418037016", "8418037016"]
+          }
+        ]
+      }
+    }
+  ]
+}

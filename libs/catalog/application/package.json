@@ -1,0 +1,21 @@
+{
+  "name": "@owned/catalog-application",
+  "private": true,
+  "version": "0.1.0",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@owned/catalog-domain": "workspace:*",
+    "@owned/domain-driven-design-application": "workspace:*",
+    "@owned/shared-kernel": "workspace:*"
+  },
+  "devDependencies": {
+    "@owned/custom-types": "workspace:*",
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  }
+}

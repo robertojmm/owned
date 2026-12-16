@@ -1,0 +1,213 @@
+{
+  "numFound": 48855,
+  "start": 0,
+  "numFoundExact": true,
+  "num_found": 48855,
+  "documentation_url": "https://openlibrary.org/dev/docs/api/search",
+  "q": "dune",
+  "offset": null,
+  "docs": [
+    {
+      "author_name": ["Frank Herbert"],
+      "key": "/works/OL893414W",
+      "title": "Dune",
+      "editions": {
+        "numFound": 155,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "title": "Dune / Dune",
+            "subtitle": "Deluxe Edition",
+            "cover_i": 15278237,
+            "language": ["spa"],
+            "publisher": ["Penguin Random House Grupo Editorial"],
+            "publish_date": ["2024"],
+            "isbn": ["9788466363402", "8466363408"]
+          }
+        ]
+      }
+    },
+    {
+      "author_name": ["Frank Herbert"],
+      "key": "/works/OL893461W",
+      "title": "Dune Messiah",
+      "editions": {
+        "numFound": 101,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "title": "El Mesias De Dune / Dune Messiah",
+            "cover_i": 5277575,
+            "language": ["spa"],
+            "publisher": ["Debolsillo"],
+            "publish_date": ["February 28, 2003"],
+            "isbn": ["9788497596671", "8497596676"]
+          }
+        ]
+      }
+    },
+    {
+      "author_name": ["Frank Herbert"],
+      "key": "/works/OL893516W",
+      "title": "Children of Dune",
+      "editions": {
+        "numFound": 77,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "title": "Hijos De Dune/Children of Dune",
+            "cover_i": 14555554,
+            "language": ["spa"],
+            "publisher": ["Acervo"],
+            "publish_date": ["June 1977"],
+            "isbn": ["9788470022333", "8470022334"]
+          }
+        ]
+      }
+    },
+    {
+      "author_name": ["Frank Herbert"],
+      "key": "/works/OL893502W",
+      "title": "Heretics of Dune",
+      "editions": {
+        "numFound": 48,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "title": "Herejes de Dune / Heretics of Dune",
+            "cover_i": 12407863,
+            "language": ["spa"],
+            "publisher": ["Penguin Random House Grupo Editorial"],
+            "publish_date": ["2022"],
+            "isbn": ["9788466359399", "8466359397"]
+          }
+        ]
+      }
+    },
+    {
+      "author_name": ["Frank Herbert"],
+      "key": "/works/OL893515W",
+      "title": "God Emperor of Dune",
+      "editions": {
+        "numFound": 47,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "title": "Dios Emperador De Dune / God Emperor of Dune",
+            "cover_i": 4918370,
+            "language": ["spa"],
+            "publisher": ["Debolsillo"],
+            "publish_date": ["October 30, 2005"],
+            "isbn": ["9788497597487", "8497597486"]
+          }
+        ]
+      }
+    },
+    {
+      "author_name": ["Frank Herbert"],
+      "key": "/works/OL893508W",
+      "title": "Chapterhouse Dune",
+      "editions": {
+        "numFound": 43,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "title": "Casa Capitular Dune/ Chafterhouse Dune",
+            "cover_i": 13869617,
+            "language": ["spa"],
+            "publisher": ["Debolsillo"],
+            "publish_date": ["January 30, 2006"],
+            "isbn": ["9788497597708", "8497597702"]
+          }
+        ]
+      }
+    },
+    {
+      "author_name": ["Frank Herbert"],
+      "key": "/works/OL893444W",
+      "title": "Dune, Dune Messiah, Children of Dune",
+      "editions": {
+        "numFound": 15,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "title": "Trilogía Dune, Edición de Lujo  / Dune Saga Deluxe",
+            "subtitle": "Dune, Dune Messiah, and Children of Dune",
+            "language": ["spa"],
+            "publisher": ["Penguin Random House Grupo Editorial"],
+            "publish_date": ["2024"],
+            "isbn": ["9788466367943", "8466367942"]
+          }
+        ]
+      }
+    },
+    {
+      "author_name": ["Brian Herbert", "Kevin J. Anderson"],
+      "key": "/works/OL19618275W",
+      "title": "Dune",
+      "editions": {
+        "numFound": 10,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "title": "House Harkonnen (Dune: House Trilogy, Book 2)",
+            "cover_i": 372916,
+            "language": ["eng"],
+            "publisher": ["Spectra"],
+            "publish_date": ["August 28, 2001"],
+            "isbn": ["9780553580303", "0553580302"]
+          }
+        ]
+      }
+    },
+    {
+      "author_name": ["Kevin J. Anderson", "Brian Herbert"],
+      "key": "/works/OL14961045W",
+      "title": "Sandworms of Dune",
+      "editions": {
+        "numFound": 12,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "title": "Píseční červi Duny",
+            "cover_i": 12807827,
+            "language": ["cze"],
+            "publisher": ["Baronet"],
+            "publish_date": ["2016"],
+            "isbn": ["9788026904458", "8026904451"]
+          }
+        ]
+      }
+    },
+    {
+      "author_name": ["Beatrice Sparks"],
+      "key": "/works/OL264729W",
+      "title": "Go Ask Alice",
+      "editions": {
+        "numFound": 41,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "title": "L'herbe Bleue",
+            "subtitle": "Journal d'une jeune fille de 15 ans",
+            "cover_i": 11670642,
+            "language": ["fre"],
+            "publisher": ["Presses de la Cité"],
+            "publish_date": ["1976"],
+            "isbn": ["9782266002424", "2266002422"]
+          }
+        ]
+      }
+    }
+  ]
+}

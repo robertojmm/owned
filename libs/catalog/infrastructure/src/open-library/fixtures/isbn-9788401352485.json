@@ -1,0 +1,30 @@
+{
+  "numFound": 1,
+  "start": 0,
+  "numFoundExact": true,
+  "num_found": 1,
+  "documentation_url": "https://openlibrary.org/dev/docs/api/search",
+  "q": "",
+  "offset": null,
+  "docs": [
+    {
+      "author_name": ["Stephen King"],
+      "key": "/works/OL16002468W",
+      "title": "11/22/63",
+      "editions": {
+        "numFound": 1,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "title": "22-11-63",
+            "cover_i": 7151368,
+            "publisher": ["Plaza & Janés"],
+            "publish_date": ["2012"],
+            "isbn": ["9788401352485", "8401352487"]
+          }
+        ]
+      }
+    }
+  ]
+}

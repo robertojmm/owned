@@ -13,7 +13,9 @@
     "sourceMap": true,
     "baseUrl": ".",
     "paths": {
+      "@owned/catalog-application": ["libs/catalog/application/src/index.ts"],
       "@owned/catalog-domain": ["libs/catalog/domain/src/index.ts"],
+      "@owned/catalog-infrastructure": ["libs/catalog/infrastructure/src/index.ts"],
       "@owned/collection-domain": ["libs/collection/domain/src/index.ts"],
       "@owned/domain-driven-design-application": [
         "libs/domain-driven-design/application/src/index.ts"

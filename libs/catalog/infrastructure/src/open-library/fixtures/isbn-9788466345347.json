@@ -1,0 +1,30 @@
+{
+  "numFound": 1,
+  "start": 0,
+  "numFoundExact": true,
+  "num_found": 1,
+  "documentation_url": "https://openlibrary.org/dev/docs/api/search",
+  "q": "",
+  "offset": null,
+  "docs": [
+    {
+      "author_name": ["Stephen King"],
+      "key": "/works/OL81613W",
+      "title": "It",
+      "editions": {
+        "numFound": 1,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "title": "It",
+            "cover_i": 13145497,
+            "publisher": ["Debolsillo"],
+            "publish_date": ["Nov 23, 2017"],
+            "isbn": ["9788466345347", "8466345345"]
+          }
+        ]
+      }
+    }
+  ]
+}

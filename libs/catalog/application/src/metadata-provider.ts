@@ -1,0 +1,29 @@
+import type { EditionDetails } from '@owned/catalog-domain';
+import type { Nullish } from '@owned/custom-types';
+import type { Isbn } from '@owned/shared-kernel';
+
+export interface BookSource {
+  provider: string;
+  bookId: string;
+}
+
+export interface FoundBook {
+  source: BookSource;
+  title: string;
+  authors: readonly string[];
+}
+
+export interface BookMatch {
+  book: FoundBook;
+  edition: EditionDetails;
+}
+
+export interface TitleSearch {
+  text: string;
+  language: string;
+}
+
+export abstract class MetadataProvider {
+  abstract findByIsbn(isbn: Isbn): Promise<Nullish<BookMatch>>;
+  abstract searchByTitle(search: TitleSearch): Promise<BookMatch[]>;
+}

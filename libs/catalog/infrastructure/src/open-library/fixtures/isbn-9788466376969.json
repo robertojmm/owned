@@ -1,0 +1,30 @@
+{
+  "numFound": 1,
+  "start": 0,
+  "numFoundExact": true,
+  "num_found": 1,
+  "documentation_url": "https://openlibrary.org/dev/docs/api/search",
+  "q": "",
+  "offset": null,
+  "docs": [
+    {
+      "author_name": ["Frank Herbert"],
+      "key": "/works/OL38037162W",
+      "title": "Dune (Edición Película) / Dune (Movie Tie-In)",
+      "editions": {
+        "numFound": 1,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "title": "Dune (Edición Película) / Dune (Movie Tie-In)",
+            "language": ["spa"],
+            "publisher": ["Penguin Random House Grupo Editorial"],
+            "publish_date": ["2024"],
+            "isbn": ["9788466376969", "8466376968"]
+          }
+        ]
+      }
+    }
+  ]
+}

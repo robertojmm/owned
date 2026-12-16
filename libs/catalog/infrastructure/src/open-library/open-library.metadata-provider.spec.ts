@@ -1,0 +1,279 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, test } from 'node:test';
+
+import { type BookMatch, MetadataProviderUnavailableException } from '@owned/catalog-application';
+import { Isbn } from '@owned/shared-kernel';
+
+import { OpenLibraryMetadataProvider } from './open-library.metadata-provider';
+
+const ISBN = Isbn.fromString('9788466356961');
+
+const cover = (id: number) => `https://covers.openlibrary.org/b/id/${id}-M.jpg`;
+
+const openLibrary = (bookId: string) => ({ provider: 'open-library', bookId });
+
+const BOOKS: Record<string, BookMatch> = {
+  '9788418037016': {
+    book: {
+      source: openLibrary('OL21745884W'),
+      title: 'Project Hail Mary',
+      authors: ['Andy Weir'],
+    },
+    edition: {
+      title: 'Proyecto Hail Mary',
+      subtitle: undefined,
+      publisher: 'Nova',
+      publishedYear: 2021,
+      language: 'es',
+      coverUrl: cover(11482074),
+    },
+  },
+  '9788466376969': {
+    book: {
+      source: openLibrary('OL38037162W'),
+      title: 'Dune (Edición Película) / Dune (Movie Tie-In)',
+      authors: ['Frank Herbert'],
+    },
+    edition: {
+      title: 'Dune (Edición Película) / Dune (Movie Tie-In)',
+      subtitle: undefined,
+      publisher: 'Penguin Random House Grupo Editorial',
+      publishedYear: 2024,
+      language: 'es',
+      coverUrl: undefined,
+    },
+  },
+  '9788466356961': {
+    book: {
+      source: openLibrary('OL893461W'),
+      title: 'Dune Messiah',
+      authors: ['Frank Herbert'],
+    },
+    edition: {
+      title: 'El mesías de Dune',
+      subtitle: undefined,
+      publisher: 'Debolsillo',
+      publishedYear: 2021,
+      language: undefined,
+      coverUrl: cover(14060987),
+    },
+  },
+  '9788466345347': {
+    book: { source: openLibrary('OL81613W'), title: 'It', authors: ['Stephen King'] },
+    edition: {
+      title: 'It',
+      subtitle: undefined,
+      publisher: 'Debolsillo',
+      publishedYear: 2017,
+      language: undefined,
+      coverUrl: cover(13145497),
+    },
+  },
+  '9788401352485': {
+    book: { source: openLibrary('OL16002468W'), title: '11/22/63', authors: ['Stephen King'] },
+    edition: {
+      title: '22-11-63',
+      subtitle: undefined,
+      publisher: 'Plaza & Janés',
+      publishedYear: 2012,
+      language: undefined,
+      coverUrl: cover(7151368),
+    },
+  },
+  '9788415922940': {
+    book: {
+      source: openLibrary('OL8783806W'),
+      title: 'バガボンド(1)',
+      authors: ['井上雄彦 (Takehiko Inoue)'],
+    },
+    edition: {
+      title: 'Vagabond 01',
+      subtitle: undefined,
+      publisher: 'Editorial Ivrea',
+      publishedYear: 2013,
+      language: undefined,
+      coverUrl: cover(13007357),
+    },
+  },
+};
+
+const NOT_FOUND = ['9788466394697', '9788466378208'];
+
+const fixture = (name: string) => readFileSync(join(__dirname, 'fixtures', `${name}.json`), 'utf8');
+
+function setUp(
+  respond: (init?: RequestInit) => Response | Promise<Response>,
+  timeoutInMs?: number,
+) {
+  const requests: URL[] = [];
+  const provider = new OpenLibraryMetadataProvider({
+    fetch: async (url, init) => {
+      requests.push(new URL(String(url)));
+      return respond(init);
+    },
+    timeoutInMs,
+  });
+
+  return { provider, requests };
+}
+
+const respondWith = (...docs: object[]) => setUp(() => Response.json({ docs })).provider;
+
+describe('OpenLibraryMetadataProvider', () => {
+  describe('finding by ISBN', () => {
+    for (const [isbn, expected] of Object.entries(BOOKS)) {
+      test(`${isbn}: ${expected.edition.title}`, async () => {
+        const { provider, requests } = setUp(() => new Response(fixture(`isbn-${isbn}`)));
+
+        assert.deepEqual(await provider.findByIsbn(Isbn.fromString(isbn)), expected);
+        assert.equal(requests.length, 1);
+        assert.equal(requests[0].searchParams.get('isbn'), isbn);
+      });
+    }
+
+    for (const isbn of NOT_FOUND) {
+      test(`${isbn}: not found`, async () => {
+        const { provider } = setUp(() => new Response(fixture(`isbn-${isbn}`)));
+
+        assert.equal(await provider.findByIsbn(Isbn.fromString(isbn)), undefined);
+      });
+    }
+
+    test('does not take the details of another edition', async () => {
+      const provider = respondWith({
+        key: '/works/OL1W',
+        title: 'Dune Messiah',
+        editions: { docs: [{ title: 'Otra', isbn: ['9788497596671'], publisher: ['Otra'] }] },
+      });
+
+      const match = await provider.findByIsbn(ISBN);
+
+      assert.equal(match?.edition.title, 'Dune Messiah');
+      assert.equal(match?.edition.publisher, undefined);
+    });
+
+    test('copes with missing and useless details', async () => {
+      const provider = respondWith({
+        key: '/works/OL1W',
+        title: 'It',
+        editions: {
+          docs: [
+            {
+              isbn: [ISBN.toPrimitives()],
+              publish_date: ['s.f.', 'agosto de 1987'],
+              language: ['und', 'cat'],
+              cover_i: -1,
+            },
+          ],
+        },
+      });
+
+      assert.deepEqual(await provider.findByIsbn(ISBN), {
+        book: { source: openLibrary('OL1W'), title: 'It', authors: [] },
+        edition: {
+          title: 'It',
+          subtitle: undefined,
+          publisher: undefined,
+          publishedYear: 1987,
+          language: 'ca',
+          coverUrl: undefined,
+        },
+      });
+    });
+  });
+
+  describe('searching by title', () => {
+    test('gives each book with its edition in the language of the user', async () => {
+      const { provider, requests } = setUp(() => new Response(fixture('title-dune')));
+
+      const matches = await provider.searchByTitle({ text: 'dune', language: 'es' });
+
+      assert.equal(matches.length, 10);
+      assert.deepEqual(
+        matches.slice(0, 3).map(({ book, edition }) => [book.title, edition.title]),
+        [
+          ['Dune', 'Dune / Dune'],
+          ['Dune Messiah', 'El Mesias De Dune / Dune Messiah'],
+          ['Children of Dune', 'Hijos De Dune/Children of Dune'],
+        ],
+      );
+      assert.equal(requests[0].searchParams.get('q'), 'dune');
+      assert.equal(requests[0].searchParams.get('lang'), 'es');
+    });
+
+    test('gives nothing when there are no results', async () => {
+      const { provider } = setUp(() => new Response(fixture('title-without-results')));
+
+      assert.deepEqual(await provider.searchByTitle({ text: 'asdkjhqwe', language: 'es' }), []);
+    });
+
+    test('cleans up the texts', async () => {
+      const provider = respondWith({
+        key: '/works/OL1W',
+        title: ' El nombre  de la ballena',
+        author_name: ['Marcelo  Birmajer ', ' '],
+        editions: {
+          docs: [{ title: 'El nombre de la ballena\n     Colección infantil', publisher: [' '] }],
+        },
+      });
+
+      const [{ book, edition }] = await provider.searchByTitle({ text: 'ballena', language: 'es' });
+
+      assert.equal(book.title, 'El nombre de la ballena');
+      assert.deepEqual(book.authors, ['Marcelo Birmajer']);
+      assert.equal(edition.title, 'El nombre de la ballena Colección infantil');
+      assert.equal(edition.publisher, undefined);
+    });
+
+    test('leaves out books without any title', async () => {
+      const provider = respondWith({ key: '/works/OL1W' }, { key: '/works/OL2W', title: 'It' });
+
+      const matches = await provider.searchByTitle({ text: 'it', language: 'es' });
+
+      assert.deepEqual(
+        matches.map(({ book }) => book.title),
+        ['It'],
+      );
+    });
+  });
+
+  describe('being unavailable is not the same as not finding', () => {
+    const FAILURES: Record<string, () => Response | Promise<Response>> = {
+      'the server fails': () => new Response('', { status: 503 }),
+      'there are too many requests': () => new Response('', { status: 429 }),
+      'the answer is not JSON': () => new Response('<html>'),
+      'the answer has another shape': () => Response.json({ error: 'changed' }),
+      'the connection fails': () => Promise.reject(new TypeError('fetch failed')),
+    };
+
+    for (const [name, respond] of Object.entries(FAILURES)) {
+      test(`when ${name}`, async () => {
+        const { provider } = setUp(respond);
+
+        await assert.rejects(provider.findByIsbn(ISBN), MetadataProviderUnavailableException);
+        await assert.rejects(
+          provider.searchByTitle({ text: 'it', language: 'es' }),
+          MetadataProviderUnavailableException,
+        );
+      });
+    }
+
+    test('when it takes too long', async () => {
+      const { provider } = setUp(
+        init =>
+          new Promise((_, reject) => {
+            const keepAlive = setTimeout(() => {}, 5_000);
+            init?.signal?.addEventListener('abort', () => {
+              clearTimeout(keepAlive);
+              reject(init.signal?.reason);
+            });
+          }),
+        10,
+      );
+
+      await assert.rejects(provider.findByIsbn(ISBN), MetadataProviderUnavailableException);
+    });
+  });
+});

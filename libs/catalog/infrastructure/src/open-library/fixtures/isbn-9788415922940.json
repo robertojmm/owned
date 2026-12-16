@@ -1,0 +1,30 @@
+{
+  "numFound": 1,
+  "start": 0,
+  "numFoundExact": true,
+  "num_found": 1,
+  "documentation_url": "https://openlibrary.org/dev/docs/api/search",
+  "q": "",
+  "offset": null,
+  "docs": [
+    {
+      "author_name": ["井上雄彦 (Takehiko Inoue)"],
+      "key": "/works/OL8783806W",
+      "title": "バガボンド(1)",
+      "editions": {
+        "numFound": 1,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "title": "Vagabond 01",
+            "cover_i": 13007357,
+            "publisher": ["Editorial Ivrea"],
+            "publish_date": ["Nov 11, 2013"],
+            "isbn": ["9788415922940", "8415922949"]
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -324,11 +324,61 @@ importers:
         specifier: 'catalog:'
         version: 5.9.3
 
+  libs/catalog/application:
+    dependencies:
+      '@owned/catalog-domain':
+        specifier: workspace:*
+        version: link:../domain
+      '@owned/domain-driven-design-application':
+        specifier: workspace:*
+        version: link:../../domain-driven-design/application
+      '@owned/shared-kernel':
+        specifier: workspace:*
+        version: link:../../shared-kernel
+    devDependencies:
+      '@owned/custom-types':
+        specifier: workspace:*
+        version: link:../../custom-types
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.0.0
+      typescript:
+        specifier: 'catalog:'
+        version: 5.9.3
+
   libs/catalog/domain:
     dependencies:
       '@owned/domain-driven-design-domain':
         specifier: workspace:*
         version: link:../../domain-driven-design/domain
+      '@owned/shared-kernel':
+        specifier: workspace:*
+        version: link:../../shared-kernel
+    devDependencies:
+      '@owned/custom-types':
+        specifier: workspace:*
+        version: link:../../custom-types
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.0.0
+      tsx:
+        specifier: 'catalog:'
+        version: 4.23.15
+      typescript:
+        specifier: 'catalog:'
+        version: 5.9.3
+
+  libs/catalog/infrastructure:
+    dependencies:
+      '@owned/catalog-application':
+        specifier: workspace:*
+        version: link:../application
+      '@owned/catalog-domain':
+        specifier: workspace:*
+        version: link:../domain
+      '@owned/schema':
+        specifier: workspace:*
+        version: link:../../schema
       '@owned/shared-kernel':
         specifier: workspace:*
         version: link:../../shared-kernel
