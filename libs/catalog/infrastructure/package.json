@@ -12,12 +12,16 @@
   "dependencies": {
     "@owned/catalog-application": "workspace:*",
     "@owned/catalog-domain": "workspace:*",
+    "@owned/database": "workspace:*",
+    "@owned/kysely-unit-of-work": "workspace:*",
     "@owned/schema": "workspace:*",
     "@owned/shared-kernel": "workspace:*"
   },
   "devDependencies": {
     "@owned/custom-types": "workspace:*",
+    "@electric-sql/pglite": "catalog:",
     "@types/node": "catalog:",
+    "kysely": "catalog:",
     "tsx": "catalog:",
     "typescript": "catalog:"
   }

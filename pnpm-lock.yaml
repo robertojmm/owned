@@ -342,6 +342,9 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 24.0.0
+      tsx:
+        specifier: 'catalog:'
+        version: 4.23.15
       typescript:
         specifier: 'catalog:'
         version: 5.9.3
@@ -376,6 +379,12 @@ importers:
       '@owned/catalog-domain':
         specifier: workspace:*
         version: link:../domain
+      '@owned/database':
+        specifier: workspace:*
+        version: link:../../database
+      '@owned/kysely-unit-of-work':
+        specifier: workspace:*
+        version: link:../../kysely-unit-of-work
       '@owned/schema':
         specifier: workspace:*
         version: link:../../schema
@@ -383,12 +392,18 @@ importers:
         specifier: workspace:*
         version: link:../../shared-kernel
     devDependencies:
+      '@electric-sql/pglite':
+        specifier: 'catalog:'
+        version: 0.6.3
       '@owned/custom-types':
         specifier: workspace:*
         version: link:../../custom-types
       '@types/node':
         specifier: 'catalog:'
         version: 24.0.0
+      kysely:
+        specifier: 'catalog:'
+        version: 0.29.6
       tsx:
         specifier: 'catalog:'
         version: 4.23.15
