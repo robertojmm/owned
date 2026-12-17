@@ -1,4 +1,4 @@
-import { OwnedBook } from '@owned/collection-domain';
+import { ALREADY_OWNED, CollectionChanges } from '@owned/collection-domain';
 import { type UnitOfWork, UseCase } from '@owned/domain-driven-design-application';
 import { Isbn } from '@owned/shared-kernel';
 
@@ -21,32 +21,18 @@ export class AddOwnedBookUseCase extends UseCase<BookInput, { id: string }> {
 
   async execute(input: BookInput): Promise<{ id: string }> {
     const { userId, reference } = parseBookInput(input);
-    const book = OwnedBook.create(userId, reference, input.label);
 
-    const entry = await this.uow.run(async () => {
+    const { entry } = await this.uow.run(async () => {
       await ensureIsKnown(this.directory, reference, userId);
+      const entries = await this.collection.findByBook(userId, reference);
+      const change = CollectionChanges.owning(userId, reference, entries, input.label);
 
-      const { ownedBooks, wantedBooks } = await this.collection.findByBook(userId, reference);
-
-      if (!reference.hasEdition && ownedBooks.some(owned => owned.reference.hasEdition)) {
+      if (change === ALREADY_OWNED) {
         throw new AlreadyOwnedException(reference);
       }
+      await this.collection.apply(userId, change);
 
-      const existing = ownedBooks.find(owned => owned.reference.isEqualTo(reference));
-
-      if (!existing) {
-        await this.collection.addOwnedBook(userId, book);
-      }
-
-      for (const owned of ownedBooks.filter(owned => owned.isCompletedBy(reference))) {
-        await this.collection.removeOwnedBook(userId, owned.id);
-      }
-
-      for (const wanted of wantedBooks.filter(wanted => wanted.isSatisfiedBy(reference))) {
-        await this.collection.removeWantedBook(userId, wanted.id);
-      }
-
-      return { id: (existing ?? book).id.toPrimitives() };
+      return change;
     });
 
     if (input.isbn && !reference.isIdentified) {
@@ -55,6 +41,6 @@ export class AddOwnedBookUseCase extends UseCase<BookInput, { id: string }> {
       });
     }
 
-    return entry;
+    return { id: entry.id.toPrimitives() };
   }
 }

@@ -85,6 +85,8 @@ describe('Collection API', () => {
       ['GET', `collection/check?bookId=${bookId}`],
       ['POST', 'collection/owned-books'],
       ['POST', 'collection/wanted-books'],
+      ['POST', 'collection/owned-books/bulk'],
+      ['POST', 'collection/wanted-books/bulk'],
       ['DELETE', `collection/owned-books/${UNKNOWN_ID}`],
       ['DELETE', `collection/wanted-books/${UNKNOWN_ID}`],
     ]) {

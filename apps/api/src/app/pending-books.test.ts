@@ -13,6 +13,7 @@ import { CRON_SECRET, signUp, startTestApp } from './test-support/test-app.js';
 
 const ISBN = '9788466356961';
 const UNKNOWN_ISBN = '9788497596671';
+const ANOTHER_UNKNOWN_ISBN = '9788491677161';
 const IT = {
   book: {
     source: { provider: 'open-library', bookId: 'OL2W' },
@@ -86,6 +87,40 @@ describe('Pending books in the background', () => {
 
     await jobs.runAll();
     assert.equal((await getJson('pending-books')).wantedBooks.length, 1);
+  });
+
+  test('are added many at once, the known ones straight away', async () => {
+    const collector = await signUp(started.url, 'collector');
+    jobs.jobs.length = 0;
+
+    const addMany = (isbns: string[]) =>
+      fetch(`${started.url}/api/v1/collection/owned-books/bulk`, {
+        method: 'POST',
+        headers: { cookie: collector, 'content-type': 'application/json' },
+        body: JSON.stringify({ isbns }),
+      });
+
+    const response = await addMany([ISBN, ANOTHER_UNKNOWN_ISBN, 'not an isbn']);
+    assert.equal(response.status, 200);
+    const results = (await response.json()) as UnknownAny[];
+    assert.deepEqual(
+      results.map(({ isbn, status }) => [isbn, status]),
+      [
+        [ISBN, 'added'],
+        [ANOTHER_UNKNOWN_ISBN, 'pending'],
+        ['not an isbn', 'invalid'],
+      ],
+    );
+    assert.deepEqual(jobs.jobs, [
+      {
+        name: 'identify-pending-books',
+        data: { isbns: [ANOTHER_UNKNOWN_ISBN], attempt: 1 },
+        delayInSeconds: 0,
+      },
+    ]);
+
+    assert.equal((await addMany([])).status, 400);
+    assert.equal((await addMany(Array(301).fill(ISBN))).status, 400);
   });
 });
 

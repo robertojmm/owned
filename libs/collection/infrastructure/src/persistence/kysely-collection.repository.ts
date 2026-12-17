@@ -3,6 +3,7 @@ import { type RawBuilder, sql } from 'kysely';
 import { CollectionRepository } from '@owned/collection-application';
 import {
   BookReference,
+  type CollectionChange,
   type MatchingEntries,
   OwnedBook,
   WantedBook,
@@ -25,6 +26,21 @@ export class KyselyCollectionRepository extends CollectionRepository {
 
   findPending(userId: UserId): Promise<MatchingEntries> {
     return this.findMatching(userId, sql<boolean>`book_id is null`);
+  }
+
+  async apply(
+    userId: UserId,
+    { entry, isNew, ownedBooksToRemove, wantedBooksToRemove }: CollectionChange,
+  ): Promise<void> {
+    if (isNew) {
+      await this.add(entry instanceof OwnedBook ? 'ownedBook' : 'wantedBook', userId, entry);
+    }
+    for (const { id } of ownedBooksToRemove) {
+      await this.remove('ownedBook', userId, id);
+    }
+    for (const { id } of wantedBooksToRemove) {
+      await this.remove('wantedBook', userId, id);
+    }
   }
 
   addOwnedBook(userId: UserId, book: OwnedBook): Promise<void> {

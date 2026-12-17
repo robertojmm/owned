@@ -27,6 +27,8 @@ import {
 
 import { AuthGuard, CurrentUser, type SessionUser } from '@owned/auth';
 import {
+  AddBooksByIsbnUseCase,
+  type AddedBook,
   AddOwnedBookUseCase,
   AddWantedBookUseCase,
   CheckBookQuery,
@@ -44,6 +46,9 @@ import { SchemaValidationPipe } from '@owned/schema-validation-pipe';
 import {
   type BookRequest,
   BookRequestSchema,
+  type BooksByIsbnRequest,
+  BooksByIsbnRequestSchema,
+  BooksByIsbnResponseSchema,
   type CheckRequest,
   CheckRequestSchema,
   CheckResponseSchema,
@@ -73,6 +78,8 @@ export class CollectionController {
     private readonly listPendingBooks: ListPendingBooksQuery,
     @Inject(ListShelfQuery)
     private readonly listShelf: ListShelfQuery,
+    @Inject(AddBooksByIsbnUseCase)
+    private readonly addBooksByIsbn: AddBooksByIsbnUseCase,
   ) {}
 
   @Get('check')
@@ -117,6 +124,20 @@ export class CollectionController {
     return this.addOwnedBook.execute({ ...book, userId: user.id });
   }
 
+  @Post('owned-books/bulk')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Adds many books to the collection by ISBN, leaving the unknown ones to be identified',
+  })
+  @ApiBody({ schema: BooksByIsbnRequestSchema.getSchema() as UnknownAny })
+  @ApiOkResponse({ schema: BooksByIsbnResponseSchema.getSchema() as UnknownAny })
+  addManyOwned(
+    @CurrentUser() user: SessionUser,
+    @Body(new SchemaValidationPipe(BooksByIsbnRequestSchema)) { isbns }: BooksByIsbnRequest,
+  ): Promise<AddedBook[]> {
+    return this.addBooksByIsbn.execute({ userId: user.id, list: 'owned', isbns });
+  }
+
   @Delete('owned-books/:id')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Removes a book from the collection' })
@@ -147,6 +168,20 @@ export class CollectionController {
     @Body(new SchemaValidationPipe(BookRequestSchema)) book: BookRequest,
   ): Promise<{ id: string }> {
     return this.addWantedBook.execute({ ...book, userId: user.id });
+  }
+
+  @Post('wanted-books/bulk')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Adds many books to the wish list by ISBN, leaving the unknown ones to be identified',
+  })
+  @ApiBody({ schema: BooksByIsbnRequestSchema.getSchema() as UnknownAny })
+  @ApiOkResponse({ schema: BooksByIsbnResponseSchema.getSchema() as UnknownAny })
+  addManyWanted(
+    @CurrentUser() user: SessionUser,
+    @Body(new SchemaValidationPipe(BooksByIsbnRequestSchema)) { isbns }: BooksByIsbnRequest,
+  ): Promise<AddedBook[]> {
+    return this.addBooksByIsbn.execute({ userId: user.id, list: 'wanted', isbns });
   }
 
   @Delete('wanted-books/:id')

@@ -1,7 +1,8 @@
 import {
   type BookReference,
+  type CollectionChange,
   type MatchingEntries,
-  type OwnedBook,
+  OwnedBook,
   type WantedBook,
 } from '@owned/collection-domain';
 import type { Nullish } from '@owned/custom-types';
@@ -24,8 +25,20 @@ export class FakeUnitOfWork extends UnitOfWork {
 export class FakeBookDirectory extends BookDirectory {
   areAllKnown = true;
 
+  readonly editions = new Map<string, BookId>();
+
   async isKnown(): Promise<boolean> {
     return this.areAllKnown;
+  }
+
+  async findBookIds(isbns: readonly Isbn[]): Promise<Map<string, BookId>> {
+    return new Map(
+      isbns.flatMap(isbn => {
+        const bookId = this.editions.get(isbn.toPrimitives());
+
+        return bookId ? [[isbn.toPrimitives(), bookId] as const] : [];
+      }),
+    );
   }
 }
 
@@ -54,6 +67,23 @@ export class InMemoryCollectionRepository extends CollectionRepository {
       ownedBooks: find(this.owned, userId, owned => !owned.isIdentified),
       wantedBooks: find(this.wanted, userId, wanted => !wanted.isIdentified),
     };
+  }
+
+  async apply(
+    userId: UserId,
+    { entry, isNew, ownedBooksToRemove, wantedBooksToRemove }: CollectionChange,
+  ): Promise<void> {
+    if (isNew) {
+      await (entry instanceof OwnedBook
+        ? this.addOwnedBook(userId, entry)
+        : this.addWantedBook(userId, entry));
+    }
+    for (const { id } of ownedBooksToRemove) {
+      remove(this.owned, userId, id);
+    }
+    for (const { id } of wantedBooksToRemove) {
+      remove(this.wanted, userId, id);
+    }
   }
 
   async addOwnedBook(userId: UserId, book: OwnedBook): Promise<void> {

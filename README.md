@@ -58,6 +58,7 @@ A book saved with just its ISBN is completed by a job, without its reader coming
 - Jobs run one at a time, with up to ten books each and a pause of two seconds between books, which leaves room for the requests of the readers.
 - A book that cannot be looked up does not stop the rest. It is tried again after 1, 5 and 30 minutes.
 - Once a day, a cron asks again for every book still pending, which also covers any lost job.
+- Up to 300 ISBNs can be sent at once. Those the catalog already knows are added straight away, and the rest are left to these jobs, which start without waiting.
 
 ### Web
 

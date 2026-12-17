@@ -4,6 +4,7 @@ import { Module } from '@nestjs/common';
 import { FindEditionUseCase } from '@owned/catalog-application';
 import { CatalogModule } from '@owned/catalog-infrastructure';
 import {
+  AddBooksByIsbnUseCase,
   AddOwnedBookUseCase,
   AddWantedBookUseCase,
   BookDirectory,
@@ -86,6 +87,16 @@ import { KyselyShelfReader } from './persistence/kysely-shelf-reader';
         uow: UnitOfWork,
         identification: IdentificationQueue,
       ) => new AddWantedBookUseCase(collection, directory, uow, identification),
+      inject: [CollectionRepository, BookDirectory, UnitOfWork, IdentificationQueue],
+    },
+    {
+      provide: AddBooksByIsbnUseCase,
+      useFactory: (
+        collection: CollectionRepository,
+        directory: BookDirectory,
+        uow: UnitOfWork,
+        identification: IdentificationQueue,
+      ) => new AddBooksByIsbnUseCase(collection, directory, uow, identification),
       inject: [CollectionRepository, BookDirectory, UnitOfWork, IdentificationQueue],
     },
     {

@@ -241,4 +241,48 @@ describe('The collection in the database', () => {
     assert.ok(await directory.isKnown(reference, reader));
     assert.ok(!(await directory.isKnown(reference, stranger)));
   });
+
+  test('finds the books of many editions, preferring those made by the reader', async () => {
+    const own = BookId.generate();
+    await db
+      .insertInto('book')
+      .values({
+        id: own.toPrimitives(),
+        title: 'Duna',
+        authors: [],
+        ownerId: reader.toPrimitives(),
+      })
+      .execute();
+    await db
+      .insertInto('edition')
+      .values({
+        isbn: PAPERBACK.toPrimitives(),
+        bookId: own.toPrimitives(),
+        title: 'Duna',
+        subtitle: null,
+        publisher: null,
+        publishedYear: null,
+        language: null,
+        coverUrl: null,
+        ownerId: reader.toPrimitives(),
+      })
+      .execute();
+    const isbns = [PAPERBACK, Isbn.fromString('9788497596671')];
+
+    assert.deepEqual(
+      [...(await directory.findBookIds(isbns, reader))].map(([isbn, id]) => [
+        isbn,
+        id.toPrimitives(),
+      ]),
+      [[PAPERBACK.toPrimitives(), own.toPrimitives()]],
+    );
+    assert.deepEqual(
+      [...(await directory.findBookIds(isbns, stranger))].map(([isbn, id]) => [
+        isbn,
+        id.toPrimitives(),
+      ]),
+      [[PAPERBACK.toPrimitives(), DUNE.toPrimitives()]],
+    );
+    assert.equal((await directory.findBookIds([], reader)).size, 0);
+  });
 });

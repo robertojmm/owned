@@ -1,5 +1,6 @@
 import { Type } from '@sinclair/typebox';
 
+import { MAX_BOOKS_AT_ONCE } from '@owned/collection-application';
 import { type GetSchema, Schema } from '@owned/schema';
 
 const UUID = Type.String({
@@ -40,6 +41,37 @@ export const BookRequestSchema = Schema.create(Type =>
       { additionalProperties: false, description: 'A book to be identified later on' },
     ),
   ]),
+);
+
+export const BooksByIsbnRequestSchema = Schema.create(Type =>
+  Type.Object(
+    { isbns: Type.Array(ISBN, { minItems: 1, maxItems: MAX_BOOKS_AT_ONCE }) },
+    { additionalProperties: false },
+  ),
+);
+
+export const BooksByIsbnResponseSchema = Schema.create(Type =>
+  Type.Array(
+    Type.Object(
+      {
+        isbn: Type.String({ description: 'As it was sent' }),
+        status: Type.Union(
+          [
+            Type.Literal('added'),
+            Type.Literal('pending'),
+            Type.Literal('already-owned'),
+            Type.Literal('invalid'),
+          ],
+          {
+            description:
+              'Added when the catalog knew it; pending when it will be identified in the background',
+          },
+        ),
+        id: Type.Optional(Type.String({ description: 'Missing when it was not kept' })),
+      },
+      { additionalProperties: false },
+    ),
+  ),
 );
 
 export const CheckRequestSchema = Schema.create(Type =>
@@ -107,6 +139,7 @@ export const CheckResponseSchema = Schema.create(Type =>
   ),
 );
 
+export type BooksByIsbnRequest = GetSchema<typeof BooksByIsbnRequestSchema>;
 export type BookRequest = GetSchema<typeof BookRequestSchema>;
 export type CheckRequest = GetSchema<typeof CheckRequestSchema>;
 export type EntryParams = GetSchema<typeof EntryParamsSchema>;

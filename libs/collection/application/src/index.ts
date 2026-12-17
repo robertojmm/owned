@@ -9,6 +9,7 @@ export * from './ports/shelf-reader';
 export * from './queries/check-book.query';
 export * from './queries/list-pending-books.query';
 export * from './queries/list-shelf.query';
+export * from './use-cases/add-books-by-isbn.use-case';
 export * from './use-cases/add-owned-book.use-case';
 export * from './use-cases/add-wanted-book.use-case';
 export * from './use-cases/identify-pending-books.use-case';
