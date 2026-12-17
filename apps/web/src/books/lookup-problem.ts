@@ -1,4 +1,4 @@
-import { ApiError } from '../api/get-json';
+import { ApiError } from '../api/client';
 import type { Translations } from '../i18n/locales/es';
 
 export type LookupProblem = keyof Translations['books']['problems'];

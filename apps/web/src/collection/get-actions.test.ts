@@ -1,0 +1,68 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import { getActions } from './get-actions';
+import type { CheckResult } from './types';
+
+const ISBN = '9788466356961';
+const OTHER_ISBN = '9788497596671';
+
+const check = (result: Partial<CheckResult>): CheckResult => ({
+  ownership: 'not-owned',
+  isWanted: false,
+  ownedBooks: [],
+  wantedBooks: [],
+  ...result,
+});
+
+test('a book that is not owned can be owned or wanted in either way', () => {
+  assert.deepEqual(getActions(check({}), ISBN), {
+    canOwn: true,
+    canWantAnyEdition: true,
+    canWantThisEdition: true,
+    entriesToDisown: [],
+    entriesToUnwant: [],
+  });
+});
+
+test('the edition that is owned can only be removed', () => {
+  const ownedBooks = [
+    { id: 'this', isbn: ISBN },
+    { id: 'other', isbn: OTHER_ISBN },
+  ];
+
+  assert.deepEqual(getActions(check({ ownership: 'this-edition', ownedBooks }), ISBN), {
+    canOwn: false,
+    canWantAnyEdition: false,
+    canWantThisEdition: false,
+    entriesToDisown: ['this'],
+    entriesToUnwant: [],
+  });
+});
+
+test('owning another edition leaves wanting this one only', () => {
+  for (const ownership of ['another-edition', 'unknown-edition'] as const) {
+    const actions = getActions(
+      check({ ownership, ownedBooks: [{ id: 'other', isbn: OTHER_ISBN }] }),
+      ISBN,
+    );
+
+    assert.ok(actions.canOwn);
+    assert.ok(actions.canWantThisEdition);
+    assert.ok(!actions.canWantAnyEdition);
+    assert.deepEqual(actions.entriesToDisown, []);
+  }
+});
+
+test('stops wanting this book without touching the wishes for other editions', () => {
+  const wantedBooks = [
+    { id: 'any' },
+    { id: 'this', isbn: ISBN },
+    { id: 'other', isbn: OTHER_ISBN },
+  ];
+  const actions = getActions(check({ isWanted: true, wantedBooks }), ISBN);
+
+  assert.deepEqual(actions.entriesToUnwant, ['any', 'this']);
+  assert.ok(!actions.canWantAnyEdition);
+  assert.ok(!actions.canWantThisEdition);
+});

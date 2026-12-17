@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { ApiError } from '../api/get-json';
+import { ApiError } from '../api/client';
 import { getLookupProblem } from './lookup-problem';
 
 test('tells apart a book nobody knows from a provider that is failing', () => {

@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 
-import { getJson } from '../api/get-json';
+import { getJson } from '../api/client';
 import type { BookMatch, Edition } from './types';
 
 const ASK_ONCE = {

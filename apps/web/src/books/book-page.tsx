@@ -3,6 +3,7 @@ import { Link, Navigate, useParams } from 'react-router';
 
 import { useSession } from '../auth/auth-client';
 import { withNextPath } from '../auth/next-path';
+import { OwnershipPanel } from '../collection/components/ownership-panel';
 import { PageLayout } from '../components/page-layout';
 import { useEdition } from './api';
 import { BookCover } from './components/book-cover';
@@ -29,7 +30,16 @@ export default function BookPage() {
     <PageLayout>
       <title>{`${edition.data?.title ?? isbn ?? text} · Owned?`}</title>
 
-      {edition.data && <EditionDetails edition={edition.data} />}
+      {edition.data && session.data && (
+        <>
+          <OwnershipPanel
+            key={edition.data.isbn}
+            userId={session.data.user.id}
+            book={{ bookId: edition.data.book.id, isbn: edition.data.isbn }}
+          />
+          <EditionDetails edition={edition.data} />
+        </>
+      )}
 
       {!edition.data && problem && !edition.isFetching && (
         <>
@@ -50,7 +60,7 @@ export default function BookPage() {
       <nav className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
         <Link
           to="/scan"
-          className="rounded-full bg-accent px-6 py-3 font-semibold text-surface-deep shadow hover:brightness-110"
+          className="rounded-full border border-ink/40 px-6 py-3 font-semibold hover:bg-ink/10"
         >
           {t('scanner.scanAnother')}
         </Link>
