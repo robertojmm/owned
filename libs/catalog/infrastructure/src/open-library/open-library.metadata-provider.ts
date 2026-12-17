@@ -1,5 +1,8 @@
 import {
   type BookMatch,
+  type BookSource,
+  type FoundBook,
+  type FoundEdition,
   MetadataProvider,
   MetadataProviderUnavailableException,
   type TitleSearch,
@@ -13,9 +16,13 @@ import {
   OpenLibraryResponseSchema,
   type OpenLibraryWork,
 } from './open-library.response';
+import { OpenLibraryEditionsResponseSchema } from './open-library-editions.response';
 import { OPEN_LIBRARY, toBookMatch } from './to-book-match';
+import { toFoundEditions } from './to-found-editions';
 
-const SEARCH_URL = 'https://openlibrary.org/search.json';
+const BASE_URL = 'https://openlibrary.org';
+const WORK_ID = /^OL\d+W$/;
+const MAX_EDITIONS = 500;
 const UNPROCESSABLE_ENTITY = 422;
 const MIN_QUERY_LENGTH = 3;
 const MAX_RESULTS = '10';
@@ -79,29 +86,67 @@ export class OpenLibraryMetadataProvider extends MetadataProvider {
       .filter(match => match !== undefined);
   }
 
-  private async search(
+  async findBook(source: BookSource): Promise<Nullish<FoundBook>> {
+    if (!isWork(source)) {
+      return undefined;
+    }
+
+    const { docs } = await this.search({ q: `key:/works/${source.bookId}` });
+    const [work] = docs;
+
+    return work && toBookMatch(work, undefined)?.book;
+  }
+
+  async findEditions({ source, title }: FoundBook): Promise<FoundEdition[]> {
+    if (!isWork(source)) {
+      return [];
+    }
+
+    const { entries } = await this.request(
+      `works/${source.bookId}/editions.json?limit=${MAX_EDITIONS}`,
+      async response => OpenLibraryEditionsResponseSchema.validate(await response.json()),
+    );
+
+    return toFoundEditions(entries, title);
+  }
+
+  private search(
     params: Record<string, string>,
     { isRejectionEmpty = false } = {},
   ): Promise<OpenLibraryResponse> {
+    return this.request(
+      `search.json?${new URLSearchParams({ ...params, fields: FIELDS })}`,
+      async response => OpenLibraryResponseSchema.validate(await response.json()),
+      isRejectionEmpty ? { docs: [] } : undefined,
+    );
+  }
+
+  private async request<Body>(
+    path: string,
+    read: (response: Response) => Promise<Body>,
+    whenRejected?: Body,
+  ): Promise<Body> {
     try {
-      const response = await this.fetch(
-        `${SEARCH_URL}?${new URLSearchParams({ ...params, fields: FIELDS })}`,
-        { signal: AbortSignal.timeout(this.timeoutInMs) },
-      );
+      const response = await this.fetch(`${BASE_URL}/${path}`, {
+        signal: AbortSignal.timeout(this.timeoutInMs),
+      });
 
-      if (isRejectionEmpty && response.status === UNPROCESSABLE_ENTITY) {
-        return { docs: [] };
+      if (whenRejected && response.status === UNPROCESSABLE_ENTITY) {
+        return whenRejected;
       }
-
       if (!response.ok) {
         throw new Error(`Unexpected status: ${response.status}`);
       }
 
-      return OpenLibraryResponseSchema.validate(await response.json());
+      return await read(response);
     } catch (error) {
       throw new MetadataProviderUnavailableException(OPEN_LIBRARY, error);
     }
   }
+}
+
+function isWork({ provider, bookId }: BookSource): boolean {
+  return provider === OPEN_LIBRARY && WORK_ID.test(bookId);
 }
 
 function editionsOf(work: OpenLibraryWork): OpenLibraryEdition[] {

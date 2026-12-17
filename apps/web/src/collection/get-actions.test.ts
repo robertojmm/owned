@@ -66,3 +66,18 @@ test('stops wanting this book without touching the wishes for other editions', (
   assert.ok(!actions.canWantAnyEdition);
   assert.ok(!actions.canWantThisEdition);
 });
+
+test('a book without its edition can be added once, and removed', () => {
+  const isOwned = check({ ownership: 'unknown-edition', ownedBooks: [{ id: 'unknown' }] });
+
+  assert.deepEqual(getActions(check({})), {
+    canOwn: true,
+    canWantAnyEdition: true,
+    canWantThisEdition: false,
+    entriesToDisown: [],
+    entriesToUnwant: [],
+  });
+  assert.ok(!getActions(isOwned).canOwn);
+  assert.deepEqual(getActions(isOwned).entriesToDisown, ['unknown']);
+  assert.deepEqual(getActions(isOwned, ISBN).entriesToDisown, []);
+});

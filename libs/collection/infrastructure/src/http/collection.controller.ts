@@ -77,10 +77,13 @@ export class CollectionController {
   }
 
   @Post('owned-books')
-  @ApiOperation({ summary: 'Adds a book to the collection, and removes the wishes it fulfils' })
+  @ApiOperation({
+    summary: 'Adds a book to the collection, or the edition it lacked, and removes its wishes',
+  })
   @ApiBody({ schema: BookRequestSchema.getSchema() as UnknownAny })
   @ApiCreatedResponse({ schema: EntryResponseSchema.getSchema() as UnknownAny })
   @ApiNotFoundResponse({ description: 'The catalog lacks that book, or that edition of it' })
+  @ApiConflictResponse({ description: 'It is already owned, in a known edition' })
   addOwned(
     @CurrentUser() user: SessionUser,
     @Body(new SchemaValidationPipe(BookRequestSchema)) { bookId, isbn }: BookRequest,

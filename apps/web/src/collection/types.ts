@@ -14,5 +14,5 @@ export interface CheckResult {
 
 export interface BookToCheck {
   bookId: string;
-  isbn: string;
+  isbn?: string;
 }

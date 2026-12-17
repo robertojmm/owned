@@ -1,0 +1,801 @@
+{
+  "size": 101,
+  "entries": [
+    {
+      "title": "Dune Messiah",
+      "publishers": ["Hodder & Stoughton"],
+      "publish_date": "2008",
+      "languages": [{ "key": "/languages/eng" }],
+      "isbn_13": ["9780340960202"]
+    },
+    {
+      "title": "Dune Messiah",
+      "publishers": ["Turtleback"],
+      "publish_date": "2019",
+      "isbn_13": ["9781690319856"]
+    },
+    {
+      "title": "Mesías de Dune / Dune Messiah",
+      "subtitle": "Deluxe Edition",
+      "publishers": ["Penguin Random House Grupo Editorial"],
+      "publish_date": "2024",
+      "languages": [{ "key": "/languages/spa" }],
+      "isbn_13": ["9788466372015"]
+    },
+    {
+      "title": "Meshiaḥ ḥolit",
+      "publishers": ["Masadah"],
+      "publish_date": "1981",
+      "languages": [{ "key": "/languages/heb" }]
+    },
+    {
+      "title": "Dune Messiah",
+      "publishers": ["Orion Publishing Group, Limited"],
+      "publish_date": "2007",
+      "languages": [{ "key": "/languages/eng" }],
+      "isbn_13": ["9780575081536"]
+    },
+    {
+      "title": "Dune Messiah",
+      "publishers": ["Orion Publishing Group, Limited"],
+      "publish_date": "2011",
+      "languages": [{ "key": "/languages/eng" }],
+      "isbn_13": ["9780575104426"]
+    },
+    {
+      "title": "Dune Messiah",
+      "subtitle": "The Inspiration for the Blockbuster Film",
+      "publishers": ["Orion Publishing Group, Limited"],
+      "publish_date": "2023",
+      "languages": [{ "key": "/languages/eng" }],
+      "isbn_13": ["9781399622912"]
+    },
+    {
+      "title": "Dune Messiah [ Berkley Medallion Edition, Sept. 1975 ]",
+      "publishers": ["Berkley Medallion"],
+      "publish_date": "1975-01-01"
+    },
+    {
+      "title": "Cycle de Dune, Tome 2",
+      "subtitle": "Dune",
+      "publishers": ["Hodder & Stoughton"],
+      "publish_date": "2005-01-01",
+      "isbn_10": ["2266157477"],
+      "isbn_13": ["9782266157476"]
+    },
+    {
+      "title": "Mesjasz Diuny",
+      "publishers": ["Rebis"],
+      "publish_date": "Jan 01, 2018",
+      "isbn_10": ["8373017259"],
+      "isbn_13": ["9788373017252"],
+      "covers": [13944180]
+    },
+    {
+      "title": "Kroniki Diuny. Tom 2. Mesjasz Diuny",
+      "publishers": ["Rebis"],
+      "publish_date": "Apr 13, 2020",
+      "isbn_10": ["8381880823"],
+      "isbn_13": ["9788381880824"],
+      "covers": [13944172]
+    },
+    {
+      "title": "Mesjasz Diuny",
+      "publishers": ["Dom wydawniczy Rebis"],
+      "publish_date": "2020",
+      "languages": [{ "key": "/languages/pol" }],
+      "isbn_13": ["9788381887540"],
+      "covers": [14563316]
+    },
+    {
+      "title": "El messies de Dune",
+      "publishers": ["Mai Més"],
+      "publish_date": "Jan 18, 2023",
+      "languages": [{ "key": "/languages/spa" }],
+      "isbn_10": ["8412614402"],
+      "isbn_13": ["9788412614404"],
+      "covers": [13934483]
+    },
+    {
+      "title": "book in Ukrainian. Mesiya Dyuny / Месія Дюни / Dune Messiah  / World science fiction",
+      "publishers": ["«Книжный Клуб «Клуб Семейного Досуга»"],
+      "publish_date": "Mar 24, 2018",
+      "isbn_10": ["6171249645"],
+      "isbn_13": ["9786171249646"],
+      "covers": [13769308]
+    },
+    {
+      "title": "El mesías de Dune",
+      "publishers": ["Nova"],
+      "publish_date": "Jan 01, 2024",
+      "isbn_10": ["8418037679"],
+      "isbn_13": ["9788418037672"]
+    },
+    {
+      "title": "El mesías de Dune",
+      "publishers": ["Debolsillo"],
+      "publish_date": "Feb 18, 2021",
+      "isbn_10": ["8466356967"],
+      "isbn_13": ["9788466356961"],
+      "covers": [14060987]
+    },
+    {
+      "title": "El mesías de Dune",
+      "publishers": ["Debolsillo"],
+      "publish_date": "Feb 18, 2021",
+      "isbn_10": ["8466356967"],
+      "isbn_13": ["9788466356961"],
+      "covers": [14060988]
+    },
+    {
+      "title": "Duin Messias",
+      "publishers": ["Samenw. uitgeverijen Meulenhoff Boekerij"],
+      "publish_date": "1999-01-01",
+      "isbn_10": ["9029041722"],
+      "isbn_13": ["9789029041720"]
+    },
+    {
+      "title": "Cứu tinh xứ cát",
+      "subtitle": "phần hai của bộ tiểu thuyết khoa học giả tưởng lón nhất mọi thời đại",
+      "publishers": ["Văn học"],
+      "publish_date": "2011",
+      "languages": [{ "key": "/languages/vie" }]
+    },
+    {
+      "title": "Dune - tome 2 Le messie de Dune",
+      "publishers": ["POCKET"],
+      "publish_date": "Aug 26, 2021",
+      "languages": [{ "key": "/languages/fre" }],
+      "isbn_10": ["2266320491"],
+      "isbn_13": ["9782266320498"],
+      "covers": [13115944]
+    },
+    {
+      "title": "Dune Messiah - N1847",
+      "publishers": ["Berkely Medallion Book"],
+      "publish_date": "1969-01-01"
+    },
+    {
+      "title": "Dune Messiah",
+      "publishers": ["Penguin Publishing Group"],
+      "publish_date": "2019",
+      "languages": [{ "key": "/languages/eng" }],
+      "isbn_13": ["9781804228036"]
+    },
+    {
+      "title": "Dune Messiah",
+      "subtitle": "Deluxe Edition",
+      "publishers": ["Penguin Publishing Group"],
+      "publish_date": "2023",
+      "languages": [{ "key": "/languages/eng" }],
+      "isbn_13": ["9780593548448"],
+      "covers": [14613344]
+    },
+    {
+      "title": "Messias de Duna",
+      "publishers": ["Aleph"],
+      "publish_date": "Jan 01, 2012",
+      "isbn_10": ["8576571161"],
+      "isbn_13": ["9788576571162"],
+      "covers": [12476637]
+    },
+    {
+      "title": "Dune - tome 2 Le Messie de Dune - NE 2021",
+      "publishers": ["ROBERT LAFFONT"],
+      "publish_date": "Mar 11, 2021",
+      "languages": [{ "key": "/languages/fre" }],
+      "isbn_10": ["2221252306"],
+      "isbn_13": ["9782221252307"],
+      "covers": [12371348]
+    },
+    {
+      "title": "Dune Mesihi",
+      "publishers": ["Kabalci Yayinevi"],
+      "publish_date": "Nov 07, 2017",
+      "isbn_10": ["9759971291"],
+      "isbn_13": ["9789759971298"],
+      "covers": [12355429]
+    },
+    {
+      "title": "Mesías de Dune / Dune Messiah",
+      "publishers": ["Penguin Random House Grupo Editorial"],
+      "publish_date": "2021",
+      "languages": [{ "key": "/languages/spa" }],
+      "isbn_13": ["9786073197267"]
+    },
+    {
+      "title": "Dune Tome 2 (French Edition)",
+      "publishers": ["POCKET"],
+      "publish_date": "Feb 01, 2007",
+      "isbn_10": ["226617326X"],
+      "isbn_13": ["9782266173261"],
+      "covers": [8742566]
+    },
+    {
+      "title": "Le Cycle De Dune Tome II",
+      "publishers": ["Pocket"],
+      "publish_date": "Feb 15, 1972",
+      "isbn_10": ["226602664X"],
+      "isbn_13": ["9782266026642"],
+      "covers": [8366709]
+    },
+    {
+      "title": "Dune Messiah",
+      "publishers": ["New English Library"],
+      "publish_date": "1978",
+      "languages": [{ "key": "/languages/eng" }],
+      "isbn_10": ["0450050882"],
+      "covers": [14816227]
+    },
+    {
+      "title": "Mesjasz Diuny",
+      "publishers": ["Phantom Press International"],
+      "publish_date": "1992",
+      "languages": [{ "key": "/languages/pol" }],
+      "isbn_10": ["8385432256"]
+    },
+    {
+      "title": "El mesias de Dune",
+      "publishers": ["Plaza & Janés"],
+      "publish_date": "1995",
+      "languages": [{ "key": "/languages/spa" }],
+      "isbn_10": ["8401469325"]
+    },
+    {
+      "title": "Мессия Дюны ; Дети Дюны",
+      "publishers": ["AST"],
+      "publish_date": "1999",
+      "languages": [{ "key": "/languages/rus" }],
+      "isbn_10": ["5237041485"],
+      "covers": [15315819, 7979797]
+    },
+    {
+      "title": "Dune Messiah",
+      "subtitle": "book two in the Dune chronicles",
+      "publishers": ["Berkley Books", "Berkley"],
+      "publish_date": "1986",
+      "languages": [{ "key": "/languages/eng" }],
+      "isbn_10": ["0425074986"],
+      "isbn_13": ["9780425074985"],
+      "covers": [15316213, 6781122]
+    },
+    {
+      "title": "Dune messiah",
+      "subtitle": "book two in the Dune chronicles",
+      "publishers": ["Berkley Books"],
+      "publish_date": "1975",
+      "languages": [{ "key": "/languages/eng" }],
+      "isbn_10": ["0425074986"],
+      "isbn_13": ["9780425074985"],
+      "covers": [6818049]
+    },
+    {
+      "title": "Dune Messiah",
+      "publishers": ["Berkley", "Berkley Pub. Corp."],
+      "publish_date": "August 15, 1975",
+      "languages": [{ "key": "/languages/eng" }],
+      "isbn_10": ["0425029522"],
+      "isbn_13": ["9780425029527"]
+    },
+    {
+      "title": "Dune Messiah",
+      "publishers": ["Berkley"],
+      "publish_date": "December 15, 1982",
+      "languages": [{ "key": "/languages/eng" }],
+      "isbn_10": ["0425061736"],
+      "isbn_13": ["9780425061732"],
+      "covers": [13456025]
+    },
+    {
+      "title": "Dune Messiah",
+      "publishers": ["Berkley"],
+      "publish_date": "June 15, 1979",
+      "languages": [{ "key": "/languages/eng" }],
+      "isbn_10": ["0425043460"],
+      "isbn_13": ["9780425043462"]
+    },
+    {
+      "title": "Dune Messiah",
+      "publishers": ["Gollancz", "Orion Publishing Group, Limited"],
+      "publish_date": "1984",
+      "languages": [{ "key": "/languages/eng" }],
+      "isbn_10": ["0575035412"],
+      "covers": [14816231]
+    },
+    {
+      "title": "Dune Messiah",
+      "publishers": ["G.P. Putnam's Sons"],
+      "publish_date": "1969",
+      "languages": [{ "key": "/languages/eng" }],
+      "isbn_10": ["0399102264"],
+      "isbn_13": ["9780399102264"],
+      "covers": [14816220]
+    },
+    {
+      "title": "Dune Messiah",
+      "publishers": ["Berkley"],
+      "publish_date": "November 1, 1981",
+      "languages": [{ "key": "/languages/eng" }],
+      "isbn_10": ["0425055035"],
+      "isbn_13": ["9780425055038"],
+      "covers": [14816222]
+    },
+    {
+      "title": "Dune Messiah",
+      "publishers": ["Penguin Group USA, Inc."],
+      "publish_date": "2008",
+      "languages": [{ "key": "/languages/eng" }],
+      "isbn_13": ["9781429598910", "9781429598941"],
+      "covers": [6396126]
+    },
+    {
+      "title": "Dune messiah",
+      "publishers": ["Berkley Pub. Co."],
+      "publish_date": "1975",
+      "languages": [{ "key": "/languages/eng" }],
+      "covers": [6493206]
+    },
+    {
+      "title": "Dune Messiah",
+      "publishers": ["Gollancz", "Orion Publishing Group, Limited"],
+      "publish_date": "1971",
+      "languages": [{ "key": "/languages/eng" }],
+      "isbn_10": ["0575006684"],
+      "covers": [14816228]
+    },
+    {
+      "title": "Dune messiah",
+      "publishers": ["New English Library"],
+      "publish_date": "1977",
+      "languages": [{ "key": "/languages/eng" }],
+      "isbn_10": ["0450032663"],
+      "covers": [10194699]
+    },
+    {
+      "title": "Dune messiah",
+      "publishers": ["Berkley Books"],
+      "publish_date": "1980",
+      "languages": [{ "key": "/languages/eng" }],
+      "covers": [14816214]
+    },
+    {
+      "title": "Dune Messiah",
+      "publishers": ["CORONET (HODD)", "Berkley Books"],
+      "publish_date": "September 1, 1972",
+      "isbn_10": ["0450012298"],
+      "isbn_13": ["9780450012297"],
+      "covers": [13783766]
+    },
+    {
+      "title": "Dune messiah",
+      "publishers": ["New English Library"],
+      "publish_date": "1978",
+      "languages": [{ "key": "/languages/eng" }],
+      "isbn_10": ["0450041565"],
+      "covers": [10201220]
+    },
+    {
+      "title": "Dune Messiah",
+      "publishers": ["New English Library", "Berkley Books"],
+      "publish_date": "1972",
+      "languages": [{ "key": "/languages/eng" }],
+      "isbn_10": ["0450050882"],
+      "covers": [9256650]
+    },
+    {
+      "title": "Dune messiah",
+      "publishers": ["Berkley Pub. Co."],
+      "publish_date": "1975",
+      "languages": [{ "key": "/languages/eng" }],
+      "covers": [6493199]
+    },
+    {
+      "title": "Dune Messiah",
+      "publishers": ["New English Library"],
+      "publish_date": "1975",
+      "languages": [{ "key": "/languages/eng" }],
+      "isbn_10": ["0450022854"],
+      "covers": [14816225]
+    },
+    {
+      "title": "Dune Messiah",
+      "publishers": ["Ace Books"],
+      "publish_date": "2008",
+      "languages": [{ "key": "/languages/eng" }],
+      "isbn_13": ["9780441015610"],
+      "covers": [14816224, 14628950]
+    },
+    {
+      "title": "Dune messiah.",
+      "publishers": ["Berkley Publishing", "Berkley"],
+      "publish_date": "1975",
+      "languages": [{ "key": "/languages/eng" }],
+      "isbn_10": ["0425043460"],
+      "covers": [14044072]
+    },
+    { "title": "DUNE MESSIAH", "covers": [14816218] },
+    {
+      "title": "Dune Messiah.",
+      "publishers": ["New English Library", "Gollancz"],
+      "publish_date": "1982",
+      "languages": [{ "key": "/languages/eng" }],
+      "isbn_10": ["0450053083"],
+      "covers": [13909803]
+    },
+    {
+      "title": "Dune Messiah",
+      "publishers": ["Gollancz"],
+      "publish_date": "1984",
+      "languages": [{ "key": "/languages/eng" }],
+      "isbn_10": ["0575035412"],
+      "covers": [14816229]
+    },
+    {
+      "title": "Dune Messiah",
+      "publishers": ["Audio Renaissance"],
+      "publish_date": "October 2, 2007",
+      "languages": [{ "key": "/languages/eng" }],
+      "isbn_10": ["1427202362"],
+      "isbn_13": ["9781427202369"],
+      "covers": [1847178]
+    },
+    {
+      "title": "Dune Messiah",
+      "publishers": ["Berkley"],
+      "publish_date": "April 1, 1974",
+      "languages": [{ "key": "/languages/eng" }],
+      "isbn_10": ["0425026019"],
+      "isbn_13": ["9780425026014"]
+    },
+    {
+      "title": "Dune Messiah",
+      "publishers": ["Hodder & Stoughton Ltd"],
+      "publish_date": "September 1, 1972",
+      "isbn_10": ["0450022854"],
+      "isbn_13": ["9780450022852"],
+      "covers": [291312]
+    },
+    {
+      "title": "Dune Messiah",
+      "publishers": ["Berkley"],
+      "publish_date": "March 15, 1977",
+      "languages": [{ "key": "/languages/eng" }],
+      "isbn_10": ["0425035859"],
+      "isbn_13": ["9780425035856"],
+      "covers": [9531663]
+    },
+    {
+      "title": "Dune Messiah",
+      "publishers": ["Putnam"],
+      "publish_date": "1969",
+      "languages": [{ "key": "/languages/eng" }],
+      "covers": [15247497, 15245363, 9829294]
+    },
+    {
+      "title": "Dune Messiah",
+      "publishers": ["Putnam"],
+      "publish_date": "1969",
+      "languages": [{ "key": "/languages/eng" }],
+      "covers": [15208095, 14816217]
+    },
+    {
+      "title": "Dune Messiah",
+      "publishers": ["Berkley"],
+      "publish_date": "May 15, 1978",
+      "languages": [{ "key": "/languages/eng" }],
+      "isbn_10": ["0425039307"],
+      "isbn_13": ["9780425039304"],
+      "covers": [14816221]
+    },
+    {
+      "title": "Der Herr des Wüstenplaneten",
+      "publishers": ["Wilhelm Heyne Verlag"],
+      "publish_date": "2001",
+      "languages": [{ "key": "/languages/ger" }],
+      "isbn_10": ["3453186842"],
+      "isbn_13": ["9783453186842"],
+      "covers": [6390608]
+    },
+    {
+      "title": "Dune Messiah",
+      "publishers": ["Ace Hardcover"],
+      "publish_date": "February 5, 2008",
+      "languages": [{ "key": "/languages/eng" }],
+      "isbn_10": ["0441015611"],
+      "isbn_13": ["9780441015610"],
+      "covers": [2421405]
+    },
+    {
+      "title": "Dune Messiah",
+      "publishers": ["Berkeley"],
+      "publish_date": "1970",
+      "languages": [{ "key": "/languages/eng" }],
+      "isbn_10": ["0425018474"],
+      "covers": [9342782]
+    },
+    {
+      "title": "Dune Messiah",
+      "publishers": ["Berkley"],
+      "publish_date": "March 15, 1980",
+      "languages": [{ "key": "/languages/eng" }],
+      "isbn_10": ["0425043797"],
+      "isbn_13": ["9780425043790"]
+    },
+    {
+      "title": "Dune messiah",
+      "publishers": ["Berkley Pub. Co."],
+      "publish_date": "1975",
+      "languages": [{ "key": "/languages/eng" }],
+      "covers": [14816215]
+    },
+    {
+      "title": "Messiya Dyuny. Deti Dyuny",
+      "publishers": ["AST"],
+      "publish_date": "1999",
+      "isbn_10": ["5237041485"],
+      "isbn_13": ["9785237041484"],
+      "covers": [13333860]
+    },
+    {
+      "title": "Der Herr des Wüstenplaneten",
+      "publishers": ["Wilhelm Heyne Verlag"],
+      "publish_date": "1985",
+      "languages": [{ "key": "/languages/ger" }],
+      "isbn_10": ["3453301439"],
+      "covers": [10861434]
+    },
+    {
+      "title": "Der Herr des Wüstenplaneten.",
+      "publishers": ["Heyne"],
+      "publish_date": "May 1, 2001",
+      "isbn_10": ["3453186842"],
+      "isbn_13": ["9783453186842"],
+      "covers": [1009421]
+    },
+    {
+      "title": "Dune Messiah",
+      "publishers": ["Orion Publishing Co"],
+      "publish_date": "October 1, 1984",
+      "isbn_10": ["0575035412"],
+      "isbn_13": ["9780575035416"],
+      "covers": [14816230]
+    },
+    {
+      "title": "El Mesias De Dune/Dune Messiah",
+      "publishers": ["Acervo"],
+      "publish_date": "June 1976",
+      "languages": [{ "key": "/languages/spa" }],
+      "isbn_10": ["8470022008"],
+      "isbn_13": ["9788470022005"],
+      "covers": [14550930]
+    },
+    {
+      "title": "El Mesias De Dune / Dune Messiah",
+      "publishers": ["Debolsillo"],
+      "publish_date": "February 28, 2003",
+      "languages": [{ "key": "/languages/spa" }],
+      "isbn_10": ["8497596676"],
+      "isbn_13": ["9788497596671"],
+      "covers": [5277575]
+    },
+    {
+      "title": "Dune Messiah (Dune Chronicles, Book 2)",
+      "publishers": ["Tandem Library"],
+      "publish_date": "October 1999",
+      "languages": [{ "key": "/languages/eng" }],
+      "isbn_10": ["0808520733"],
+      "isbn_13": ["9780808520733"],
+      "covers": [592156]
+    },
+    {
+      "title": "Dune Messiah (Dune Chronicles, Book 2)",
+      "publishers": ["Berkley Trade"],
+      "publish_date": "April 1, 1982",
+      "isbn_10": ["0425053148"],
+      "isbn_13": ["9780425053140"],
+      "covers": [14027304]
+    },
+    {
+      "title": "Dune Messiah",
+      "subtitle": "Dune Chronicles, Book 2",
+      "publishers": ["Ace"],
+      "publish_date": "July 15, 1987",
+      "languages": [{ "key": "/languages/eng" }],
+      "isbn_10": ["0441172695"],
+      "isbn_13": ["9780441172696"],
+      "covers": [15209757, 15209755, 6389112, 284503]
+    },
+    {
+      "title": "Dune Messiah (Dune Chronicles, Book 2)",
+      "publishers": ["Berkley"],
+      "publish_date": "November 15, 1984",
+      "isbn_10": ["0425074986"],
+      "isbn_13": ["9780425074985"],
+      "covers": [14816223]
+    },
+    {
+      "title": "Dune Messiah (Dune Chronicles, Book 2)",
+      "publishers": ["Berkley"],
+      "publish_date": "May 15, 1983",
+      "languages": [{ "key": "/languages/eng" }],
+      "isbn_10": ["0425064360"],
+      "isbn_13": ["9780425064368"],
+      "covers": [14605701, 13784240]
+    },
+    {
+      "title": "Dune Messiah (Dune Chronicles, Book 2)",
+      "publishers": ["Berkley"],
+      "publish_date": "December 15, 1984",
+      "isbn_10": ["0425079015"],
+      "isbn_13": ["9780425079010"]
+    },
+    {
+      "title": "Dune Messiah (Dune Chronicles, Book 2)",
+      "publishers": ["Books On Tape"],
+      "publish_date": "October 15, 1997",
+      "languages": [{ "key": "/languages/eng" }],
+      "isbn_10": ["0736640185"],
+      "isbn_13": ["9780736640183"],
+      "covers": [1365104]
+    },
+    {
+      "title": "Dune Messiah (Dune Chronicles, Book 2)",
+      "publishers": ["Berkley"],
+      "publish_date": "February 15, 1984",
+      "isbn_10": ["0425071804"],
+      "isbn_13": ["9780425071809"]
+    },
+    {
+      "title": "Dune Messiah (Dune Chronicles, Book 2)",
+      "publishers": ["Putnam Adult"],
+      "publish_date": "November 5, 1976",
+      "languages": [{ "key": "/languages/eng" }],
+      "isbn_10": ["0399102264"],
+      "isbn_13": ["9780399102264"],
+      "covers": [14816219]
+    },
+    { "title": "Dune Messiah", "languages": [{ "key": "/languages/und" }], "covers": [8450071] },
+    {
+      "title": "Messie de dune",
+      "publishers": ["Editions Robert Laffront, S.A."],
+      "publish_date": "Aug 28, 1969",
+      "isbn_10": ["226600865X"],
+      "isbn_13": ["9782266008655"],
+      "covers": [8771464]
+    },
+    {
+      "title": "Le Cycle de Dune Tome 2/Le Messie de Dune",
+      "publishers": ["Pocket", "POCKET"],
+      "publish_date": "Nov 22, 2012",
+      "isbn_10": ["2266235818"],
+      "isbn_13": ["9782266235815"],
+      "covers": [10328275]
+    },
+    {
+      "title": "Dune Messiah",
+      "publishers": ["Penguin Publishing Group"],
+      "publish_date": "2020",
+      "languages": [{ "key": "/languages/eng" }],
+      "isbn_13": ["9780593201732"],
+      "covers": [15126592, 14816232]
+    },
+    {
+      "title": "Dune Messiah",
+      "publishers": ["Hodder & Stoughton"],
+      "publish_date": "2017",
+      "languages": [{ "key": "/languages/eng" }],
+      "isbn_13": ["9781473655324"],
+      "covers": [11422534]
+    },
+    {
+      "title": "Dune Messiah",
+      "publishers": ["Ace"],
+      "publish_date": "2019",
+      "languages": [{ "key": "/languages/eng" }],
+      "isbn_10": ["0593098234"],
+      "isbn_13": ["9780593098233"],
+      "covers": [14322962]
+    },
+    {
+      "title": "Der Herr des Wüstenplaneten",
+      "publishers": ["Heyne Verlag"],
+      "publish_date": "Feb 11, 2019",
+      "isbn_10": ["3453319540"],
+      "isbn_13": ["9783453319547"],
+      "covers": [11290920]
+    },
+    {
+      "title": "Dune mesihi",
+      "publishers": ["Sarmal Yayinevi"],
+      "publish_date": "1997",
+      "languages": [{ "key": "/languages/tur" }],
+      "isbn_10": ["975576030X"]
+    },
+    {
+      "title": "Dune Mesihi",
+      "publishers": ["Ithaki Yayinlari"],
+      "publish_date": "Apr 13, 2016",
+      "isbn_10": ["6053755311"],
+      "isbn_13": ["9786053755319"],
+      "covers": [10849793]
+    },
+    {
+      "title": "Le Cycle de Dune, tome 3 ",
+      "subtitle": "Le Messie de Dune",
+      "publishers": ["Pocket"],
+      "publish_date": "January 1, 1980",
+      "languages": [{ "key": "/languages/fre" }],
+      "isbn_10": ["2266027255"],
+      "isbn_13": ["9782266027250"],
+      "covers": [979507]
+    },
+    {
+      "title": "Cycle de Dune, Tome 3 (French Edition)",
+      "publishers": ["POCKET"],
+      "publish_date": "Apr 26, 2005",
+      "isbn_10": ["2266154516"],
+      "isbn_13": ["9782266154512"],
+      "covers": [8376882]
+    },
+    {
+      "title": "Le Messie de Dune",
+      "publishers": ["Robert Laffont"],
+      "publish_date": "January 1, 1975",
+      "languages": [{ "key": "/languages/fre" }],
+      "isbn_10": ["2221001648"],
+      "isbn_13": ["9782221001646"],
+      "covers": [974774]
+    },
+    {
+      "title": "Duin Messias",
+      "subtitle": "Deel 2 van de luisterrijke heelalsage",
+      "publishers": ["Meulenhoff, Amsterdam"],
+      "publish_date": "1985",
+      "languages": [{ "key": "/languages/dut" }],
+      "covers": [14369929]
+    },
+    {
+      "title": "Le Messie de Dune",
+      "publishers": ["Robert Laffont"],
+      "publish_date": "Sep 02, 2021",
+      "languages": [{ "key": "/languages/fre" }],
+      "isbn_10": ["2221255720"],
+      "isbn_13": ["9782221255728"],
+      "covers": [12377554]
+    },
+    {
+      "title": "Le Messie de Dune",
+      "publishers": ["Pocket"],
+      "publish_date": "Oct 26, 2023",
+      "languages": [{ "key": "/languages/fre" }],
+      "isbn_13": ["9782266342001"],
+      "covers": [14896401]
+    },
+    {
+      "title": "Messias de Duna",
+      "publishers": ["Editora Aleph"],
+      "publish_date": "Aug 22, 2017",
+      "languages": [{ "key": "/languages/por" }],
+      "isbn_10": ["8576573822"],
+      "isbn_13": ["9788576573821"],
+      "covers": [10376632]
+    },
+    {
+      "title": "Le Cycle de Dune, tome 2",
+      "publishers": ["Pocket"],
+      "publish_date": "April 5, 2001",
+      "languages": [{ "key": "/languages/fre" }],
+      "isbn_10": ["2266114034"],
+      "isbn_13": ["9782266114035"],
+      "covers": [980253]
+    },
+    {
+      "title": "Le Cycle de Dune, tome 2",
+      "publishers": ["PRESSES-POCKET"],
+      "publish_date": "1985",
+      "languages": [{ "key": "/languages/fre" }],
+      "isbn_10": ["2266008560"],
+      "covers": [7394419, 7255642]
+    }
+  ]
+}

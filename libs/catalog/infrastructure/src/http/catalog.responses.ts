@@ -47,3 +47,22 @@ export const BookMatchesResponseSchema = Schema.create(Type =>
     ),
   ),
 );
+
+export const BookResponseSchema = Schema.create(Type =>
+  Type.Object({ id: Type.String(), ...BOOK_DETAILS }, { additionalProperties: false }),
+);
+
+export const EditionOptionsResponseSchema = Schema.create(Type =>
+  Type.Array(
+    Type.Object(
+      {
+        isbn: Type.String(),
+        ...EDITION_DETAILS,
+        isInLanguage: Type.Boolean({
+          description: 'Guessed from its ISBN when its language is unknown',
+        }),
+      },
+      { additionalProperties: false },
+    ),
+  ),
+);

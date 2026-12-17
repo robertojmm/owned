@@ -63,6 +63,29 @@ describe('The collection of a reader', () => {
     assert.equal((await check.execute(paperback)).ownership, 'unknown-edition');
   });
 
+  test('completes a book once its edition is known', async () => {
+    await own.execute(dune);
+    const { id } = await own.execute(paperback);
+
+    const result = await check.execute(illustrated);
+    assert.equal(result.ownership, 'another-edition');
+    assert.deepEqual(result.ownedBooks, [{ id, isbn: paperback.isbn }]);
+  });
+
+  test('keeps every edition that is added', async () => {
+    await own.execute(paperback);
+    await own.execute(illustrated);
+
+    assert.equal((await check.execute(dune)).ownedBooks.length, 2);
+  });
+
+  test('does not add a book without its edition when one is already known', async () => {
+    await own.execute(paperback);
+
+    await assert.rejects(own.execute(dune), AlreadyOwnedException);
+    assert.equal(collection.size, 1);
+  });
+
   test('keeps a book once, however many times it is added', async () => {
     const first = await own.execute(paperback);
     const second = await own.execute({ ...paperback, isbn: '978-84-684-7152-5' });

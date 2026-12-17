@@ -18,6 +18,11 @@ export interface BookMatch {
   edition: EditionDetails;
 }
 
+export interface FoundEdition {
+  isbn: Isbn;
+  details: EditionDetails;
+}
+
 export interface TitleSearch {
   text: string;
   language: string;
@@ -26,4 +31,6 @@ export interface TitleSearch {
 export abstract class MetadataProvider {
   abstract findByIsbn(isbn: Isbn): Promise<Nullish<BookMatch>>;
   abstract searchByTitle(search: TitleSearch): Promise<BookMatch[]>;
+  abstract findBook(source: BookSource): Promise<Nullish<FoundBook>>;
+  abstract findEditions(book: FoundBook): Promise<FoundEdition[]>;
 }

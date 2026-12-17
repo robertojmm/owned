@@ -3,9 +3,10 @@ import { after, before, beforeEach, describe, test } from 'node:test';
 import type { Kysely } from 'kysely';
 
 import { type BookMatch, toEditionView } from '@owned/catalog-application';
+import { Edition } from '@owned/catalog-domain';
 import type { Database } from '@owned/database';
 import { KyselyUnitOfWork } from '@owned/kysely-unit-of-work';
-import { Isbn } from '@owned/shared-kernel';
+import { BookId, Isbn } from '@owned/shared-kernel';
 
 import { createDatabase } from '../test-support/database';
 import { KyselyCatalogRepository } from './kysely-catalog.repository';
@@ -130,6 +131,42 @@ describe('KyselyCatalogRepository', () => {
 
     assert.ok(found.book.isEqualTo(messiah.book));
     assert.deepEqual(await countRows(), { books: 1, editions: 2 });
+  });
+
+  test('gives a book by its id and by its source', async () => {
+    const added = await uow.run(() => catalog.findOrAddBook(duneMessiah.book));
+
+    assert.deepEqual(await catalog.findBook(added.id), added);
+    assert.deepEqual(await catalog.findBookBySource(duneMessiah.book.source), added);
+    assert.ok((await add(PAPERBACK, duneMessiah)).book.isEqualTo(added));
+    assert.equal(await catalog.findBook(BookId.generate()), undefined);
+    assert.equal(
+      await catalog.findBookBySource({ provider: 'google-books', bookId: 'OL893461W' }),
+      undefined,
+    );
+  });
+
+  test('adds many editions at once, keeping those already known', async () => {
+    const { book } = await add(PAPERBACK, duneMessiah);
+    const { source } = duneMessiah.book;
+    const fetchedAt = new Date('2026-12-17T10:00:00Z');
+    assert.deepEqual(await catalog.findSources(book.id), [
+      { source, editionsFetchedAt: undefined },
+    ]);
+
+    await uow.run(() =>
+      catalog.addEditions(
+        source,
+        [PAPERBACK, OLD_PAPERBACK].map(isbn => new Edition(isbn, book.id, { title: 'Otro' })),
+        fetchedAt,
+      ),
+    );
+
+    const titles = (await catalog.findEditions(book.id)).map(edition => edition.title).sort();
+    assert.deepEqual(titles, ['El mesías de Dune', 'Otro']);
+    assert.deepEqual(await catalog.findSources(book.id), [
+      { source, editionsFetchedAt: fetchedAt },
+    ]);
   });
 
   test('keeps nothing when the transaction fails', async () => {

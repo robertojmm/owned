@@ -2,7 +2,12 @@ import assert from 'node:assert/strict';
 import { after, before, beforeEach, describe, test } from 'node:test';
 import type { NestApplication } from '@nestjs/core';
 
-import { BookMatchesResponseSchema, EditionResponseSchema } from '@owned/catalog-infrastructure';
+import {
+  BookMatchesResponseSchema,
+  BookResponseSchema,
+  EditionOptionsResponseSchema,
+  EditionResponseSchema,
+} from '@owned/catalog-infrastructure';
 import type { UnknownAny } from '@owned/custom-types';
 
 import type { FakeMetadataProvider } from './test-support/fake-metadata-provider.js';
@@ -81,6 +86,36 @@ describe('Catalog API', () => {
     provider.isDown = true;
     assert.equal((await get('editions/9788466394697')).status, 503);
     assert.equal((await get('books?text=dune&language=es')).status, 503);
+  });
+
+  test('opens a book and lists its editions', async () => {
+    provider.editions.set(ISBN, duneMessiah);
+    provider.editions.set('9780441015610', { ...duneMessiah, edition: { title: 'Dune Messiah' } });
+
+    const book = await get('books/by-source/open-library/OL893461W');
+    assert.equal(book.status, 200, JSON.stringify(book.body));
+    BookResponseSchema.validate(book.body);
+
+    const editions = await get(`books/${book.body.id}/editions?language=es`);
+    assert.equal(editions.status, 200, JSON.stringify(editions.body));
+    EditionOptionsResponseSchema.validate(editions.body);
+    assert.deepEqual(
+      editions.body.map((edition: UnknownAny) => [edition.isbn, edition.isInLanguage]),
+      [
+        [ISBN, true],
+        ['9780441015610', false],
+      ],
+    );
+  });
+
+  test('tells apart the books that do not exist', async () => {
+    const unknown = '3f2a8f3e-94a5-4d0e-9d0a-0f6a1f6f2b11';
+
+    assert.equal((await get('books/by-source/open-library/OL1W')).status, 404);
+    assert.equal((await get(`books/${unknown}/editions?language=es`)).status, 404);
+    assert.equal((await get('books/dune/editions?language=es')).status, 400);
+    assert.equal((await get(`books/${unknown}/editions`)).status, 400);
+    assert.equal((await get(`books/${unknown}/editions?language=es`, {})).status, 401);
   });
 
   test('searches books', async () => {

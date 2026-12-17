@@ -2,13 +2,16 @@ import { Module } from '@nestjs/common';
 
 import {
   CatalogRepository,
+  FindBookUseCase,
   FindEditionUseCase,
+  ListEditionsUseCase,
   MetadataProvider,
   SearchBooksQuery,
 } from '@owned/catalog-application';
 import type { Database } from '@owned/database';
-import { UnitOfWork } from '@owned/domain-driven-design-application';
+import { Clock, UnitOfWork } from '@owned/domain-driven-design-application';
 import { KyselyUnitOfWork, KyselyUnitOfWorkModule } from '@owned/kysely-unit-of-work';
+import { SystemClockModule } from '@owned/system-clock';
 import { TemporaryStore } from '@owned/temporary-store';
 
 import { CircuitBreakerMetadataProviderDecorator } from './decorators/circuit-breaker.metadata-provider-decorator';
@@ -20,7 +23,7 @@ import { OPEN_LIBRARY } from './open-library/to-book-match';
 import { KyselyCatalogRepository } from './persistence/kysely-catalog.repository';
 
 @Module({
-  imports: [KyselyUnitOfWorkModule],
+  imports: [KyselyUnitOfWorkModule, SystemClockModule],
   controllers: [CatalogController],
   providers: [
     {
@@ -51,6 +54,22 @@ import { KyselyCatalogRepository } from './persistence/kysely-catalog.repository
       useFactory: (catalog: CatalogRepository, provider: MetadataProvider, uow: UnitOfWork) =>
         new FindEditionUseCase(catalog, provider, uow),
       inject: [CatalogRepository, MetadataProvider, UnitOfWork],
+    },
+    {
+      provide: FindBookUseCase,
+      useFactory: (catalog: CatalogRepository, provider: MetadataProvider, uow: UnitOfWork) =>
+        new FindBookUseCase(catalog, provider, uow),
+      inject: [CatalogRepository, MetadataProvider, UnitOfWork],
+    },
+    {
+      provide: ListEditionsUseCase,
+      useFactory: (
+        catalog: CatalogRepository,
+        provider: MetadataProvider,
+        uow: UnitOfWork,
+        clock: Clock,
+      ) => new ListEditionsUseCase(catalog, provider, uow, clock),
+      inject: [CatalogRepository, MetadataProvider, UnitOfWork, Clock],
     },
     {
       provide: SearchBooksQuery,

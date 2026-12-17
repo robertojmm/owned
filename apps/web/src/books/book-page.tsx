@@ -1,120 +1,82 @@
 import { useTranslation } from 'react-i18next';
-import { Link, Navigate, useParams } from 'react-router';
+import { Navigate, useLocation, useParams } from 'react-router';
 
 import { useSession } from '../auth/auth-client';
 import { withNextPath } from '../auth/next-path';
 import { OwnershipPanel } from '../collection/components/ownership-panel';
 import { PageLayout } from '../components/page-layout';
-import { useEdition } from './api';
+import { useBook } from './api';
 import { BookCover } from './components/book-cover';
+import { BookNav } from './components/book-nav';
+import { EditionPicker } from './components/edition-picker';
 import { LookupNotice } from './components/lookup-notice';
-import { getLookupProblem, type LookupProblem } from './lookup-problem';
-import { parseIsbn } from './parse-search';
-import type { Edition } from './types';
+import { getLookupProblem } from './lookup-problem';
+import type { Book, BookSource, EditionDetails } from './types';
+
+export interface BookPageState {
+  edition?: EditionDetails;
+}
 
 export default function BookPage() {
   const { t } = useTranslation();
-  const { isbn: text = '' } = useParams();
-  const isbn = parseIsbn(text);
+  const { provider = '', bookId = '' } = useParams();
+  const { pathname, state } = useLocation();
   const session = useSession();
-  const edition = useEdition(session.data ? isbn : undefined);
+  const source: BookSource = { provider, bookId };
+  const book = useBook(source, Boolean(session.data));
 
   if (!session.isPending && !session.data) {
-    return <Navigate to={withNextPath('/sign-in', `/books/${text}`)} replace />;
+    return <Navigate to={withNextPath('/sign-in', pathname)} replace />;
   }
 
-  const problem = getProblem(isbn, edition.error);
-  const canRetry = problem === 'unavailable' || problem === 'unexpected';
+  const edition = (state as BookPageState | null)?.edition;
+  const problem = book.error && !book.isFetching ? getLookupProblem(book.error) : null;
 
   return (
     <PageLayout>
-      <title>{`${edition.data?.title ?? isbn ?? text} · Owned?`}</title>
+      <title>{`${edition?.title ?? book.data?.title ?? t('books.book')} · Owned?`}</title>
 
-      {edition.data && session.data && (
+      {book.data && session.data && (
         <>
-          <OwnershipPanel
-            key={edition.data.isbn}
-            userId={session.data.user.id}
-            book={{ bookId: edition.data.book.id, isbn: edition.data.isbn }}
-          />
-          <EditionDetails edition={edition.data} />
+          <OwnershipPanel userId={session.data.user.id} book={{ bookId: book.data.id }} />
+          <BookDetails book={book.data} edition={edition} />
+          <EditionPicker userId={session.data.user.id} bookId={book.data.id} />
         </>
       )}
 
-      {!edition.data && problem && !edition.isFetching && (
-        <>
-          <p className="mb-3 text-ink/60 text-sm tabular-nums">ISBN {isbn ?? text}</p>
+      {!book.data &&
+        (problem ? (
           <LookupNotice
-            problem={problem}
-            onRetry={canRetry ? () => edition.refetch() : undefined}
+            problem={problem === 'notFound' ? 'bookNotFound' : problem}
+            onRetry={problem === 'notFound' ? undefined : () => book.refetch()}
           />
-        </>
-      )}
+        ) : (
+          <p role="status" className="text-ink/75">
+            {t('books.looking')}
+          </p>
+        ))}
 
-      {!edition.data && (!problem || edition.isFetching) && (
-        <p role="status" className="text-ink/75">
-          {t('books.looking')}
-        </p>
-      )}
-
-      <nav className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-        <Link
-          to="/scan"
-          className="rounded-full border border-ink/40 px-6 py-3 font-semibold hover:bg-ink/10"
-        >
-          {t('scanner.scanAnother')}
-        </Link>
-        <Link to="/" className="text-accent underline underline-offset-4">
-          {t('books.searchAnother')}
-        </Link>
-      </nav>
+      <BookNav />
     </PageLayout>
   );
 }
 
-function getProblem(isbn: string | undefined, error: unknown): LookupProblem | null {
-  if (!isbn) {
-    return 'wrongIsbn';
-  }
-
-  return error ? getLookupProblem(error) : null;
-}
-
-function EditionDetails({ edition }: { edition: Edition }) {
-  const { t, i18n } = useTranslation();
-  const { book } = edition;
-  const details = [
-    [t('books.publisher'), edition.publisher],
-    [t('books.year'), edition.publishedYear],
-    [t('books.language'), edition.language && nameLanguage(edition.language, i18n.language)],
-    ['ISBN', edition.isbn],
-  ].filter(([, value]) => value);
+function BookDetails({ book, edition }: { book: Book; edition?: EditionDetails }) {
+  const { t } = useTranslation();
+  const title = edition?.title ?? book.title;
 
   return (
-    <article className="flex flex-col gap-6 sm:flex-row">
-      <BookCover url={edition.coverUrl} title={edition.title} className="w-40" />
+    <article className="flex gap-5">
+      <BookCover url={edition?.coverUrl} title={title} className="w-28" />
       <div className="min-w-0">
-        <h1 className="font-display text-3xl">{edition.title}</h1>
-        {edition.subtitle && <p className="mt-1 text-ink/80 text-lg">{edition.subtitle}</p>}
+        <h1 className="font-display text-3xl">{title}</h1>
         {book.authors.length > 0 && <p className="mt-2 text-lg">{book.authors.join(', ')}</p>}
-        {book.title !== edition.title && (
+        {book.title !== title && (
           <p className="mt-1 text-ink/60 text-sm">
             {t('books.originalTitle', { title: book.title })}
           </p>
         )}
-        <dl className="mt-6 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
-          {details.map(([label, value]) => (
-            <div key={label} className="contents">
-              <dt className="text-ink/60">{label}</dt>
-              <dd className="tabular-nums">{value}</dd>
-            </div>
-          ))}
-        </dl>
       </div>
     </article>
   );
-}
-
-function nameLanguage(code: string, displayLanguage: string): string {
-  return new Intl.DisplayNames(displayLanguage, { type: 'language' }).of(code) ?? code;
 }

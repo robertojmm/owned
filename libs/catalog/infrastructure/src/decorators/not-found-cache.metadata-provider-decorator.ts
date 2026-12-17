@@ -1,4 +1,11 @@
-import { type BookMatch, MetadataProvider, type TitleSearch } from '@owned/catalog-application';
+import {
+  type BookMatch,
+  type BookSource,
+  type FoundBook,
+  type FoundEdition,
+  MetadataProvider,
+  type TitleSearch,
+} from '@owned/catalog-application';
 import type { Nullish } from '@owned/custom-types';
 import type { Isbn } from '@owned/shared-kernel';
 import type { TemporaryStore } from '@owned/temporary-store';
@@ -32,5 +39,13 @@ export class NotFoundCacheMetadataProviderDecorator extends MetadataProvider {
 
   searchByTitle(search: TitleSearch): Promise<BookMatch[]> {
     return this.provider.searchByTitle(search);
+  }
+
+  findBook(source: BookSource): Promise<Nullish<FoundBook>> {
+    return this.provider.findBook(source);
+  }
+
+  findEditions(book: FoundBook): Promise<FoundEdition[]> {
+    return this.provider.findEditions(book);
   }
 }

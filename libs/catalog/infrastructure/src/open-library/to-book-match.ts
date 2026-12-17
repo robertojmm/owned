@@ -30,7 +30,10 @@ export function toBookMatch(
   };
 }
 
-function toEditionDetails(edition: Nullish<OpenLibraryEdition>, bookTitle: string): EditionDetails {
+export function toEditionDetails(
+  edition: Nullish<OpenLibraryEdition>,
+  bookTitle: string,
+): EditionDetails {
   return {
     title: cleanText(edition?.title) ?? bookTitle,
     subtitle: cleanText(edition?.subtitle),

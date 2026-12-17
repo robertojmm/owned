@@ -1,4 +1,9 @@
-import { type BookMatch, MetadataProvider } from '@owned/catalog-application';
+import {
+  type BookMatch,
+  type FoundBook,
+  type FoundEdition,
+  MetadataProvider,
+} from '@owned/catalog-application';
 import type { Nullish } from '@owned/custom-types';
 import { Isbn } from '@owned/shared-kernel';
 import { TemporaryStore } from '@owned/temporary-store';
@@ -104,6 +109,18 @@ export class StubMetadataProvider extends MetadataProvider {
     this.register();
 
     return this.match ? [this.match] : [];
+  }
+
+  async findBook(): Promise<Nullish<FoundBook>> {
+    this.register();
+
+    return this.match?.book;
+  }
+
+  async findEditions(): Promise<FoundEdition[]> {
+    this.register();
+
+    return this.match ? [{ isbn: KNOWN, details: this.match.edition }] : [];
   }
 
   private register(): void {

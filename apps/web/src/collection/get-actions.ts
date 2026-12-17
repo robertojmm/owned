@@ -10,12 +10,12 @@ export interface Actions {
 
 export function getActions(
   { ownership, isWanted, ownedBooks, wantedBooks }: CheckResult,
-  isbn: string,
+  isbn?: string,
 ): Actions {
   return {
-    canOwn: ownership !== 'this-edition',
+    canOwn: isbn ? ownership !== 'this-edition' : ownership === 'not-owned',
     canWantAnyEdition: ownership === 'not-owned' && !isWanted,
-    canWantThisEdition: ownership !== 'this-edition' && !isWanted,
+    canWantThisEdition: isbn !== undefined && ownership !== 'this-edition' && !isWanted,
     entriesToDisown: ownedBooks.filter(book => book.isbn === isbn).map(({ id }) => id),
     entriesToUnwant: isWanted
       ? wantedBooks.filter(book => !book.isbn || book.isbn === isbn).map(({ id }) => id)

@@ -433,6 +433,9 @@ importers:
       '@owned/shared-kernel':
         specifier: workspace:*
         version: link:../../shared-kernel
+      '@owned/system-clock':
+        specifier: workspace:*
+        version: link:../../system-clock
       '@owned/temporary-store':
         specifier: workspace:*
         version: link:../../temporary-store

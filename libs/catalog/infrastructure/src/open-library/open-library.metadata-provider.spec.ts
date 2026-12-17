@@ -99,6 +99,12 @@ const BOOKS: Record<string, BookMatch> = {
   },
 };
 
+const BOOK = {
+  source: openLibrary('OL893461W'),
+  title: 'Dune Messiah',
+  authors: ['Frank Herbert'],
+};
+
 const NOT_FOUND = ['9788466394697', '9788466378208'];
 
 const fixture = (name: string) => readFileSync(join(__dirname, 'fixtures', `${name}.json`), 'utf8');
@@ -255,6 +261,76 @@ describe('OpenLibraryMetadataProvider', () => {
     });
   });
 
+  describe('finding a book by its id', () => {
+    test('gives its title and authors', async () => {
+      const { provider, requests } = setUp(() => new Response(fixture('book-dune-messiah')));
+
+      assert.deepEqual(await provider.findBook(openLibrary('OL893461W')), BOOK);
+      assert.equal(requests[0].searchParams.get('q'), 'key:/works/OL893461W');
+    });
+
+    test('gives nothing when there is no such book', async () => {
+      assert.equal(await respondWith().findBook(openLibrary('OL1W')), undefined);
+    });
+
+    test('does not ask for what cannot be an id of Open Library', async () => {
+      const { provider, requests } = setUp(() => new Response(fixture('book-dune-messiah')));
+
+      for (const source of [
+        openLibrary('OL1W OR title:dune'),
+        openLibrary('../admin'),
+        { provider: 'google-books', bookId: 'OL893461W' },
+      ]) {
+        assert.equal(await provider.findBook(source), undefined);
+        assert.deepEqual(await provider.findEditions({ ...BOOK, source }), []);
+      }
+      assert.equal(requests.length, 0);
+    });
+  });
+
+  describe('listing the editions of a book', () => {
+    test('gives those with an ISBN, each one once', async () => {
+      const { provider, requests } = setUp(() => new Response(fixture('editions-dune-messiah')));
+
+      const editions = await provider.findEditions(BOOK);
+      const codes = editions.map(({ isbn }) => isbn.toPrimitives());
+
+      assert.equal(requests[0].pathname, '/works/OL893461W/editions.json');
+      assert.equal(codes.length, 77);
+      assert.equal(new Set(codes).size, codes.length);
+      assert.deepEqual(editions[codes.indexOf('9788497596671')].details, {
+        title: 'El Mesias De Dune / Dune Messiah',
+        subtitle: undefined,
+        publisher: 'Debolsillo',
+        publishedYear: 2003,
+        language: 'es',
+        coverUrl: cover(5277575),
+      });
+      assert.ok(codes.includes('9788401469329'), 'from its ISBN-10');
+    });
+
+    test('copes with missing and useless details', async () => {
+      const { provider } = setUp(() =>
+        Response.json({
+          entries: [
+            {},
+            { title: 'Sin ISBN' },
+            { isbn_13: ['nada', '9788466356961'], covers: [null, -1] },
+          ],
+        }),
+      );
+
+      assert.deepEqual(
+        (await provider.findEditions(BOOK)).map(({ isbn, details }) => [
+          isbn.toPrimitives(),
+          details.title,
+          details.coverUrl,
+        ]),
+        [['9788466356961', 'Dune Messiah', undefined]],
+      );
+    });
+  });
+
   describe('being unavailable is not the same as not finding', () => {
     const FAILURES: Record<string, () => Response | Promise<Response>> = {
       'the server fails': () => new Response('', { status: 503 }),
@@ -269,6 +345,8 @@ describe('OpenLibraryMetadataProvider', () => {
         const { provider } = setUp(respond);
 
         await assert.rejects(provider.findByIsbn(ISBN), MetadataProviderUnavailableException);
+        await assert.rejects(provider.findBook(BOOK.source), MetadataProviderUnavailableException);
+        await assert.rejects(provider.findEditions(BOOK), MetadataProviderUnavailableException);
         await assert.rejects(
           provider.searchByTitle({ text: 'it', language: 'es' }),
           MetadataProviderUnavailableException,

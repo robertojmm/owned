@@ -9,12 +9,28 @@ export interface EditionDetails {
 
 export interface Edition extends EditionDetails {
   isbn: string;
-  book: { id: string; title: string; authors: string[] };
+  book: Book;
+}
+
+export interface Book {
+  id: string;
+  title: string;
+  authors: string[];
+}
+
+export interface EditionOption extends EditionDetails {
+  isbn: string;
+  isInLanguage: boolean;
+}
+
+export interface BookSource {
+  provider: string;
+  bookId: string;
 }
 
 export interface BookMatch {
   book: {
-    source: { provider: string; bookId: string };
+    source: BookSource;
     title: string;
     authors: string[];
   };

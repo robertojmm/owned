@@ -12,6 +12,13 @@ const STYLES: Record<Ownership, string> = {
   'not-owned': 'border-ink/20 bg-surface-deep/60',
 };
 
+const OWN_LABELS = {
+  'this-edition': 'collection.own',
+  'not-owned': 'collection.own',
+  'another-edition': 'collection.ownThisEdition',
+  'unknown-edition': 'collection.itIsMyEdition',
+} as const;
+
 const PANEL = 'mb-8 rounded-3xl border-2 p-5 sm:p-6';
 const BUTTON = 'cursor-pointer rounded-full px-5 py-2.5 font-semibold disabled:opacity-60';
 const MAIN_BUTTON = `${BUTTON} bg-accent text-surface-deep shadow hover:brightness-110`;
@@ -52,6 +59,9 @@ function Answer({ userId, book, check }: OwnershipPanelProps & { check: CheckRes
   const { t } = useTranslation();
   const change = useChangeCollection(userId);
   const actions = getActions(check, book.isbn);
+  const isEdition = book.isbn !== undefined;
+  const isOwned = check.ownership !== 'not-owned';
+  const headline = isOwned && !isEdition ? 'unknown-edition' : check.ownership;
   const otherIsbns = check.ownedBooks
     .map(({ isbn }) => isbn)
     .filter(isbn => isbn && isbn !== book.isbn)
@@ -75,9 +85,11 @@ function Answer({ userId, book, check }: OwnershipPanelProps & { check: CheckRes
       className={`${PANEL} ${STYLES[check.ownership]}`}
     >
       <div role="status">
-        <h2 className="font-display text-3xl">{t(`collection.ownership.${check.ownership}`)}</h2>
+        <h2 className="font-display text-3xl">{t(`collection.ownership.${headline}`)}</h2>
         {check.ownership === 'unknown-edition' && (
-          <p className="mt-1 text-ink/80">{t('collection.unknownEditionHint')}</p>
+          <p className="mt-1 text-ink/80">
+            {t(isEdition ? 'collection.unknownEditionHint' : 'collection.chooseEditionHint')}
+          </p>
         )}
         {otherIsbns && (
           <p className="mt-1 text-ink/80">
@@ -96,11 +108,7 @@ function Answer({ userId, book, check }: OwnershipPanelProps & { check: CheckRes
 
       <div className="mt-5 flex flex-wrap gap-3">
         {actions.canOwn &&
-          button(
-            t(check.ownership === 'not-owned' ? 'collection.own' : 'collection.ownThisEdition'),
-            MAIN_BUTTON,
-            { type: 'own', ...book },
-          )}
+          button(t(OWN_LABELS[check.ownership]), MAIN_BUTTON, { type: 'own', ...book })}
         {actions.canWantAnyEdition &&
           button(t('collection.want'), OTHER_BUTTON, { type: 'want', bookId: book.bookId })}
         {actions.canWantThisEdition &&

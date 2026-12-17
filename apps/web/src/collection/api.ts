@@ -4,7 +4,7 @@ import { getJson, postJson, remove } from '../api/client';
 import type { BookToCheck, CheckResult } from './types';
 
 export type CollectionChange =
-  | { type: 'own'; bookId: string; isbn: string }
+  | { type: 'own'; bookId: string; isbn?: string }
   | { type: 'want'; bookId: string; isbn?: string }
   | { type: 'disown'; ids: string[] }
   | { type: 'unwant'; ids: string[] };
@@ -13,7 +13,10 @@ export function useCheck(userId: string, { bookId, isbn }: BookToCheck) {
   return useQuery({
     queryKey: ['collection', userId, 'check', bookId, isbn],
     queryFn: ({ signal }) =>
-      getJson<CheckResult>(`collection/check?${new URLSearchParams({ bookId, isbn })}`, signal),
+      getJson<CheckResult>(
+        `collection/check?${new URLSearchParams({ bookId, ...(isbn && { isbn }) })}`,
+        signal,
+      ),
     retry: 1,
   });
 }

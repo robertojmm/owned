@@ -12,6 +12,10 @@ export class OwnedBook extends Entity<Uuid> {
     super(id);
   }
 
+  isCompletedBy(book: BookReference): boolean {
+    return !this.reference.hasEdition && book.hasEdition && this.reference.isSameBookAs(book);
+  }
+
   static create(userId: UserId, reference: BookReference): OwnedBook {
     return new OwnedBook(createEntryId('owned', userId, reference), reference);
   }
