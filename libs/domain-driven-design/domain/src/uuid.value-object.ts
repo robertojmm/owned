@@ -1,4 +1,4 @@
-import { v4, validate } from 'uuid';
+import { v4, v5, validate } from 'uuid';
 
 import { invariant } from './invariant';
 import { ValueObject } from './value-object';
@@ -16,6 +16,10 @@ export class Uuid extends ValueObject<{ value: string }> {
     invariant(`Invalid uuid: '${value}'`, validate(value));
 
     return new Uuid({ value: value.toLowerCase() });
+  }
+
+  static derive(namespace: Uuid, name: string): Uuid {
+    return new Uuid({ value: v5(name, namespace.toPrimitives()) });
   }
 
   isEqualTo(other: Uuid): boolean {

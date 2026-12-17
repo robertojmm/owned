@@ -3,7 +3,9 @@ import {
   BookSourceTable,
   BookTable,
   EditionTable,
+  OwnedBookTable,
   UserTable,
+  WantedBookTable,
 } from './db-tables/index';
 
 export interface Database
@@ -11,4 +13,6 @@ export interface Database
     BookSourceTable,
     BookTable,
     EditionTable,
-    UserTable {}
+    OwnedBookTable,
+    UserTable,
+    WantedBookTable {}

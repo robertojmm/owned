@@ -4,6 +4,8 @@ import { toNodeHandler } from 'better-auth/node';
 
 import { AUTH, type Auth } from '@owned/auth';
 
+import { VERSION } from './version.js';
+
 export function configureApp(app: NestApplication): void {
   app.setGlobalPrefix('api');
 
@@ -16,7 +18,7 @@ export function configureApp(app: NestApplication): void {
   const swaggerConfig = new DocumentBuilder()
     .setTitle('Owned? API')
     .setDescription('Owned? documentation API')
-    .setVersion('0.1.0')
+    .setVersion(VERSION)
     .build();
   const swaggerDocument = SwaggerModule.createDocument(app, swaggerConfig);
   SwaggerModule.setup('docs', app, swaggerDocument, { useGlobalPrefix: true });
