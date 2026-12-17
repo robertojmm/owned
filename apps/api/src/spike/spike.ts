@@ -57,8 +57,9 @@ class SpikeController {
 class SpikeModule {}
 
 export async function startSpike(role: string): Promise<void> {
-  const app = await NestFactory.create<NestExpressApplication>(SpikeModule);
+  const app = await NestFactory.create<NestExpressApplication>(SpikeModule, { bodyParser: false });
   app.setGlobalPrefix('api');
+  app.useBodyParser('json');
 
   const handle = queue.handleNodeCallback<Job>(
     async (job, { messageId, deliveryCount, topicName }) => {
