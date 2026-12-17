@@ -1,8 +1,13 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="apps/web/src/assets/mark-light.svg" />
+  <img src="design/logo/mark-dark.svg" alt="" width="96" />
+</picture>
+
 # Owned?
 
 A PWA to know whether you already own a book before buying it again, even without a connection.
 
-**Work in progress**: for now there are only user accounts.
+**Work in progress**: for now you can create an account, and find books by scanning or searching them, but not keep them yet.
 
 ## Stack
 

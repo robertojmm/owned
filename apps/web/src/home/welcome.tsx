@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
 import { AccountMenu } from '../auth/account-menu';
+import { Logo } from '../components/logo';
 import { LanguagePicker } from '../i18n/language-picker';
 
 export function Welcome() {
@@ -16,8 +17,8 @@ export function Welcome() {
       </div>
 
       <main>
-        <h1 className="font-display text-6xl tracking-tight sm:text-8xl">
-          Owned<span className="text-accent">?</span>
+        <h1>
+          <Logo className="text-6xl sm:text-8xl" />
         </h1>
         <p className="mt-4 text-ink/80 text-lg">{t('home.tagline')}</p>
       </main>

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate } from 'react-router';
 
+import { Logo } from '../../components/logo';
 import { LanguagePicker } from '../../i18n/language-picker';
 import { useSession } from '../auth-client';
 import type { AuthErrorReason } from '../auth-error';
@@ -28,8 +29,8 @@ export function AuthLayout({ title, nextPath, error, footer, children }: AuthLay
 
       <LanguagePicker className="absolute top-3 right-3" />
 
-      <Link to="/" className="mb-8 font-display text-4xl tracking-tight">
-        Owned<span className="text-accent">?</span>
+      <Link to="/" className="mb-8">
+        <Logo className="text-4xl" />
       </Link>
 
       <main className="w-full max-w-sm rounded-3xl border border-ink/15 bg-surface-deep/60 p-6 shadow-xl sm:p-8">

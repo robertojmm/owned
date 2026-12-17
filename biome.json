@@ -13,7 +13,9 @@
       "!**/coverage",
       "!**/tmp",
       "!**/.pnpm-store",
-      "!apps/web/public"
+      "!apps/web/public",
+      "!apps/web/src/assets",
+      "!design"
     ]
   },
   "formatter": {
