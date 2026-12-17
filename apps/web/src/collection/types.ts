@@ -20,6 +20,10 @@ export interface PendingBook {
 
 export type ShelfList = 'owned' | 'wanted';
 
+export type AddedBook =
+  | { isbn: string; status: 'added' | 'pending'; id: string }
+  | { isbn: string; status: 'already-owned' | 'invalid' };
+
 export interface ShelfEntry {
   id: string;
   isbn?: string;

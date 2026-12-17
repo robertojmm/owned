@@ -1,15 +1,14 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
-import { ManualBookLink } from '../../books/components/manual-book-link';
-import { usePendingBooks, usePendingCompletion } from '../api';
+import { usePendingBooks } from '../api';
+
+const SHOWN_BOOKS = 20;
 
 export function PendingBooks({ userId }: { userId: string }) {
   const { t } = useTranslation();
   const pending = usePendingBooks(userId);
   const books = pending.data ?? [];
-  const completion = usePendingCompletion(userId, books);
-  const unknownIsbns = new Set(completion.data?.unknownIsbns);
 
   if (books.length === 0) {
     return null;
@@ -18,28 +17,25 @@ export function PendingBooks({ userId }: { userId: string }) {
   return (
     <section className="mt-12">
       <h2 className="font-display text-2xl">{t('pendingBooks.title')}</h2>
-      <p role="status" className="mt-1 text-ink/75 text-sm">
-        {t(completion.isFetching ? 'pendingBooks.completing' : 'pendingBooks.hint')}
-      </p>
+      <p className="mt-1 text-ink/75 text-sm">{t('pendingBooks.hint')}</p>
       <ul className="mt-2 divide-y divide-ink/10">
-        {books.map(({ id, isbn, list }) => (
-          <li key={id} className="flex flex-wrap items-center justify-between gap-3 py-4">
-            <div>
-              <Link
-                to={`/books/${isbn}`}
-                className="font-semibold tabular-nums underline underline-offset-4"
-              >
-                ISBN {isbn}
-              </Link>
-              <p className="text-ink/60 text-sm">
-                {t(`pendingBooks.${list}`)}
-                {unknownIsbns.has(isbn) && ` · ${t('pendingBooks.unknown')}`}
-              </p>
-            </div>
-            {unknownIsbns.has(isbn) && <ManualBookLink isbn={isbn} />}
+        {books.slice(0, SHOWN_BOOKS).map(({ id, isbn, list }) => (
+          <li key={id} className="py-4">
+            <Link
+              to={`/books/${isbn}`}
+              className="font-semibold tabular-nums underline underline-offset-4"
+            >
+              ISBN {isbn}
+            </Link>
+            <p className="text-ink/60 text-sm">{t(`pendingBooks.${list}`)}</p>
           </li>
         ))}
       </ul>
+      {books.length > SHOWN_BOOKS && (
+        <p className="mt-2 text-ink/60 text-sm">
+          {t('pendingBooks.more', { count: books.length - SHOWN_BOOKS })}
+        </p>
+      )}
     </section>
   );
 }

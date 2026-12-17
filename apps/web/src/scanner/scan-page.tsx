@@ -1,92 +1,71 @@
-import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, Navigate, useNavigate } from 'react-router';
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router';
 
 import { useSession } from '../auth/auth-client';
 import { withNextPath } from '../auth/next-path';
-import { Notice } from '../components/notice';
+import { AddManyBooks } from '../collection/components/add-many-books';
 import { PageLayout } from '../components/page-layout';
-import { useScanner } from './use-scanner';
+import { Camera } from './components/camera';
 
-const WARNING_TIME_IN_MS = 2_500;
 const VIBRATION_IN_MS = 50;
+const MODES = ['one', 'many'] as const;
+
+type Mode = (typeof MODES)[number];
 
 export default function ScanPage() {
   const { t } = useTranslation();
   const session = useSession();
+  const { pathname, search } = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const mode: Mode = searchParams.get('mode') === 'many' ? 'many' : 'one';
 
   if (!session.isPending && !session.data) {
-    return <Navigate to={withNextPath('/sign-in', '/scan')} replace />;
+    return <Navigate to={withNextPath('/sign-in', `${pathname}${search}`)} replace />;
   }
 
   return (
     <PageLayout>
       <title>{`${t('scanner.title')} · Owned?`}</title>
       <h1 className="mb-4 font-display text-3xl">{t('scanner.title')}</h1>
-      {session.data && <Scanner />}
-      <Link to="/" className="mt-8 inline-block text-accent underline underline-offset-4">
-        {t('scanner.writeInstead')}
-      </Link>
+      <fieldset aria-label={t('scanner.mode.label')} className="mb-5 flex gap-1">
+        {MODES.map(option => (
+          <button
+            key={option}
+            type="button"
+            aria-pressed={mode === option}
+            className={`cursor-pointer rounded-full px-4 py-1.5 ${
+              mode === option ? 'bg-ink/15 font-semibold text-ink' : 'text-ink/60 hover:text-ink'
+            }`}
+            onClick={() =>
+              setSearchParams(option === 'many' ? { mode: 'many' } : {}, { replace: true })
+            }
+          >
+            {t(`scanner.mode.${option}`)}
+          </button>
+        ))}
+      </fieldset>
+      {session.data &&
+        (mode === 'many' ? <AddManyBooks userId={session.data.user.id} /> : <ScanOne />)}
+      {mode === 'one' && (
+        <Link to="/" className="mt-8 inline-block text-accent underline underline-offset-4">
+          {t('scanner.writeInstead')}
+        </Link>
+      )}
     </PageLayout>
   );
 }
 
-function Scanner() {
+function ScanOne() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const video = useRef<HTMLVideoElement>(null);
-  const [otherBarcodeAt, setOtherBarcodeAt] = useState<number | null>(null);
-
-  const { status, retry } = useScanner(video, reading => {
-    if (reading.type === 'isbn') {
-      navigator.vibrate?.(VIBRATION_IN_MS);
-      navigate(`/books/${reading.isbn}`, { replace: true });
-    } else if (reading.type === 'other') {
-      setOtherBarcodeAt(Date.now());
-    }
-  });
-
-  useEffect(() => {
-    if (otherBarcodeAt === null) {
-      return;
-    }
-
-    const timeout = setTimeout(() => setOtherBarcodeAt(null), WARNING_TIME_IN_MS);
-
-    return () => clearTimeout(timeout);
-  }, [otherBarcodeAt]);
-
-  const isWorking = status === 'starting' || status === 'scanning';
 
   return (
-    <>
-      <div
-        className={`relative aspect-square max-h-[60dvh] w-full overflow-hidden rounded-3xl bg-black sm:aspect-video ${isWorking ? '' : 'hidden'}`}
-      >
-        <video ref={video} muted playsInline className="size-full object-cover" />
-        <div
-          aria-hidden="true"
-          className="absolute inset-x-8 inset-y-1/4 rounded-2xl border-2 border-accent/80"
-        />
-      </div>
-
-      {isWorking ? (
-        <p role="status" className="mt-4 text-center text-ink/80">
-          {t(
-            status === 'starting'
-              ? 'scanner.starting'
-              : otherBarcodeAt === null
-                ? 'scanner.hint'
-                : 'scanner.otherBarcode',
-          )}
-        </p>
-      ) : (
-        <Notice
-          title={t(`scanner.problems.${status}.title`)}
-          hint={t(`scanner.problems.${status}.hint`)}
-          onRetry={retry}
-        />
-      )}
-    </>
+    <Camera
+      hint={t('scanner.hint')}
+      onIsbn={isbn => {
+        navigator.vibrate?.(VIBRATION_IN_MS);
+        navigate(`/books/${isbn}`, { replace: true });
+      }}
+    />
   );
 }

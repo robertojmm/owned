@@ -15,6 +15,7 @@
 - **Books and editions.** What you own is a book, such as *It*. Its edition is optional: it can be added by its title alone, and choosing or scanning the edition later completes it instead of counting it twice.
 - **Collection and wish list**, which can be filtered and sorted. A wish is for any edition or for a given one, and goes away once you own a book that fulfils it.
 - **Books added by hand**, for those that nobody knows. Only their reader sees them, while those added by an admin are for everybody.
+- **Many books at once**, scanning one after another or pasting their ISBNs, up to 300 at a time. Those the catalog knows are added straight away, and the rest are completed in the background.
 - **Books saved with just their ISBN** when their details cannot be looked up. They are completed in the background.
 - **Accounts** with username and password, and an admin role. No email is asked for.
 - **Spanish and English**, picked from the browser and changeable at any time.
