@@ -203,6 +203,22 @@ describe('OpenLibraryMetadataProvider', () => {
       assert.equal(requests[0].searchParams.get('lang'), 'es');
     });
 
+    test('searches very short texts by title, as Open Library rejects them otherwise', async () => {
+      const { provider, requests } = setUp(() => new Response(fixture('title-dune')));
+
+      await provider.searchByTitle({ text: 'it ', language: 'es' });
+
+      assert.equal(requests[0].searchParams.get('title'), 'it');
+      assert.equal(requests[0].searchParams.get('q'), null);
+    });
+
+    test('gives nothing when Open Library rejects the text', async () => {
+      const { provider } = setUp(() => new Response('{"detail":[]}', { status: 422 }));
+
+      assert.deepEqual(await provider.searchByTitle({ text: '((((', language: 'es' }), []);
+      await assert.rejects(provider.findByIsbn(ISBN), MetadataProviderUnavailableException);
+    });
+
     test('gives nothing when there are no results', async () => {
       const { provider } = setUp(() => new Response(fixture('title-without-results')));
 

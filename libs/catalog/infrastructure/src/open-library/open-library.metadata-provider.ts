@@ -16,6 +16,8 @@ import {
 import { OPEN_LIBRARY, toBookMatch } from './to-book-match';
 
 const SEARCH_URL = 'https://openlibrary.org/search.json';
+const UNPROCESSABLE_ENTITY = 422;
+const MIN_QUERY_LENGTH = 3;
 const MAX_RESULTS = '10';
 const DEFAULT_TIMEOUT_IN_MS = 5_000;
 const FIELDS = [
@@ -62,19 +64,34 @@ export class OpenLibraryMetadataProvider extends MetadataProvider {
   }
 
   async searchByTitle({ text, language }: TitleSearch): Promise<BookMatch[]> {
-    const { docs } = await this.search({ q: text, lang: language, limit: MAX_RESULTS });
+    const query = text.trim();
+    const { docs } = await this.search(
+      {
+        [query.length < MIN_QUERY_LENGTH ? 'title' : 'q']: query,
+        lang: language,
+        limit: MAX_RESULTS,
+      },
+      { isRejectionEmpty: true },
+    );
 
     return docs
       .map(work => toBookMatch(work, editionsOf(work)[0]))
       .filter(match => match !== undefined);
   }
 
-  private async search(params: Record<string, string>): Promise<OpenLibraryResponse> {
+  private async search(
+    params: Record<string, string>,
+    { isRejectionEmpty = false } = {},
+  ): Promise<OpenLibraryResponse> {
     try {
       const response = await this.fetch(
         `${SEARCH_URL}?${new URLSearchParams({ ...params, fields: FIELDS })}`,
         { signal: AbortSignal.timeout(this.timeoutInMs) },
       );
+
+      if (isRejectionEmpty && response.status === UNPROCESSABLE_ENTITY) {
+        return { docs: [] };
+      }
 
       if (!response.ok) {
         throw new Error(`Unexpected status: ${response.status}`);

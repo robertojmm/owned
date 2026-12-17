@@ -415,6 +415,9 @@ importers:
       '@owned/shared-kernel':
         specifier: workspace:*
         version: link:../../shared-kernel
+      '@owned/temporary-store':
+        specifier: workspace:*
+        version: link:../../temporary-store
       '@sinclair/typebox':
         specifier: 'catalog:'
         version: 0.34.52

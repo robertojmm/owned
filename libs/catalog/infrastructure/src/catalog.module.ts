@@ -9,16 +9,38 @@ import {
 import type { Database } from '@owned/database';
 import { UnitOfWork } from '@owned/domain-driven-design-application';
 import { KyselyUnitOfWork, KyselyUnitOfWorkModule } from '@owned/kysely-unit-of-work';
+import { TemporaryStore } from '@owned/temporary-store';
 
+import { CircuitBreakerMetadataProviderDecorator } from './decorators/circuit-breaker.metadata-provider-decorator';
+import { NotFoundCacheMetadataProviderDecorator } from './decorators/not-found-cache.metadata-provider-decorator';
+import { RateLimitMetadataProviderDecorator } from './decorators/rate-limit.metadata-provider-decorator';
 import { CatalogController } from './http/catalog.controller';
 import { KyselyCatalogRepository } from './kysely-catalog.repository';
 import { OpenLibraryMetadataProvider } from './open-library/open-library.metadata-provider';
+import { OPEN_LIBRARY } from './open-library/to-book-match';
 
 @Module({
   imports: [KyselyUnitOfWorkModule],
   controllers: [CatalogController],
   providers: [
-    { provide: MetadataProvider, useFactory: () => new OpenLibraryMetadataProvider() },
+    {
+      provide: MetadataProvider,
+      useFactory: (store: TemporaryStore) =>
+        new NotFoundCacheMetadataProviderDecorator(
+          OPEN_LIBRARY,
+          new CircuitBreakerMetadataProviderDecorator(
+            OPEN_LIBRARY,
+            new RateLimitMetadataProviderDecorator(
+              OPEN_LIBRARY,
+              new OpenLibraryMetadataProvider(),
+              store,
+            ),
+            store,
+          ),
+          store,
+        ),
+      inject: [TemporaryStore],
+    },
     {
       provide: CatalogRepository,
       useFactory: (uow: KyselyUnitOfWork<Database>) => new KyselyCatalogRepository(uow),
