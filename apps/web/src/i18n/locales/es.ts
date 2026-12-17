@@ -43,6 +43,33 @@ export const es = {
       },
     },
   },
+  scanner: {
+    scan: 'Escanear un libro',
+    scanAnother: 'Escanear otro',
+    title: 'Escanea el código de barras',
+    starting: 'Abriendo la cámara…',
+    hint: 'Apunta al código de barras de la contraportada.',
+    otherBarcode: 'Ese código no es de un libro. Busca el que empieza por 978 o 979.',
+    writeInstead: 'Escribir el ISBN o el título',
+    problems: {
+      denied: {
+        title: 'No tenemos permiso para usar la cámara',
+        hint: 'Permítelo en los ajustes del navegador y vuelve a intentarlo, o escribe el ISBN.',
+      },
+      noCamera: {
+        title: 'No encontramos ninguna cámara',
+        hint: 'También puedes escribir el ISBN, que está junto al código de barras.',
+      },
+      busy: {
+        title: 'La cámara está ocupada',
+        hint: 'Cierra otras aplicaciones que la estén usando y vuelve a intentarlo.',
+      },
+      unexpected: {
+        title: 'El escáner ha fallado',
+        hint: 'Vuelve a intentarlo, o escribe el ISBN.',
+      },
+    },
+  },
   auth: {
     signIn: 'Entrar',
     signUp: 'Crear cuenta',

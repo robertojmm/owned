@@ -4,6 +4,7 @@ import { Navigate, Route, Routes } from 'react-router';
 import { Home } from './home/home';
 
 const BookPage = lazy(() => import('./books/book-page'));
+const ScanPage = lazy(() => import('./scanner/scan-page'));
 const SignIn = lazy(() => import('./auth/sign-in'));
 const SignUp = lazy(() => import('./auth/sign-up'));
 
@@ -13,6 +14,7 @@ export function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/books/:isbn" element={<BookPage />} />
+        <Route path="/scan" element={<ScanPage />} />
         <Route path="/sign-in" element={<SignIn />} />
         <Route path="/sign-up" element={<SignUp />} />
         <Route path="*" element={<Navigate to="/" replace />} />

@@ -1,13 +1,15 @@
-import { useSearchParams } from 'react-router';
+import { useTranslation } from 'react-i18next';
+import { Link, useSearchParams } from 'react-router';
 
 import { useSession } from '../auth/auth-client';
-import { PageLayout } from '../books/components/page-layout';
 import { SearchForm } from '../books/components/search-form';
 import { SearchResults } from '../books/components/search-results';
 import { parseSearch } from '../books/parse-search';
+import { PageLayout } from '../components/page-layout';
 import { Welcome } from './welcome';
 
 export function Home() {
+  const { t } = useTranslation();
   const { data: session } = useSession();
   const [searchParams] = useSearchParams();
   const text = searchParams.get('q') ?? '';
@@ -21,6 +23,12 @@ export function Home() {
   return (
     <PageLayout>
       <title>{text ? `${text} · Owned?` : 'Owned?'}</title>
+      <Link
+        to="/scan"
+        className="mb-10 block rounded-3xl bg-accent px-6 py-5 text-center font-semibold text-surface-deep text-xl shadow-lg hover:brightness-110"
+      >
+        {t('scanner.scan')}
+      </Link>
       <SearchForm initialText={text} />
       {search.type === 'text' && (
         <div className="mt-8">

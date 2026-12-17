@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 
-import { AccountMenu } from '../../auth/account-menu';
-import { LanguagePicker } from '../../i18n/language-picker';
+import { AccountMenu } from '../auth/account-menu';
+import { LanguagePicker } from '../i18n/language-picker';
 
 export function PageLayout({ children }: { children: ReactNode }) {
   return (

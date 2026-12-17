@@ -45,6 +45,33 @@ export const en: Translations = {
       },
     },
   },
+  scanner: {
+    scan: 'Scan a book',
+    scanAnother: 'Scan another',
+    title: 'Scan the barcode',
+    starting: 'Opening the camera…',
+    hint: 'Point at the barcode on the back cover.',
+    otherBarcode: 'That barcode is not from a book. Look for the one starting with 978 or 979.',
+    writeInstead: 'Write the ISBN or the title',
+    problems: {
+      denied: {
+        title: "We aren't allowed to use the camera",
+        hint: 'Allow it in the settings of the browser and try again, or write the ISBN.',
+      },
+      noCamera: {
+        title: 'We found no camera',
+        hint: 'You can also write the ISBN, which is next to the barcode.',
+      },
+      busy: {
+        title: 'The camera is busy',
+        hint: 'Close other apps that may be using it and try again.',
+      },
+      unexpected: {
+        title: 'The scanner has failed',
+        hint: 'Try again, or write the ISBN.',
+      },
+    },
+  },
   auth: {
     signIn: 'Sign in',
     signUp: 'Sign up',

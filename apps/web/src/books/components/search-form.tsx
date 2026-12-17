@@ -30,7 +30,7 @@ export function SearchForm({ initialText }: { initialText: string }) {
   return (
     <search>
       <form onSubmit={search} noValidate>
-        <label htmlFor={id} className="mb-2 block font-display text-3xl">
+        <label htmlFor={id} className="mb-2 block font-display text-2xl">
           {t('books.searchTitle')}
         </label>
         <div className="flex gap-2">
@@ -51,7 +51,7 @@ export function SearchForm({ initialText }: { initialText: string }) {
           />
           <button
             type="submit"
-            className="cursor-pointer rounded-full bg-accent px-6 py-3 font-semibold text-surface-deep shadow hover:brightness-110"
+            className="cursor-pointer rounded-full border border-ink/40 px-6 py-3 font-semibold hover:bg-ink/10"
           >
             {t('books.search')}
           </button>

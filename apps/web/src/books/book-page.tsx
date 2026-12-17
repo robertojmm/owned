@@ -3,10 +3,10 @@ import { Link, Navigate, useParams } from 'react-router';
 
 import { useSession } from '../auth/auth-client';
 import { withNextPath } from '../auth/next-path';
+import { PageLayout } from '../components/page-layout';
 import { useEdition } from './api';
 import { BookCover } from './components/book-cover';
 import { LookupNotice } from './components/lookup-notice';
-import { PageLayout } from './components/page-layout';
 import { getLookupProblem, type LookupProblem } from './lookup-problem';
 import { parseIsbn } from './parse-search';
 import type { Edition } from './types';
@@ -47,9 +47,17 @@ export default function BookPage() {
         </p>
       )}
 
-      <Link to="/" className="mt-8 inline-block text-accent underline underline-offset-4">
-        {t('books.searchAnother')}
-      </Link>
+      <nav className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+        <Link
+          to="/scan"
+          className="rounded-full bg-accent px-6 py-3 font-semibold text-surface-deep shadow hover:brightness-110"
+        >
+          {t('scanner.scanAnother')}
+        </Link>
+        <Link to="/" className="text-accent underline underline-offset-4">
+          {t('books.searchAnother')}
+        </Link>
+      </nav>
     </PageLayout>
   );
 }

@@ -36,6 +36,8 @@ catalog:
   "react-dom": "19.3.1"
   react-i18next: "18.0.3"
   "react-router": "7.18.7"
+  barcode-detector: "3.2.6"
+  zxing-wasm: "3.1.9"
   "tailwindcss": "4.3.5"
   "vite": "8.4.2"
 

@@ -11,13 +11,15 @@
   "dependencies": {
     "@owned/shared-kernel": "workspace:*",
     "@tanstack/react-query": "catalog:",
+    "barcode-detector": "catalog:",
     "better-auth": "catalog:",
     "i18next": "catalog:",
     "i18next-browser-languagedetector": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "react-i18next": "catalog:",
-    "react-router": "catalog:"
+    "react-router": "catalog:",
+    "zxing-wasm": "catalog:"
   },
   "devDependencies": {
     "@tailwindcss/vite": "catalog:",
