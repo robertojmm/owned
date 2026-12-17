@@ -16,6 +16,8 @@ export interface Book {
   id: string;
   title: string;
   authors: string[];
+  isManual: boolean;
+  isEditable: boolean;
 }
 
 export interface EditionOption extends EditionDetails {

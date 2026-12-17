@@ -7,8 +7,10 @@ import {
   CheckBookQuery,
   CollectionRepository,
   ListPendingBooksQuery,
+  ListShelfQuery,
   RemoveOwnedBookUseCase,
   RemoveWantedBookUseCase,
+  ShelfReader,
 } from '@owned/collection-application';
 import type { Database } from '@owned/database';
 import { UnitOfWork } from '@owned/domain-driven-design-application';
@@ -17,6 +19,7 @@ import { KyselyUnitOfWork, KyselyUnitOfWorkModule } from '@owned/kysely-unit-of-
 import { CollectionController } from './http/collection.controller';
 import { KyselyBookDirectory } from './persistence/kysely-book-directory';
 import { KyselyCollectionRepository } from './persistence/kysely-collection.repository';
+import { KyselyShelfReader } from './persistence/kysely-shelf-reader';
 
 @Module({
   imports: [KyselyUnitOfWorkModule],
@@ -36,6 +39,16 @@ import { KyselyCollectionRepository } from './persistence/kysely-collection.repo
       provide: CheckBookQuery,
       useFactory: (collection: CollectionRepository) => new CheckBookQuery(collection),
       inject: [CollectionRepository],
+    },
+    {
+      provide: ShelfReader,
+      useFactory: (uow: KyselyUnitOfWork<Database>) => new KyselyShelfReader(uow),
+      inject: [KyselyUnitOfWork],
+    },
+    {
+      provide: ListShelfQuery,
+      useFactory: (shelves: ShelfReader) => new ListShelfQuery(shelves),
+      inject: [ShelfReader],
     },
     {
       provide: ListPendingBooksQuery,

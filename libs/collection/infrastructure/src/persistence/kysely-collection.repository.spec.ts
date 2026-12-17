@@ -10,6 +10,7 @@ import { BookId, Isbn, UserId } from '@owned/shared-kernel';
 import { createDatabase } from '../test-support/database';
 import { KyselyBookDirectory } from './kysely-book-directory';
 import { KyselyCollectionRepository } from './kysely-collection.repository';
+import { KyselyShelfReader } from './kysely-shelf-reader';
 
 const DUNE = BookId.generate();
 const IT = BookId.generate();
@@ -170,6 +171,34 @@ describe('The collection in the database', () => {
     assert.equal((await collection.findByBook(reader, pending)).ownedBooks.length, 1);
     assert.equal((await collection.findByBook(reader, paperback)).ownedBooks.length, 2);
     assert.equal((await collection.findByBook(reader, dune)).ownedBooks.length, 1);
+  });
+
+  test('lists everything with its details, the newest first', async () => {
+    const shelves = new KyselyShelfReader(new KyselyUnitOfWork(db));
+    const label = { title: 'Duna', coverUrl: 'https://covers.example/1.jpg' };
+    const entries = [
+      OwnedBook.create(reader, pending),
+      OwnedBook.create(reader, paperback),
+      OwnedBook.create(reader, dune, label),
+    ];
+    for (const entry of entries) {
+      await collection.addOwnedBook(reader, entry);
+    }
+
+    const found = await shelves.findNewestFirst('owned', reader);
+
+    assert.deepEqual(
+      found.map(({ id }) => id),
+      entries.map(({ id }) => id.toPrimitives()).reverse(),
+    );
+    assert.deepEqual(found[0].label, label);
+    assert.deepEqual(found[0].book?.authors, ['Frank Herbert']);
+    assert.equal(found[0].edition, undefined);
+    assert.equal(found[1].edition?.title, 'Dune');
+    assert.equal(found[2].book, undefined);
+    assert.equal(found[2].isbn, PAPERBACK.toPrimitives());
+    assert.deepEqual(await shelves.findNewestFirst('wanted', reader), []);
+    assert.deepEqual(await shelves.findNewestFirst('owned', stranger), []);
   });
 
   test('does not know the private books of others', async () => {

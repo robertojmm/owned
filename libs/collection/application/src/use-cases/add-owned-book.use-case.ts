@@ -17,9 +17,9 @@ export class AddOwnedBookUseCase extends UseCase<BookInput, { id: string }> {
 
   async execute(input: BookInput): Promise<{ id: string }> {
     const { userId, reference } = parseBookInput(input);
-    const book = OwnedBook.create(userId, reference);
+    const book = OwnedBook.create(userId, reference, input.label);
 
-    await this.uow.run(async () => {
+    return this.uow.run(async () => {
       await ensureIsKnown(this.directory, reference, userId);
 
       const { ownedBooks, wantedBooks } = await this.collection.findByBook(userId, reference);
@@ -28,7 +28,11 @@ export class AddOwnedBookUseCase extends UseCase<BookInput, { id: string }> {
         throw new AlreadyOwnedException(reference);
       }
 
-      await this.collection.addOwnedBook(userId, book);
+      const existing = ownedBooks.find(owned => owned.reference.isEqualTo(reference));
+
+      if (!existing) {
+        await this.collection.addOwnedBook(userId, book);
+      }
 
       for (const owned of ownedBooks.filter(owned => owned.isCompletedBy(reference))) {
         await this.collection.removeOwnedBook(userId, owned.id);
@@ -37,8 +41,8 @@ export class AddOwnedBookUseCase extends UseCase<BookInput, { id: string }> {
       for (const wanted of wantedBooks.filter(wanted => wanted.isSatisfiedBy(reference))) {
         await this.collection.removeWantedBook(userId, wanted.id);
       }
-    });
 
-    return { id: book.id.toPrimitives() };
+      return { id: (existing ?? book).id.toPrimitives() };
+    });
   }
 }

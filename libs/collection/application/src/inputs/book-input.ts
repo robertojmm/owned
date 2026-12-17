@@ -1,4 +1,4 @@
-import { BookReference } from '@owned/collection-domain';
+import { type BookLabel, BookReference } from '@owned/collection-domain';
 import type { Nullish } from '@owned/custom-types';
 import { NotFoundException } from '@owned/domain-driven-design-application';
 import { BookId, Isbn, UserId } from '@owned/shared-kernel';
@@ -9,6 +9,7 @@ export interface BookInput {
   userId: string;
   bookId?: Nullish<string>;
   isbn?: Nullish<string>;
+  label?: Nullish<BookLabel>;
 }
 
 export function parseBookInput({ userId, bookId, isbn }: BookInput) {

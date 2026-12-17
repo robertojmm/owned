@@ -1,8 +1,22 @@
-import { Body, Controller, Get, Inject, Param, Post, Query, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Inject,
+  Param,
+  Post,
+  Put,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
 import {
   ApiBody,
   ApiConflictResponse,
   ApiCreatedResponse,
+  ApiNoContentResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
@@ -20,16 +34,17 @@ import {
   type BookView,
   type EditionOption,
   type EditionView,
+  EditManualBookUseCase,
   FindBookUseCase,
   FindEditionUseCase,
   GetBookQuery,
   ListEditionsUseCase,
+  RemoveManualBookUseCase,
   SearchBooksQuery,
 } from '@owned/catalog-application';
 import type { UnknownAny } from '@owned/custom-types';
 import { SchemaValidationPipe } from '@owned/schema-validation-pipe';
 
-import { type AddManualBookRequest, AddManualBookRequestSchema } from './add-manual-book.request';
 import {
   AddedBookResponseSchema,
   BookMatchesResponseSchema,
@@ -43,6 +58,7 @@ import {
   type ListEditionsRequest,
   ListEditionsRequestSchema,
 } from './list-editions.request';
+import { type ManualBookRequest, ManualBookRequestSchema } from './manual-book.request';
 import { type SearchBooksRequest, SearchBooksRequestSchema } from './search-books.request';
 
 @ApiTags('catalog v1')
@@ -63,6 +79,10 @@ export class CatalogController {
     private readonly getBook: GetBookQuery,
     @Inject(AddManualBookUseCase)
     private readonly addManualBook: AddManualBookUseCase,
+    @Inject(EditManualBookUseCase)
+    private readonly editManualBook: EditManualBookUseCase,
+    @Inject(RemoveManualBookUseCase)
+    private readonly removeManualBook: RemoveManualBookUseCase,
   ) {}
 
   @Get('editions/:isbn')
@@ -72,7 +92,11 @@ export class CatalogController {
   @ApiNotFoundResponse({ description: 'Nobody knows this ISBN: add the book by hand' })
   @ApiUnprocessableEntityResponse({ description: 'It is not an ISBN' })
   find(@CurrentUser() user: SessionUser, @Param('isbn') isbn: string): Promise<EditionView> {
-    return this.findEdition.execute({ isbn, userId: user.id });
+    return this.findEdition.execute({
+      isbn,
+      userId: user.id,
+      canShare: canInCatalog(user, 'share'),
+    });
   }
 
   @Get('books')
@@ -92,13 +116,13 @@ export class CatalogController {
   @ApiOperation({
     summary: 'Adds a book by hand: for its reader only, or for everybody when an admin adds it',
   })
-  @ApiBody({ schema: AddManualBookRequestSchema.getSchema() as UnknownAny })
+  @ApiBody({ schema: ManualBookRequestSchema.getSchema() as UnknownAny })
   @ApiCreatedResponse({ schema: AddedBookResponseSchema.getSchema() as UnknownAny })
   @ApiConflictResponse({ description: 'The catalog already knows that ISBN' })
   @ApiUnprocessableEntityResponse({ description: 'It is not an ISBN' })
   add(
     @CurrentUser() user: SessionUser,
-    @Body(new SchemaValidationPipe(AddManualBookRequestSchema)) book: AddManualBookRequest,
+    @Body(new SchemaValidationPipe(ManualBookRequestSchema)) book: ManualBookRequest,
   ): Promise<{ id: string }> {
     return this.addManualBook.execute({
       ...book,
@@ -129,7 +153,47 @@ export class CatalogController {
     @CurrentUser() user: SessionUser,
     @Param(new SchemaValidationPipe(BookParamsSchema)) { id }: BookParams,
   ): Promise<BookView> {
-    return this.getBook.execute({ id, userId: user.id });
+    return this.getBook.execute({ id, userId: user.id, canShare: canInCatalog(user, 'share') });
+  }
+
+  @Put('books/:id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Corrects a book added by hand, also in the collection of its readers' })
+  @ApiParam({ name: 'id' })
+  @ApiBody({ schema: ManualBookRequestSchema.getSchema() as UnknownAny })
+  @ApiNoContentResponse()
+  @ApiNotFoundResponse({ description: 'No such book among those that the user can change' })
+  @ApiConflictResponse({ description: 'Another book has that ISBN' })
+  @ApiUnprocessableEntityResponse({ description: 'It is not an ISBN' })
+  edit(
+    @CurrentUser() user: SessionUser,
+    @Param(new SchemaValidationPipe(BookParamsSchema)) { id }: BookParams,
+    @Body(new SchemaValidationPipe(ManualBookRequestSchema)) book: ManualBookRequest,
+  ): Promise<void> {
+    return this.editManualBook.execute({
+      ...book,
+      id,
+      userId: user.id,
+      canShare: canInCatalog(user, 'share'),
+    });
+  }
+
+  @Delete('books/:id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Removes a book added by hand, also from the collection of the user' })
+  @ApiParam({ name: 'id' })
+  @ApiNoContentResponse()
+  @ApiNotFoundResponse({ description: 'No such book among those that the user can change' })
+  @ApiConflictResponse({ description: 'Other readers own it or want it' })
+  remove(
+    @CurrentUser() user: SessionUser,
+    @Param(new SchemaValidationPipe(BookParamsSchema)) { id }: BookParams,
+  ): Promise<void> {
+    return this.removeManualBook.execute({
+      id,
+      userId: user.id,
+      canShare: canInCatalog(user, 'share'),
+    });
   }
 
   @Get('books/:id/editions')

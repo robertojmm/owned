@@ -6,6 +6,7 @@ import * as catalog from './003_catalog';
 import * as collection from './004_collection';
 import * as editionsFetchedAt from './005_editions_fetched_at';
 import * as manualBooks from './006_manual_books';
+import * as collectionLabels from './007_collection_labels';
 
 /** Listed here, rather than read from the disk, because Vercel only deploys the files we import. */
 export const MIGRATIONS: Record<string, Migration> = {
@@ -15,4 +16,5 @@ export const MIGRATIONS: Record<string, Migration> = {
   '004_collection': collection,
   '005_editions_fetched_at': editionsFetchedAt,
   '006_manual_books': manualBooks,
+  '007_collection_labels': collectionLabels,
 };

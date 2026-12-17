@@ -1,13 +1,16 @@
+import type { Nullish } from '@owned/custom-types';
 import { Entity, type Uuid } from '@owned/domain-driven-design-domain';
 import type { UserId } from '@owned/shared-kernel';
 
 import type { BookReference } from '../value-objects/book-reference.value-object';
+import type { BookLabel } from './book-label';
 import { createEntryId } from './create-entry-id';
 
 export class OwnedBook extends Entity<Uuid> {
   constructor(
     id: Uuid,
     readonly reference: BookReference,
+    readonly label?: Nullish<BookLabel>,
   ) {
     super(id);
   }
@@ -19,7 +22,7 @@ export class OwnedBook extends Entity<Uuid> {
     return (addsBook || addsEdition) && this.reference.isSameBookAs(book);
   }
 
-  static create(userId: UserId, reference: BookReference): OwnedBook {
-    return new OwnedBook(createEntryId('owned', userId, reference), reference);
+  static create(userId: UserId, reference: BookReference, label?: Nullish<BookLabel>): OwnedBook {
+    return new OwnedBook(createEntryId('owned', userId, reference), reference, label);
   }
 }

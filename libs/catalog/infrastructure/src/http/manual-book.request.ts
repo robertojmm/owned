@@ -5,7 +5,7 @@ import { type GetSchema, Schema } from '@owned/schema';
 const text = (maxLength: number) =>
   Type.String({ maxLength, pattern: '^[^\\u0000]*[^\\s\\u0000][^\\u0000]*$' });
 
-export const AddManualBookRequestSchema = Schema.create(Type =>
+export const ManualBookRequestSchema = Schema.create(Type =>
   Type.Object(
     {
       title: text(300),
@@ -25,4 +25,4 @@ export const AddManualBookRequestSchema = Schema.create(Type =>
   ),
 );
 
-export type AddManualBookRequest = GetSchema<typeof AddManualBookRequestSchema>;
+export type ManualBookRequest = GetSchema<typeof ManualBookRequestSchema>;

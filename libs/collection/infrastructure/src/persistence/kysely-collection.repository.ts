@@ -78,7 +78,7 @@ export class KyselyCollectionRepository extends CollectionRepository {
   private async add(
     table: EntryTable,
     userId: UserId,
-    { id, reference }: OwnedBook | WantedBook,
+    { id, reference, label }: OwnedBook | WantedBook,
   ): Promise<void> {
     const { bookId, isbn } = reference.toPrimitives();
 
@@ -89,6 +89,8 @@ export class KyselyCollectionRepository extends CollectionRepository {
         userId: userId.toPrimitives(),
         bookId: bookId ?? null,
         isbn: isbn ?? null,
+        labelTitle: label?.title,
+        labelCoverUrl: label?.coverUrl,
       })
       .onConflict(conflict => conflict.column('id').doNothing())
       .execute();

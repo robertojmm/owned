@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
+import { BookReference, OwnedBook } from '@owned/collection-domain';
 import { NotFoundException } from '@owned/domain-driven-design-application';
-import { BookId, UserId } from '@owned/shared-kernel';
+import { Uuid } from '@owned/domain-driven-design-domain';
+import { BookId, Isbn, UserId } from '@owned/shared-kernel';
 
 import { AlreadyOwnedException } from '../exceptions/already-owned.exception';
 import { CheckBookQuery } from '../queries/check-book.query';
@@ -93,6 +95,18 @@ describe('The collection of a reader', () => {
     const second = await own.execute({ ...paperback, isbn: '978-84-684-7152-5' });
 
     assert.deepEqual(second, first);
+    assert.equal(collection.size, 1);
+  });
+
+  test('keeps a book once even if its edition was corrected after adding it', async () => {
+    const reference = new BookReference({
+      bookId: BookId.fromString(bookId),
+      isbn: Isbn.fromString(paperback.isbn),
+    });
+    const id = Uuid.generate();
+    await collection.addOwnedBook(UserId.fromString(userId), new OwnedBook(id, reference));
+
+    assert.equal((await own.execute(paperback)).id, id.toPrimitives());
     assert.equal(collection.size, 1);
   });
 

@@ -7,11 +7,13 @@ import { Isbn, UserId } from '@owned/shared-kernel';
 
 import type { CatalogRepository } from '../ports/catalog.repository';
 import type { MetadataProvider } from '../ports/metadata-provider';
+import { canEdit } from '../services/manual-book-editor';
 import { type EditionView, toEditionView } from '../views/edition-view';
 
 export interface FindEditionInput {
   isbn: string;
   userId: string;
+  canShare: boolean;
 }
 
 export class FindEditionUseCase extends UseCase<FindEditionInput, EditionView> {
@@ -23,12 +25,18 @@ export class FindEditionUseCase extends UseCase<FindEditionInput, EditionView> {
     super();
   }
 
-  async execute(input: FindEditionInput): Promise<EditionView> {
+  async execute({ canShare, ...input }: FindEditionInput): Promise<EditionView> {
     const isbn = Isbn.fromString(input.isbn);
-    const known = await this.catalog.findByIsbn(isbn, UserId.fromString(input.userId));
+    const userId = UserId.fromString(input.userId);
+    const known = await this.catalog.findByIsbn(isbn, userId);
 
     if (known) {
-      return toEditionView(known);
+      const manual = await this.catalog.findManualBook(known.book.id);
+
+      return toEditionView(known, {
+        isManual: manual !== undefined,
+        isEditable: canEdit({ userId, canShare }, manual),
+      });
     }
 
     const match = await this.provider.findByIsbn(isbn);

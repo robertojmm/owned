@@ -7,7 +7,7 @@ import {
   BookMatchesResponseSchema,
   BookResponseSchema,
 } from '@owned/catalog-infrastructure';
-import { PendingBooksResponseSchema } from '@owned/collection-infrastructure';
+import { PendingBooksResponseSchema, ShelfResponseSchema } from '@owned/collection-infrastructure';
 import type { UnknownAny } from '@owned/custom-types';
 
 import type { FakeMetadataProvider } from './test-support/fake-metadata-provider.js';
@@ -149,6 +149,8 @@ describe('Books added by hand and pending books', () => {
   test('needs at least a book or an ISBN', async () => {
     assert.equal((await call('GET', 'collection/check', reader)).status, 400);
     assert.equal((await call('POST', 'collection/owned-books', reader, {})).status, 400);
+    const label = { label: { title: 'Dune' } };
+    assert.equal((await call('POST', 'collection/owned-books', reader, label)).status, 400);
     assert.equal((await call('POST', 'collection/owned-books', reader, { isbn: '1' })).status, 422);
   });
 
@@ -164,5 +166,66 @@ describe('Books added by hand and pending books', () => {
     assert.equal((await call('GET', `catalog/editions/${isbn}`, stranger)).status, 200);
     const again = { ...stories, edition: { isbn } };
     assert.equal((await call('POST', 'catalog/books', stranger, again)).status, 409);
+  });
+
+  test('a book added by hand can be corrected and removed, but only by its reader', async () => {
+    const { id } = (await call('POST', 'catalog/books', stranger, stories)).body;
+    const path = `catalog/books/${id}`;
+    const isbn = '9788498724837';
+    await call('POST', 'collection/owned-books', stranger, { bookId: id });
+    const corrected = { title: 'Cuentos del sur', authors: ['Ana'], edition: { isbn } };
+
+    for (const cookie of [reader, admin]) {
+      assert.equal((await call('PUT', path, cookie, corrected)).status, 404);
+      assert.equal((await call('DELETE', path, cookie)).status, 404);
+    }
+    assert.equal((await call('PUT', path, '', corrected)).status, 401);
+    assert.equal((await call('DELETE', path, '')).status, 401);
+    assert.equal((await call('PUT', path, stranger, { title: 'x' })).status, 400);
+
+    const edited = await call('PUT', path, stranger, corrected);
+    assert.equal(edited.status, 204, JSON.stringify(edited.body));
+
+    const shelf = await call('GET', 'collection/owned-books', stranger);
+    ShelfResponseSchema.validate(shelf.body);
+    assert.equal(shelf.body[0].title, 'Cuentos del sur');
+    assert.equal(shelf.body[0].entries[0].isbn, isbn);
+
+    assert.equal((await call('DELETE', path, stranger)).status, 204);
+    assert.deepEqual((await call('GET', 'collection/owned-books', stranger)).body, []);
+    assert.equal((await call('GET', path, stranger)).status, 404);
+  });
+
+  test('a common book is only for admins to change, and stays while somebody has it', async () => {
+    const { id } = (await call('POST', 'catalog/books', admin, stories)).body;
+    const path = `catalog/books/${id}`;
+    const kept = await call('POST', 'collection/wanted-books', reader, { bookId: id });
+
+    assert.equal((await call('GET', path, reader)).body.isEditable, false);
+    assert.equal((await call('GET', path, admin)).body.isEditable, true);
+    assert.equal((await call('DELETE', path, reader)).status, 404);
+    assert.equal((await call('DELETE', path, admin)).status, 409);
+
+    await call('DELETE', `collection/wanted-books/${kept.body.id}`, reader);
+    assert.equal((await call('DELETE', path, admin)).status, 204);
+  });
+
+  test('lists the wishes with the title they were added with', async () => {
+    const { id } = (await call('POST', 'catalog/books', reader, stories)).body;
+    const label = { title: 'Contes', coverUrl: 'https://covers.example/1.jpg' };
+    const want = (label: object) =>
+      call('POST', 'collection/wanted-books', reader, { bookId: id, label });
+
+    assert.equal((await want({ ...label, coverUrl: 'javascript:alert(1)' })).status, 400);
+    assert.equal((await want(label)).status, 201);
+
+    const { body } = await call('GET', 'collection/wanted-books', reader);
+    ShelfResponseSchema.validate(body);
+    assert.equal(body.length, 1);
+    assert.equal(body[0].title, 'Contes');
+    assert.equal(body[0].originalTitle, stories.title);
+    assert.equal(body[0].isManual, true);
+    assert.equal(body[0].coverUrl, label.coverUrl);
+    assert.equal((await call('GET', 'collection/wanted-books', '')).status, 401);
   });
 });

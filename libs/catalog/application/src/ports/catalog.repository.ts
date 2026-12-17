@@ -19,6 +19,11 @@ export interface ManualBook {
   edition?: Nullish<Edition>;
 }
 
+export interface KeptManualBook {
+  book: Book;
+  ownerId: Nullish<UserId>;
+}
+
 export abstract class CatalogRepository {
   abstract findByIsbn(isbn: Isbn, userId: UserId): Promise<Nullish<CatalogEntry>>;
   abstract findOrAdd(isbn: Isbn, match: BookMatch): Promise<CatalogEntry>;
@@ -32,5 +37,8 @@ export abstract class CatalogRepository {
   abstract addEditions(source: BookSource, editions: Edition[], fetchedAt: Date): Promise<void>;
 
   abstract addManualBook(book: ManualBook, ownerId: Nullish<UserId>): Promise<void>;
+  abstract findManualBook(id: BookId): Promise<Nullish<KeptManualBook>>;
+  abstract replaceManualBook(book: ManualBook, ownerId: Nullish<UserId>): Promise<void>;
+  abstract removeManualBook(id: BookId): Promise<void>;
   abstract searchManualBooks(text: string, userId: UserId): Promise<ManualBook[]>;
 }

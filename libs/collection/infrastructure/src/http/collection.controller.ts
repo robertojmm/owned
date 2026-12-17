@@ -32,9 +32,11 @@ import {
   CheckBookQuery,
   type CheckView,
   ListPendingBooksQuery,
+  ListShelfQuery,
   type PendingBooksView,
   RemoveOwnedBookUseCase,
   RemoveWantedBookUseCase,
+  type ShelfBook,
 } from '@owned/collection-application';
 import type { UnknownAny } from '@owned/custom-types';
 import { SchemaValidationPipe } from '@owned/schema-validation-pipe';
@@ -42,11 +44,14 @@ import { SchemaValidationPipe } from '@owned/schema-validation-pipe';
 import {
   type BookRequest,
   BookRequestSchema,
+  type CheckRequest,
+  CheckRequestSchema,
   CheckResponseSchema,
   type EntryParams,
   EntryParamsSchema,
   EntryResponseSchema,
   PendingBooksResponseSchema,
+  ShelfResponseSchema,
 } from './collection.schemas';
 
 @ApiTags('collection v1')
@@ -66,6 +71,8 @@ export class CollectionController {
     private readonly removeWantedBook: RemoveWantedBookUseCase,
     @Inject(ListPendingBooksQuery)
     private readonly listPendingBooks: ListPendingBooksQuery,
+    @Inject(ListShelfQuery)
+    private readonly listShelf: ListShelfQuery,
   ) {}
 
   @Get('check')
@@ -76,7 +83,7 @@ export class CollectionController {
   @ApiUnprocessableEntityResponse({ description: 'It is not an ISBN' })
   check(
     @CurrentUser() user: SessionUser,
-    @Query(new SchemaValidationPipe(BookRequestSchema)) { bookId, isbn }: BookRequest,
+    @Query(new SchemaValidationPipe(CheckRequestSchema)) { bookId, isbn }: CheckRequest,
   ): Promise<CheckView> {
     return this.checkBook.execute({ userId: user.id, bookId, isbn });
   }
@@ -86,6 +93,13 @@ export class CollectionController {
   @ApiOkResponse({ schema: PendingBooksResponseSchema.getSchema() as UnknownAny })
   findPending(@CurrentUser() user: SessionUser): Promise<PendingBooksView> {
     return this.listPendingBooks.execute({ userId: user.id });
+  }
+
+  @Get('owned-books')
+  @ApiOperation({ summary: 'Lists the collection, the newest first' })
+  @ApiOkResponse({ schema: ShelfResponseSchema.getSchema() as UnknownAny })
+  listOwned(@CurrentUser() user: SessionUser): Promise<ShelfBook[]> {
+    return this.listShelf.execute({ userId: user.id, list: 'owned' });
   }
 
   @Post('owned-books')
@@ -98,9 +112,9 @@ export class CollectionController {
   @ApiConflictResponse({ description: 'It is already owned, in a known edition' })
   addOwned(
     @CurrentUser() user: SessionUser,
-    @Body(new SchemaValidationPipe(BookRequestSchema)) { bookId, isbn }: BookRequest,
+    @Body(new SchemaValidationPipe(BookRequestSchema)) book: BookRequest,
   ): Promise<{ id: string }> {
-    return this.addOwnedBook.execute({ userId: user.id, bookId, isbn });
+    return this.addOwnedBook.execute({ ...book, userId: user.id });
   }
 
   @Delete('owned-books/:id')
@@ -115,6 +129,13 @@ export class CollectionController {
     return this.removeOwnedBook.execute({ userId: user.id, id });
   }
 
+  @Get('wanted-books')
+  @ApiOperation({ summary: 'Lists the wishes, the newest first' })
+  @ApiOkResponse({ schema: ShelfResponseSchema.getSchema() as UnknownAny })
+  listWanted(@CurrentUser() user: SessionUser): Promise<ShelfBook[]> {
+    return this.listShelf.execute({ userId: user.id, list: 'wanted' });
+  }
+
   @Post('wanted-books')
   @ApiOperation({ summary: 'Adds a book to the wish list, in any edition or in a given one' })
   @ApiBody({ schema: BookRequestSchema.getSchema() as UnknownAny })
@@ -123,9 +144,9 @@ export class CollectionController {
   @ApiConflictResponse({ description: 'The user already owns it' })
   addWanted(
     @CurrentUser() user: SessionUser,
-    @Body(new SchemaValidationPipe(BookRequestSchema)) { bookId, isbn }: BookRequest,
+    @Body(new SchemaValidationPipe(BookRequestSchema)) book: BookRequest,
   ): Promise<{ id: string }> {
-    return this.addWantedBook.execute({ userId: user.id, bookId, isbn });
+    return this.addWantedBook.execute({ ...book, userId: user.id });
   }
 
   @Delete('wanted-books/:id')

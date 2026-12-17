@@ -2,12 +2,15 @@ import { Module } from '@nestjs/common';
 
 import {
   AddManualBookUseCase,
+  BookUsage,
   CatalogRepository,
+  EditManualBookUseCase,
   FindBookUseCase,
   FindEditionUseCase,
   GetBookQuery,
   ListEditionsUseCase,
   MetadataProvider,
+  RemoveManualBookUseCase,
   SearchBooksQuery,
 } from '@owned/catalog-application';
 import type { Database } from '@owned/database';
@@ -22,6 +25,7 @@ import { RateLimitMetadataProviderDecorator } from './decorators/rate-limit.meta
 import { CatalogController } from './http/catalog.controller';
 import { OpenLibraryMetadataProvider } from './open-library/open-library.metadata-provider';
 import { OPEN_LIBRARY } from './open-library/to-book-match';
+import { KyselyBookUsage } from './persistence/kysely-book-usage';
 import { KyselyCatalogRepository } from './persistence/kysely-catalog.repository';
 
 @Module({
@@ -83,6 +87,23 @@ import { KyselyCatalogRepository } from './persistence/kysely-catalog.repository
       provide: GetBookQuery,
       useFactory: (catalog: CatalogRepository) => new GetBookQuery(catalog),
       inject: [CatalogRepository],
+    },
+    {
+      provide: BookUsage,
+      useFactory: (uow: KyselyUnitOfWork<Database>) => new KyselyBookUsage(uow),
+      inject: [KyselyUnitOfWork],
+    },
+    {
+      provide: EditManualBookUseCase,
+      useFactory: (catalog: CatalogRepository, usage: BookUsage, uow: UnitOfWork) =>
+        new EditManualBookUseCase(catalog, usage, uow),
+      inject: [CatalogRepository, BookUsage, UnitOfWork],
+    },
+    {
+      provide: RemoveManualBookUseCase,
+      useFactory: (catalog: CatalogRepository, usage: BookUsage, uow: UnitOfWork) =>
+        new RemoveManualBookUseCase(catalog, usage, uow),
+      inject: [CatalogRepository, BookUsage, UnitOfWork],
     },
     {
       provide: AddManualBookUseCase,

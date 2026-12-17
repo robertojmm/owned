@@ -1,21 +1,13 @@
-import { Book, Edition } from '@owned/catalog-domain';
-import type { Nullish } from '@owned/custom-types';
 import { type UnitOfWork, UseCase } from '@owned/domain-driven-design-application';
-import { BookId, Isbn, UserId } from '@owned/shared-kernel';
+import { BookId, UserId } from '@owned/shared-kernel';
 
 import { EditionAlreadyKnownException } from '../exceptions/edition-already-known.exception';
+import { createManualBook, type ManualBookInput } from '../inputs/manual-book-input';
 import type { CatalogRepository } from '../ports/catalog.repository';
 
-export interface AddManualBookInput {
+export interface AddManualBookInput extends ManualBookInput {
   userId: string;
   isShared: boolean;
-  title: string;
-  authors: readonly string[];
-  edition?: Nullish<{
-    isbn: string;
-    publisher?: Nullish<string>;
-    publishedYear?: Nullish<number>;
-  }>;
 }
 
 export class AddManualBookUseCase extends UseCase<AddManualBookInput, { id: string }> {
@@ -26,29 +18,19 @@ export class AddManualBookUseCase extends UseCase<AddManualBookInput, { id: stri
     super();
   }
 
-  async execute(input: AddManualBookInput): Promise<{ id: string }> {
+  async execute({ isShared, ...input }: AddManualBookInput): Promise<{ id: string }> {
     const userId = UserId.fromString(input.userId);
-    const book = new Book(BookId.generate(), input);
-    const edition = createEdition(book, input);
+    const manual = createManualBook(BookId.generate(), input);
+    const { book, edition } = manual;
 
     await this.uow.run(async () => {
       if (edition && (await this.catalog.findByIsbn(edition.isbn, userId))) {
         throw new EditionAlreadyKnownException(edition.isbn);
       }
 
-      await this.catalog.addManualBook({ book, edition }, input.isShared ? undefined : userId);
+      await this.catalog.addManualBook(manual, isShared ? undefined : userId);
     });
 
     return { id: book.id.toPrimitives() };
   }
-}
-
-function createEdition(book: Book, { edition }: AddManualBookInput): Nullish<Edition> {
-  if (!edition) {
-    return undefined;
-  }
-
-  const { isbn, ...details } = edition;
-
-  return new Edition(Isbn.fromString(isbn), book.id, { title: book.title, ...details });
 }

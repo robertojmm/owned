@@ -7,6 +7,7 @@ import {
   CatalogRepository,
   EditionAlreadyKnownException,
   type FoundBook,
+  type KeptManualBook,
   type ManualBook,
   type SourceState,
 } from '@owned/catalog-application';
@@ -14,7 +15,7 @@ import { Book, Edition } from '@owned/catalog-domain';
 import type { Nullish } from '@owned/custom-types';
 import type { Database, EditionTuple } from '@owned/database';
 import type { KyselyUnitOfWork } from '@owned/kysely-unit-of-work';
-import { BookId, Isbn, type UserId } from '@owned/shared-kernel';
+import { BookId, Isbn, UserId } from '@owned/shared-kernel';
 
 const MAX_MANUAL_BOOKS = 20;
 const DIACRITICS = /[\u0300-\u036f]/gu;
@@ -140,10 +141,39 @@ export class KyselyCatalogRepository extends CatalogRepository {
 
   async addManualBook({ book, edition }: ManualBook, ownerId: Nullish<UserId>): Promise<void> {
     await this.insertBook(book, ownerId);
+    await this.insertManualEdition(edition, ownerId);
+  }
 
-    if (edition && (await this.insertEditions([edition], ownerId)) === 0) {
-      throw new EditionAlreadyKnownException(edition.isbn);
-    }
+  async findManualBook(id: BookId): Promise<Nullish<KeptManualBook>> {
+    const row = await this.uow.db
+      .selectFrom('book')
+      .leftJoin('bookSource', 'bookSource.bookId', 'book.id')
+      .select(['book.title', 'book.authors', 'book.ownerId'])
+      .where('book.id', '=', id.toPrimitives())
+      .where('bookSource.bookId', 'is', null)
+      .executeTakeFirst();
+
+    return (
+      row && {
+        book: new Book(id, row),
+        ownerId: row.ownerId ? UserId.fromString(row.ownerId) : undefined,
+      }
+    );
+  }
+
+  async replaceManualBook({ book, edition }: ManualBook, ownerId: Nullish<UserId>): Promise<void> {
+    await this.uow.db
+      .updateTable('book')
+      .set({ title: book.title, authors: [...book.authors] })
+      .where('id', '=', book.id.toPrimitives())
+      .execute();
+    await this.deleteEditions(book.id);
+    await this.insertManualEdition(edition, ownerId);
+  }
+
+  async removeManualBook(id: BookId): Promise<void> {
+    await this.deleteEditions(id);
+    await this.uow.db.deleteFrom('book').where('id', '=', id.toPrimitives()).execute();
   }
 
   async searchManualBooks(text: string, userId: UserId): Promise<ManualBook[]> {
@@ -222,6 +252,19 @@ export class KyselyCatalogRepository extends CatalogRepository {
       .executeTakeFirstOrThrow();
 
     return BookId.fromString(bookId);
+  }
+
+  private async insertManualEdition(
+    edition: Nullish<Edition>,
+    ownerId: Nullish<UserId>,
+  ): Promise<void> {
+    if (edition && (await this.insertEditions([edition], ownerId)) === 0) {
+      throw new EditionAlreadyKnownException(edition.isbn);
+    }
+  }
+
+  private async deleteEditions(bookId: BookId): Promise<void> {
+    await this.uow.db.deleteFrom('edition').where('bookId', '=', bookId.toPrimitives()).execute();
   }
 
   private async insertBook(book: Book, ownerId?: Nullish<UserId>): Promise<void> {

@@ -4,9 +4,11 @@ import { Navigate, Route, Routes } from 'react-router';
 import { Home } from './home/home';
 
 const BookPage = lazy(() => import('./books/book-page'));
+const EditBookPage = lazy(() => import('./books/edit-book-page'));
 const EditionPage = lazy(() => import('./books/edition-page'));
 const NewBookPage = lazy(() => import('./books/new-book-page'));
 const ScanPage = lazy(() => import('./scanner/scan-page'));
+const ShelfPage = lazy(() => import('./collection/shelf-page'));
 const SignIn = lazy(() => import('./auth/sign-in'));
 const SignUp = lazy(() => import('./auth/sign-up'));
 
@@ -18,7 +20,10 @@ export function App() {
         <Route path="/books/new" element={<NewBookPage />} />
         <Route path="/books/:isbn" element={<EditionPage />} />
         <Route path="/books/by-id/:id" element={<BookPage />} />
+        <Route path="/books/by-id/:id/edit" element={<EditBookPage />} />
         <Route path="/books/:provider/:bookId" element={<BookPage />} />
+        <Route path="/owned" element={<ShelfPage list="owned" />} />
+        <Route path="/wanted" element={<ShelfPage list="wanted" />} />
         <Route path="/scan" element={<ScanPage />} />
         <Route path="/sign-in" element={<SignIn />} />
         <Route path="/sign-up" element={<SignUp />} />

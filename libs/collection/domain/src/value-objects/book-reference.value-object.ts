@@ -22,6 +22,13 @@ export class BookReference extends ValueObject<BookReferenceProps> {
     return this.props.isbn !== undefined;
   }
 
+  isEqualTo(other: BookReference): boolean {
+    const { bookId, isbn } = this.toPrimitives();
+    const others = other.toPrimitives();
+
+    return bookId === others.bookId && isbn === others.isbn;
+  }
+
   isSameEditionAs(other: BookReference): boolean {
     const { isbn } = this.props;
 

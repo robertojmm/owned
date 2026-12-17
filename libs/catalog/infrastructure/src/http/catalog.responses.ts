@@ -16,12 +16,22 @@ const BOOK_DETAILS = {
   authors: Type.Array(Type.String()),
 };
 
+const BOOK = Type.Object(
+  {
+    id: Type.String(),
+    ...BOOK_DETAILS,
+    isManual: Type.Boolean({ description: 'Added by hand' }),
+    isEditable: Type.Boolean({ description: 'Whether the user can correct or remove it' }),
+  },
+  { additionalProperties: false },
+);
+
 export const EditionResponseSchema = Schema.create(Type =>
   Type.Object(
     {
       isbn: Type.String({ description: 'Always an ISBN-13, without separators' }),
       ...EDITION_DETAILS,
-      book: Type.Object({ id: Type.String(), ...BOOK_DETAILS }, { additionalProperties: false }),
+      book: BOOK,
     },
     { additionalProperties: false },
   ),
@@ -50,9 +60,7 @@ export const BookMatchesResponseSchema = Schema.create(Type =>
   ),
 );
 
-export const BookResponseSchema = Schema.create(Type =>
-  Type.Object({ id: Type.String(), ...BOOK_DETAILS }, { additionalProperties: false }),
-);
+export const BookResponseSchema = Schema.create(() => BOOK);
 
 export const AddedBookResponseSchema = Schema.create(Type =>
   Type.Object({ id: Type.String() }, { additionalProperties: false }),

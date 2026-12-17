@@ -1,3 +1,4 @@
+export * from './entities/book-label';
 export * from './entities/owned-book.entity';
 export * from './entities/wanted-book.entity';
 export * from './services/book-checker';

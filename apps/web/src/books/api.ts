@@ -1,6 +1,6 @@
-import { useQuery } from '@tanstack/react-query';
+import { type QueryClient, useQuery } from '@tanstack/react-query';
 
-import { getJson, postJson } from '../api/client';
+import { getJson, postJson, putJson, remove } from '../api/client';
 import type { Book, BookKey, BookMatch, Edition, EditionOption, NewBook } from './types';
 
 const ASK_ONCE = {
@@ -21,6 +21,21 @@ export function useEdition(isbn: string | undefined) {
 
 export function addBook(book: NewBook): Promise<{ id: string }> {
   return postJson('catalog/books', book);
+}
+
+export function editBook(id: string, book: NewBook): Promise<void> {
+  return putJson(`catalog/books/${id}`, book);
+}
+
+export function removeBook(id: string): Promise<void> {
+  return remove(`catalog/books/${id}`);
+}
+
+export function forgetBooks(queryClient: QueryClient): void {
+  for (const key of ['book', 'edition', 'editions', 'book-search']) {
+    queryClient.removeQueries({ queryKey: [key], type: 'inactive' });
+    queryClient.invalidateQueries({ queryKey: [key] });
+  }
 }
 
 export function useBook(key: BookKey, isEnabled: boolean) {

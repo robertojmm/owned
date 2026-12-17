@@ -38,7 +38,7 @@ describe('FindEditionUseCase', () => {
   test('asks the provider for an unknown edition, and keeps it', async () => {
     const { catalog, provider, useCase } = setUp(it);
 
-    const edition = await useCase.execute({ isbn, userId });
+    const edition = await useCase.execute({ isbn, userId, canShare: false });
 
     assert.equal(edition.isbn, isbn);
     assert.equal(edition.title, 'It');
@@ -51,8 +51,8 @@ describe('FindEditionUseCase', () => {
   test('asks the provider only once, however the ISBN is written', async () => {
     const { provider, useCase } = setUp(it);
 
-    const first = await useCase.execute({ isbn, userId });
-    const second = await useCase.execute({ isbn: '84-663-4534-5', userId });
+    const first = await useCase.execute({ isbn, userId, canShare: false });
+    const second = await useCase.execute({ isbn: '84-663-4534-5', userId, canShare: false });
 
     assert.deepEqual(second, first);
     assert.deepEqual(provider.requested, [isbn]);
@@ -61,7 +61,7 @@ describe('FindEditionUseCase', () => {
   test('fails when nobody knows the edition, keeping nothing', async () => {
     const { catalog, useCase } = setUp();
 
-    await assert.rejects(useCase.execute({ isbn, userId }), NotFoundException);
+    await assert.rejects(useCase.execute({ isbn, userId, canShare: false }), NotFoundException);
     assert.equal(catalog.entries.size, 0);
   });
 
@@ -69,14 +69,20 @@ describe('FindEditionUseCase', () => {
     const { catalog, provider, useCase } = setUp(it);
     provider.error = new MetadataProviderUnavailableException('open-library', new Error('down'));
 
-    await assert.rejects(useCase.execute({ isbn, userId }), MetadataProviderUnavailableException);
+    await assert.rejects(
+      useCase.execute({ isbn, userId, canShare: false }),
+      MetadataProviderUnavailableException,
+    );
     assert.equal(catalog.entries.size, 0);
   });
 
   test('rejects an invalid ISBN without asking anybody', async () => {
     const { provider, useCase } = setUp(it);
 
-    await assert.rejects(useCase.execute({ isbn: '9788466345348', userId }), InvalidIsbnException);
+    await assert.rejects(
+      useCase.execute({ isbn: '9788466345348', userId, canShare: false }),
+      InvalidIsbnException,
+    );
     assert.deepEqual(provider.requested, []);
   });
 });

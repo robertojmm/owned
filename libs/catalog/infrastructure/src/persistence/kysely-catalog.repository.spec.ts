@@ -13,6 +13,7 @@ import { KyselyUnitOfWork } from '@owned/kysely-unit-of-work';
 import { BookId, Isbn, UserId } from '@owned/shared-kernel';
 
 import { createDatabase } from '../test-support/database';
+import { KyselyBookUsage } from './kysely-book-usage';
 import { KyselyCatalogRepository } from './kysely-catalog.repository';
 
 const PAPERBACK = Isbn.fromString('9788466356961');
@@ -55,6 +56,7 @@ describe('KyselyCatalogRepository', () => {
   });
 
   beforeEach(async () => {
+    await db.deleteFrom('ownedBook').execute();
     await db.deleteFrom('edition').execute();
     await db.deleteFrom('bookSource').execute();
     await db.deleteFrom('book').execute();
@@ -85,6 +87,8 @@ describe('KyselyCatalogRepository', () => {
         id: added.book.id.toPrimitives(),
         title: 'Dune Messiah',
         authors: ['Frank Herbert', 'Uno, "otro" y {más}'],
+        isManual: false,
+        isEditable: false,
       },
     });
   });
@@ -282,6 +286,79 @@ describe('KyselyCatalogRepository', () => {
       assert.deepEqual(await search('dune'), []);
       assert.deepEqual(await search('%'), []);
       assert.deepEqual(await search(' '), []);
+    });
+
+    describe('and corrected later on', () => {
+      const own = async (book: Book, userId: UserId, isbn?: Isbn) =>
+        db
+          .insertInto('ownedBook')
+          .values({
+            id: UserId.generate().toPrimitives(),
+            userId: userId.toPrimitives(),
+            bookId: book.id.toPrimitives(),
+            isbn: isbn?.toPrimitives() ?? null,
+          })
+          .execute();
+      const ownedIsbns = async () =>
+        (await db.selectFrom('ownedBook').select('isbn').execute()).map(({ isbn }) => isbn);
+
+      test('changes its edition, also for those who own it', async () => {
+        const { book, edition } = write('Cuentos', PAPERBACK);
+        const usage = new KyselyBookUsage(uow);
+        await addManual({ book, edition }, reader);
+        await own(book, reader, PAPERBACK);
+
+        for (const isbn of [OLD_PAPERBACK, undefined, PAPERBACK]) {
+          const corrected = new Book(book.id, { title: 'Cuentos del sur', authors: ['Ana'] });
+          await uow.run(async () => {
+            await usage.setEdition(book.id, undefined);
+            await catalog.replaceManualBook(
+              {
+                book: corrected,
+                edition: isbn && new Edition(isbn, book.id, { title: 'Cuentos del sur' }),
+              },
+              reader,
+            );
+            await usage.setEdition(book.id, isbn);
+          });
+
+          assert.deepEqual(await catalog.findBook(book.id, reader), corrected);
+          assert.deepEqual(await ownedIsbns(), [isbn?.toPrimitives() ?? null]);
+          assert.equal(
+            (await catalog.findEditions(book.id, reader))[0]?.isbn.toPrimitives(),
+            isbn?.toPrimitives(),
+          );
+        }
+        assert.equal(await catalog.findByIsbn(PAPERBACK, stranger), undefined);
+      });
+
+      test('is removed along with its entries', async () => {
+        const { book, edition } = write('Cuentos', PAPERBACK);
+        const usage = new KyselyBookUsage(uow);
+        await addManual({ book, edition });
+        await own(book, reader, PAPERBACK);
+
+        assert.ok(!(await usage.isUsedByOthers(book.id, reader)));
+        assert.ok(await usage.isUsedByOthers(book.id, stranger));
+
+        await uow.run(async () => {
+          await usage.remove(book.id);
+          await catalog.removeManualBook(book.id);
+        });
+        assert.deepEqual(await countRows(), { books: 0, editions: 0 });
+      });
+
+      test('is told apart from those of a provider', async () => {
+        const mine = write('Cuentos');
+        const common = write('Guía');
+        await addManual(mine, reader);
+        await addManual(common);
+        const { book } = await add(PAPERBACK, duneMessiah);
+
+        assert.ok((await catalog.findManualBook(mine.book.id))?.ownerId?.isEqualTo(reader));
+        assert.equal((await catalog.findManualBook(common.book.id))?.ownerId, undefined);
+        assert.equal(await catalog.findManualBook(book.id), undefined);
+      });
     });
 
     test('forgets the private ones along with the account, even if they are owned', async () => {

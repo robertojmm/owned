@@ -18,6 +18,31 @@ export interface PendingBook {
   list: 'own' | 'want';
 }
 
+export type ShelfList = 'owned' | 'wanted';
+
+export interface ShelfEntry {
+  id: string;
+  isbn?: string;
+  publisher?: string;
+  publishedYear?: number;
+}
+
+export interface ShelfBook {
+  bookId?: string;
+  title?: string;
+  originalTitle?: string;
+  authors: string[];
+  isManual: boolean;
+  coverUrl?: string;
+  addedAt: string;
+  entries: ShelfEntry[];
+}
+
+export interface BookLabel {
+  title: string;
+  coverUrl?: string;
+}
+
 export interface BookToCheck {
   bookId?: string;
   isbn?: string;

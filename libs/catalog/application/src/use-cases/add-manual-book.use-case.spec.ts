@@ -59,23 +59,28 @@ describe('A book added by hand', () => {
     const { id } = await add.execute(stories);
     provider.match = fromProvider;
 
-    const found = await find.execute({ isbn, userId });
+    const found = await find.execute({ isbn, userId, canShare: false });
 
     assert.equal(found.title, 'Cuentos de casa');
     assert.equal(found.publisher, 'Nova');
     assert.equal(found.publishedYear, 1990);
     assert.equal(found.book.id, id);
     assert.deepEqual(provider.requested, []);
-    assert.equal((await find.execute({ isbn, userId: stranger })).title, 'Cuentos');
+    assert.equal(
+      (await find.execute({ isbn, userId: stranger, canShare: false })).title,
+      'Cuentos',
+    );
   });
 
   test('may lack an ISBN', async () => {
     const { id } = await add.execute({ ...stories, edition: undefined });
 
-    assert.deepEqual(await get.execute({ id, userId }), {
+    assert.deepEqual(await get.execute({ id, userId, canShare: false }), {
       id,
       title: 'Cuentos de casa',
       authors: ['Ana Pérez'],
+      isManual: true,
+      isEditable: true,
     });
   });
 
@@ -83,8 +88,14 @@ describe('A book added by hand', () => {
     const own = await add.execute(stories);
     const shared = await add.execute({ ...stories, isShared: true, edition: undefined });
 
-    await assert.rejects(get.execute({ id: own.id, userId: stranger }), NotFoundException);
-    assert.equal((await get.execute({ id: shared.id, userId: stranger })).id, shared.id);
+    await assert.rejects(
+      get.execute({ id: own.id, userId: stranger, canShare: false }),
+      NotFoundException,
+    );
+    assert.equal(
+      (await get.execute({ id: shared.id, userId: stranger, canShare: false })).id,
+      shared.id,
+    );
   });
 
   test('cannot have an ISBN that is already known, nor a wrong one', async () => {

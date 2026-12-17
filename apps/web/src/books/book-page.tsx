@@ -8,6 +8,7 @@ import { PageLayout } from '../components/page-layout';
 import { useBook } from './api';
 import { BookCover } from './components/book-cover';
 import { BookNav } from './components/book-nav';
+import { EditBookLink } from './components/edit-book-link';
 import { EditionPicker } from './components/edition-picker';
 import { LookupNotice } from './components/lookup-notice';
 import { getLookupProblem } from './lookup-problem';
@@ -41,10 +42,14 @@ export default function BookPage() {
           <OwnershipPanel
             userId={session.data.user.id}
             book={{ bookId: book.data.id }}
-            canChooseEdition={!id}
+            label={edition ?? book.data}
+            canChooseEdition={!book.data.isManual}
           />
           <BookDetails book={book.data} edition={edition} />
-          {!id && <EditionPicker userId={session.data.user.id} bookId={book.data.id} />}
+          <EditBookLink book={book.data} />
+          {!book.data.isManual && (
+            <EditionPicker userId={session.data.user.id} bookId={book.data.id} />
+          )}
         </>
       )}
 

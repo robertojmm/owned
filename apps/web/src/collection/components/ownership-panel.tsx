@@ -1,9 +1,10 @@
 import { useTranslation } from 'react-i18next';
 
+import { MAIN_BUTTON, OTHER_BUTTON } from '../../components/button-styles';
 import { Notice } from '../../components/notice';
 import { type CollectionChange, useChangeCollection, useCheck } from '../api';
 import { getActions } from '../get-actions';
-import type { BookToCheck, CheckResult, Ownership } from '../types';
+import type { BookLabel, BookToCheck, CheckResult, Ownership } from '../types';
 
 const STYLES: Record<Ownership, string> = {
   'this-edition': 'border-accent bg-accent/15',
@@ -20,13 +21,11 @@ const OWN_LABELS = {
 } as const;
 
 const PANEL = 'mb-8 rounded-3xl border-2 p-5 sm:p-6';
-const BUTTON = 'cursor-pointer rounded-full px-5 py-2.5 font-semibold disabled:opacity-60';
-const MAIN_BUTTON = `${BUTTON} bg-accent text-surface-deep shadow hover:brightness-110`;
-const OTHER_BUTTON = `${BUTTON} border border-ink/40 hover:bg-ink/10`;
 
 interface OwnershipPanelProps {
   userId: string;
   book: BookToCheck;
+  label?: BookLabel;
   canChooseEdition?: boolean;
   isOnlyForKept?: boolean;
 }
@@ -34,6 +33,7 @@ interface OwnershipPanelProps {
 export function OwnershipPanel({
   userId,
   book,
+  label,
   canChooseEdition = true,
   isOnlyForKept = false,
 }: OwnershipPanelProps) {
@@ -47,7 +47,13 @@ export function OwnershipPanel({
 
   if (check.data) {
     return (
-      <Answer userId={userId} book={book} canChooseEdition={canChooseEdition} check={check.data} />
+      <Answer
+        userId={userId}
+        book={book}
+        label={label}
+        canChooseEdition={canChooseEdition}
+        check={check.data}
+      />
     );
   }
   if (check.isError && !check.isFetching) {
@@ -72,6 +78,7 @@ export function OwnershipPanel({
 function Answer({
   userId,
   book,
+  label,
   canChooseEdition,
   check,
 }: OwnershipPanelProps & { check: CheckResult }) {
@@ -132,9 +139,9 @@ function Answer({
 
       <div className="mt-5 flex flex-wrap gap-3">
         {actions.canOwn &&
-          button(t(OWN_LABELS[check.ownership]), MAIN_BUTTON, { type: 'own', ...book })}
+          button(t(OWN_LABELS[check.ownership]), MAIN_BUTTON, { type: 'own', ...book, label })}
         {actions.canWantAnyEdition &&
-          button(t('collection.want'), OTHER_BUTTON, { type: 'want', bookId: book.bookId })}
+          button(t('collection.want'), OTHER_BUTTON, { type: 'want', bookId: book.bookId, label })}
         {actions.canWantThisEdition &&
           button(t('collection.wantThisEdition'), OTHER_BUTTON, { type: 'want', ...book })}
         {actions.entriesToUnwant.length > 0 &&

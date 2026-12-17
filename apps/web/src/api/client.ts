@@ -20,6 +20,14 @@ export async function postJson<Body>(path: string, body: object): Promise<Body> 
   return response.json();
 }
 
+export async function putJson(path: string, body: object): Promise<void> {
+  await request(path, {
+    method: 'PUT',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+}
+
 export async function remove(path: string): Promise<void> {
   await request(path, { method: 'DELETE' });
 }

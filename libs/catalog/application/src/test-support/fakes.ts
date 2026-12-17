@@ -3,9 +3,11 @@ import type { Nullish } from '@owned/custom-types';
 import { UnitOfWork } from '@owned/domain-driven-design-application';
 import { BookId, type Isbn, type UserId } from '@owned/shared-kernel';
 
+import { BookUsage } from '../ports/book-usage';
 import {
   type CatalogEntry,
   CatalogRepository,
+  type KeptManualBook,
   type ManualBook,
   type SourceState,
 } from '../ports/catalog.repository';
@@ -33,7 +35,7 @@ export class FakeUnitOfWork extends UnitOfWork {
 
 export class InMemoryCatalogRepository extends CatalogRepository {
   readonly entries = new Map<string, CatalogEntry>();
-  readonly manualBooks: (ManualBook & { ownerId: Nullish<UserId> })[] = [];
+  readonly manualBooks: KeptManualBook[] = [];
   private readonly books: { book: Book; state: SourceState }[] = [];
 
   async findByIsbn(isbn: Isbn, userId: UserId): Promise<Nullish<CatalogEntry>> {
@@ -89,6 +91,22 @@ export class InMemoryCatalogRepository extends CatalogRepository {
     this.manualBooks.push({ ...book, ownerId });
   }
 
+  async findManualBook(id: BookId): Promise<Nullish<KeptManualBook>> {
+    return this.manualBooks.find(({ book }) => book.id.isEqualTo(id));
+  }
+
+  async replaceManualBook(manual: ManualBook, ownerId: Nullish<UserId>): Promise<void> {
+    await this.removeManualBook(manual.book.id);
+    await this.addManualBook(manual, ownerId);
+  }
+
+  async removeManualBook(id: BookId): Promise<void> {
+    this.manualBooks.splice(
+      this.manualBooks.findIndex(({ book }) => book.id.isEqualTo(id)),
+      1,
+    );
+  }
+
   async searchManualBooks(text: string, userId: UserId): Promise<ManualBook[]> {
     return this.findVisible(userId).filter(({ book }) => book.title.includes(text));
   }
@@ -104,6 +122,24 @@ export class InMemoryCatalogRepository extends CatalogRepository {
     this.entries.set(isbn.toPrimitives(), entry);
 
     return entry;
+  }
+}
+
+export class FakeBookUsage extends BookUsage {
+  hasOthers = false;
+  readonly editions: Nullish<string>[] = [];
+  readonly removed: string[] = [];
+
+  async isUsedByOthers(): Promise<boolean> {
+    return this.hasOthers;
+  }
+
+  async setEdition(_bookId: BookId, isbn: Nullish<Isbn>): Promise<void> {
+    this.editions.push(isbn?.toPrimitives());
+  }
+
+  async remove(bookId: BookId): Promise<void> {
+    this.removed.push(bookId.toPrimitives());
   }
 }
 

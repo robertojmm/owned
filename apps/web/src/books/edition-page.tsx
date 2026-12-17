@@ -8,6 +8,7 @@ import { PageLayout } from '../components/page-layout';
 import { useEdition } from './api';
 import { BookCover } from './components/book-cover';
 import { BookNav } from './components/book-nav';
+import { EditBookLink } from './components/edit-book-link';
 import { LookupNotice } from './components/lookup-notice';
 import { ManualBookLink } from './components/manual-book-link';
 import { getLookupProblem, type LookupProblem } from './lookup-problem';
@@ -38,8 +39,10 @@ export default function EditionPage() {
             key={edition.data.isbn}
             userId={session.data.user.id}
             book={{ bookId: edition.data.book.id, isbn: edition.data.isbn }}
+            label={edition.data}
           />
           <EditionDetails edition={edition.data} />
+          <EditBookLink book={edition.data.book} />
         </>
       )}
 

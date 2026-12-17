@@ -3,13 +3,22 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError, getJson, postJson, remove } from '../api/client';
 import type { Edition } from '../books/types';
 import { completePendingBooks } from './complete-pending-books';
-import type { BookToCheck, CheckResult, Entry, PendingBook } from './types';
+import { toBookRequest } from './to-book-request';
+import type {
+  BookLabel,
+  BookToCheck,
+  CheckResult,
+  Entry,
+  PendingBook,
+  ShelfBook,
+  ShelfList,
+} from './types';
 
 const ONE_MINUTE_IN_MS = 60_000;
 
 export type CollectionChange =
-  | { type: 'own'; bookId?: string; isbn?: string }
-  | { type: 'want'; bookId?: string; isbn?: string }
+  | { type: 'own'; bookId?: string; isbn?: string; label?: BookLabel }
+  | { type: 'want'; bookId?: string; isbn?: string; label?: BookLabel }
   | { type: 'disown'; ids: string[] }
   | { type: 'unwant'; ids: string[] };
 
@@ -21,6 +30,14 @@ export function useCheck(userId: string, { bookId, isbn }: BookToCheck) {
         `collection/check?${new URLSearchParams({ ...(bookId && { bookId }), ...(isbn && { isbn }) })}`,
         signal,
       ),
+    retry: 1,
+  });
+}
+
+export function useShelf(userId: string, list: ShelfList) {
+  return useQuery({
+    queryKey: ['collection', userId, 'shelf', list],
+    queryFn: ({ signal }) => getJson<ShelfBook[]>(`collection/${list}-books`, signal),
     retry: 1,
   });
 }
@@ -100,10 +117,10 @@ export function useChangeCollection(userId: string) {
 async function changeCollection(change: CollectionChange): Promise<void> {
   switch (change.type) {
     case 'own':
-      await postJson('collection/owned-books', { bookId: change.bookId, isbn: change.isbn });
+      await postJson('collection/owned-books', toBookRequest(change));
       return;
     case 'want':
-      await postJson('collection/wanted-books', { bookId: change.bookId, isbn: change.isbn });
+      await postJson('collection/wanted-books', toBookRequest(change));
       return;
     case 'disown':
       return removeAll('owned-books', change.ids);

@@ -16,19 +16,67 @@ const ENTRIES = Type.Array(
   ),
 );
 
+const ISBN = Type.String({ minLength: 1, maxLength: 30 });
+
+const LABEL = Type.Object(
+  {
+    title: Type.String({
+      maxLength: 500,
+      pattern: '^[^\\u0000]*[^\\s\\u0000][^\\u0000]*$',
+    }),
+    coverUrl: Type.Optional(Type.String({ maxLength: 500, pattern: '^https://[^\\s\\u0000]+$' })),
+  },
+  { additionalProperties: false, description: 'How to list it while its edition is unknown' },
+);
+
 export const BookRequestSchema = Schema.create(Type =>
+  Type.Union([
+    Type.Object(
+      { bookId: UUID, isbn: Type.Optional(ISBN), label: Type.Optional(LABEL) },
+      { additionalProperties: false, description: 'Without an ISBN, any edition' },
+    ),
+    Type.Object(
+      { isbn: ISBN },
+      { additionalProperties: false, description: 'A book to be identified later on' },
+    ),
+  ]),
+);
+
+export const CheckRequestSchema = Schema.create(Type =>
   Type.Object(
     {
       bookId: Type.Optional(UUID),
-      isbn: Type.Optional(
-        Type.String({ minLength: 1, maxLength: 30, description: 'Without it, any edition' }),
-      ),
+      isbn: Type.Optional(ISBN),
     },
-    {
-      additionalProperties: false,
-      minProperties: 1,
-      description: 'With just the ISBN, a book to be identified later on',
-    },
+    { additionalProperties: false, minProperties: 1 },
+  ),
+);
+
+export const ShelfResponseSchema = Schema.create(Type =>
+  Type.Array(
+    Type.Object(
+      {
+        bookId: Type.Optional(Type.String({ description: 'Missing until it is identified' })),
+        title: Type.Optional(Type.String({ description: 'As printed in the newest edition' })),
+        originalTitle: Type.Optional(Type.String()),
+        authors: Type.Array(Type.String()),
+        isManual: Type.Boolean({ description: 'Added by hand' }),
+        coverUrl: Type.Optional(Type.String()),
+        addedAt: Type.String(),
+        entries: Type.Array(
+          Type.Object(
+            {
+              id: Type.String(),
+              isbn: Type.Optional(Type.String()),
+              publisher: Type.Optional(Type.String()),
+              publishedYear: Type.Optional(Type.Integer()),
+            },
+            { additionalProperties: false },
+          ),
+        ),
+      },
+      { additionalProperties: false },
+    ),
   ),
 );
 
@@ -60,4 +108,5 @@ export const CheckResponseSchema = Schema.create(Type =>
 );
 
 export type BookRequest = GetSchema<typeof BookRequestSchema>;
+export type CheckRequest = GetSchema<typeof CheckRequestSchema>;
 export type EntryParams = GetSchema<typeof EntryParamsSchema>;
