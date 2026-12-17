@@ -30,9 +30,23 @@ export interface BookSource {
 
 export interface BookMatch {
   book: {
-    source: BookSource;
+    id?: string;
+    source?: BookSource;
     title: string;
     authors: string[];
   };
   edition: EditionDetails;
+  isbn?: string;
 }
+
+export interface NewBook {
+  title: string;
+  authors: string[];
+  edition?: {
+    isbn: string;
+    publisher?: string;
+    publishedYear?: number;
+  };
+}
+
+export type BookKey = { id: string } | BookSource;

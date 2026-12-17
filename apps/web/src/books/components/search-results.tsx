@@ -7,6 +7,7 @@ import { getLookupProblem } from '../lookup-problem';
 import type { BookMatch } from '../types';
 import { BookCover } from './book-cover';
 import { LookupNotice } from './lookup-notice';
+import { ManualBookLink } from './manual-book-link';
 
 export function SearchResults({ text }: { text: string }) {
   const { t, i18n } = useTranslation();
@@ -25,29 +26,46 @@ export function SearchResults({ text }: { text: string }) {
     );
   }
   if (!results.data?.length) {
-    return <p role="status">{t('books.noResults', { text })}</p>;
+    return (
+      <>
+        <p role="status" className="mb-4">
+          {t('books.noResults', { text })}
+        </p>
+        <ManualBookLink title={text} />
+      </>
+    );
   }
 
   return (
-    <ul className="divide-y divide-ink/10">
-      {results.data.map(match => (
-        <SearchResult
-          key={`${match.book.source.provider}:${match.book.source.bookId}`}
-          match={match}
-        />
-      ))}
-    </ul>
+    <>
+      <ul className="divide-y divide-ink/10">
+        {results.data.map(match => (
+          <SearchResult key={getPath(match)} match={match} />
+        ))}
+      </ul>
+      <p className="mt-6 mb-3 text-ink/75">{t('manualBook.notListed')}</p>
+      <ManualBookLink title={text} />
+    </>
   );
 }
 
-function SearchResult({ match: { book, edition } }: { match: BookMatch }) {
+function getPath({ book, isbn }: BookMatch): string {
+  if (book.source) {
+    return `/books/${book.source.provider}/${book.source.bookId}`;
+  }
+
+  return isbn ? `/books/${isbn}` : `/books/by-id/${book.id}`;
+}
+
+function SearchResult({ match }: { match: BookMatch }) {
   const { t } = useTranslation();
+  const { book, edition } = match;
   const details = [edition.publisher, edition.publishedYear].filter(Boolean).join(', ');
 
   return (
     <li>
       <Link
-        to={`/books/${book.source.provider}/${book.source.bookId}`}
+        to={getPath(match)}
         state={{ edition } satisfies BookPageState}
         className="-mx-3 flex gap-4 rounded-xl px-3 py-4 hover:bg-ink/5"
       >
@@ -59,6 +77,7 @@ function SearchResult({ match: { book, edition } }: { match: BookMatch }) {
             <p className="text-ink/60 text-sm">{t('books.originalTitle', { title: book.title })}</p>
           )}
           {details && <p className="text-ink/60 text-sm">{details}</p>}
+          {!book.source && <p className="text-ink/60 text-sm">{t('manualBook.addedByHand')}</p>}
         </div>
       </Link>
     </li>

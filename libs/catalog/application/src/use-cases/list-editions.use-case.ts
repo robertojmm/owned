@@ -7,7 +7,7 @@ import {
   type UnitOfWork,
   UseCase,
 } from '@owned/domain-driven-design-application';
-import { BookId } from '@owned/shared-kernel';
+import { BookId, UserId } from '@owned/shared-kernel';
 
 import type { CatalogRepository, SourceState } from '../ports/catalog.repository';
 import type { MetadataProvider } from '../ports/metadata-provider';
@@ -18,6 +18,7 @@ const ONE_DAY_IN_MS = 24 * 60 * 60 * 1000;
 
 export interface ListEditionsInput {
   bookId: string;
+  userId: string;
   language: string;
 }
 
@@ -31,9 +32,10 @@ export class ListEditionsUseCase extends UseCase<ListEditionsInput, EditionOptio
     super();
   }
 
-  async execute({ bookId, language }: ListEditionsInput): Promise<EditionOption[]> {
+  async execute({ bookId, userId, language }: ListEditionsInput): Promise<EditionOption[]> {
     const id = BookId.fromString(bookId);
-    const book = await this.catalog.findBook(id);
+    const reader = UserId.fromString(userId);
+    const book = await this.catalog.findBook(id, reader);
 
     if (!book) {
       throw new NotFoundException('Book', bookId);
@@ -45,7 +47,7 @@ export class ListEditionsUseCase extends UseCase<ListEditionsInput, EditionOptio
       }
     }
 
-    return toEditionOptions(await this.catalog.findEditions(id), language);
+    return toEditionOptions(await this.catalog.findEditions(id, reader), language);
   }
 
   private async fetchEditions(

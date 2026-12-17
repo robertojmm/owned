@@ -6,6 +6,7 @@ import { BookId, UserId } from '@owned/shared-kernel';
 
 import { AlreadyOwnedException } from '../exceptions/already-owned.exception';
 import { CheckBookQuery } from '../queries/check-book.query';
+import { ListPendingBooksQuery } from '../queries/list-pending-books.query';
 import {
   FakeBookDirectory,
   FakeUnitOfWork,
@@ -21,6 +22,7 @@ const bookId = BookId.generate().toPrimitives();
 
 const dune = { userId, bookId };
 const paperback = { userId, bookId, isbn: '9788468471525' };
+const pending = { userId, isbn: paperback.isbn };
 const illustrated = { userId, bookId, isbn: '9788491677161' };
 
 describe('The collection of a reader', () => {
@@ -153,6 +155,49 @@ describe('The collection of a reader', () => {
     }
 
     assert.equal(collection.size, 0);
+  });
+
+  describe('a book with just its ISBN', () => {
+    test('is kept even if nobody knows it, and waits to be identified', async () => {
+      directory.areAllKnown = false;
+      const { id } = await own.execute(pending);
+
+      const query = new ListPendingBooksQuery(collection);
+      assert.deepEqual(await query.execute({ userId }), {
+        ownedBooks: [{ id, isbn: paperback.isbn }],
+        wantedBooks: [],
+      });
+      assert.equal((await check.execute(pending)).ownership, 'this-edition');
+      assert.equal((await check.execute(paperback)).ownership, 'this-edition');
+      assert.equal((await check.execute(illustrated)).ownership, 'not-owned');
+    });
+
+    test('is completed once it is identified, along with the one lacking its edition', async () => {
+      await own.execute(pending);
+      await own.execute(dune);
+      const { id } = await own.execute(paperback);
+
+      assert.deepEqual((await check.execute(paperback)).ownedBooks, [{ id, isbn: paperback.isbn }]);
+      assert.equal(collection.size, 1);
+    });
+
+    test('is completed in the wish list too', async () => {
+      await want.execute(pending);
+      const { id } = await want.execute(paperback);
+
+      assert.deepEqual((await check.execute(paperback)).wantedBooks, [
+        { id, isbn: paperback.isbn },
+      ]);
+      assert.equal(collection.size, 1);
+    });
+
+    test('fulfils the wish for its edition, and cannot be wanted any more', async () => {
+      await want.execute(paperback);
+      await own.execute(pending);
+
+      assert.deepEqual((await check.execute(paperback)).wantedBooks, []);
+      await assert.rejects(want.execute(pending), AlreadyOwnedException);
+    });
   });
 
   test('does not take books nobody knows', async () => {

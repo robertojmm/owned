@@ -3,7 +3,7 @@ import {
   type UnitOfWork,
   UseCase,
 } from '@owned/domain-driven-design-application';
-import { Isbn } from '@owned/shared-kernel';
+import { Isbn, UserId } from '@owned/shared-kernel';
 
 import type { CatalogRepository } from '../ports/catalog.repository';
 import type { MetadataProvider } from '../ports/metadata-provider';
@@ -11,6 +11,7 @@ import { type EditionView, toEditionView } from '../views/edition-view';
 
 export interface FindEditionInput {
   isbn: string;
+  userId: string;
 }
 
 export class FindEditionUseCase extends UseCase<FindEditionInput, EditionView> {
@@ -24,7 +25,7 @@ export class FindEditionUseCase extends UseCase<FindEditionInput, EditionView> {
 
   async execute(input: FindEditionInput): Promise<EditionView> {
     const isbn = Isbn.fromString(input.isbn);
-    const known = await this.catalog.findByIsbn(isbn);
+    const known = await this.catalog.findByIsbn(isbn, UserId.fromString(input.userId));
 
     if (known) {
       return toEditionView(known);

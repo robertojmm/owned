@@ -14,6 +14,10 @@ export class BookReference extends ValueObject<BookReferenceProps> {
     invariant('A book reference needs a book id or an ISBN', bookId || isbn);
   }
 
+  get isIdentified(): boolean {
+    return this.props.bookId !== undefined;
+  }
+
   get hasEdition(): boolean {
     return this.props.isbn !== undefined;
   }

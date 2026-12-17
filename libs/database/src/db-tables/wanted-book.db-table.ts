@@ -7,7 +7,7 @@ export interface WantedBookTable {
 export interface WantedBookTuple {
   id: string;
   userId: string;
-  bookId: string;
+  bookId: string | null;
   isbn: string | null;
   createdAt: Generated<Date>;
 }

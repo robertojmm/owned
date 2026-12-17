@@ -1,19 +1,9 @@
-import {
-  BookChecker,
-  type CheckResult,
-  type OwnedBook,
-  type WantedBook,
-} from '@owned/collection-domain';
-import type { Nullish } from '@owned/custom-types';
+import { BookChecker, type CheckResult } from '@owned/collection-domain';
 import { Query } from '@owned/domain-driven-design-application';
 
 import { type BookInput, parseBookInput } from '../inputs/book-input';
 import type { CollectionRepository } from '../ports/collection.repository';
-
-export interface EntryView {
-  id: string;
-  isbn: Nullish<string>;
-}
+import { type EntryView, toEntryView } from '../views/entry-view';
 
 export interface CheckView extends CheckResult {
   ownedBooks: EntryView[];
@@ -26,8 +16,8 @@ export class CheckBookQuery extends Query<BookInput, CheckView> {
   }
 
   async execute(input: BookInput): Promise<CheckView> {
-    const { userId, bookId, reference } = parseBookInput(input);
-    const entries = await this.collection.findByBook(userId, bookId);
+    const { userId, reference } = parseBookInput(input);
+    const entries = await this.collection.findByBook(userId, reference);
 
     return {
       ...BookChecker.check(reference, entries),
@@ -35,8 +25,4 @@ export class CheckBookQuery extends Query<BookInput, CheckView> {
       wantedBooks: entries.wantedBooks.map(toEntryView),
     };
   }
-}
-
-function toEntryView({ id, reference }: OwnedBook | WantedBook): EntryView {
-  return { id: id.toPrimitives(), isbn: reference.toPrimitives().isbn };
 }

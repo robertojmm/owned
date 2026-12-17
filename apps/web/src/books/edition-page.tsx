@@ -9,6 +9,7 @@ import { useEdition } from './api';
 import { BookCover } from './components/book-cover';
 import { BookNav } from './components/book-nav';
 import { LookupNotice } from './components/lookup-notice';
+import { ManualBookLink } from './components/manual-book-link';
 import { getLookupProblem, type LookupProblem } from './lookup-problem';
 import { parseIsbn } from './parse-search';
 import type { Edition } from './types';
@@ -45,10 +46,22 @@ export default function EditionPage() {
       {!edition.data && problem && !edition.isFetching && (
         <>
           <p className="mb-3 text-ink/60 text-sm tabular-nums">ISBN {isbn ?? text}</p>
+          {isbn && session.data && (
+            <OwnershipPanel
+              userId={session.data.user.id}
+              book={{ isbn }}
+              isOnlyForKept={problem !== 'unavailable'}
+            />
+          )}
           <LookupNotice
             problem={problem}
             onRetry={canRetry ? () => edition.refetch() : undefined}
           />
+          {isbn && problem === 'notFound' && (
+            <div className="mt-6">
+              <ManualBookLink isbn={isbn} />
+            </div>
+          )}
         </>
       )}
 

@@ -33,7 +33,8 @@ export const BookMatchesResponseSchema = Schema.create(Type =>
       {
         book: Type.Object(
           {
-            source: Type.Object({ provider: Type.String(), bookId: Type.String() }),
+            id: Type.Optional(Type.String({ description: 'Only for books added by hand' })),
+            source: Type.Optional(Type.Object({ provider: Type.String(), bookId: Type.String() })),
             ...BOOK_DETAILS,
           },
           { additionalProperties: false },
@@ -42,6 +43,7 @@ export const BookMatchesResponseSchema = Schema.create(Type =>
           additionalProperties: false,
           description: 'One of its editions, in the language asked for if there is any',
         }),
+        isbn: Type.Optional(Type.String({ description: 'Only for books added by hand' })),
       },
       { additionalProperties: false },
     ),
@@ -50,6 +52,10 @@ export const BookMatchesResponseSchema = Schema.create(Type =>
 
 export const BookResponseSchema = Schema.create(Type =>
   Type.Object({ id: Type.String(), ...BOOK_DETAILS }, { additionalProperties: false }),
+);
+
+export const AddedBookResponseSchema = Schema.create(Type =>
+  Type.Object({ id: Type.String() }, { additionalProperties: false }),
 );
 
 export const EditionOptionsResponseSchema = Schema.create(Type =>

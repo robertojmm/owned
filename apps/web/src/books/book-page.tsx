@@ -11,7 +11,7 @@ import { BookNav } from './components/book-nav';
 import { EditionPicker } from './components/edition-picker';
 import { LookupNotice } from './components/lookup-notice';
 import { getLookupProblem } from './lookup-problem';
-import type { Book, BookSource, EditionDetails } from './types';
+import type { Book, BookKey, EditionDetails } from './types';
 
 export interface BookPageState {
   edition?: EditionDetails;
@@ -19,11 +19,11 @@ export interface BookPageState {
 
 export default function BookPage() {
   const { t } = useTranslation();
-  const { provider = '', bookId = '' } = useParams();
+  const { id, provider = '', bookId = '' } = useParams();
   const { pathname, state } = useLocation();
   const session = useSession();
-  const source: BookSource = { provider, bookId };
-  const book = useBook(source, Boolean(session.data));
+  const key: BookKey = id ? { id } : { provider, bookId };
+  const book = useBook(key, Boolean(session.data));
 
   if (!session.isPending && !session.data) {
     return <Navigate to={withNextPath('/sign-in', pathname)} replace />;
@@ -38,9 +38,13 @@ export default function BookPage() {
 
       {book.data && session.data && (
         <>
-          <OwnershipPanel userId={session.data.user.id} book={{ bookId: book.data.id }} />
+          <OwnershipPanel
+            userId={session.data.user.id}
+            book={{ bookId: book.data.id }}
+            canChooseEdition={!id}
+          />
           <BookDetails book={book.data} edition={edition} />
-          <EditionPicker userId={session.data.user.id} bookId={book.data.id} />
+          {!id && <EditionPicker userId={session.data.user.id} bookId={book.data.id} />}
         </>
       )}
 

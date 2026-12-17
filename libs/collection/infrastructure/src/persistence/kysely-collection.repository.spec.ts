@@ -19,6 +19,8 @@ const stranger = UserId.generate();
 
 const dune = new BookReference({ bookId: DUNE });
 const paperback = new BookReference({ bookId: DUNE, isbn: PAPERBACK });
+const it = new BookReference({ bookId: IT });
+const pending = new BookReference({ isbn: PAPERBACK });
 const mismatched = new BookReference({ bookId: IT, isbn: PAPERBACK });
 
 describe('The collection in the database', () => {
@@ -85,7 +87,7 @@ describe('The collection in the database', () => {
     }
     await collection.addWantedBook(reader, wanted);
 
-    const found = await collection.findByBook(reader, DUNE);
+    const found = await collection.findByBook(reader, dune);
 
     assert.equal(found.ownedBooks.length, 2);
     assert.ok(found.ownedBooks.every(book => owned.some(added => added.isEqualTo(book))));
@@ -98,7 +100,7 @@ describe('The collection in the database', () => {
     await collection.addOwnedBook(reader, OwnedBook.create(reader, paperback));
     await collection.addOwnedBook(reader, OwnedBook.create(reader, paperback));
 
-    assert.equal((await collection.findByBook(reader, DUNE)).ownedBooks.length, 1);
+    assert.equal((await collection.findByBook(reader, dune)).ownedBooks.length, 1);
   });
 
   test('keeps readers and books apart', async () => {
@@ -106,9 +108,9 @@ describe('The collection in the database', () => {
     await collection.addOwnedBook(reader, owned);
     await collection.removeOwnedBook(stranger, owned.id);
 
-    assert.equal((await collection.findByBook(reader, DUNE)).ownedBooks.length, 1);
-    assert.equal((await collection.findByBook(stranger, DUNE)).ownedBooks.length, 0);
-    assert.equal((await collection.findByBook(reader, IT)).ownedBooks.length, 0);
+    assert.equal((await collection.findByBook(reader, dune)).ownedBooks.length, 1);
+    assert.equal((await collection.findByBook(stranger, dune)).ownedBooks.length, 0);
+    assert.equal((await collection.findByBook(reader, it)).ownedBooks.length, 0);
   });
 
   test('removes books from their own list only', async () => {
@@ -120,7 +122,7 @@ describe('The collection in the database', () => {
     await collection.removeWantedBook(reader, wanted.id);
     await collection.removeWantedBook(reader, owned.id);
 
-    const found = await collection.findByBook(reader, DUNE);
+    const found = await collection.findByBook(reader, dune);
     assert.equal(found.ownedBooks.length, 1);
     assert.equal(found.wantedBooks.length, 0);
   });
@@ -133,10 +135,10 @@ describe('The collection in the database', () => {
   });
 
   test('knows the books and the editions of the catalog', async () => {
-    assert.ok(await directory.isKnown(dune));
-    assert.ok(await directory.isKnown(paperback));
-    assert.ok(!(await directory.isKnown(new BookReference({ bookId: BookId.generate() }))));
-    assert.ok(!(await directory.isKnown(mismatched)));
+    assert.ok(await directory.isKnown(dune, reader));
+    assert.ok(await directory.isKnown(paperback, reader));
+    assert.ok(!(await directory.isKnown(new BookReference({ bookId: BookId.generate() }), reader)));
+    assert.ok(!(await directory.isKnown(mismatched, reader)));
   });
 
   test('never takes an edition of another book', async () => {
@@ -144,5 +146,46 @@ describe('The collection in the database', () => {
       collection.addOwnedBook(reader, OwnedBook.create(reader, mismatched)),
       /owned_book_edition_fkey/,
     );
+  });
+
+  test('keeps books with just their ISBN until they are identified', async () => {
+    const owned = OwnedBook.create(reader, pending);
+    const wanted = WantedBook.create(reader, pending);
+    await collection.addOwnedBook(reader, owned);
+    await collection.addWantedBook(reader, wanted);
+    await collection.addOwnedBook(reader, OwnedBook.create(reader, dune));
+
+    const found = await collection.findPending(reader);
+    assert.deepEqual(
+      found.ownedBooks.map(({ id }) => id),
+      [owned.id],
+    );
+    assert.ok(!found.ownedBooks[0].reference.isIdentified);
+    assert.deepEqual(
+      found.wantedBooks.map(({ id }) => id),
+      [wanted.id],
+    );
+    assert.deepEqual((await collection.findPending(stranger)).ownedBooks, []);
+
+    assert.equal((await collection.findByBook(reader, pending)).ownedBooks.length, 1);
+    assert.equal((await collection.findByBook(reader, paperback)).ownedBooks.length, 2);
+    assert.equal((await collection.findByBook(reader, dune)).ownedBooks.length, 1);
+  });
+
+  test('does not know the private books of others', async () => {
+    const secret = BookId.generate();
+    await db
+      .insertInto('book')
+      .values({
+        id: secret.toPrimitives(),
+        title: 'Diario',
+        authors: [],
+        ownerId: reader.toPrimitives(),
+      })
+      .execute();
+    const reference = new BookReference({ bookId: secret });
+
+    assert.ok(await directory.isKnown(reference, reader));
+    assert.ok(!(await directory.isKnown(reference, stranger)));
   });
 });

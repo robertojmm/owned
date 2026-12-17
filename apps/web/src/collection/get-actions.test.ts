@@ -7,6 +7,9 @@ import type { CheckResult } from './types';
 const ISBN = '9788466356961';
 const OTHER_ISBN = '9788497596671';
 
+const BOOK = { bookId: 'dune' };
+const EDITION = { ...BOOK, isbn: ISBN };
+
 const check = (result: Partial<CheckResult>): CheckResult => ({
   ownership: 'not-owned',
   isWanted: false,
@@ -16,7 +19,7 @@ const check = (result: Partial<CheckResult>): CheckResult => ({
 });
 
 test('a book that is not owned can be owned or wanted in either way', () => {
-  assert.deepEqual(getActions(check({}), ISBN), {
+  assert.deepEqual(getActions(check({}), EDITION), {
     canOwn: true,
     canWantAnyEdition: true,
     canWantThisEdition: true,
@@ -31,7 +34,7 @@ test('the edition that is owned can only be removed', () => {
     { id: 'other', isbn: OTHER_ISBN },
   ];
 
-  assert.deepEqual(getActions(check({ ownership: 'this-edition', ownedBooks }), ISBN), {
+  assert.deepEqual(getActions(check({ ownership: 'this-edition', ownedBooks }), EDITION), {
     canOwn: false,
     canWantAnyEdition: false,
     canWantThisEdition: false,
@@ -44,7 +47,7 @@ test('owning another edition leaves wanting this one only', () => {
   for (const ownership of ['another-edition', 'unknown-edition'] as const) {
     const actions = getActions(
       check({ ownership, ownedBooks: [{ id: 'other', isbn: OTHER_ISBN }] }),
-      ISBN,
+      EDITION,
     );
 
     assert.ok(actions.canOwn);
@@ -60,7 +63,7 @@ test('stops wanting this book without touching the wishes for other editions', (
     { id: 'this', isbn: ISBN },
     { id: 'other', isbn: OTHER_ISBN },
   ];
-  const actions = getActions(check({ isWanted: true, wantedBooks }), ISBN);
+  const actions = getActions(check({ isWanted: true, wantedBooks }), EDITION);
 
   assert.deepEqual(actions.entriesToUnwant, ['any', 'this']);
   assert.ok(!actions.canWantAnyEdition);
@@ -70,14 +73,22 @@ test('stops wanting this book without touching the wishes for other editions', (
 test('a book without its edition can be added once, and removed', () => {
   const isOwned = check({ ownership: 'unknown-edition', ownedBooks: [{ id: 'unknown' }] });
 
-  assert.deepEqual(getActions(check({})), {
+  assert.deepEqual(getActions(check({}), BOOK), {
     canOwn: true,
     canWantAnyEdition: true,
     canWantThisEdition: false,
     entriesToDisown: [],
     entriesToUnwant: [],
   });
-  assert.ok(!getActions(isOwned).canOwn);
-  assert.deepEqual(getActions(isOwned).entriesToDisown, ['unknown']);
-  assert.deepEqual(getActions(isOwned, ISBN).entriesToDisown, []);
+  assert.ok(!getActions(isOwned, BOOK).canOwn);
+  assert.deepEqual(getActions(isOwned, BOOK).entriesToDisown, ['unknown']);
+  assert.deepEqual(getActions(isOwned, EDITION).entriesToDisown, []);
+});
+
+test('a book not identified yet is owned or wanted by its ISBN', () => {
+  const actions = getActions(check({}), { isbn: ISBN });
+
+  assert.ok(actions.canOwn);
+  assert.ok(actions.canWantThisEdition);
+  assert.ok(!actions.canWantAnyEdition);
 });

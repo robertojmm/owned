@@ -1,11 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { getJson, postJson, remove } from '../api/client';
-import type { BookToCheck, CheckResult } from './types';
+import { ApiError, getJson, postJson, remove } from '../api/client';
+import type { Edition } from '../books/types';
+import { completePendingBooks } from './complete-pending-books';
+import type { BookToCheck, CheckResult, Entry, PendingBook } from './types';
+
+const ONE_MINUTE_IN_MS = 60_000;
 
 export type CollectionChange =
-  | { type: 'own'; bookId: string; isbn?: string }
-  | { type: 'want'; bookId: string; isbn?: string }
+  | { type: 'own'; bookId?: string; isbn?: string }
+  | { type: 'want'; bookId?: string; isbn?: string }
   | { type: 'disown'; ids: string[] }
   | { type: 'unwant'; ids: string[] };
 
@@ -14,11 +18,74 @@ export function useCheck(userId: string, { bookId, isbn }: BookToCheck) {
     queryKey: ['collection', userId, 'check', bookId, isbn],
     queryFn: ({ signal }) =>
       getJson<CheckResult>(
-        `collection/check?${new URLSearchParams({ bookId, ...(isbn && { isbn }) })}`,
+        `collection/check?${new URLSearchParams({ ...(bookId && { bookId }), ...(isbn && { isbn }) })}`,
         signal,
       ),
     retry: 1,
   });
+}
+
+export function usePendingBooks(userId: string) {
+  return useQuery({
+    queryKey: ['collection', userId, 'pending'],
+    queryFn: async ({ signal }) => {
+      const { ownedBooks, wantedBooks } = await getJson<{
+        ownedBooks: Entry[];
+        wantedBooks: Entry[];
+      }>('collection/pending-books', signal);
+
+      return [...toPendingBooks(ownedBooks, 'own'), ...toPendingBooks(wantedBooks, 'want')];
+    },
+  });
+}
+
+export function usePendingCompletion(userId: string, books: readonly PendingBook[]) {
+  const queryClient = useQueryClient();
+
+  return useQuery({
+    queryKey: ['pending-completion', userId, books.map(({ id }) => id)],
+    queryFn: async () => {
+      const completion = await completePendingBooks(books, { findBookId, complete });
+
+      if (completion.completed > 0) {
+        await queryClient.invalidateQueries({ queryKey: ['collection', userId] });
+      }
+
+      return completion;
+    },
+    enabled: books.length > 0,
+    staleTime: ONE_MINUTE_IN_MS,
+    retry: false,
+    refetchOnWindowFocus: false,
+  });
+}
+
+function toPendingBooks(entries: Entry[], list: PendingBook['list']): PendingBook[] {
+  return entries.flatMap(({ id, isbn }) => (isbn ? [{ id, isbn, list }] : []));
+}
+
+async function findBookId(isbn: string): Promise<string | undefined> {
+  try {
+    return (await getJson<Edition>(`catalog/editions/${isbn}`)).book.id;
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) {
+      return undefined;
+    }
+
+    throw error;
+  }
+}
+
+async function complete({ id, isbn, list }: PendingBook, bookId: string): Promise<void> {
+  try {
+    await changeCollection({ type: list, bookId, isbn });
+  } catch (error) {
+    if (!(list === 'want' && error instanceof ApiError && error.status === 409)) {
+      throw error;
+    }
+
+    await changeCollection({ type: 'unwant', ids: [id] });
+  }
 }
 
 export function useChangeCollection(userId: string) {
@@ -33,9 +100,11 @@ export function useChangeCollection(userId: string) {
 async function changeCollection(change: CollectionChange): Promise<void> {
   switch (change.type) {
     case 'own':
-      return postJson('collection/owned-books', { bookId: change.bookId, isbn: change.isbn });
+      await postJson('collection/owned-books', { bookId: change.bookId, isbn: change.isbn });
+      return;
     case 'want':
-      return postJson('collection/wanted-books', { bookId: change.bookId, isbn: change.isbn });
+      await postJson('collection/wanted-books', { bookId: change.bookId, isbn: change.isbn });
+      return;
     case 'disown':
       return removeAll('owned-books', change.ids);
     case 'unwant':

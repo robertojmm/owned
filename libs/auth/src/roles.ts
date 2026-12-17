@@ -13,6 +13,7 @@ const manager = accessControl.newRole({
 const admin = accessControl.newRole({
   ...manager.statements,
   ...adminAc.statements,
+  catalog: ['share'],
 });
 
 export const roles = { reader, manager, admin };

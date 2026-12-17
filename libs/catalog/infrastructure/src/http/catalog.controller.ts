@@ -1,5 +1,8 @@
-import { Controller, Get, Inject, Param, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Inject, Param, Post, Query, UseGuards } from '@nestjs/common';
 import {
+  ApiBody,
+  ApiConflictResponse,
+  ApiCreatedResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
@@ -10,21 +13,25 @@ import {
   ApiUnprocessableEntityResponse,
 } from '@nestjs/swagger';
 
-import { AuthGuard } from '@owned/auth';
+import { AuthGuard, CurrentUser, canInCatalog, type SessionUser } from '@owned/auth';
 import {
-  type BookMatch,
+  AddManualBookUseCase,
+  type BookResult,
   type BookView,
   type EditionOption,
   type EditionView,
   FindBookUseCase,
   FindEditionUseCase,
+  GetBookQuery,
   ListEditionsUseCase,
   SearchBooksQuery,
 } from '@owned/catalog-application';
 import type { UnknownAny } from '@owned/custom-types';
 import { SchemaValidationPipe } from '@owned/schema-validation-pipe';
 
+import { type AddManualBookRequest, AddManualBookRequestSchema } from './add-manual-book.request';
 import {
+  AddedBookResponseSchema,
   BookMatchesResponseSchema,
   BookResponseSchema,
   EditionOptionsResponseSchema,
@@ -52,6 +59,10 @@ export class CatalogController {
     private readonly listEditions: ListEditionsUseCase,
     @Inject(SearchBooksQuery)
     private readonly searchBooks: SearchBooksQuery,
+    @Inject(GetBookQuery)
+    private readonly getBook: GetBookQuery,
+    @Inject(AddManualBookUseCase)
+    private readonly addManualBook: AddManualBookUseCase,
   ) {}
 
   @Get('editions/:isbn')
@@ -60,8 +71,8 @@ export class CatalogController {
   @ApiOkResponse({ schema: EditionResponseSchema.getSchema() as UnknownAny })
   @ApiNotFoundResponse({ description: 'Nobody knows this ISBN: add the book by hand' })
   @ApiUnprocessableEntityResponse({ description: 'It is not an ISBN' })
-  find(@Param('isbn') isbn: string): Promise<EditionView> {
-    return this.findEdition.execute({ isbn });
+  find(@CurrentUser() user: SessionUser, @Param('isbn') isbn: string): Promise<EditionView> {
+    return this.findEdition.execute({ isbn, userId: user.id });
   }
 
   @Get('books')
@@ -70,10 +81,30 @@ export class CatalogController {
   @ApiQuery({ name: 'language', example: 'es' })
   @ApiOkResponse({ schema: BookMatchesResponseSchema.getSchema() as UnknownAny })
   search(
+    @CurrentUser() user: SessionUser,
     @Query(new SchemaValidationPipe(SearchBooksRequestSchema))
     { text, language }: SearchBooksRequest,
-  ): Promise<BookMatch[]> {
-    return this.searchBooks.execute({ text, language });
+  ): Promise<BookResult[]> {
+    return this.searchBooks.execute({ text, language, userId: user.id });
+  }
+
+  @Post('books')
+  @ApiOperation({
+    summary: 'Adds a book by hand: for its reader only, or for everybody when an admin adds it',
+  })
+  @ApiBody({ schema: AddManualBookRequestSchema.getSchema() as UnknownAny })
+  @ApiCreatedResponse({ schema: AddedBookResponseSchema.getSchema() as UnknownAny })
+  @ApiConflictResponse({ description: 'The catalog already knows that ISBN' })
+  @ApiUnprocessableEntityResponse({ description: 'It is not an ISBN' })
+  add(
+    @CurrentUser() user: SessionUser,
+    @Body(new SchemaValidationPipe(AddManualBookRequestSchema)) book: AddManualBookRequest,
+  ): Promise<{ id: string }> {
+    return this.addManualBook.execute({
+      ...book,
+      userId: user.id,
+      isShared: canInCatalog(user, 'share'),
+    });
   }
 
   @Get('books/by-source/:provider/:bookId')
@@ -89,6 +120,18 @@ export class CatalogController {
     return this.findBook.execute({ provider, bookId });
   }
 
+  @Get('books/:id')
+  @ApiOperation({ summary: 'Finds a book by its id in the catalog' })
+  @ApiParam({ name: 'id' })
+  @ApiOkResponse({ schema: BookResponseSchema.getSchema() as UnknownAny })
+  @ApiNotFoundResponse({ description: 'The catalog does not have that book' })
+  findById(
+    @CurrentUser() user: SessionUser,
+    @Param(new SchemaValidationPipe(BookParamsSchema)) { id }: BookParams,
+  ): Promise<BookView> {
+    return this.getBook.execute({ id, userId: user.id });
+  }
+
   @Get('books/:id/editions')
   @ApiOperation({ summary: 'Lists the editions of a book, first those in a language' })
   @ApiParam({ name: 'id' })
@@ -96,9 +139,10 @@ export class CatalogController {
   @ApiOkResponse({ schema: EditionOptionsResponseSchema.getSchema() as UnknownAny })
   @ApiNotFoundResponse({ description: 'The catalog does not have that book' })
   findEditions(
+    @CurrentUser() user: SessionUser,
     @Param(new SchemaValidationPipe(BookParamsSchema)) { id }: BookParams,
     @Query(new SchemaValidationPipe(ListEditionsRequestSchema)) { language }: ListEditionsRequest,
   ): Promise<EditionOption[]> {
-    return this.listEditions.execute({ bookId: id, language });
+    return this.listEditions.execute({ bookId: id, language, userId: user.id });
   }
 }

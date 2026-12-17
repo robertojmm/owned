@@ -1,3 +1,5 @@
+import { type RawBuilder, sql } from 'kysely';
+
 import { CollectionRepository } from '@owned/collection-application';
 import {
   BookReference,
@@ -8,7 +10,7 @@ import {
 import type { Database } from '@owned/database';
 import { Uuid } from '@owned/domain-driven-design-domain';
 import type { KyselyUnitOfWork } from '@owned/kysely-unit-of-work';
-import { type BookId, Isbn, type UserId } from '@owned/shared-kernel';
+import { BookId, Isbn, type UserId } from '@owned/shared-kernel';
 
 type EntryTable = 'ownedBook' | 'wantedBook';
 
@@ -17,14 +19,12 @@ export class KyselyCollectionRepository extends CollectionRepository {
     super();
   }
 
-  async findByBook(userId: UserId, bookId: BookId): Promise<MatchingEntries> {
-    const ownedBooks = await this.findEntries('ownedBook', userId, bookId);
-    const wantedBooks = await this.findEntries('wantedBook', userId, bookId);
+  findByBook(userId: UserId, book: BookReference): Promise<MatchingEntries> {
+    return this.findMatching(userId, isSameBookAs(book));
+  }
 
-    return {
-      ownedBooks: ownedBooks.map(({ id, reference }) => new OwnedBook(id, reference)),
-      wantedBooks: wantedBooks.map(({ id, reference }) => new WantedBook(id, reference)),
-    };
+  findPending(userId: UserId): Promise<MatchingEntries> {
+    return this.findMatching(userId, sql<boolean>`book_id is null`);
   }
 
   addOwnedBook(userId: UserId, book: OwnedBook): Promise<void> {
@@ -43,19 +43,35 @@ export class KyselyCollectionRepository extends CollectionRepository {
     return this.remove('wantedBook', userId, id);
   }
 
-  private async findEntries(table: EntryTable, userId: UserId, bookId: BookId) {
+  private async findMatching(
+    userId: UserId,
+    condition: RawBuilder<boolean>,
+  ): Promise<MatchingEntries> {
+    const ownedBooks = await this.findEntries('ownedBook', userId, condition);
+    const wantedBooks = await this.findEntries('wantedBook', userId, condition);
+
+    return {
+      ownedBooks: ownedBooks.map(({ id, reference }) => new OwnedBook(id, reference)),
+      wantedBooks: wantedBooks.map(({ id, reference }) => new WantedBook(id, reference)),
+    };
+  }
+
+  private async findEntries(table: EntryTable, userId: UserId, condition: RawBuilder<boolean>) {
     const rows = await this.uow.db
       .selectFrom(table)
-      .select(['id', 'isbn'])
+      .select(['id', 'bookId', 'isbn'])
       .where('userId', '=', userId.toPrimitives())
-      .where('bookId', '=', bookId.toPrimitives())
+      .where(condition)
       .orderBy('createdAt')
       .orderBy('id')
       .execute();
 
-    return rows.map(({ id, isbn }) => ({
+    return rows.map(({ id, bookId, isbn }) => ({
       id: Uuid.fromString(id),
-      reference: new BookReference({ bookId, isbn: isbn ? Isbn.fromString(isbn) : undefined }),
+      reference: new BookReference({
+        bookId: bookId ? BookId.fromString(bookId) : undefined,
+        isbn: isbn ? Isbn.fromString(isbn) : undefined,
+      }),
     }));
   }
 
@@ -66,16 +82,12 @@ export class KyselyCollectionRepository extends CollectionRepository {
   ): Promise<void> {
     const { bookId, isbn } = reference.toPrimitives();
 
-    if (!bookId) {
-      throw new Error(`Book not identified: '${isbn}'`);
-    }
-
     await this.uow.db
       .insertInto(table)
       .values({
         id: id.toPrimitives(),
         userId: userId.toPrimitives(),
-        bookId,
+        bookId: bookId ?? null,
         isbn: isbn ?? null,
       })
       .onConflict(conflict => conflict.column('id').doNothing())
@@ -89,4 +101,10 @@ export class KyselyCollectionRepository extends CollectionRepository {
       .where('userId', '=', userId.toPrimitives())
       .execute();
   }
+}
+
+function isSameBookAs(book: BookReference): RawBuilder<boolean> {
+  const { bookId, isbn } = book.toPrimitives();
+
+  return sql<boolean>`(book_id = ${bookId ?? null}::uuid or isbn = ${isbn ?? null}::text)`;
 }

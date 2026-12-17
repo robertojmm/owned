@@ -27,14 +27,28 @@ const OTHER_BUTTON = `${BUTTON} border border-ink/40 hover:bg-ink/10`;
 interface OwnershipPanelProps {
   userId: string;
   book: BookToCheck;
+  canChooseEdition?: boolean;
+  isOnlyForKept?: boolean;
 }
 
-export function OwnershipPanel({ userId, book }: OwnershipPanelProps) {
+export function OwnershipPanel({
+  userId,
+  book,
+  canChooseEdition = true,
+  isOnlyForKept = false,
+}: OwnershipPanelProps) {
   const { t } = useTranslation();
   const check = useCheck(userId, book);
+  const isKept = check.data && (check.data.ownership !== 'not-owned' || check.data.isWanted);
+
+  if (isOnlyForKept && !isKept) {
+    return null;
+  }
 
   if (check.data) {
-    return <Answer userId={userId} book={book} check={check.data} />;
+    return (
+      <Answer userId={userId} book={book} canChooseEdition={canChooseEdition} check={check.data} />
+    );
   }
   if (check.isError && !check.isFetching) {
     return (
@@ -55,10 +69,15 @@ export function OwnershipPanel({ userId, book }: OwnershipPanelProps) {
   );
 }
 
-function Answer({ userId, book, check }: OwnershipPanelProps & { check: CheckResult }) {
+function Answer({
+  userId,
+  book,
+  canChooseEdition,
+  check,
+}: OwnershipPanelProps & { check: CheckResult }) {
   const { t } = useTranslation();
   const change = useChangeCollection(userId);
-  const actions = getActions(check, book.isbn);
+  const actions = getActions(check, book);
   const isEdition = book.isbn !== undefined;
   const isOwned = check.ownership !== 'not-owned';
   const headline = isOwned && !isEdition ? 'unknown-edition' : check.ownership;
@@ -86,7 +105,12 @@ function Answer({ userId, book, check }: OwnershipPanelProps & { check: CheckRes
     >
       <div role="status">
         <h2 className="font-display text-3xl">{t(`collection.ownership.${headline}`)}</h2>
-        {check.ownership === 'unknown-edition' && (
+        {!book.bookId && (
+          <p className="mt-1 text-ink/80">
+            {t(isOwned || check.isWanted ? 'collection.pendingSaved' : 'collection.pendingHint')}
+          </p>
+        )}
+        {check.ownership === 'unknown-edition' && (isEdition || canChooseEdition) && (
           <p className="mt-1 text-ink/80">
             {t(isEdition ? 'collection.unknownEditionHint' : 'collection.chooseEditionHint')}
           </p>

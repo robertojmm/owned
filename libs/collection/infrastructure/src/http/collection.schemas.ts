@@ -19,13 +19,21 @@ const ENTRIES = Type.Array(
 export const BookRequestSchema = Schema.create(Type =>
   Type.Object(
     {
-      bookId: UUID,
+      bookId: Type.Optional(UUID),
       isbn: Type.Optional(
         Type.String({ minLength: 1, maxLength: 30, description: 'Without it, any edition' }),
       ),
     },
-    { additionalProperties: false },
+    {
+      additionalProperties: false,
+      minProperties: 1,
+      description: 'With just the ISBN, a book to be identified later on',
+    },
   ),
+);
+
+export const PendingBooksResponseSchema = Schema.create(Type =>
+  Type.Object({ ownedBooks: ENTRIES, wantedBooks: ENTRIES }, { additionalProperties: false }),
 );
 
 export const EntryParamsSchema = Schema.create(Type => Type.Object({ id: UUID }));

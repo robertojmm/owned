@@ -7,25 +7,26 @@ import type { BookDirectory } from '../ports/book-directory';
 
 export interface BookInput {
   userId: string;
-  bookId: string;
+  bookId?: Nullish<string>;
   isbn?: Nullish<string>;
 }
 
-export function parseBookInput({ userId, bookId: id, isbn }: BookInput) {
-  const bookId = BookId.fromString(id);
-
+export function parseBookInput({ userId, bookId, isbn }: BookInput) {
   return {
     userId: UserId.fromString(userId),
-    bookId,
-    reference: new BookReference({ bookId, isbn: isbn ? Isbn.fromString(isbn) : undefined }),
+    reference: new BookReference({
+      bookId: bookId ? BookId.fromString(bookId) : undefined,
+      isbn: isbn ? Isbn.fromString(isbn) : undefined,
+    }),
   };
 }
 
 export async function ensureIsKnown(
   directory: BookDirectory,
   reference: BookReference,
+  userId: UserId,
 ): Promise<void> {
-  if (await directory.isKnown(reference)) {
+  if (!reference.isIdentified || (await directory.isKnown(reference, userId))) {
     return;
   }
 

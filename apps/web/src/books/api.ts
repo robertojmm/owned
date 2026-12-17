@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 
-import { getJson } from '../api/client';
-import type { Book, BookMatch, BookSource, Edition, EditionOption } from './types';
+import { getJson, postJson } from '../api/client';
+import type { Book, BookKey, BookMatch, Edition, EditionOption, NewBook } from './types';
 
 const ASK_ONCE = {
   staleTime: Number.POSITIVE_INFINITY,
@@ -19,13 +19,19 @@ export function useEdition(isbn: string | undefined) {
   });
 }
 
-export function useBook({ provider, bookId }: BookSource, isEnabled: boolean) {
+export function addBook(book: NewBook): Promise<{ id: string }> {
+  return postJson('catalog/books', book);
+}
+
+export function useBook(key: BookKey, isEnabled: boolean) {
   return useQuery({
     ...ASK_ONCE,
-    queryKey: ['book', provider, bookId],
+    queryKey: ['book', key],
     queryFn: ({ signal }) =>
       getJson<Book>(
-        `catalog/books/by-source/${encodeURIComponent(provider)}/${encodeURIComponent(bookId)}`,
+        'id' in key
+          ? `catalog/books/${encodeURIComponent(key.id)}`
+          : `catalog/books/by-source/${encodeURIComponent(key.provider)}/${encodeURIComponent(key.bookId)}`,
         signal,
       ),
     enabled: isEnabled,

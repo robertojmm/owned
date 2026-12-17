@@ -1,4 +1,4 @@
-import type { CheckResult } from './types';
+import type { BookToCheck, CheckResult } from './types';
 
 export interface Actions {
   canOwn: boolean;
@@ -10,11 +10,11 @@ export interface Actions {
 
 export function getActions(
   { ownership, isWanted, ownedBooks, wantedBooks }: CheckResult,
-  isbn?: string,
+  { bookId, isbn }: BookToCheck,
 ): Actions {
   return {
     canOwn: isbn ? ownership !== 'this-edition' : ownership === 'not-owned',
-    canWantAnyEdition: ownership === 'not-owned' && !isWanted,
+    canWantAnyEdition: bookId !== undefined && ownership === 'not-owned' && !isWanted,
     canWantThisEdition: isbn !== undefined && ownership !== 'this-edition' && !isWanted,
     entriesToDisown: ownedBooks.filter(book => book.isbn === isbn).map(({ id }) => id),
     entriesToUnwant: isWanted

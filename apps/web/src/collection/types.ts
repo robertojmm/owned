@@ -12,7 +12,13 @@ export interface CheckResult {
   wantedBooks: Entry[];
 }
 
+export interface PendingBook {
+  id: string;
+  isbn: string;
+  list: 'own' | 'want';
+}
+
 export interface BookToCheck {
-  bookId: string;
+  bookId?: string;
   isbn?: string;
 }

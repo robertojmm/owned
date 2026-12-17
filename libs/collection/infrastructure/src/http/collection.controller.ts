@@ -31,6 +31,8 @@ import {
   AddWantedBookUseCase,
   CheckBookQuery,
   type CheckView,
+  ListPendingBooksQuery,
+  type PendingBooksView,
   RemoveOwnedBookUseCase,
   RemoveWantedBookUseCase,
 } from '@owned/collection-application';
@@ -44,6 +46,7 @@ import {
   type EntryParams,
   EntryParamsSchema,
   EntryResponseSchema,
+  PendingBooksResponseSchema,
 } from './collection.schemas';
 
 @ApiTags('collection v1')
@@ -61,11 +64,13 @@ export class CollectionController {
     private readonly removeOwnedBook: RemoveOwnedBookUseCase,
     @Inject(RemoveWantedBookUseCase)
     private readonly removeWantedBook: RemoveWantedBookUseCase,
+    @Inject(ListPendingBooksQuery)
+    private readonly listPendingBooks: ListPendingBooksQuery,
   ) {}
 
   @Get('check')
   @ApiOperation({ summary: 'Tells whether the user owns or wants a book' })
-  @ApiQuery({ name: 'bookId' })
+  @ApiQuery({ name: 'bookId', required: false })
   @ApiQuery({ name: 'isbn', required: false, example: '9788466356961' })
   @ApiOkResponse({ schema: CheckResponseSchema.getSchema() as UnknownAny })
   @ApiUnprocessableEntityResponse({ description: 'It is not an ISBN' })
@@ -74,6 +79,13 @@ export class CollectionController {
     @Query(new SchemaValidationPipe(BookRequestSchema)) { bookId, isbn }: BookRequest,
   ): Promise<CheckView> {
     return this.checkBook.execute({ userId: user.id, bookId, isbn });
+  }
+
+  @Get('pending-books')
+  @ApiOperation({ summary: 'Lists the books kept with just their ISBN, not identified yet' })
+  @ApiOkResponse({ schema: PendingBooksResponseSchema.getSchema() as UnknownAny })
+  findPending(@CurrentUser() user: SessionUser): Promise<PendingBooksView> {
+    return this.listPendingBooks.execute({ userId: user.id });
   }
 
   @Post('owned-books')

@@ -1,11 +1,12 @@
 import { Book, Edition } from '@owned/catalog-domain';
 import type { Nullish } from '@owned/custom-types';
 import { UnitOfWork } from '@owned/domain-driven-design-application';
-import { BookId, type Isbn } from '@owned/shared-kernel';
+import { BookId, type Isbn, type UserId } from '@owned/shared-kernel';
 
 import {
   type CatalogEntry,
   CatalogRepository,
+  type ManualBook,
   type SourceState,
 } from '../ports/catalog.repository';
 import {
@@ -32,14 +33,20 @@ export class FakeUnitOfWork extends UnitOfWork {
 
 export class InMemoryCatalogRepository extends CatalogRepository {
   readonly entries = new Map<string, CatalogEntry>();
+  readonly manualBooks: (ManualBook & { ownerId: Nullish<UserId> })[] = [];
   private readonly books: { book: Book; state: SourceState }[] = [];
 
-  async findByIsbn(isbn: Isbn): Promise<Nullish<CatalogEntry>> {
-    return this.entries.get(isbn.toPrimitives());
+  async findByIsbn(isbn: Isbn, userId: UserId): Promise<Nullish<CatalogEntry>> {
+    const manual = this.findVisible(userId).find(({ edition }) => edition?.isbn.isEqualTo(isbn));
+
+    return manual?.edition
+      ? { book: manual.book, edition: manual.edition }
+      : this.entries.get(isbn.toPrimitives());
   }
 
-  async findBook(id: BookId): Promise<Nullish<Book>> {
-    return this.books.find(({ book }) => book.id.isEqualTo(id))?.book;
+  async findBook(id: BookId, userId: UserId): Promise<Nullish<Book>> {
+    return [...this.findVisible(userId), ...this.books].find(({ book }) => book.id.isEqualTo(id))
+      ?.book;
   }
 
   async findBookBySource({ provider, bookId }: BookSource): Promise<Nullish<Book>> {
@@ -76,6 +83,18 @@ export class InMemoryCatalogRepository extends CatalogRepository {
         }
       }
     }
+  }
+
+  async addManualBook(book: ManualBook, ownerId: Nullish<UserId>): Promise<void> {
+    this.manualBooks.push({ ...book, ownerId });
+  }
+
+  async searchManualBooks(text: string, userId: UserId): Promise<ManualBook[]> {
+    return this.findVisible(userId).filter(({ book }) => book.title.includes(text));
+  }
+
+  private findVisible(userId: UserId): ManualBook[] {
+    return this.manualBooks.filter(({ ownerId }) => !ownerId || ownerId.isEqualTo(userId));
   }
 
   async findOrAdd(isbn: Isbn, { book, edition }: BookMatch): Promise<CatalogEntry> {
@@ -128,6 +147,10 @@ export class FakeMetadataProvider extends MetadataProvider {
   }
 
   async searchByTitle(): Promise<BookMatch[]> {
+    if (this.error) {
+      throw this.error;
+    }
+
     return this.match ? [this.match] : [];
   }
 }

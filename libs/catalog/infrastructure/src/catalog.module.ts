@@ -1,9 +1,11 @@
 import { Module } from '@nestjs/common';
 
 import {
+  AddManualBookUseCase,
   CatalogRepository,
   FindBookUseCase,
   FindEditionUseCase,
+  GetBookQuery,
   ListEditionsUseCase,
   MetadataProvider,
   SearchBooksQuery,
@@ -73,8 +75,20 @@ import { KyselyCatalogRepository } from './persistence/kysely-catalog.repository
     },
     {
       provide: SearchBooksQuery,
-      useFactory: (provider: MetadataProvider) => new SearchBooksQuery(provider),
-      inject: [MetadataProvider],
+      useFactory: (catalog: CatalogRepository, provider: MetadataProvider) =>
+        new SearchBooksQuery(catalog, provider),
+      inject: [CatalogRepository, MetadataProvider],
+    },
+    {
+      provide: GetBookQuery,
+      useFactory: (catalog: CatalogRepository) => new GetBookQuery(catalog),
+      inject: [CatalogRepository],
+    },
+    {
+      provide: AddManualBookUseCase,
+      useFactory: (catalog: CatalogRepository, uow: UnitOfWork) =>
+        new AddManualBookUseCase(catalog, uow),
+      inject: [CatalogRepository, UnitOfWork],
     },
   ],
 })

@@ -5,6 +5,7 @@ import { useSession } from '../auth/auth-client';
 import { SearchForm } from '../books/components/search-form';
 import { SearchResults } from '../books/components/search-results';
 import { parseSearch } from '../books/parse-search';
+import { PendingBooks } from '../collection/components/pending-books';
 import { PageLayout } from '../components/page-layout';
 import { Welcome } from './welcome';
 
@@ -35,6 +36,7 @@ export function Home() {
           <SearchResults text={search.text} />
         </div>
       )}
+      {!text && <PendingBooks userId={session.user.id} />}
     </PageLayout>
   );
 }

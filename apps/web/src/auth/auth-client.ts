@@ -9,3 +9,7 @@ export const authClient = createAuthClient({
 export function useSession() {
   return authClient.useSession();
 }
+
+export function isAdmin(user: object): boolean {
+  return 'role' in user && user.role === 'admin';
+}

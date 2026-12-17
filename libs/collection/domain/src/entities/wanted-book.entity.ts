@@ -20,6 +20,12 @@ export class WantedBook extends Entity<Uuid> {
     return this.reference.hasEdition;
   }
 
+  isCompletedBy(book: BookReference): boolean {
+    return (
+      !this.reference.isIdentified && book.isIdentified && this.reference.isSameEditionAs(book)
+    );
+  }
+
   isSatisfiedBy(book: BookReference): boolean {
     return this.isSpecificEdition
       ? this.reference.isSameEditionAs(book)

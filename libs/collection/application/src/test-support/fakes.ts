@@ -1,7 +1,12 @@
-import { type MatchingEntries, type OwnedBook, type WantedBook } from '@owned/collection-domain';
+import {
+  type BookReference,
+  type MatchingEntries,
+  type OwnedBook,
+  type WantedBook,
+} from '@owned/collection-domain';
 import { UnitOfWork } from '@owned/domain-driven-design-application';
 import type { Uuid } from '@owned/domain-driven-design-domain';
-import type { BookId, UserId } from '@owned/shared-kernel';
+import type { UserId } from '@owned/shared-kernel';
 
 import { BookDirectory } from '../ports/book-directory';
 import { CollectionRepository } from '../ports/collection.repository';
@@ -33,10 +38,17 @@ export class InMemoryCollectionRepository extends CollectionRepository {
     return this.owned.size + this.wanted.size;
   }
 
-  async findByBook(userId: UserId, bookId: BookId): Promise<MatchingEntries> {
+  async findByBook(userId: UserId, book: BookReference): Promise<MatchingEntries> {
     return {
-      ownedBooks: find(this.owned, userId, bookId),
-      wantedBooks: find(this.wanted, userId, bookId),
+      ownedBooks: find(this.owned, userId, owned => owned.isSameBookAs(book)),
+      wantedBooks: find(this.wanted, userId, wanted => wanted.isSameBookAs(book)),
+    };
+  }
+
+  async findPending(userId: UserId): Promise<MatchingEntries> {
+    return {
+      ownedBooks: find(this.owned, userId, owned => !owned.isIdentified),
+      wantedBooks: find(this.wanted, userId, wanted => !wanted.isIdentified),
     };
   }
 
@@ -60,12 +72,12 @@ export class InMemoryCollectionRepository extends CollectionRepository {
 function find<Book extends OwnedBook | WantedBook>(
   entries: Map<string, Entry<Book>>,
   userId: UserId,
-  bookId: BookId,
+  matches: (reference: BookReference) => boolean,
 ): Book[] {
   return [...entries.values()]
     .filter(entry => entry.userId.isEqualTo(userId))
     .map(({ book }) => book)
-    .filter(({ reference }) => reference.toPrimitives().bookId === bookId.toPrimitives());
+    .filter(({ reference }) => matches(reference));
 }
 
 function remove<Book>(entries: Map<string, Entry<Book>>, userId: UserId, id: Uuid): void {

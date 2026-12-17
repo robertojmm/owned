@@ -1,16 +1,23 @@
+import { sql } from 'kysely';
+
 import {
   type BookMatch,
   type BookSource,
   type CatalogEntry,
   CatalogRepository,
+  EditionAlreadyKnownException,
   type FoundBook,
+  type ManualBook,
   type SourceState,
 } from '@owned/catalog-application';
 import { Book, Edition } from '@owned/catalog-domain';
 import type { Nullish } from '@owned/custom-types';
 import type { Database, EditionTuple } from '@owned/database';
 import type { KyselyUnitOfWork } from '@owned/kysely-unit-of-work';
-import { BookId, Isbn } from '@owned/shared-kernel';
+import { BookId, Isbn, type UserId } from '@owned/shared-kernel';
+
+const MAX_MANUAL_BOOKS = 20;
+const DIACRITICS = /[\u0300-\u036f]/gu;
 
 const EDITION_COLUMNS = [
   'edition.isbn',
@@ -28,12 +35,14 @@ export class KyselyCatalogRepository extends CatalogRepository {
     super();
   }
 
-  async findByIsbn(isbn: Isbn): Promise<Nullish<CatalogEntry>> {
+  async findByIsbn(isbn: Isbn, userId?: UserId): Promise<Nullish<CatalogEntry>> {
     const row = await this.uow.db
       .selectFrom('edition')
       .innerJoin('book', 'book.id', 'edition.bookId')
       .select([...EDITION_COLUMNS, 'book.title as bookTitle', 'book.authors'])
       .where('edition.isbn', '=', isbn.toPrimitives())
+      .where(isVisible('edition.ownerId', userId))
+      .orderBy('edition.ownerId', order => order.asc().nullsLast())
       .executeTakeFirst();
 
     return (
@@ -61,11 +70,12 @@ export class KyselyCatalogRepository extends CatalogRepository {
     return entry;
   }
 
-  async findBook(id: BookId): Promise<Nullish<Book>> {
+  async findBook(id: BookId, userId?: UserId): Promise<Nullish<Book>> {
     const row = await this.uow.db
       .selectFrom('book')
       .select(['title', 'authors'])
       .where('id', '=', id.toPrimitives())
+      .where(isVisible('ownerId', userId))
       .executeTakeFirst();
 
     return row && new Book(id, row);
@@ -94,11 +104,12 @@ export class KyselyCatalogRepository extends CatalogRepository {
     return book;
   }
 
-  async findEditions(bookId: BookId): Promise<Edition[]> {
+  async findEditions(bookId: BookId, userId: UserId): Promise<Edition[]> {
     const rows = await this.uow.db
       .selectFrom('edition')
       .select(EDITION_COLUMNS)
       .where('bookId', '=', bookId.toPrimitives())
+      .where(isVisible('edition.ownerId', userId))
       .execute();
 
     return rows.map(toEdition);
@@ -127,6 +138,54 @@ export class KyselyCatalogRepository extends CatalogRepository {
       .execute();
   }
 
+  async addManualBook({ book, edition }: ManualBook, ownerId: Nullish<UserId>): Promise<void> {
+    await this.insertBook(book, ownerId);
+
+    if (edition && (await this.insertEditions([edition], ownerId)) === 0) {
+      throw new EditionAlreadyKnownException(edition.isbn);
+    }
+  }
+
+  async searchManualBooks(text: string, userId: UserId): Promise<ManualBook[]> {
+    const words = simplify(text).split(/\s+/).filter(Boolean);
+
+    if (words.length === 0) {
+      return [];
+    }
+
+    const rows = await this.uow.db
+      .selectFrom('book')
+      .leftJoin('edition', 'edition.bookId', 'book.id')
+      .select(['book.id', 'book.title as bookTitle', 'book.authors', ...EDITION_COLUMNS])
+      .where(isVisible('book.ownerId', userId))
+      .where(({ not, exists, selectFrom }) =>
+        not(
+          exists(
+            selectFrom('bookSource')
+              .select('bookSource.bookId')
+              .whereRef('bookSource.bookId', '=', 'book.id'),
+          ),
+        ),
+      )
+      .where(({ and }) =>
+        and(
+          words.map(
+            word =>
+              sql<boolean>`strpos(regexp_replace(normalize(lower(${sql.ref('book.title')} || ' ' || array_to_string(${sql.ref('book.authors')}, ' ')), NFD), '[\u0300-\u036f]', '', 'g'), ${word}) > 0`,
+          ),
+        ),
+      )
+      .orderBy('book.title')
+      .orderBy('book.id')
+      .limit(MAX_MANUAL_BOOKS)
+      .execute();
+
+    return rows.map(({ id, bookTitle, authors, isbn, bookId, title, ...details }) => ({
+      book: new Book(BookId.fromString(id), { title: bookTitle, authors }),
+      edition: isbn && bookId && title ? toEdition({ isbn, bookId, title, ...details }) : undefined,
+    }));
+  }
+
   private async findOrAddBookId({ source, ...details }: FoundBook): Promise<BookId> {
     const book = new Book(BookId.generate(), details);
 
@@ -134,10 +193,7 @@ export class KyselyCatalogRepository extends CatalogRepository {
       return this.findBookIdBySource(source);
     }
 
-    await this.uow.db
-      .insertInto('book')
-      .values({ id: book.id.toPrimitives(), title: book.title, authors: [...book.authors] })
-      .execute();
+    await this.insertBook(book);
 
     return book.id;
   }
@@ -168,12 +224,27 @@ export class KyselyCatalogRepository extends CatalogRepository {
     return BookId.fromString(bookId);
   }
 
-  private async insertEditions(editions: readonly Edition[]): Promise<void> {
+  private async insertBook(book: Book, ownerId?: Nullish<UserId>): Promise<void> {
+    await this.uow.db
+      .insertInto('book')
+      .values({
+        id: book.id.toPrimitives(),
+        title: book.title,
+        authors: [...book.authors],
+        ownerId: ownerId?.toPrimitives(),
+      })
+      .execute();
+  }
+
+  private async insertEditions(
+    editions: readonly Edition[],
+    ownerId?: Nullish<UserId>,
+  ): Promise<number> {
     if (editions.length === 0) {
-      return;
+      return 0;
     }
 
-    await this.uow.db
+    const inserted = await this.uow.db
       .insertInto('edition')
       .values(
         editions.map(edition => ({
@@ -185,14 +256,30 @@ export class KyselyCatalogRepository extends CatalogRepository {
           publishedYear: edition.publishedYear ?? null,
           language: edition.language ?? null,
           coverUrl: edition.coverUrl ?? null,
+          ownerId: ownerId?.toPrimitives(),
         })),
       )
-      .onConflict(conflict => conflict.column('isbn').doNothing())
+      .onConflict(conflict => conflict.doNothing())
+      .returning('isbn')
       .execute();
+
+    return inserted.length;
   }
 }
 
-function toEdition(row: Omit<EditionTuple, 'createdAt'>): Edition {
+function isVisible(column: 'ownerId' | 'book.ownerId' | 'edition.ownerId', userId?: UserId) {
+  const ownerId = sql.ref(column);
+
+  return userId
+    ? sql<boolean>`(${ownerId} is null or ${ownerId} = ${userId.toPrimitives()})`
+    : sql<boolean>`${ownerId} is null`;
+}
+
+function simplify(text: string): string {
+  return text.toLowerCase().normalize('NFD').replace(DIACRITICS, '');
+}
+
+function toEdition(row: Omit<EditionTuple, 'createdAt' | 'ownerId'>): Edition {
   return new Edition(Isbn.fromString(row.isbn), BookId.fromString(row.bookId), {
     title: row.title,
     subtitle: row.subtitle ?? undefined,

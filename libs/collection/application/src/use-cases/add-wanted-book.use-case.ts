@@ -16,19 +16,23 @@ export class AddWantedBookUseCase extends UseCase<BookInput, { id: string }> {
   }
 
   async execute(input: BookInput): Promise<{ id: string }> {
-    const { userId, bookId, reference } = parseBookInput(input);
+    const { userId, reference } = parseBookInput(input);
     const wanted = WantedBook.create(userId, reference);
 
     await this.uow.run(async () => {
-      await ensureIsKnown(this.directory, reference);
+      await ensureIsKnown(this.directory, reference, userId);
 
-      const { ownedBooks } = await this.collection.findByBook(userId, bookId);
+      const { ownedBooks, wantedBooks } = await this.collection.findByBook(userId, reference);
 
       if (ownedBooks.some(owned => wanted.isSatisfiedBy(owned.reference))) {
         throw new AlreadyOwnedException(reference);
       }
 
       await this.collection.addWantedBook(userId, wanted);
+
+      for (const pending of wantedBooks.filter(wish => wish.isCompletedBy(reference))) {
+        await this.collection.removeWantedBook(userId, pending.id);
+      }
     });
 
     return { id: wanted.id.toPrimitives() };

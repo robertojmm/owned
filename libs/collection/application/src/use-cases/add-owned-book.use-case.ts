@@ -16,13 +16,13 @@ export class AddOwnedBookUseCase extends UseCase<BookInput, { id: string }> {
   }
 
   async execute(input: BookInput): Promise<{ id: string }> {
-    const { userId, bookId, reference } = parseBookInput(input);
+    const { userId, reference } = parseBookInput(input);
     const book = OwnedBook.create(userId, reference);
 
     await this.uow.run(async () => {
-      await ensureIsKnown(this.directory, reference);
+      await ensureIsKnown(this.directory, reference, userId);
 
-      const { ownedBooks, wantedBooks } = await this.collection.findByBook(userId, bookId);
+      const { ownedBooks, wantedBooks } = await this.collection.findByBook(userId, reference);
 
       if (!reference.hasEdition && ownedBooks.some(owned => owned.reference.hasEdition)) {
         throw new AlreadyOwnedException(reference);

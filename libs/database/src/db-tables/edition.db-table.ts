@@ -1,4 +1,4 @@
-import { Generated } from 'kysely';
+import { ColumnType, Generated } from 'kysely';
 
 export interface EditionTable {
   edition: EditionTuple;
@@ -13,5 +13,6 @@ export interface EditionTuple {
   publishedYear: number | null;
   language: string | null;
   coverUrl: string | null;
+  ownerId: ColumnType<string | null, string | undefined, never>;
   createdAt: Generated<Date>;
 }

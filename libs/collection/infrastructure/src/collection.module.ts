@@ -6,6 +6,7 @@ import {
   BookDirectory,
   CheckBookQuery,
   CollectionRepository,
+  ListPendingBooksQuery,
   RemoveOwnedBookUseCase,
   RemoveWantedBookUseCase,
 } from '@owned/collection-application';
@@ -34,6 +35,11 @@ import { KyselyCollectionRepository } from './persistence/kysely-collection.repo
     {
       provide: CheckBookQuery,
       useFactory: (collection: CollectionRepository) => new CheckBookQuery(collection),
+      inject: [CollectionRepository],
+    },
+    {
+      provide: ListPendingBooksQuery,
+      useFactory: (collection: CollectionRepository) => new ListPendingBooksQuery(collection),
       inject: [CollectionRepository],
     },
     {

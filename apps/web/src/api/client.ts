@@ -10,12 +10,14 @@ export async function getJson<Body>(path: string, signal?: AbortSignal): Promise
   return response.json();
 }
 
-export async function postJson(path: string, body: object): Promise<void> {
-  await request(path, {
+export async function postJson<Body>(path: string, body: object): Promise<Body> {
+  const response = await request(path, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(body),
   });
+
+  return response.json();
 }
 
 export async function remove(path: string): Promise<void> {

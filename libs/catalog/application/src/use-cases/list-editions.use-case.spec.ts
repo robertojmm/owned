@@ -3,7 +3,7 @@ import { beforeEach, describe, test } from 'node:test';
 
 import type { EditionDetails } from '@owned/catalog-domain';
 import { Clock, NotFoundException } from '@owned/domain-driven-design-application';
-import { BookId, Isbn } from '@owned/shared-kernel';
+import { BookId, Isbn, UserId } from '@owned/shared-kernel';
 
 import { MetadataProviderUnavailableException } from '../exceptions/metadata-provider-unavailable.exception';
 import {
@@ -13,6 +13,7 @@ import {
 } from '../test-support/fakes';
 import { ListEditionsUseCase } from './list-editions.use-case';
 
+const userId = UserId.generate().toPrimitives();
 const ONE_DAY = 24 * 60 * 60 * 1000;
 
 class FakeClock extends Clock {
@@ -35,7 +36,7 @@ describe('ListEditionsUseCase', () => {
   let bookId: string;
 
   const list = async (language = 'es') =>
-    (await useCase.execute({ bookId, language })).map(({ isbn }) => isbn);
+    (await useCase.execute({ bookId, userId, language })).map(({ isbn }) => isbn);
 
   beforeEach(async () => {
     const uow = new FakeUnitOfWork();
@@ -61,7 +62,7 @@ describe('ListEditionsUseCase', () => {
       edition('9786073197267', { language: 'es-MX' }),
     ];
 
-    const options = await useCase.execute({ bookId, language: 'es' });
+    const options = await useCase.execute({ bookId, userId, language: 'es' });
 
     assert.deepEqual(
       options.map(({ isbn, isInLanguage }) => [isbn, isInLanguage]),
@@ -106,7 +107,7 @@ describe('ListEditionsUseCase', () => {
 
   test('fails when the book is not in the catalog', async () => {
     await assert.rejects(
-      useCase.execute({ bookId: BookId.generate().toPrimitives(), language: 'es' }),
+      useCase.execute({ bookId: BookId.generate().toPrimitives(), userId, language: 'es' }),
       NotFoundException,
     );
   });

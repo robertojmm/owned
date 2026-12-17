@@ -2,17 +2,24 @@ import assert from 'node:assert/strict';
 import { after, before, beforeEach, describe, test } from 'node:test';
 import type { Kysely } from 'kysely';
 
-import { type BookMatch, toEditionView } from '@owned/catalog-application';
-import { Edition } from '@owned/catalog-domain';
+import {
+  type BookMatch,
+  EditionAlreadyKnownException,
+  toEditionView,
+} from '@owned/catalog-application';
+import { Book, Edition } from '@owned/catalog-domain';
 import type { Database } from '@owned/database';
 import { KyselyUnitOfWork } from '@owned/kysely-unit-of-work';
-import { BookId, Isbn } from '@owned/shared-kernel';
+import { BookId, Isbn, UserId } from '@owned/shared-kernel';
 
 import { createDatabase } from '../test-support/database';
 import { KyselyCatalogRepository } from './kysely-catalog.repository';
 
 const PAPERBACK = Isbn.fromString('9788466356961');
 const OLD_PAPERBACK = Isbn.fromString('9788497596671');
+
+const reader = UserId.generate();
+const stranger = UserId.generate();
 
 const duneMessiah: BookMatch = {
   book: {
@@ -41,6 +48,10 @@ describe('KyselyCatalogRepository', () => {
     db = await createDatabase();
     uow = new KyselyUnitOfWork(db);
     catalog = new KyselyCatalogRepository(uow);
+
+    for (const user of [reader, stranger]) {
+      await addUser(db, user);
+    }
   });
 
   beforeEach(async () => {
@@ -59,12 +70,12 @@ describe('KyselyCatalogRepository', () => {
   }
 
   test('finds nothing when the edition is not known', async () => {
-    assert.equal(await catalog.findByIsbn(PAPERBACK), undefined);
+    assert.equal(await catalog.findByIsbn(PAPERBACK, reader), undefined);
   });
 
   test('gives back what was added', async () => {
     const added = await add(PAPERBACK, duneMessiah);
-    const found = await catalog.findByIsbn(PAPERBACK);
+    const found = await catalog.findByIsbn(PAPERBACK, reader);
 
     assert.ok(found);
     assert.deepEqual(toEditionView(found), {
@@ -136,10 +147,10 @@ describe('KyselyCatalogRepository', () => {
   test('gives a book by its id and by its source', async () => {
     const added = await uow.run(() => catalog.findOrAddBook(duneMessiah.book));
 
-    assert.deepEqual(await catalog.findBook(added.id), added);
+    assert.deepEqual(await catalog.findBook(added.id, reader), added);
     assert.deepEqual(await catalog.findBookBySource(duneMessiah.book.source), added);
     assert.ok((await add(PAPERBACK, duneMessiah)).book.isEqualTo(added));
-    assert.equal(await catalog.findBook(BookId.generate()), undefined);
+    assert.equal(await catalog.findBook(BookId.generate(), reader), undefined);
     assert.equal(
       await catalog.findBookBySource({ provider: 'google-books', bookId: 'OL893461W' }),
       undefined,
@@ -162,7 +173,9 @@ describe('KyselyCatalogRepository', () => {
       ),
     );
 
-    const titles = (await catalog.findEditions(book.id)).map(edition => edition.title).sort();
+    const titles = (await catalog.findEditions(book.id, reader))
+      .map(edition => edition.title)
+      .sort();
     assert.deepEqual(titles, ['El mesías de Dune', 'Otro']);
     assert.deepEqual(await catalog.findSources(book.id), [
       { source, editionsFetchedAt: fetchedAt },
@@ -197,4 +210,115 @@ describe('KyselyCatalogRepository', () => {
 
     assert.ok(!messiah.book.isEqualTo(namesake.book));
   });
+
+  describe('with books added by hand', () => {
+    const write = (title: string, isbn?: Isbn, authors = ['Ana Pérez']) => {
+      const book = new Book(BookId.generate(), { title, authors });
+
+      return { book, edition: isbn && new Edition(isbn, book.id, { title, publisher: 'Nova' }) };
+    };
+    const addManual = (book: ReturnType<typeof write>, ownerId?: UserId) =>
+      uow.run(() => catalog.addManualBook(book, ownerId));
+    const search = async (text: string, userId = reader) =>
+      (await catalog.searchManualBooks(text, userId)).map(({ book }) => book.title);
+
+    test('keeps the private ones for their reader', async () => {
+      const own = write('Cuentos', PAPERBACK);
+      await addManual(own, reader);
+
+      assert.ok((await catalog.findByIsbn(PAPERBACK, reader))?.book.isEqualTo(own.book));
+      assert.ok(await catalog.findBook(own.book.id, reader));
+      assert.equal((await catalog.findEditions(own.book.id, reader)).length, 1);
+
+      assert.equal(await catalog.findByIsbn(PAPERBACK, stranger), undefined);
+      assert.equal(await catalog.findBook(own.book.id, stranger), undefined);
+      assert.deepEqual(await catalog.findEditions(own.book.id, stranger), []);
+      assert.deepEqual(await search('cuentos', stranger), []);
+    });
+
+    test('shows everybody the common ones', async () => {
+      const common = write('Cuentos', PAPERBACK);
+      await addManual(common);
+
+      assert.ok((await catalog.findByIsbn(PAPERBACK, stranger))?.book.isEqualTo(common.book));
+      assert.deepEqual(await search('cuentos', stranger), ['Cuentos']);
+    });
+
+    test('lets each reader describe the same ISBN, and prefers what they wrote', async () => {
+      await addManual(write('Mío', PAPERBACK), reader);
+      await addManual(write('Suyo', PAPERBACK), stranger);
+      const { edition } = await add(PAPERBACK, duneMessiah);
+
+      assert.equal(edition.title, 'El mesías de Dune');
+      assert.equal((await catalog.findByIsbn(PAPERBACK, reader))?.edition.title, 'Mío');
+      assert.equal((await catalog.findByIsbn(PAPERBACK, stranger))?.edition.title, 'Suyo');
+      assert.equal(
+        (await catalog.findByIsbn(PAPERBACK, UserId.generate()))?.edition.title,
+        'El mesías de Dune',
+      );
+    });
+
+    test('rejects the same ISBN twice, keeping nothing of the second', async () => {
+      for (const owner of [reader, undefined]) {
+        await addManual(write('Primero', PAPERBACK), owner);
+
+        await assert.rejects(
+          addManual(write('Segundo', PAPERBACK), owner),
+          EditionAlreadyKnownException,
+        );
+        assert.deepEqual(await search('segundo'), []);
+      }
+    });
+
+    test('searches them by words of their title or authors, whatever the accents', async () => {
+      await addManual(write('El camión de las Ñoñerías', PAPERBACK), reader);
+      await addManual(write('Sin código'), reader);
+      await add(OLD_PAPERBACK, duneMessiah);
+
+      assert.deepEqual(await search('CAMION'), ['El camión de las Ñoñerías']);
+      assert.deepEqual(await search('perez  ñoñerias'), ['El camión de las Ñoñerías']);
+      assert.deepEqual(await search('ana'), ['El camión de las Ñoñerías', 'Sin código']);
+      assert.deepEqual(await search('camión pérez king'), []);
+      assert.deepEqual(await search('dune'), []);
+      assert.deepEqual(await search('%'), []);
+      assert.deepEqual(await search(' '), []);
+    });
+
+    test('forgets the private ones along with the account, even if they are owned', async () => {
+      const leaving = UserId.generate();
+      await addUser(db, leaving);
+      const own = write('Cuentos', PAPERBACK);
+      await addManual(own, leaving);
+      await db
+        .insertInto('ownedBook')
+        .values({
+          id: UserId.generate().toPrimitives(),
+          userId: leaving.toPrimitives(),
+          bookId: own.book.id.toPrimitives(),
+          isbn: PAPERBACK.toPrimitives(),
+        })
+        .execute();
+
+      await db.deleteFrom('user').where('id', '=', leaving.toPrimitives()).execute();
+
+      assert.deepEqual(await countRows(), { books: 0, editions: 0 });
+    });
+  });
 });
+
+async function addUser(db: Kysely<Database>, user: UserId): Promise<void> {
+  const id = user.toPrimitives();
+
+  await db
+    .insertInto('user')
+    .values({
+      id,
+      name: id,
+      email: `${id}@no-email.invalid`,
+      emailVerified: false,
+      role: 'reader',
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    })
+    .execute();
+}

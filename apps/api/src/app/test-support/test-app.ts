@@ -50,6 +50,27 @@ export async function startTestApp() {
   };
 }
 
+export async function signUp(url: string, username: string): Promise<string> {
+  const response = await callAuth(url, 'sign-up/email', {
+    username,
+    name: username,
+    password: 'Password1234!',
+  });
+
+  return readCookie(response);
+}
+
+export async function readCookie(response: Response): Promise<string> {
+  if (!response.ok) {
+    throw new Error(await response.text());
+  }
+
+  return response.headers
+    .getSetCookie()
+    .map(value => value.split(';')[0])
+    .join('; ');
+}
+
 /** Calls an endpoint of Better Auth, as the web does. */
 export function callAuth(
   url: string,
