@@ -6,7 +6,6 @@ import { withNextPath } from '../auth/next-path';
 import { BookNav } from '../books/components/book-nav';
 import { PageLayout } from '../components/page-layout';
 import { Shelf } from './components/shelf';
-import { ShelfTabs } from './components/shelf-tabs';
 import type { ShelfList } from './types';
 
 export default function ShelfPage({ list }: { list: ShelfList }) {
@@ -20,7 +19,7 @@ export default function ShelfPage({ list }: { list: ShelfList }) {
   return (
     <PageLayout>
       <title>{`${t(`shelf.${list}`)} · Owned?`}</title>
-      <ShelfTabs />
+      <h1 className="mb-6 font-display text-3xl">{t(`shelf.${list}`)}</h1>
       {session.data && <Shelf key={list} userId={session.data.user.id} list={list} />}
       <BookNav />
     </PageLayout>

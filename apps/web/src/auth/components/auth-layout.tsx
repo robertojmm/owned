@@ -1,9 +1,8 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, Navigate } from 'react-router';
+import { Navigate } from 'react-router';
 
-import { Logo } from '../../components/logo';
-import { LanguagePicker } from '../../i18n/language-picker';
+import { PageLayout } from '../../components/page-layout';
 import { useSession } from '../auth-client';
 import type { AuthErrorReason } from '../auth-error';
 
@@ -24,16 +23,10 @@ export function AuthLayout({ title, nextPath, error, footer, children }: AuthLay
   }
 
   return (
-    <div className="relative flex min-h-dvh flex-col items-center justify-center px-4 py-16">
+    <PageLayout isCentered>
       <title>{`${title} · Owned?`}</title>
 
-      <LanguagePicker className="absolute top-3 right-3" />
-
-      <Link to="/" className="mb-8">
-        <Logo className="text-4xl" />
-      </Link>
-
-      <main className="w-full max-w-sm rounded-3xl border border-ink/15 bg-surface-deep/60 p-6 shadow-xl sm:p-8">
+      <section className="w-full max-w-sm rounded-3xl border border-ink/15 bg-surface-deep/60 p-6 shadow-xl sm:p-8">
         <h1 className="mb-6 font-display text-3xl">{title}</h1>
         {children}
         {error && (
@@ -41,10 +34,10 @@ export function AuthLayout({ title, nextPath, error, footer, children }: AuthLay
             {t(`auth.errors.${error}`)}
           </p>
         )}
-      </main>
+      </section>
 
       <p className="mt-6 text-ink/80">{footer}</p>
-    </div>
+    </PageLayout>
   );
 }
 

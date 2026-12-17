@@ -4,6 +4,14 @@ export const es = {
     es: 'Español',
     en: 'English',
   },
+  menu: {
+    title: 'Menú',
+    open: 'Abrir el menú',
+    close: 'Cerrar el menú',
+    sections: 'Secciones',
+    search: 'Buscar',
+    scan: 'Escanear',
+  },
   home: {
     tagline: 'Comprueba si ya tienes un libro antes de volver a comprarlo.',
   },

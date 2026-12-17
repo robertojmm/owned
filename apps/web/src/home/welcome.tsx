@@ -1,31 +1,28 @@
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 
-import { AccountMenu } from '../auth/account-menu';
+import { MAIN_BUTTON, OTHER_BUTTON } from '../components/button-styles';
 import { Logo } from '../components/logo';
-import { LanguagePicker } from '../i18n/language-picker';
+import { PageLayout } from '../components/page-layout';
 
 export function Welcome() {
   const { t } = useTranslation();
 
   return (
-    <div className="relative flex min-h-dvh flex-col items-center justify-center px-4 py-16 text-center">
+    <PageLayout isCentered>
       <title>Owned?</title>
-
-      <div className="absolute top-3 right-3 flex items-center gap-3">
-        <AccountMenu />
-        <LanguagePicker />
+      <h1>
+        <Logo className="text-6xl sm:text-8xl" />
+      </h1>
+      <p className="mt-4 text-center text-ink/80 text-lg">{t('home.tagline')}</p>
+      <div className="mt-8 flex flex-wrap justify-center gap-3">
+        <Link to="/sign-up" className={MAIN_BUTTON}>
+          {t('auth.signUp')}
+        </Link>
+        <Link to="/sign-in" className={OTHER_BUTTON}>
+          {t('auth.signIn')}
+        </Link>
       </div>
-
-      <main>
-        <h1>
-          <Logo className="text-6xl sm:text-8xl" />
-        </h1>
-        <p className="mt-4 text-ink/80 text-lg">{t('home.tagline')}</p>
-      </main>
-
-      <footer className="absolute right-4 bottom-3 text-ink/50 text-sm tabular-nums">
-        v{__APP_VERSION__}
-      </footer>
-    </div>
+    </PageLayout>
   );
 }

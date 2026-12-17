@@ -6,6 +6,14 @@ export const en: Translations = {
     es: 'Español',
     en: 'English',
   },
+  menu: {
+    title: 'Menu',
+    open: 'Open the menu',
+    close: 'Close the menu',
+    sections: 'Sections',
+    search: 'Search',
+    scan: 'Scan',
+  },
   home: {
     tagline: 'Know whether you already own a book, before buying it again.',
   },

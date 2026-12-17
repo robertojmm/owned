@@ -1,28 +1,38 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 
-import { AccountMenu } from '../auth/account-menu';
-import { LanguagePicker } from '../i18n/language-picker';
+import { MenuContent } from '../menu/menu-content';
+import { MenuDrawer } from '../menu/menu-drawer';
 import { Logo } from './logo';
 
-export function PageLayout({ children }: { children: ReactNode }) {
+interface PageLayoutProps {
+  isCentered?: boolean;
+  children: ReactNode;
+}
+
+export function PageLayout({ isCentered = false, children }: PageLayoutProps) {
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col px-4 pb-10">
-      <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-3">
-        <Link to="/">
-          <Logo className="text-2xl" />
+    <div className="min-h-dvh lg:pl-64">
+      <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col gap-8 overflow-y-auto border-ink/10 border-r bg-surface-deep/60 px-3 py-6 lg:flex">
+        <Link to="/" className="px-4">
+          <Logo className="text-3xl" />
         </Link>
-        <div className="flex items-center gap-2">
-          <AccountMenu />
-          <LanguagePicker />
-        </div>
-      </header>
+        <MenuContent />
+      </aside>
 
-      <main className="mt-6 flex-1">{children}</main>
-
-      <footer className="mt-10 text-right text-ink/50 text-sm tabular-nums">
-        v{__APP_VERSION__}
-      </footer>
+      <div className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col px-4 pb-10">
+        <header className="flex items-center gap-2 py-3 lg:hidden">
+          <MenuDrawer />
+          <Link to="/">
+            <Logo className="text-2xl" />
+          </Link>
+        </header>
+        <main
+          className={`mt-6 flex-1 lg:mt-10 ${isCentered ? 'flex flex-col items-center justify-center' : ''}`}
+        >
+          {children}
+        </main>
+      </div>
     </div>
   );
 }

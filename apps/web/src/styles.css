@@ -16,3 +16,7 @@ html {
 body {
   color: var(--color-ink);
 }
+
+html:has(dialog[open]) {
+  overflow: hidden;
+}
