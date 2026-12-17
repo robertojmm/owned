@@ -8,7 +8,7 @@ import {
   dunePaperback,
   unidentifiedPaperback,
   want,
-} from './test-support/books';
+} from '../test-support/books';
 
 describe('WantedBook', () => {
   test('for a book is satisfied by any of its editions, even an unknown one', () => {

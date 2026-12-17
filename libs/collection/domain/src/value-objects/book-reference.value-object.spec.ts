@@ -3,14 +3,14 @@ import { describe, test } from 'node:test';
 
 import { InvariantViolationException } from '@owned/domain-driven-design-domain';
 
-import { BookReference } from './book-reference.value-object';
 import {
   anotherBook,
   dune,
   duneIllustrated,
   dunePaperback,
   unidentifiedPaperback,
-} from './test-support/books';
+} from '../test-support/books';
+import { BookReference } from './book-reference.value-object';
 
 describe('BookReference', () => {
   test('needs a book id or an ISBN', () => {

@@ -4,14 +4,14 @@ import { describe, test } from 'node:test';
 import { NotFoundException } from '@owned/domain-driven-design-application';
 import { InvalidIsbnException } from '@owned/shared-kernel';
 
-import { FindEditionUseCase } from './find-edition.use-case';
-import type { BookMatch } from './metadata-provider';
-import { MetadataProviderUnavailableException } from './metadata-provider-unavailable.exception';
+import { MetadataProviderUnavailableException } from '../exceptions/metadata-provider-unavailable.exception';
+import type { BookMatch } from '../ports/metadata-provider';
 import {
   FakeMetadataProvider,
   FakeUnitOfWork,
   InMemoryCatalogRepository,
-} from './test-support/fakes';
+} from '../test-support/fakes';
+import { FindEditionUseCase } from './find-edition.use-case';
 
 const isbn = '9788466345347';
 

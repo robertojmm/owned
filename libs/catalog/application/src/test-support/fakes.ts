@@ -3,8 +3,8 @@ import type { Nullish } from '@owned/custom-types';
 import { UnitOfWork } from '@owned/domain-driven-design-application';
 import { BookId, type Isbn } from '@owned/shared-kernel';
 
-import { type CatalogEntry, CatalogRepository } from '../catalog.repository';
-import { type BookMatch, MetadataProvider } from '../metadata-provider';
+import { type CatalogEntry, CatalogRepository } from '../ports/catalog.repository';
+import { type BookMatch, MetadataProvider } from '../ports/metadata-provider';
 
 export class FakeUnitOfWork extends UnitOfWork {
   isRunning = false;

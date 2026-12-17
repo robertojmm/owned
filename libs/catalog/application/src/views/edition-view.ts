@@ -1,6 +1,6 @@
 import type { Nullish } from '@owned/custom-types';
 
-import type { CatalogEntry } from './catalog.repository';
+import type { CatalogEntry } from '../ports/catalog.repository';
 
 export interface EditionView {
   isbn: string;

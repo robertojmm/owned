@@ -15,9 +15,9 @@ import { CircuitBreakerMetadataProviderDecorator } from './decorators/circuit-br
 import { NotFoundCacheMetadataProviderDecorator } from './decorators/not-found-cache.metadata-provider-decorator';
 import { RateLimitMetadataProviderDecorator } from './decorators/rate-limit.metadata-provider-decorator';
 import { CatalogController } from './http/catalog.controller';
-import { KyselyCatalogRepository } from './kysely-catalog.repository';
 import { OpenLibraryMetadataProvider } from './open-library/open-library.metadata-provider';
 import { OPEN_LIBRARY } from './open-library/to-book-match';
+import { KyselyCatalogRepository } from './persistence/kysely-catalog.repository';
 
 @Module({
   imports: [KyselyUnitOfWorkModule],

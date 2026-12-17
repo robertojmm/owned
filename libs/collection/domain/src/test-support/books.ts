@@ -1,9 +1,9 @@
 import { Uuid } from '@owned/domain-driven-design-domain';
 import { BookId, Isbn } from '@owned/shared-kernel';
 
-import { BookReference } from '../book-reference.value-object';
-import { OwnedBook } from '../owned-book.entity';
-import { WantedBook } from '../wanted-book.entity';
+import { OwnedBook } from '../entities/owned-book.entity';
+import { WantedBook } from '../entities/wanted-book.entity';
+import { BookReference } from '../value-objects/book-reference.value-object';
 
 const DUNE = BookId.generate();
 const PAPERBACK = Isbn.fromString('9788468471525');

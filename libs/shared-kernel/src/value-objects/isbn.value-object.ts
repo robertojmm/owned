@@ -1,6 +1,6 @@
 import { ValueObject } from '@owned/domain-driven-design-domain';
 
-import { InvalidIsbnException } from './invalid-isbn.exception';
+import { InvalidIsbnException } from '../exceptions/invalid-isbn.exception';
 
 const SEPARATORS = /[\s\p{Dash_Punctuation}]/gu;
 const ISBN_10 = /^\d{9}[\dX]$/;

@@ -1,6 +1,6 @@
-import type { BookReference } from './book-reference.value-object';
-import type { OwnedBook } from './owned-book.entity';
-import type { WantedBook } from './wanted-book.entity';
+import type { OwnedBook } from '../entities/owned-book.entity';
+import type { WantedBook } from '../entities/wanted-book.entity';
+import type { BookReference } from '../value-objects/book-reference.value-object';
 
 export type Ownership = 'this-edition' | 'unknown-edition' | 'another-edition' | 'not-owned';
 

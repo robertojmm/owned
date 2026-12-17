@@ -7,8 +7,8 @@ import type { Database } from '@owned/database';
 import { KyselyUnitOfWork } from '@owned/kysely-unit-of-work';
 import { Isbn } from '@owned/shared-kernel';
 
+import { createDatabase } from '../test-support/database';
 import { KyselyCatalogRepository } from './kysely-catalog.repository';
-import { createDatabase } from './test-support/database';
 
 const PAPERBACK = Isbn.fromString('9788466356961');
 const OLD_PAPERBACK = Isbn.fromString('9788497596671');

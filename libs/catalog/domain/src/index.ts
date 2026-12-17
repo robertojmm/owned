@@ -1,3 +1,3 @@
-export * from './book.entity';
-export * from './clean-text';
-export * from './edition.entity';
+export * from './entities/book.entity';
+export * from './entities/edition.entity';
+export * from './services/clean-text';

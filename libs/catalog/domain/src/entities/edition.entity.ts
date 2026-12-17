@@ -2,7 +2,7 @@ import type { Nullish } from '@owned/custom-types';
 import { Entity, invariant } from '@owned/domain-driven-design-domain';
 import type { BookId, Isbn } from '@owned/shared-kernel';
 
-import { cleanText } from './clean-text';
+import { cleanText } from '../services/clean-text';
 
 export interface EditionDetails {
   title: string;

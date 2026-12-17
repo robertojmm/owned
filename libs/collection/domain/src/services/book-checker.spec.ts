@@ -1,8 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { BookChecker, type CheckResult } from './book-checker';
-import type { BookReference } from './book-reference.value-object';
 import {
   anotherBook,
   dune,
@@ -11,7 +9,9 @@ import {
   own,
   unidentifiedPaperback,
   want,
-} from './test-support/books';
+} from '../test-support/books';
+import type { BookReference } from '../value-objects/book-reference.value-object';
+import { BookChecker, type CheckResult } from './book-checker';
 
 interface Scenario {
   name: string;

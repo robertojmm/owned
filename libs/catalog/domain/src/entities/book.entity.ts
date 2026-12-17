@@ -1,7 +1,7 @@
 import { Entity, invariant } from '@owned/domain-driven-design-domain';
 import type { BookId } from '@owned/shared-kernel';
 
-import { cleanText } from './clean-text';
+import { cleanText } from '../services/clean-text';
 
 export interface BookDetails {
   title: string;

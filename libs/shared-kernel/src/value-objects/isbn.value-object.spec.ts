@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { InvalidIsbnException } from './invalid-isbn.exception';
+import { InvalidIsbnException } from '../exceptions/invalid-isbn.exception';
 import { Isbn } from './isbn.value-object';
 
 describe('Isbn', () => {

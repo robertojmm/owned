@@ -5,9 +5,9 @@ import {
 } from '@owned/domain-driven-design-application';
 import { Isbn } from '@owned/shared-kernel';
 
-import type { CatalogRepository } from './catalog.repository';
-import { type EditionView, toEditionView } from './edition-view';
-import type { MetadataProvider } from './metadata-provider';
+import type { CatalogRepository } from '../ports/catalog.repository';
+import type { MetadataProvider } from '../ports/metadata-provider';
+import { type EditionView, toEditionView } from '../views/edition-view';
 
 export interface FindEditionInput {
   isbn: string;
