@@ -9,6 +9,42 @@ export const en: Translations = {
   home: {
     tagline: 'Know whether you already own a book, before buying it again.',
   },
+  common: {
+    retry: 'Retry',
+  },
+  books: {
+    searchTitle: 'Which book are you after?',
+    searchPlaceholder: 'Title, author or ISBN',
+    search: 'Search',
+    searching: 'Searching…',
+    looking: 'Looking for the book…',
+    noResults: 'We found no books for “{{text}}”.',
+    tooShort: 'Write at least two letters.',
+    wrongIsbn: 'That ISBN is not right. Check the digits.',
+    searchAnother: 'Search another book',
+    originalTitle: 'Original title: {{title}}',
+    publisher: 'Publisher',
+    year: 'Year',
+    language: 'Language',
+    problems: {
+      notFound: {
+        title: "We don't know this ISBN",
+        hint: 'The book may still show up if you search it by its title.',
+      },
+      unavailable: {
+        title: "We can't look it up right now",
+        hint: 'The catalog we get the details from is not answering, or has too many requests. Try in a few seconds.',
+      },
+      wrongIsbn: {
+        title: 'This ISBN is not right',
+        hint: 'Check that every digit is correct.',
+      },
+      unexpected: {
+        title: 'Something went wrong',
+        hint: 'Check your connection and try again.',
+      },
+    },
+  },
   auth: {
     signIn: 'Sign in',
     signUp: 'Sign up',

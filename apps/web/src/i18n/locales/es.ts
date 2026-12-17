@@ -7,6 +7,42 @@ export const es = {
   home: {
     tagline: 'Comprueba si ya tienes un libro antes de volver a comprarlo.',
   },
+  common: {
+    retry: 'Reintentar',
+  },
+  books: {
+    searchTitle: '¿Qué libro buscas?',
+    searchPlaceholder: 'Título, autor o ISBN',
+    search: 'Buscar',
+    searching: 'Buscando…',
+    looking: 'Buscando el libro…',
+    noResults: 'No hemos encontrado ningún libro con «{{text}}».',
+    tooShort: 'Escribe al menos dos letras.',
+    wrongIsbn: 'Ese ISBN no es correcto. Revisa los números.',
+    searchAnother: 'Buscar otro libro',
+    originalTitle: 'Título original: {{title}}',
+    publisher: 'Editorial',
+    year: 'Año',
+    language: 'Idioma',
+    problems: {
+      notFound: {
+        title: 'No conocemos este ISBN',
+        hint: 'Puede que el libro sí aparezca si lo buscas por su título.',
+      },
+      unavailable: {
+        title: 'Ahora no podemos consultarlo',
+        hint: 'El catálogo del que sacamos los datos no responde o tiene demasiadas consultas. Prueba en unos segundos.',
+      },
+      wrongIsbn: {
+        title: 'Este ISBN no es correcto',
+        hint: 'Comprueba que has escrito bien todos los números.',
+      },
+      unexpected: {
+        title: 'Algo ha fallado',
+        hint: 'Comprueba tu conexión e inténtalo de nuevo.',
+      },
+    },
+  },
   auth: {
     signIn: 'Entrar',
     signUp: 'Crear cuenta',
