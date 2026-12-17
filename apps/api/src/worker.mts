@@ -1,0 +1,1 @@
+import './spike/worker.js';

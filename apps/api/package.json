@@ -1,7 +1,7 @@
 {
   "name": "@owned/api",
   "private": true,
-  "version": "0.7.0",
+  "version": "0.8.0",
   "main": "./dist/main.js",
   "scripts": {
     "dev": "tsx watch --env-file=.local.env src/main.ts",
@@ -11,6 +11,11 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
+    "@nestjs/common": "catalog:",
+    "@nestjs/core": "catalog:",
+    "@nestjs/platform-express": "catalog:",
+    "@nestjs/swagger": "catalog:",
+    "@nestjs/terminus": "catalog:",
     "@owned/auth": "workspace:*",
     "@owned/catalog-application": "workspace:*",
     "@owned/catalog-infrastructure": "workspace:*",
@@ -20,32 +25,26 @@
     "@owned/domain-driven-design-domain": "workspace:*",
     "@owned/schema": "workspace:*",
     "@owned/temporary-store": "workspace:*",
-
-    "@nestjs/common": "catalog:",
-    "@nestjs/core": "catalog:",
-    "@nestjs/platform-express": "catalog:",
-    "@nestjs/swagger": "catalog:",
-    "@nestjs/terminus": "catalog:",
-    "nestjs-pino": "catalog:",
-    "pino": "catalog:",
     "@sinclair/typebox": "catalog:",
+    "@vercel/queue": "0.12.0",
+    "better-auth": "catalog:",
     "kysely": "catalog:",
+    "nestjs-pino": "catalog:",
     "pg": "catalog:",
+    "pino": "catalog:",
     "reflect-metadata": "catalog:",
     "rxjs": "catalog:",
-    "swagger-ui-express": "catalog:",
-    "better-auth": "catalog:"
+    "swagger-ui-express": "catalog:"
   },
   "devDependencies": {
-    "@owned/custom-types": "workspace:*",
-    "@owned/shared-kernel": "workspace:*",
-
     "@electric-sql/pglite": "catalog:",
     "@nestjs/testing": "catalog:",
-    "pino-pretty": "catalog:",
+    "@owned/custom-types": "workspace:*",
+    "@owned/shared-kernel": "workspace:*",
     "@types/node": "catalog:",
     "@types/pg": "catalog:",
     "@types/swagger-ui-express": "catalog:",
+    "pino-pretty": "catalog:",
     "tsx": "catalog:",
     "typescript": "catalog:"
   }

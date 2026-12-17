@@ -5,16 +5,59 @@
       "root": "apps/api",
       "framework": "nestjs",
       "entrypoint": "src/vercel.mts",
-      "buildCommand": "pnpm typecheck"
+      "buildCommand": "pnpm typecheck",
+      "functions": {
+        "src/vercel.mts": {
+          "experimentalTriggers": [
+            {
+              "type": "queue/v2beta",
+              "topic": "spike-api",
+              "maxConcurrency": 1
+            }
+          ]
+        }
+      }
+    },
+    "worker": {
+      "root": "apps/api",
+      "framework": "nestjs",
+      "entrypoint": "src/worker.mts",
+      "buildCommand": "pnpm typecheck",
+      "functions": {
+        "src/worker.mts": {
+          "experimentalTriggers": [
+            {
+              "type": "queue/v2beta",
+              "topic": "spike-worker",
+              "maxConcurrency": 1
+            }
+          ]
+        }
+      }
     },
     "web": {
       "root": "apps/web",
       "framework": "vite",
-      "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+      "rewrites": [
+        {
+          "source": "/(.*)",
+          "destination": "/index.html"
+        }
+      ]
     }
   },
   "rewrites": [
-    { "source": "/api/(.*)", "destination": { "service": "api" } },
-    { "source": "/(.*)", "destination": { "service": "web" } }
+    {
+      "source": "/api/(.*)",
+      "destination": {
+        "service": "api"
+      }
+    },
+    {
+      "source": "/(.*)",
+      "destination": {
+        "service": "web"
+      }
+    }
   ]
 }
