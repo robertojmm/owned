@@ -1,25 +1,80 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="apps/web/src/assets/mark-light.svg" />
-  <img src="design/logo/mark-dark.svg" alt="" width="96" />
-</picture>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="apps/web/src/assets/mark-light.svg" />
+    <img src="design/logo/mark-dark.svg" alt="" width="110" />
+  </picture>
+</p>
 
-# Owned?
+<h1 align="center">Owned?</h1>
 
-A PWA to know whether you already own a book before buying it again, even without a connection.
+<p align="center">Know whether you already own a book before buying it again, live at <a href="https://owned-library.vercel.app">owned-library.vercel.app</a></p>
 
-**Work in progress**: for now you can create an account, and find books by scanning or searching them, but not keep them yet.
+## Features
+
+- **Scan a barcode** with the camera, or search by title, author or ISBN, and the app tells whether you own the book, own another edition of it, or want it.
+- **Books and editions.** What you own is a book, such as *It*. Its edition is optional: it can be added by its title alone, and choosing or scanning the edition later completes it instead of counting it twice.
+- **Collection and wish list**, which can be filtered and sorted. A wish is for any edition or for a given one, and goes away once you own a book that fulfils it.
+- **Books added by hand**, for those that nobody knows. Only their reader sees them, while those added by an admin are for everybody.
+- **Books saved with just their ISBN** when their details cannot be looked up. They are completed later on.
+- **Accounts** with username and password, and an admin role. No email is asked for.
+- **Spanish and English**, picked from the browser and changeable at any time.
+
+### What comes next
+
+**Working without a connection**, so that it helps in a bookshop with no coverage: installing the app, checking books offline, and synchronising the changes of several devices.
+
+Other ideas are listed in [TODO.md](TODO.md).
 
 ## Stack
 
 A pnpm monorepo in TypeScript, with two apps (`apps/api`, `apps/web`) and the libraries they share (`libs`).
 
-- **API**: NestJS, PostgreSQL through Kysely, TypeBox and Better Auth.
-- **Web**: React, Vite, Tailwind CSS and i18next (Spanish and English).
-- **Tooling**: Biome, and Node's own test runner with PGlite.
+### API
+
+- **[NestJS](https://nestjs.com)** on Node.js, documented with Swagger. Requests and responses are described with **[TypeBox](https://github.com/sinclairzx81/typebox)** schemas, which validate requests and give their types.
+- **Hexagonal architecture**, with a context for the `catalog`, shared by everybody, and another for the `collection` of each reader. Each one is split into three libraries:
+  - `domain`: entities, value objects and rules, with no framework at all.
+  - `application`: use cases and queries, which only know ports such as the repository.
+  - `infrastructure`: the adapters, such as the Kysely repositories, the HTTP controllers and the Nest module.
+- **Unit of work** around the use cases that change several things, so that either all of them are saved or none is.
+- **[PostgreSQL](https://www.postgresql.org)** through **[Kysely](https://kysely.dev)**, a type-safe query builder, with migrations that run on startup. Tests use **[PGlite](https://pglite.dev)**, an actual Postgres that lives in memory.
+- **[Better Auth](https://www.better-auth.com)** for accounts and sessions.
+- **Redis** for what has to be shared among serverless functions, such as rate limits.
+- Structured logs with **pino**, with sensitive data redacted.
+
+### Looking up books
+
+Details come from **[Open Library](https://openlibrary.org)**, behind a port that allows for other providers. The books and editions found are kept in the catalog, so that they need not be asked for each time. Calls go through a chain of decorators:
+
+1. **Not found cache**: an unknown ISBN is not asked for again within a day.
+2. **Circuit breaker**: after five failures in a row, it stops asking for 30 seconds.
+3. **Rate limit**: one request per second among all functions. Whoever would wait too long is told to try again.
+
+### Web
+
+- **[React](https://react.dev) 19** with **[Vite](https://vite.dev)** and **[React Router](https://reactrouter.com)**.
+- **[TanStack Query](https://tanstack.com/query)** for server state.
+- **[Tailwind CSS](https://tailwindcss.com) 4** for styles.
+- **Barcode Detection API** for the scanner, with **[ZXing](https://github.com/Sec-ant/zxing-wasm)** in WebAssembly for browsers that lack it.
+- **[i18next](https://www.i18next.com)** for translations.
+
+### Tooling
+
+- **pnpm** workspaces, with versions shared through a catalog.
+- Tests with Node's own test runner (`node:test`), run through **tsx**.
+- **[Biome](https://biomejs.dev)** to lint and format.
+- **GitHub Actions** to check every push.
+- **[Vercel](https://vercel.com)** hosts both apps, with **Neon** for Postgres and **Upstash** for Redis.
 
 ## Running it
 
-Requires Node.js 22.20.0 and pnpm 10.34.6. After `pnpm install`, run each of these in its own terminal:
+Requires Node.js 22.20.0 and pnpm 10.34.6.
+
+```sh
+pnpm install
+```
+
+Then run each of these in its own terminal, and open http://localhost:5173
 
 ```sh
 pnpm start:db
@@ -27,16 +82,55 @@ pnpm start:api
 pnpm start:web
 ```
 
-Then open http://localhost:5173. The API is documented at http://localhost:3000/api/docs.
+The scanner needs a secure page: the camera works on `localhost`, but not on a phone that opens the local address of your computer.
 
-Migrations run when the API starts. In development, the admin account signs in with username `admin` and password `Admin1234!`. In any other environment its password comes from `ADMIN_PASSWORD`.
-
-`pnpm start:db` runs PGlite, a Postgres that needs no installation, and keeps its data in `.pglite`. To use an actual Postgres instead, run `docker compose up -d`. Both listen on port 5433, so only one can run at a time.
-
-## Checks
+### Checks
 
 ```sh
 pnpm check
 pnpm typecheck
 pnpm test
 ```
+
+## Admin account
+
+In development, the admin account signs in with username `admin` and password `Admin1234!`.
+
+In any other environment, its password is taken from the `ADMIN_PASSWORD` environment variable the first time the API starts. Without it, nobody can sign in as admin.
+
+## API documentation (Swagger)
+
+It is served by the API at http://localhost:3000/api/docs
+
+## Database (Postgres)
+
+`pnpm start:db` runs PGlite, which needs no installation, and keeps its data in `.pglite`. To use an actual Postgres instead, run `docker compose up -d`. Both listen on port 5433, so only one can run at a time.
+
+The settings for development are in `apps/api/.local.env`.
+
+Migrations run when the API starts. To create one, run `pnpm --filter @owned/database migrate:make descriptive_name`, and list it in `libs/database/src/migrations/index.ts`.
+
+## Redis
+
+Its url is set in the `REDIS_URL` environment variable. Without it everything is kept in memory, which is enough for development but not for serverless functions.
+
+## Versioning
+
+Before every push, raise the minor version with `pnpm version:minor`. It updates every `package.json`, and the web shows it.
+
+## Deployment (Vercel)
+
+Every push to `main` deploys both the web and the API, as set in `vercel.json`. These environment variables are needed:
+
+| Variable | Value |
+|---|---|
+| `ENV` | `prod` |
+| `SECRET` | A long random text |
+| `DATABASE_URL` | Url of a Postgres database |
+| `REDIS_URL` | Url of a Redis database |
+| `ADMIN_PASSWORD` | Optional |
+| `BACKEND_URL` | Optional: the production url of the project by default |
+
+## License
+
+[MIT](LICENSE)
