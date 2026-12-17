@@ -5,18 +5,7 @@
       "root": "apps/api",
       "framework": "nestjs",
       "entrypoint": "src/vercel.mts",
-      "buildCommand": "pnpm typecheck",
-      "functions": {
-        "src/vercel.mts": {
-          "experimentalTriggers": [
-            {
-              "type": "queue/v2beta",
-              "topic": "spike-api",
-              "maxConcurrency": 1
-            }
-          ]
-        }
-      }
+      "buildCommand": "pnpm typecheck"
     },
     "worker": {
       "root": "apps/api",
