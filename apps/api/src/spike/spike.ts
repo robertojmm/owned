@@ -4,11 +4,11 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { Controller, Get, Module, Query } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
-import { Queue } from '@vercel/queue';
+import { QueueClient } from '@vercel/queue';
 
 const INSTANCE = randomUUID().slice(0, 8);
 const WORK_IN_MS = 1_500;
-const queue = new Queue();
+const queue = new QueueClient();
 
 interface Job {
   run: string;
