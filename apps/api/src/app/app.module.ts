@@ -7,9 +7,11 @@ import { AuthModule } from '@owned/auth';
 import { CatalogModule } from '@owned/catalog-infrastructure';
 import { CollectionModule } from '@owned/collection-infrastructure';
 import { DatabaseModule } from '@owned/database';
+import { JobQueueModule } from '@owned/job-queue';
 import { TemporaryStoreModule } from '@owned/temporary-store';
 
 import { APP_CONFIG, AppConfig } from '../app.config.js';
+import { CronController } from '../cron.controller.js';
 import { ExceptionFilter } from '../exception.filter.js';
 import { HealthCheckController } from '../health-check.controller.js';
 import { REDACTED, redactHeaders } from './log-redaction.js';
@@ -46,10 +48,14 @@ export class AppModule {
         ),
         DatabaseModule.forRoot({ url: config.databaseUrl }, { global: true }),
         TemporaryStoreModule.forRoot({ redisUrl: config.redisUrl }, { global: true }),
+        JobQueueModule.forRoot(
+          { isOnVercel: config.isOnVercel, redisUrl: config.redisUrl },
+          { global: true },
+        ),
         CatalogModule,
         CollectionModule,
       ],
-      controllers: [HealthCheckController],
+      controllers: [HealthCheckController, CronController],
       providers: [
         {
           provide: APP_CONFIG,

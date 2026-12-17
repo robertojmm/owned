@@ -1,28 +1,41 @@
+import { setTimeout as sleep } from 'node:timers/promises';
 import { Module } from '@nestjs/common';
 
+import { FindEditionUseCase } from '@owned/catalog-application';
+import { CatalogModule } from '@owned/catalog-infrastructure';
 import {
   AddOwnedBookUseCase,
   AddWantedBookUseCase,
   BookDirectory,
+  BookIdentifier,
   CheckBookQuery,
   CollectionRepository,
+  IdentificationQueue,
+  IdentifyPendingBooksUseCase,
   ListPendingBooksQuery,
   ListShelfQuery,
+  PendingBooksReader,
   RemoveOwnedBookUseCase,
   RemoveWantedBookUseCase,
+  RequeuePendingBooksUseCase,
   ShelfReader,
 } from '@owned/collection-application';
 import type { Database } from '@owned/database';
 import { UnitOfWork } from '@owned/domain-driven-design-application';
+import { JobQueue } from '@owned/job-queue';
 import { KyselyUnitOfWork, KyselyUnitOfWorkModule } from '@owned/kysely-unit-of-work';
 
+import { CatalogBookIdentifier } from './catalog/catalog-book-identifier';
 import { CollectionController } from './http/collection.controller';
+import { IdentifyPendingBooksJob } from './jobs/identify-pending-books.job';
+import { JobIdentificationQueue } from './jobs/job-identification-queue';
 import { KyselyBookDirectory } from './persistence/kysely-book-directory';
 import { KyselyCollectionRepository } from './persistence/kysely-collection.repository';
+import { KyselyPendingBooksReader } from './persistence/kysely-pending-books-reader';
 import { KyselyShelfReader } from './persistence/kysely-shelf-reader';
 
 @Module({
-  imports: [KyselyUnitOfWorkModule],
+  imports: [KyselyUnitOfWorkModule, CatalogModule],
   controllers: [CollectionController],
   providers: [
     {
@@ -57,15 +70,23 @@ import { KyselyShelfReader } from './persistence/kysely-shelf-reader';
     },
     {
       provide: AddOwnedBookUseCase,
-      useFactory: (collection: CollectionRepository, directory: BookDirectory, uow: UnitOfWork) =>
-        new AddOwnedBookUseCase(collection, directory, uow),
-      inject: [CollectionRepository, BookDirectory, UnitOfWork],
+      useFactory: (
+        collection: CollectionRepository,
+        directory: BookDirectory,
+        uow: UnitOfWork,
+        identification: IdentificationQueue,
+      ) => new AddOwnedBookUseCase(collection, directory, uow, identification),
+      inject: [CollectionRepository, BookDirectory, UnitOfWork, IdentificationQueue],
     },
     {
       provide: AddWantedBookUseCase,
-      useFactory: (collection: CollectionRepository, directory: BookDirectory, uow: UnitOfWork) =>
-        new AddWantedBookUseCase(collection, directory, uow),
-      inject: [CollectionRepository, BookDirectory, UnitOfWork],
+      useFactory: (
+        collection: CollectionRepository,
+        directory: BookDirectory,
+        uow: UnitOfWork,
+        identification: IdentificationQueue,
+      ) => new AddWantedBookUseCase(collection, directory, uow, identification),
+      inject: [CollectionRepository, BookDirectory, UnitOfWork, IdentificationQueue],
     },
     {
       provide: RemoveOwnedBookUseCase,
@@ -77,6 +98,60 @@ import { KyselyShelfReader } from './persistence/kysely-shelf-reader';
       useFactory: (collection: CollectionRepository) => new RemoveWantedBookUseCase(collection),
       inject: [CollectionRepository],
     },
+    {
+      provide: IdentificationQueue,
+      useFactory: (jobs: JobQueue) => new JobIdentificationQueue(jobs),
+      inject: [JobQueue],
+    },
+    {
+      provide: PendingBooksReader,
+      useFactory: (uow: KyselyUnitOfWork<Database>) => new KyselyPendingBooksReader(uow),
+      inject: [KyselyUnitOfWork],
+    },
+    {
+      provide: BookIdentifier,
+      useFactory: (findEdition: FindEditionUseCase) => new CatalogBookIdentifier(findEdition),
+      inject: [FindEditionUseCase],
+    },
+    {
+      provide: RequeuePendingBooksUseCase,
+      useFactory: (pendingBooks: PendingBooksReader, identification: IdentificationQueue) =>
+        new RequeuePendingBooksUseCase(pendingBooks, identification),
+      inject: [PendingBooksReader, IdentificationQueue],
+    },
+    {
+      provide: IdentifyPendingBooksUseCase,
+      useFactory: (
+        pendingBooks: PendingBooksReader,
+        identifier: BookIdentifier,
+        collection: CollectionRepository,
+        addOwnedBook: AddOwnedBookUseCase,
+        addWantedBook: AddWantedBookUseCase,
+        identification: IdentificationQueue,
+        uow: UnitOfWork,
+      ) =>
+        new IdentifyPendingBooksUseCase(
+          pendingBooks,
+          identifier,
+          collection,
+          addOwnedBook,
+          addWantedBook,
+          identification,
+          uow,
+          sleep,
+        ),
+      inject: [
+        PendingBooksReader,
+        BookIdentifier,
+        CollectionRepository,
+        AddOwnedBookUseCase,
+        AddWantedBookUseCase,
+        IdentificationQueue,
+        UnitOfWork,
+      ],
+    },
+    IdentifyPendingBooksJob,
   ],
+  exports: [RequeuePendingBooksUseCase],
 })
 export class CollectionModule {}

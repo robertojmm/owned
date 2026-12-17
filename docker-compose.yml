@@ -19,5 +19,13 @@ services:
       timeout: 5s
       retries: 5
 
+  redis:
+    image: redis:7-alpine
+    container_name: owned-redis
+    restart: unless-stopped
+    command: redis-server --maxmemory-policy noeviction
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+
 volumes:
   owned_pgdata:

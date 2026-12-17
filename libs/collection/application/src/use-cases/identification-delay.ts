@@ -1,0 +1,1 @@
+export const IDENTIFICATION_DELAY_IN_SECONDS = 60;

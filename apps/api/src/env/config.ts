@@ -12,6 +12,8 @@ export async function loadConfig(): Promise<AppConfig> {
     secret: env.SECRET,
     redisUrl: env.REDIS_URL,
     databaseUrl: env.DATABASE_URL,
+    isOnVercel: env.VERCEL !== undefined,
+    cronSecret: env.CRON_SECRET,
   };
 }
 

@@ -11,6 +11,7 @@ import { CheckBookQuery } from '../queries/check-book.query';
 import { ListPendingBooksQuery } from '../queries/list-pending-books.query';
 import {
   FakeBookDirectory,
+  FakeIdentificationQueue,
   FakeUnitOfWork,
   InMemoryCollectionRepository,
 } from '../test-support/fakes';
@@ -33,13 +34,15 @@ describe('The collection of a reader', () => {
   let own: AddOwnedBookUseCase;
   let want: AddWantedBookUseCase;
   let check: CheckBookQuery;
+  let identification: FakeIdentificationQueue;
 
   beforeEach(() => {
     const uow = new FakeUnitOfWork();
     collection = new InMemoryCollectionRepository();
     directory = new FakeBookDirectory();
-    own = new AddOwnedBookUseCase(collection, directory, uow);
-    want = new AddWantedBookUseCase(collection, directory, uow);
+    identification = new FakeIdentificationQueue();
+    own = new AddOwnedBookUseCase(collection, directory, uow, identification);
+    want = new AddWantedBookUseCase(collection, directory, uow, identification);
     check = new CheckBookQuery(collection);
   });
 
@@ -50,6 +53,21 @@ describe('The collection of a reader', () => {
       ownedBooks: [],
       wantedBooks: [],
     });
+  });
+
+  test('asks to identify only the books kept with just their ISBN', async () => {
+    await own.execute(paperback);
+    await want.execute(dune).catch(() => undefined);
+    assert.deepEqual(identification.requests, []);
+
+    const { isbn } = illustrated;
+    await want.execute({ userId, isbn });
+    await own.execute({ userId, isbn });
+
+    assert.deepEqual(identification.requests, [
+      { isbns: [isbn], delayInSeconds: 60 },
+      { isbns: [isbn], delayInSeconds: 60 },
+    ]);
   });
 
   test('tells which editions are owned', async () => {

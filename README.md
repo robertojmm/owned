@@ -15,7 +15,7 @@
 - **Books and editions.** What you own is a book, such as *It*. Its edition is optional: it can be added by its title alone, and choosing or scanning the edition later completes it instead of counting it twice.
 - **Collection and wish list**, which can be filtered and sorted. A wish is for any edition or for a given one, and goes away once you own a book that fulfils it.
 - **Books added by hand**, for those that nobody knows. Only their reader sees them, while those added by an admin are for everybody.
-- **Books saved with just their ISBN** when their details cannot be looked up. They are completed later on.
+- **Books saved with just their ISBN** when their details cannot be looked up. They are completed in the background.
 - **Accounts** with username and password, and an admin role. No email is asked for.
 - **Spanish and English**, picked from the browser and changeable at any time.
 
@@ -40,6 +40,7 @@ A pnpm monorepo in TypeScript, with two apps (`apps/api`, `apps/web`) and the li
 - **[PostgreSQL](https://www.postgresql.org)** through **[Kysely](https://kysely.dev)**, a type-safe query builder, with migrations that run on startup. Tests use **[PGlite](https://pglite.dev)**, an actual Postgres that lives in memory.
 - **[Better Auth](https://www.better-auth.com)** for accounts and sessions.
 - **Redis** for what has to be shared among serverless functions, such as rate limits.
+- **Background jobs** behind a port, with **[BullMQ](https://bullmq.io)** on a Redis of your own and **[Vercel Queues](https://vercel.com/docs/queues)** in production. The same tests run against both.
 - Structured logs with **pino**, with sensitive data redacted.
 
 ### Looking up books
@@ -49,6 +50,14 @@ Details come from **[Open Library](https://openlibrary.org)**, behind a port tha
 1. **Not found cache**: an unknown ISBN is not asked for again within a day.
 2. **Circuit breaker**: after five failures in a row, it stops asking for 30 seconds.
 3. **Rate limit**: one request per second among all functions. Whoever would wait too long is told to try again.
+
+### Completing books in the background
+
+A book saved with just its ISBN is completed by a job, without its reader coming back:
+
+- Jobs run one at a time, with up to ten books each and a pause of two seconds between books, which leaves room for the requests of the readers.
+- A book that cannot be looked up does not stop the rest. It is tried again after 1, 5 and 30 minutes.
+- Once a day, a cron asks again for every book still pending, which also covers any lost job.
 
 ### Web
 
@@ -63,7 +72,7 @@ Details come from **[Open Library](https://openlibrary.org)**, behind a port tha
 - **pnpm** workspaces, with versions shared through a catalog.
 - Tests with Node's own test runner (`node:test`), run through **tsx**.
 - **[Biome](https://biomejs.dev)** to lint and format.
-- **GitHub Actions** to check every push.
+- **GitHub Actions** to check every push, with an actual Redis for the tests of the queue.
 - **[Vercel](https://vercel.com)** hosts both apps, with **Neon** for Postgres and **Upstash** for Redis.
 
 ## Running it
@@ -104,7 +113,7 @@ It is served by the API at http://localhost:3000/api/docs
 
 ## Database (Postgres)
 
-`pnpm start:db` runs PGlite, which needs no installation, and keeps its data in `.pglite`. To use an actual Postgres instead, run `docker compose up -d`. Both listen on port 5433, so only one can run at a time.
+`pnpm start:db` runs PGlite, which needs no installation, and keeps its data in `.pglite`. To use an actual Postgres instead, run `docker compose up -d db`. Both listen on port 5433, so only one can run at a time.
 
 The settings for development are in `apps/api/.local.env`.
 
@@ -112,7 +121,11 @@ Migrations run when the API starts. To create one, run `pnpm --filter @owned/dat
 
 ## Redis
 
-Its url is set in the `REDIS_URL` environment variable. Without it everything is kept in memory, which is enough for development but not for serverless functions.
+Its url is set in the `REDIS_URL` environment variable. Without it everything is kept in memory, which is enough for development but not for serverless functions. Background jobs are kept there too, so those waiting are lost when the API stops.
+
+To use an actual Redis in development, run `docker compose up -d redis` and set `REDIS_URL=redis://localhost:6379`. Jobs then run on BullMQ, within the API itself.
+
+The tests of BullMQ are skipped unless `TEST_REDIS_URL` has the url of a Redis.
 
 ## Versioning
 
@@ -120,7 +133,9 @@ Before every push, raise the minor version with `pnpm version:minor`. It updates
 
 ## Deployment (Vercel)
 
-Every push to `main` deploys both the web and the API, as set in `vercel.json`. These environment variables are needed:
+Every push to `main` deploys both the web and the API, as set in `vercel.json`. Background jobs run in a third service, `worker`: it shares the code of the API, but Vercel makes private any function that receives messages from a queue.
+
+These environment variables are needed:
 
 | Variable | Value |
 |---|---|
@@ -128,6 +143,7 @@ Every push to `main` deploys both the web and the API, as set in `vercel.json`. 
 | `SECRET` | A long random text |
 | `DATABASE_URL` | Url of a Postgres database |
 | `REDIS_URL` | Url of a Redis database |
+| `CRON_SECRET` | A long random text, which Vercel sends when it calls the cron. Without it, the cron is rejected |
 | `ADMIN_PASSWORD` | Optional |
 | `BACKEND_URL` | Optional: the production url of the project by default |
 

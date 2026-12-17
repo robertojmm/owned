@@ -13,7 +13,9 @@ export const EnvSchema = Schema.create(Type =>
 
     // app
     BACKEND_URL: Type.Optional(WellKnownSchemas.NonEmptyString),
+    VERCEL: Type.Optional(WellKnownSchemas.NonEmptyString),
     VERCEL_PROJECT_PRODUCTION_URL: Type.Optional(WellKnownSchemas.NonEmptyString),
+    CRON_SECRET: Type.Optional(WellKnownSchemas.NonEmptyString),
     SECRET: WellKnownSchemas.NonEmptyString,
 
     // database

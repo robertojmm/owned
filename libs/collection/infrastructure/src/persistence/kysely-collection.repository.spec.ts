@@ -10,6 +10,7 @@ import { BookId, Isbn, UserId } from '@owned/shared-kernel';
 import { createDatabase } from '../test-support/database';
 import { KyselyBookDirectory } from './kysely-book-directory';
 import { KyselyCollectionRepository } from './kysely-collection.repository';
+import { KyselyPendingBooksReader } from './kysely-pending-books-reader';
 import { KyselyShelfReader } from './kysely-shelf-reader';
 
 const DUNE = BookId.generate();
@@ -171,6 +172,24 @@ describe('The collection in the database', () => {
     assert.equal((await collection.findByBook(reader, pending)).ownedBooks.length, 1);
     assert.equal((await collection.findByBook(reader, paperback)).ownedBooks.length, 2);
     assert.equal((await collection.findByBook(reader, dune)).ownedBooks.length, 1);
+  });
+
+  test('finds the pending books of everybody, each once', async () => {
+    const pendingBooks = new KyselyPendingBooksReader(new KyselyUnitOfWork(db));
+    assert.deepEqual(await pendingBooks.findIsbns(), []);
+
+    await collection.addOwnedBook(reader, OwnedBook.create(reader, pending));
+    await collection.addWantedBook(reader, WantedBook.create(reader, pending));
+    await collection.addWantedBook(stranger, WantedBook.create(stranger, pending));
+    await collection.addOwnedBook(stranger, OwnedBook.create(stranger, dune));
+
+    assert.deepEqual(await pendingBooks.findIsbns(), [PAPERBACK]);
+    const readers = await pendingBooks.findReaders(PAPERBACK);
+    assert.deepEqual(
+      readers.map(id => id.toPrimitives()).sort(),
+      [reader.toPrimitives(), stranger.toPrimitives()].sort(),
+    );
+    assert.deepEqual(await pendingBooks.findReaders(Isbn.fromString('9788491677161')), []);
   });
 
   test('lists everything with its details, the newest first', async () => {

@@ -7,6 +7,17 @@
       "entrypoint": "src/vercel.mts",
       "buildCommand": "pnpm typecheck"
     },
+    "worker": {
+      "root": "apps/api",
+      "framework": "nestjs",
+      "entrypoint": "src/vercel-worker.mts",
+      "buildCommand": "pnpm typecheck",
+      "functions": {
+        "src/vercel-worker.mts": {
+          "experimentalTriggers": [{ "type": "queue/v2beta", "topic": "jobs", "maxConcurrency": 1 }]
+        }
+      }
+    },
     "web": {
       "root": "apps/web",
       "framework": "vite",
@@ -16,5 +27,6 @@
   "rewrites": [
     { "source": "/api/(.*)", "destination": { "service": "api" } },
     { "source": "/(.*)", "destination": { "service": "web" } }
-  ]
+  ],
+  "crons": [{ "path": "/api/v1/cron/pending-books", "schedule": "0 4 * * *" }]
 }

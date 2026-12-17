@@ -4,12 +4,16 @@ import {
   type OwnedBook,
   type WantedBook,
 } from '@owned/collection-domain';
+import type { Nullish } from '@owned/custom-types';
 import { UnitOfWork } from '@owned/domain-driven-design-application';
 import type { Uuid } from '@owned/domain-driven-design-domain';
-import type { UserId } from '@owned/shared-kernel';
+import { type BookId, Isbn, type UserId } from '@owned/shared-kernel';
 
 import { BookDirectory } from '../ports/book-directory';
+import { BookIdentifier } from '../ports/book-identifier';
 import { CollectionRepository } from '../ports/collection.repository';
+import { IdentificationQueue } from '../ports/identification-queue';
+import { PendingBooksReader } from '../ports/pending-books-reader';
 
 export class FakeUnitOfWork extends UnitOfWork {
   run<Result>(work: () => Promise<Result>): Promise<Result> {
@@ -83,5 +87,78 @@ function find<Book extends OwnedBook | WantedBook>(
 function remove<Book>(entries: Map<string, Entry<Book>>, userId: UserId, id: Uuid): void {
   if (entries.get(id.toPrimitives())?.userId.isEqualTo(userId)) {
     entries.delete(id.toPrimitives());
+  }
+}
+
+export interface IdentificationRequest {
+  isbns: string[];
+  delayInSeconds: number;
+  attempt?: number;
+}
+
+export class FakeIdentificationQueue extends IdentificationQueue {
+  readonly requests: IdentificationRequest[] = [];
+
+  async request(
+    isbns: readonly Isbn[],
+    options: { delayInSeconds: number; attempt?: number },
+  ): Promise<void> {
+    this.requests.push({ isbns: isbns.map(isbn => isbn.toPrimitives()), ...options });
+  }
+}
+
+export class FakeBookIdentifier extends BookIdentifier {
+  readonly asked: string[] = [];
+  readonly books = new Map<string, BookId>();
+  readonly failures = new Map<string, Error>();
+
+  async findBookId(isbn: Isbn): Promise<Nullish<BookId>> {
+    const value = isbn.toPrimitives();
+    this.asked.push(value);
+    const failure = this.failures.get(value);
+
+    if (failure) {
+      throw failure;
+    }
+
+    return this.books.get(value);
+  }
+}
+
+export class InMemoryPendingBooksReader extends PendingBooksReader {
+  constructor(
+    private readonly collection: InMemoryCollectionRepository,
+    private readonly readers: readonly UserId[],
+  ) {
+    super();
+  }
+
+  async findIsbns(): Promise<Isbn[]> {
+    const isbns = new Set<string>();
+
+    for (const reader of this.readers) {
+      const { ownedBooks, wantedBooks } = await this.collection.findPending(reader);
+
+      for (const { reference } of [...ownedBooks, ...wantedBooks]) {
+        isbns.add(reference.toPrimitives().isbn ?? '');
+      }
+    }
+
+    return [...isbns].map(isbn => Isbn.fromString(isbn));
+  }
+
+  async findReaders(isbn: Isbn): Promise<UserId[]> {
+    const found: UserId[] = [];
+
+    for (const reader of this.readers) {
+      const { ownedBooks, wantedBooks } = await this.collection.findPending(reader);
+      const entries = [...ownedBooks, ...wantedBooks];
+
+      if (entries.some(({ reference }) => reference.toPrimitives().isbn === isbn.toPrimitives())) {
+        found.push(reader);
+      }
+    }
+
+    return found;
   }
 }

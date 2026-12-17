@@ -112,5 +112,6 @@ import { KyselyCatalogRepository } from './persistence/kysely-catalog.repository
       inject: [CatalogRepository, UnitOfWork],
     },
   ],
+  exports: [FindEditionUseCase],
 })
 export class CatalogModule {}

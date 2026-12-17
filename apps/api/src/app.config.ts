@@ -5,6 +5,8 @@ export interface AppConfig {
   secret: string;
   redisUrl?: string;
   databaseUrl: string;
+  isOnVercel: boolean;
+  cronSecret?: string;
 }
 
 export const APP_CONFIG = Symbol('App Config');
