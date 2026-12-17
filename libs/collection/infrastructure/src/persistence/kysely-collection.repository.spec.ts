@@ -200,8 +200,13 @@ describe('The collection in the database', () => {
       OwnedBook.create(reader, paperback),
       OwnedBook.create(reader, dune, label),
     ];
-    for (const entry of entries) {
+    for (const [position, entry] of entries.entries()) {
       await collection.addOwnedBook(reader, entry);
+      await db
+        .updateTable('ownedBook')
+        .set({ createdAt: new Date(Date.UTC(2026, 0, 1, 0, 0, position)) })
+        .where('id', '=', entry.id.toPrimitives())
+        .execute();
     }
 
     const found = await shelves.findNewestFirst('owned', reader);

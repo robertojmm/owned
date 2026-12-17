@@ -11,3 +11,11 @@ Idea: ask [Jev](https://openrouter.ai/blog/insights/what-is-jev/), a model that 
 - When in doubt, ask the user.
 - Send only details of the books, never anything about users.
 - To check: its price, and whether it has a free plan.
+
+## Clearer test output
+
+`pnpm test` prints every test of every package in the TAP format of `node:test`, mixed together, so a failure is hard to find among hundreds of lines, both locally and in CI.
+
+- Use a shorter reporter, such as `spec` or `dot`, and print the details only of the tests that fail.
+- Show at the end a summary of all the packages, with the failures listed together.
+- In CI, run every package even when one fails, so one failure does not hide others.
