@@ -1,10 +1,10 @@
 @import "tailwindcss";
 
 @theme {
-  --color-surface: #24324a;
-  --color-surface-deep: #141c2b;
-  --color-ink: #f4efe6;
-  --color-accent: #f0a868;
+  --color-surface: #26282f;
+  --color-surface-deep: #15161a;
+  --color-ink: #f4f1ea;
+  --color-accent: #ff5a36;
   --font-display: Georgia, "Times New Roman", serif;
 }
 
