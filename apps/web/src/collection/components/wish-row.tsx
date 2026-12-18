@@ -44,6 +44,11 @@ export function WishRow({ userId, book, hasOtherEdition }: WishRowProps) {
           {hasOtherEdition && (
             <span className="text-other text-[13px]">{t('shelf.otherEditionOwned')}</span>
           )}
+          {change.isError && (
+            <span role="alert" className="text-accent text-[13px]">
+              {t('collection.changeFailed')}
+            </span>
+          )}
         </span>
       </Link>
       <button

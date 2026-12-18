@@ -274,6 +274,7 @@ export const es = {
     starting: 'Abriendo la cámara…',
     hint: 'Apunta al código de barras de la contraportada.',
     otherBarcode: 'Ese código no es de un libro. Busca el que empieza por 978 o 979.',
+    writeIsbn: 'Escribir el ISBN',
     writeInstead: 'Escribir el ISBN o el título',
     mode: {
       label: 'Cuántos libros',

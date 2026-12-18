@@ -8,6 +8,7 @@ import {
   type CatalogEntry,
   CatalogRepository,
   type KeptManualBook,
+  type KnownBook,
   type ManualBook,
   type SourceState,
 } from '../ports/catalog.repository';
@@ -55,6 +56,14 @@ export class InMemoryCatalogRepository extends CatalogRepository {
     return this.books.find(
       ({ state: { source } }) => source.provider === provider && source.bookId === bookId,
     )?.book;
+  }
+
+  async findKnownBooks(sources: readonly BookSource[]): Promise<KnownBook[]> {
+    const books = await Promise.all(
+      sources.map(async source => ({ source, book: await this.findBookBySource(source) })),
+    );
+
+    return books.flatMap(({ source, book }) => (book ? [{ id: book.id, source }] : []));
   }
 
   async findOrAddBook({ source, ...details }: FoundBook): Promise<Book> {

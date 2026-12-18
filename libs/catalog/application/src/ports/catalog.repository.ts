@@ -14,6 +14,11 @@ export interface SourceState {
   editionsFetchedAt: Nullish<Date>;
 }
 
+export interface KnownBook {
+  id: BookId;
+  source: BookSource;
+}
+
 export interface ManualBook {
   book: Book;
   edition?: Nullish<Edition>;
@@ -30,6 +35,7 @@ export abstract class CatalogRepository {
 
   abstract findBook(id: BookId, userId: UserId): Promise<Nullish<Book>>;
   abstract findBookBySource(source: BookSource): Promise<Nullish<Book>>;
+  abstract findKnownBooks(sources: readonly BookSource[]): Promise<KnownBook[]>;
   abstract findOrAddBook(book: FoundBook): Promise<Book>;
 
   abstract findEditions(bookId: BookId, userId: UserId): Promise<Edition[]>;

@@ -1,8 +1,8 @@
 import type { EditionDetails } from '@owned/catalog-domain';
 import type { Nullish } from '@owned/custom-types';
 
-import type { ManualBook } from '../ports/catalog.repository';
-import type { BookMatch } from '../ports/metadata-provider';
+import type { KnownBook, ManualBook } from '../ports/catalog.repository';
+import type { BookMatch, FoundBook } from '../ports/metadata-provider';
 
 export interface ManualBookResult {
   book: { id: string; title: string; authors: readonly string[] };
@@ -10,7 +10,23 @@ export interface ManualBookResult {
   isbn?: Nullish<string>;
 }
 
-export type BookResult = BookMatch | ManualBookResult;
+export interface ProviderBookResult extends BookMatch {
+  book: FoundBook & { id?: string };
+}
+
+export type BookResult = ProviderBookResult | ManualBookResult;
+
+export function toProviderBookResult(
+  match: BookMatch,
+  knownBooks: readonly KnownBook[],
+): ProviderBookResult {
+  const { provider, bookId } = match.book.source;
+  const known = knownBooks.find(
+    ({ source }) => source.provider === provider && source.bookId === bookId,
+  );
+
+  return known ? { ...match, book: { ...match.book, id: known.id.toPrimitives() } } : match;
+}
 
 export function toManualBookResult({ book, edition }: ManualBook): ManualBookResult {
   return {

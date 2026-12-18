@@ -70,7 +70,7 @@ export function AddManyBooks({ userId, isPasting, onPasted }: AddManyBooksProps)
     );
   }
 
-  const newest = list.at(-1);
+  const newest = list[0];
 
   return (
     <>
@@ -123,49 +123,41 @@ export function AddManyBooks({ userId, isPasting, onPasted }: AddManyBooksProps)
                 <p className="border-line border-t py-4 text-muted text-sm">{t('addMany.empty')}</p>
               ) : (
                 <ul>
-                  {list
-                    .slice()
-                    .reverse()
-                    .map(isbn => {
-                      const state =
-                        isbn === newest && scanned?.isbn === isbn
-                          ? 'newest'
-                          : ownedIsbns.has(isbn)
-                            ? 'owned'
-                            : 'new';
+                  {list.map(isbn => {
+                    const state =
+                      isbn === newest && scanned?.isbn === isbn
+                        ? 'newest'
+                        : ownedIsbns.has(isbn)
+                          ? 'owned'
+                          : 'new';
 
-                      return (
-                        <li
-                          key={isbn}
-                          className="flex items-center gap-3 border-line border-t py-3"
+                    return (
+                      <li key={isbn} className="flex items-center gap-3 border-line border-t py-3">
+                        <span
+                          aria-hidden="true"
+                          className={`size-2 shrink-0 rounded-full ${
+                            state === 'newest'
+                              ? 'bg-accent'
+                              : state === 'owned'
+                                ? 'bg-owned'
+                                : 'bg-muted'
+                          }`}
+                        />
+                        <span className="flex flex-1 flex-col gap-0.5">
+                          <span className="font-semibold text-[15px] tabular-nums">{isbn}</span>
+                          <span className="text-muted text-xs">{t(`addMany.states.${state}`)}</span>
+                        </span>
+                        <button
+                          type="button"
+                          aria-label={t('addMany.remove', { isbn })}
+                          className="flex size-10 cursor-pointer items-center justify-center rounded-full text-muted hover:bg-ink/10 hover:text-ink"
+                          onClick={() => setList(list.filter(other => other !== isbn))}
                         >
-                          <span
-                            aria-hidden="true"
-                            className={`size-2 shrink-0 rounded-full ${
-                              state === 'newest'
-                                ? 'bg-accent'
-                                : state === 'owned'
-                                  ? 'bg-owned'
-                                  : 'bg-muted'
-                            }`}
-                          />
-                          <span className="flex flex-1 flex-col gap-0.5">
-                            <span className="font-semibold text-[15px] tabular-nums">{isbn}</span>
-                            <span className="text-muted text-xs">
-                              {t(`addMany.states.${state}`)}
-                            </span>
-                          </span>
-                          <button
-                            type="button"
-                            aria-label={t('addMany.remove', { isbn })}
-                            className="flex size-10 cursor-pointer items-center justify-center rounded-full text-muted hover:bg-ink/10 hover:text-ink"
-                            onClick={() => setList(list.filter(other => other !== isbn))}
-                          >
-                            <Icon name="close" className="size-[18px]" />
-                          </button>
-                        </li>
-                      );
-                    })}
+                          <Icon name="close" className="size-[18px]" />
+                        </button>
+                      </li>
+                    );
+                  })}
                 </ul>
               )}
             </div>

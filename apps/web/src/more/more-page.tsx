@@ -1,6 +1,6 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, Navigate, useNavigate } from 'react-router';
+import { Link, Navigate } from 'react-router';
 
 import { authClient, useSession } from '../auth/auth-client';
 import { withNextPath } from '../auth/next-path';
@@ -18,12 +18,12 @@ const GROUP =
 
 export default function MorePage() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
+  const [isSigningOut, setIsSigningOut] = useState(false);
   const session = useSession();
   const counts = useCounts();
 
   if (!session.isPending && !session.data) {
-    return <Navigate to={withNextPath('/sign-in', '/more')} replace />;
+    return <Navigate to={isSigningOut ? '/' : withNextPath('/sign-in', '/more')} replace />;
   }
 
   const user = session.data?.user;
@@ -65,7 +65,7 @@ export default function MorePage() {
           >
             {t('pendingBooks.title')}
           </Row>
-          <NotImplemented isBlock className={`${ROW} cursor-pointer hover:bg-ink/5`}>
+          <NotImplemented className={`${ROW} cursor-pointer hover:bg-ink/5`}>
             <Icon name="download" />
             <span className="flex-1">{t('more.install')}</span>
             <Icon name="chevron" className="size-[18px] text-muted" />
@@ -86,9 +86,9 @@ export default function MorePage() {
           <button
             type="button"
             className={`${ROW} cursor-pointer text-wanted hover:bg-ink/5`}
-            onClick={async () => {
-              await authClient.signOut();
-              navigate('/', { replace: true });
+            onClick={() => {
+              setIsSigningOut(true);
+              authClient.signOut();
             }}
           >
             <Icon name="logout" />

@@ -43,7 +43,9 @@ export const BookMatchesResponseSchema = Schema.create(Type =>
       {
         book: Type.Object(
           {
-            id: Type.Optional(Type.String({ description: 'Only for books added by hand' })),
+            id: Type.Optional(
+              Type.String({ description: 'Only for books already in the catalog' }),
+            ),
             source: Type.Optional(Type.Object({ provider: Type.String(), bookId: Type.String() })),
             ...BOOK_DETAILS,
           },

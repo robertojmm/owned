@@ -161,6 +161,21 @@ describe('KyselyCatalogRepository', () => {
     );
   });
 
+  test('tells which books of a provider it already has', async () => {
+    const { book } = await add(PAPERBACK, duneMessiah);
+    const { source } = duneMessiah.book;
+
+    assert.deepEqual(
+      await catalog.findKnownBooks([
+        { provider: 'google-books', bookId: source.bookId },
+        { provider: source.provider, bookId: 'OL1W' },
+        source,
+      ]),
+      [{ id: book.id, source }],
+    );
+    assert.deepEqual(await catalog.findKnownBooks([]), []);
+  });
+
   test('adds many editions at once, keeping those already known', async () => {
     const { book } = await add(PAPERBACK, duneMessiah);
     const { source } = duneMessiah.book;

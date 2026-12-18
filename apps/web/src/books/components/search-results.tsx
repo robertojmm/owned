@@ -4,7 +4,7 @@ import { Link } from 'react-router';
 import { useCheck } from '../../collection/api';
 import { Icon } from '../../components/icon';
 import { StatusBadge } from '../../components/status-badge';
-import { useBookSearch } from '../api';
+import { useBook, useBookSearch } from '../api';
 import type { BookPageState } from '../book-page';
 import { getLookupProblem } from '../lookup-problem';
 import type { BookMatch } from '../types';
@@ -63,6 +63,8 @@ function getPath({ book, isbn }: BookMatch): string {
 function SearchResult({ userId, match }: { userId: string; match: BookMatch }) {
   const { t } = useTranslation();
   const { book, edition } = match;
+  const opened = useBook(book.source ?? { id: book.id ?? '' }, false);
+  const bookId = book.id ?? opened.data?.id;
   const details = [
     book.authors.join(', '),
     edition.publisher,
@@ -85,7 +87,7 @@ function SearchResult({ userId, match }: { userId: string; match: BookMatch }) {
             {edition.title}
           </span>
           {details && <span className="text-muted text-[13px]">{details}</span>}
-          {book.id && <MatchStatus userId={userId} bookId={book.id} isbn={match.isbn} />}
+          {bookId && <MatchStatus userId={userId} bookId={bookId} isbn={match.isbn} />}
         </span>
         <Icon name="chevron" className="size-[18px] text-muted" />
       </Link>
@@ -100,7 +102,7 @@ function MatchStatus({ userId, bookId, isbn }: { userId: string; bookId: string;
   if (!check.data) {
     return null;
   }
-  if (check.data.ownership === 'another-edition') {
+  if (isbn && check.data.ownership === 'another-edition') {
     return (
       <StatusBadge tone="other" icon="swap" isSmall>
         {t('status.otherEdition')}
@@ -115,7 +117,7 @@ function MatchStatus({ userId, bookId, isbn }: { userId: string; bookId: string;
     );
   }
 
-  return check.data.isWanted ? (
+  return check.data.isWanted || (!isbn && check.data.wantedBooks.length > 0) ? (
     <StatusBadge tone="wanted" icon="heart" isSmall>
       {t('status.wanted')}
     </StatusBadge>

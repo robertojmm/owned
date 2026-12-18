@@ -4,8 +4,8 @@ import { Link } from 'react-router';
 
 import { ApiError } from '../../api/client';
 import { Icon } from '../../components/icon';
-import { NotImplemented } from '../../components/not-implemented';
 import { TextField } from '../../components/text-field';
+import { IsbnScanner } from '../../scanner/components/isbn-scanner';
 import { type ManualBookError, type ManualBookField, parseManualBook } from '../parse-manual-book';
 import { parseIsbn } from '../parse-search';
 import type { NewBook } from '../types';
@@ -36,6 +36,7 @@ export function ManualBookForm({
   const [authors, setAuthors] = useState(splitAuthors(initial.authors));
   const [isbn, setIsbn] = useState(initial.isbn ?? '');
   const [problem, setProblem] = useState<ManualBookError | null>(null);
+  const [isScanning, setIsScanning] = useState(false);
   const hasIsbn = Boolean(isbn.trim());
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
@@ -92,14 +93,26 @@ export function ManualBookForm({
           autoComplete="off"
           required={false}
           trailing={
-            <NotImplemented
-              label={t('manualBook.scanIsbn')}
+            <button
+              type="button"
+              aria-label={t('manualBook.scanIsbn')}
               className="flex size-10 cursor-pointer items-center justify-center rounded-full text-accent hover:bg-ink/5"
+              onClick={() => setIsScanning(true)}
             >
               <Icon name="camera" />
-            </NotImplemented>
+            </button>
           }
         />
+        {isScanning && (
+          <IsbnScanner
+            onIsbn={scanned => {
+              setIsbn(scanned);
+              setProblem(null);
+              setIsScanning(false);
+            }}
+            onClose={() => setIsScanning(false)}
+          />
+        )}
         <div className="grid grid-cols-2 gap-3">
           <TextField
             label={t('manualBook.publisher')}

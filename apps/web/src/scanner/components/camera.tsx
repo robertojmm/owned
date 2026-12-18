@@ -15,6 +15,7 @@ interface CameraProps {
   frameClassName: string;
   hintClassName: string;
   onIsbn: (isbn: string) => void;
+  onWriteInstead?: () => void;
 }
 
 export function Camera({
@@ -24,6 +25,7 @@ export function Camera({
   frameClassName,
   hintClassName,
   onIsbn,
+  onWriteInstead,
 }: CameraProps) {
   const { t } = useTranslation();
   const video = useRef<HTMLVideoElement>(null);
@@ -87,9 +89,19 @@ export function Camera({
             hint={t(`scanner.problems.${status}.hint`)}
             onRetry={retry}
           />
-          <Link to="/" className="self-center font-medium text-accent text-sm">
-            {t('scanner.writeInstead')}
-          </Link>
+          {onWriteInstead ? (
+            <button
+              type="button"
+              className="cursor-pointer self-center font-medium text-accent text-sm"
+              onClick={onWriteInstead}
+            >
+              {t('scanner.writeIsbn')}
+            </button>
+          ) : (
+            <Link to="/" className="self-center font-medium text-accent text-sm">
+              {t('scanner.writeInstead')}
+            </Link>
+          )}
         </div>
       )}
     </div>

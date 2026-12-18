@@ -277,6 +277,7 @@ export const en: Translations = {
     starting: 'Opening the camera…',
     hint: 'Point at the barcode on the back cover.',
     otherBarcode: 'That barcode is not from a book. Look for the one starting with 978 or 979.',
+    writeIsbn: 'Write the ISBN',
     writeInstead: 'Write the ISBN or the title',
     mode: {
       label: 'How many books',

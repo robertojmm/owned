@@ -119,13 +119,23 @@ describe('Catalog API', () => {
   });
 
   test('searches books', async () => {
+    const unknown = {
+      ...duneMessiah,
+      book: { ...duneMessiah.book, source: { provider: 'open-library', bookId: 'OL2W' } },
+    };
     provider.editions.set(ISBN, duneMessiah);
+    provider.editions.set('9780441015610', unknown);
+    const { body: known } = await get('books/by-source/open-library/OL893461W');
+    provider.requests.length = 0;
 
     const { status, body } = await get('books?text=mes%C3%ADas&language=es');
 
     assert.equal(status, 200, JSON.stringify(body));
     BookMatchesResponseSchema.validate(body);
-    assert.deepEqual(body, [duneMessiah]);
+    assert.deepEqual(body, [
+      { ...duneMessiah, book: { ...duneMessiah.book, id: known.id } },
+      unknown,
+    ]);
     assert.deepEqual(provider.requests, [{ text: 'mesías', language: 'es' }]);
   });
 

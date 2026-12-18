@@ -8,6 +8,7 @@ import {
   EditionAlreadyKnownException,
   type FoundBook,
   type KeptManualBook,
+  type KnownBook,
   type ManualBook,
   type SourceState,
 } from '@owned/catalog-application';
@@ -92,6 +93,29 @@ export class KyselyCatalogRepository extends CatalogRepository {
       .executeTakeFirst();
 
     return row && new Book(BookId.fromString(row.id), row);
+  }
+
+  async findKnownBooks(sources: readonly BookSource[]): Promise<KnownBook[]> {
+    if (sources.length === 0) {
+      return [];
+    }
+
+    const rows = await this.uow.db
+      .selectFrom('bookSource')
+      .select(['bookId', 'provider', 'providerBookId'])
+      .where(({ and, eb, or }) =>
+        or(
+          sources.map(({ provider, bookId }) =>
+            and([eb('provider', '=', provider), eb('providerBookId', '=', bookId)]),
+          ),
+        ),
+      )
+      .execute();
+
+    return rows.map(({ bookId, provider, providerBookId }) => ({
+      id: BookId.fromString(bookId),
+      source: { provider, bookId: providerBookId },
+    }));
   }
 
   async findOrAddBook(found: FoundBook): Promise<Book> {
