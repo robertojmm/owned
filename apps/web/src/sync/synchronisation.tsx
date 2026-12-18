@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useEffect } from 'react';
 
 import { useSession } from '../auth/auth-client';
-import { syncQuery, watchChanges } from '../device';
+import { sendOnReconnect, syncQuery, watchChanges } from '../device';
 
 const RETRY_TIME_IN_MS = 30_000;
 
@@ -17,6 +17,7 @@ export function Synchronisation() {
     refetchInterval: query => (query.state.error && navigator.onLine ? RETRY_TIME_IN_MS : false),
   });
   useEffect(() => (isEnabled ? watchChanges(userId) : undefined), [userId, isEnabled]);
+  useEffect(() => (isEnabled ? sendOnReconnect(userId) : undefined), [userId, isEnabled]);
 
   return null;
 }

@@ -54,6 +54,7 @@ export function syncQuery(userId: string) {
       return Date.now();
     },
     retry: false,
+    refetchOnReconnect: false,
   };
 }
 
@@ -61,10 +62,28 @@ export function watchChanges(userId: string): () => void {
   return deviceChanges.watch(userId, changes => showChanges(userId, changes));
 }
 
+export function sendOnReconnect(userId: string): () => void {
+  return onlineManager.subscribe(isOnline => {
+    if (isOnline) {
+      send(userId);
+    }
+  });
+}
+
 export async function addChanges(userId: string, changes: readonly NewChange[]): Promise<void> {
   await deviceChanges.add(userId, changes);
   showChanges(userId, await deviceChanges.findAll(userId));
-  queryClient.refetchQueries({ queryKey: syncQuery(userId).queryKey }).catch(console.error);
+  send(userId);
+}
+
+function send(userId: string): void {
+  const { queryKey } = syncQuery(userId);
+
+  if (queryClient.isFetching({ queryKey })) {
+    synchroniser.synchronise(userId).catch(() => undefined);
+  } else {
+    queryClient.refetchQueries({ queryKey }).catch(console.error);
+  }
 }
 
 export async function forgetRejectedChanges(userId: string): Promise<void> {
