@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
+import { Icon } from '../../components/icon';
 import type { Book } from '../types';
 
 export function EditBookLink({ book }: { book: Book }) {
@@ -13,8 +14,9 @@ export function EditBookLink({ book }: { book: Book }) {
   return (
     <Link
       to={`/books/by-id/${book.id}/edit`}
-      className="mt-6 inline-block self-start text-accent underline underline-offset-4"
+      className="inline-flex items-center gap-2 self-start font-medium text-accent text-sm"
     >
+      <Icon name="pen" className="size-4" />
       {t('manualBook.edit')}
     </Link>
   );

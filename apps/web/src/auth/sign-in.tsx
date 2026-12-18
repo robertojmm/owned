@@ -5,6 +5,7 @@ import { Link } from 'react-router';
 import { TextField } from '../components/text-field';
 import { authClient } from './auth-client';
 import { AuthLayout, SubmitButton } from './components/auth-layout';
+import { PasswordField } from './components/password-field';
 import { withNextPath } from './next-path';
 import { useAuthForm } from './use-auth-form';
 
@@ -27,6 +28,7 @@ export default function SignIn() {
   return (
     <AuthLayout
       title={t('auth.signInTitle')}
+      subtitle={t('auth.signInSubtitle')}
       nextPath={nextPath}
       error={error}
       footer={
@@ -34,26 +36,21 @@ export default function SignIn() {
           {t('auth.noAccount')}{' '}
           <Link
             to={withNextPath('/sign-up', nextPath)}
-            className="text-accent underline underline-offset-4"
+            className="font-semibold text-accent underline underline-offset-4"
           >
-            {t('auth.signUp')}
+            {t('auth.signUpLink')}
           </Link>
         </>
       }
     >
-      <form className="flex flex-col gap-4" onSubmit={signIn}>
+      <form className="flex flex-col gap-[18px]" onSubmit={signIn}>
         <TextField
           label={t('auth.username')}
           name="username"
           autoComplete="username"
           autoCapitalize="none"
         />
-        <TextField
-          label={t('auth.password')}
-          name="password"
-          type="password"
-          autoComplete="current-password"
-        />
+        <PasswordField label={t('auth.password')} name="password" autoComplete="current-password" />
         <SubmitButton isSubmitting={isSubmitting}>{t('auth.signIn')}</SubmitButton>
       </form>
     </AuthLayout>

@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 
@@ -11,9 +12,10 @@ interface EditBookFormProps {
   userId: string;
   book: Book;
   edition?: EditionOption;
+  after: ReactNode;
 }
 
-export function EditBookForm({ userId, book, edition }: EditBookFormProps) {
+export function EditBookForm({ userId, book, edition, after }: EditBookFormProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -31,6 +33,7 @@ export function EditBookForm({ userId, book, edition }: EditBookFormProps) {
 
   return (
     <ManualBookForm
+      heading={t('manualBook.editTitle')}
       initial={{
         title: book.title,
         authors: book.authors.join(', '),
@@ -40,8 +43,9 @@ export function EditBookForm({ userId, book, edition }: EditBookFormProps) {
       }}
       error={save.error}
       onSubmit={changed => save.mutate(changed)}
+      after={after}
     >
-      <button type="submit" disabled={save.isPending} className={MAIN_BUTTON}>
+      <button type="submit" disabled={save.isPending} className={`flex-1 ${MAIN_BUTTON}`}>
         {t('manualBook.save')}
       </button>
     </ManualBookForm>

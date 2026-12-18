@@ -33,16 +33,18 @@ export function useCheck(userId: string, { bookId, isbn }: BookToCheck) {
   });
 }
 
-export function useShelf(userId: string, list: ShelfList) {
+export function useShelf(userId: string, list: ShelfList, isEnabled = true) {
   return useQuery({
     queryKey: ['collection', userId, 'shelf', list],
     queryFn: ({ signal }) => getJson<ShelfBook[]>(`collection/${list}-books`, signal),
     retry: 1,
+    enabled: isEnabled,
   });
 }
 
-export function usePendingBooks(userId: string) {
+export function usePendingBooks(userId: string, isEnabled = true) {
   return useQuery({
+    enabled: isEnabled,
     queryKey: ['collection', userId, 'pending'],
     queryFn: async ({ signal }) => {
       const { ownedBooks, wantedBooks } = await getJson<{

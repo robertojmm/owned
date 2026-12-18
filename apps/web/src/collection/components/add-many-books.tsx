@@ -2,35 +2,38 @@ import { type FormEvent, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
-import { MAIN_BUTTON, OTHER_BUTTON } from '../../components/button-styles';
+import { MAIN_BUTTON, OTHER_BUTTON, SMALL_OTHER_BUTTON } from '../../components/button-styles';
+import { Icon } from '../../components/icon';
 import { Notice } from '../../components/notice';
+import { Segmented } from '../../components/segmented';
 import { Camera } from '../../scanner/components/camera';
-import { useAddManyBooks } from '../api';
+import { useAddManyBooks, useShelf } from '../api';
 import { addToList, type ListChange, readPastedIsbns } from '../isbn-list';
 import type { AddedBook, ShelfList } from '../types';
 import { useIsbnList } from '../use-isbn-list';
 
 const VIBRATION_IN_MS = 50;
-const LISTS: ShelfList[] = ['owned', 'wanted'];
 const STATUSES: AddedBook['status'][] = ['added', 'pending', 'already-owned', 'invalid'];
+const PANEL =
+  'absolute inset-x-0 top-[290px] bottom-0 flex flex-col rounded-t-[28px] border-line border-t bg-surface';
 
-export function AddManyBooks({ userId }: { userId: string }) {
+interface AddManyBooksProps {
+  userId: string;
+  isPasting: boolean;
+  onPasted: () => void;
+}
+
+export function AddManyBooks({ userId, isPasting, onPasted }: AddManyBooksProps) {
   const { t } = useTranslation();
   const [list, setList] = useIsbnList(userId);
   const [destination, setDestination] = useState<ShelfList>('owned');
   const [scanned, setScanned] = useState<{ isbn: string; isNew: boolean; isFull: boolean }>();
   const lastScanned = useRef<string>(undefined);
   const addMany = useAddManyBooks(userId);
-
-  if (addMany.data) {
-    return (
-      <Results
-        results={addMany.data}
-        list={addMany.variables.list}
-        onMore={() => addMany.reset()}
-      />
-    );
-  }
+  const owned = useShelf(userId, 'owned');
+  const ownedIsbns = new Set(
+    owned.data?.flatMap(book => book.entries.map(({ isbn }) => isbn)).filter(Boolean),
+  );
 
   function add(isbns: string[]): ListChange {
     const change = addToList(list, isbns);
@@ -67,103 +70,143 @@ export function AddManyBooks({ userId }: { userId: string }) {
     );
   }
 
+  const newest = list.at(-1);
+
   return (
-    <div className="flex flex-col gap-8">
-      <section>
-        <Camera
-          hint={
-            scanned
-              ? t(
-                  scanned.isFull
-                    ? 'addMany.full'
-                    : scanned.isNew
-                      ? 'addMany.scanned'
-                      : 'addMany.alreadyInList',
-                  { isbn: scanned.isbn },
-                )
-              : t('addMany.scanHint')
-          }
-          onIsbn={onScanned}
-        />
-      </section>
+    <>
+      <Camera
+        hint={
+          scanned
+            ? t(
+                scanned.isFull
+                  ? 'addMany.full'
+                  : scanned.isNew
+                    ? 'addMany.scanned'
+                    : 'addMany.alreadyInList',
+              )
+            : t('addMany.scanHint')
+        }
+        isHintDone={scanned?.isNew && !scanned.isFull}
+        className="absolute inset-x-0 top-0 h-[310px]"
+        frameClassName="inset-x-[60px] top-[110px] h-[125px]"
+        hintClassName="top-[250px]"
+        onIsbn={onScanned}
+      />
 
-      <PasteForm onIsbns={add} />
-
-      <section aria-labelledby="isbn-list-title">
-        <div className="flex items-center justify-between gap-3">
-          <h2 id="isbn-list-title" className="font-display text-2xl">
-            {t('addMany.listTitle', { count: list.length })}
-          </h2>
-          {list.length > 0 && (
-            <button
-              type="button"
-              className="cursor-pointer text-ink/70 text-sm underline underline-offset-4 hover:text-ink"
-              onClick={() => setList([])}
-            >
-              {t('addMany.clear')}
-            </button>
-          )}
-        </div>
-        {list.length === 0 ? (
-          <p className="mt-1 text-ink/60 text-sm">{t('addMany.empty')}</p>
+      <section aria-labelledby="isbn-list-title" className={PANEL}>
+        <span aria-hidden="true" className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-line" />
+        {addMany.data ? (
+          <Results
+            results={addMany.data}
+            list={addMany.variables.list}
+            onMore={() => addMany.reset()}
+          />
         ) : (
-          <ul className="mt-2 max-h-80 divide-y divide-ink/10 overflow-y-auto">
-            {list.map(isbn => (
-              <li key={isbn} className="flex items-center justify-between gap-3 py-2">
-                <span className="tabular-nums">ISBN {isbn}</span>
+          <>
+            <div className="flex items-center justify-between gap-3 px-5 pt-3 pb-2">
+              <h2 id="isbn-list-title" className="font-display font-semibold text-[22px]">
+                {t('addMany.listTitle', { count: list.length })}
+              </h2>
+              {list.length > 0 && (
                 <button
                   type="button"
-                  aria-label={t('addMany.remove', { isbn })}
-                  className="cursor-pointer rounded-full px-3 py-1 text-ink/60 hover:bg-ink/10 hover:text-ink"
-                  onClick={() => setList(list.filter(other => other !== isbn))}
+                  className="cursor-pointer text-muted text-sm underline underline-offset-4 hover:text-ink"
+                  onClick={() => setList([])}
                 >
-                  ✕
+                  {t('addMany.clear')}
                 </button>
-              </li>
-            ))}
-          </ul>
+              )}
+            </div>
+            <div className="min-h-0 flex-1 overflow-y-auto px-5">
+              {isPasting && <PasteForm onIsbns={add} onDone={onPasted} />}
+              {list.length === 0 ? (
+                <p className="border-line border-t py-4 text-muted text-sm">{t('addMany.empty')}</p>
+              ) : (
+                <ul>
+                  {list
+                    .slice()
+                    .reverse()
+                    .map(isbn => {
+                      const state =
+                        isbn === newest && scanned?.isbn === isbn
+                          ? 'newest'
+                          : ownedIsbns.has(isbn)
+                            ? 'owned'
+                            : 'new';
+
+                      return (
+                        <li
+                          key={isbn}
+                          className="flex items-center gap-3 border-line border-t py-3"
+                        >
+                          <span
+                            aria-hidden="true"
+                            className={`size-2 shrink-0 rounded-full ${
+                              state === 'newest'
+                                ? 'bg-accent'
+                                : state === 'owned'
+                                  ? 'bg-owned'
+                                  : 'bg-muted'
+                            }`}
+                          />
+                          <span className="flex flex-1 flex-col gap-0.5">
+                            <span className="font-semibold text-[15px] tabular-nums">{isbn}</span>
+                            <span className="text-muted text-xs">
+                              {t(`addMany.states.${state}`)}
+                            </span>
+                          </span>
+                          <button
+                            type="button"
+                            aria-label={t('addMany.remove', { isbn })}
+                            className="flex size-10 cursor-pointer items-center justify-center rounded-full text-muted hover:bg-ink/10 hover:text-ink"
+                            onClick={() => setList(list.filter(other => other !== isbn))}
+                          >
+                            <Icon name="close" className="size-[18px]" />
+                          </button>
+                        </li>
+                      );
+                    })}
+                </ul>
+              )}
+            </div>
+            <div className="flex flex-col gap-3 border-line border-t px-5 pt-3.5 pb-[max(env(safe-area-inset-bottom),20px)]">
+              {addMany.isError && (
+                <Notice title={t('addMany.failed.title')} hint={t('addMany.failed.hint')} />
+              )}
+              <Segmented<ShelfList>
+                label={t('addMany.destination')}
+                value={destination}
+                isStretched
+                options={[
+                  { value: 'owned', label: t('shelf.owned') },
+                  { value: 'wanted', label: t('shelf.wanted') },
+                ]}
+                onChange={setDestination}
+              />
+              <button
+                type="button"
+                className={MAIN_BUTTON}
+                disabled={addMany.isPending || list.length === 0}
+                onClick={send}
+              >
+                {addMany.isPending
+                  ? t('addMany.sending')
+                  : t('addMany.submit', { count: list.length })}
+              </button>
+            </div>
+          </>
         )}
       </section>
-
-      {list.length > 0 && (
-        <section className="flex flex-col gap-4">
-          <fieldset aria-label={t('addMany.destination')} className="flex flex-wrap gap-2">
-            {LISTS.map(option => (
-              <button
-                key={option}
-                type="button"
-                aria-pressed={destination === option}
-                className={`cursor-pointer rounded-full border px-4 py-1.5 ${
-                  destination === option
-                    ? 'border-accent bg-accent/15 font-semibold'
-                    : 'border-ink/25 text-ink/70 hover:text-ink'
-                }`}
-                onClick={() => setDestination(option)}
-              >
-                {t(`shelf.${option}`)}
-              </button>
-            ))}
-          </fieldset>
-          <button
-            type="button"
-            className={`${MAIN_BUTTON} self-start`}
-            disabled={addMany.isPending}
-            onClick={send}
-          >
-            {addMany.isPending
-              ? t('addMany.sending')
-              : t(`addMany.submit.${destination}`, { count: list.length })}
-          </button>
-          {addMany.isError && (
-            <Notice title={t('addMany.failed.title')} hint={t('addMany.failed.hint')} />
-          )}
-        </section>
-      )}
-    </div>
+    </>
   );
 }
 
-function PasteForm({ onIsbns }: { onIsbns: (isbns: string[]) => ListChange }) {
+interface PasteFormProps {
+  onIsbns: (isbns: string[]) => ListChange;
+  onDone: () => void;
+}
+
+function PasteForm({ onIsbns, onDone }: PasteFormProps) {
   const { t } = useTranslation();
   const id = useId();
   const [text, setText] = useState('');
@@ -175,11 +218,15 @@ function PasteForm({ onIsbns }: { onIsbns: (isbns: string[]) => ListChange }) {
     const change = onIsbns(isbns);
     setReport({ change, invalid });
     setText(invalid.join('\n'));
+
+    if (invalid.length === 0) {
+      onDone();
+    }
   }
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="font-semibold text-sm">
+    <form onSubmit={submit} className="flex flex-col gap-1.5 pb-4">
+      <label htmlFor={id} className="font-semibold text-[13px]">
         {t('addMany.pasteLabel')}
       </label>
       <textarea
@@ -187,17 +234,21 @@ function PasteForm({ onIsbns }: { onIsbns: (isbns: string[]) => ListChange }) {
         rows={4}
         value={text}
         aria-describedby={`${id}-hint`}
-        className="rounded-xl border border-ink/25 bg-surface-deep/70 px-4 py-2.5 text-ink tabular-nums outline-accent focus:border-accent focus:outline-2"
+        className="rounded-[14px] border border-line bg-surface-deep px-3.5 py-2.5 text-ink tabular-nums outline-none focus:border-accent"
         onChange={event => setText(event.target.value)}
       />
-      <p id={`${id}-hint`} className="text-ink/60 text-xs">
+      <p id={`${id}-hint`} className="text-muted text-xs">
         {t('addMany.pasteHint')}
       </p>
-      <button type="submit" className={`${OTHER_BUTTON} mt-2 self-start`} disabled={!text.trim()}>
+      <button
+        type="submit"
+        className={`${SMALL_OTHER_BUTTON} mt-1 self-start`}
+        disabled={!text.trim()}
+      >
         {t('addMany.pasteButton')}
       </button>
       {report && (
-        <p role="status" className="mt-2 text-ink/75 text-sm">
+        <p role="status" className="mt-1 text-muted text-sm">
           {[
             t('addMany.pasted', { count: report.change.added.length }),
             report.change.repeated.length > 0 &&
@@ -227,9 +278,11 @@ function Results({ results, list, onMore }: ResultsProps) {
   );
 
   return (
-    <section className="flex flex-col gap-5">
-      <h2 className="font-display text-2xl">{t('addMany.results.title')}</h2>
-      <ul className="flex flex-col gap-1">
+    <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 pt-3 pb-6">
+      <h2 id="isbn-list-title" className="font-display font-semibold text-[22px]">
+        {t('addMany.results.title')}
+      </h2>
+      <ul className="flex flex-col gap-1 text-[15px]">
         {STATUSES.map(status => {
           const count = results.filter(result => result.status === status).length;
 
@@ -237,16 +290,19 @@ function Results({ results, list, onMore }: ResultsProps) {
         })}
       </ul>
       {notAdded.length > 0 && (
-        <ul className="divide-y divide-ink/10">
+        <ul>
           {notAdded.map(({ isbn, status }) => (
-            <li key={isbn} className="flex flex-wrap justify-between gap-2 py-2 text-sm">
+            <li
+              key={isbn}
+              className="flex flex-wrap justify-between gap-2 border-line border-t py-2.5 text-sm"
+            >
               <span className="tabular-nums">{isbn}</span>
-              <span className="text-ink/60">{t(`addMany.results.why.${status}`)}</span>
+              <span className="text-muted">{t(`addMany.results.why.${status}`)}</span>
             </li>
           ))}
         </ul>
       )}
-      <div className="flex flex-wrap gap-3">
+      <div className="mt-auto flex flex-col gap-3">
         <button type="button" className={MAIN_BUTTON} onClick={onMore}>
           {t('addMany.results.more')}
         </button>
@@ -254,6 +310,6 @@ function Results({ results, list, onMore }: ResultsProps) {
           {t(`addMany.results.see.${list}`)}
         </Link>
       </div>
-    </section>
+    </div>
   );
 }

@@ -1,0 +1,118 @@
+import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Link, Navigate, useNavigate } from 'react-router';
+
+import { authClient, useSession } from '../auth/auth-client';
+import { withNextPath } from '../auth/next-path';
+import { CountPill } from '../components/count-pill';
+import { Icon, type IconName } from '../components/icon';
+import { NotImplemented } from '../components/not-implemented';
+import { PageLayout } from '../components/page-layout';
+import { LanguagePicker } from '../i18n/language-picker';
+import { Avatar } from '../navigation/side-bar';
+import { useCounts } from '../navigation/use-counts';
+
+const ROW = 'flex min-h-14 w-full items-center gap-3.5 px-4 text-left text-base';
+const GROUP =
+  'flex flex-col divide-y divide-line overflow-hidden rounded-[20px] border border-line bg-surface';
+
+export default function MorePage() {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const session = useSession();
+  const counts = useCounts();
+
+  if (!session.isPending && !session.data) {
+    return <Navigate to={withNextPath('/sign-in', '/more')} replace />;
+  }
+
+  const user = session.data?.user;
+  const username = user?.displayUsername ?? user?.username ?? user?.name ?? '';
+
+  return (
+    <PageLayout hasDesktopBar>
+      <title>{`${t('more.title')} · Owned?`}</title>
+      <h1 className="font-display font-semibold text-[34px] leading-tight lg:text-[40px]">
+        {t('more.title')}
+      </h1>
+      <div className="mt-5 flex flex-col gap-4">
+        <section className="flex items-center gap-3.5 rounded-[20px] border border-line bg-surface p-4">
+          <Avatar name={username} className="size-12 text-xl" />
+          <span className="flex min-w-0 flex-col gap-0.5">
+            <span className="truncate font-semibold text-[17px]">{username}</span>
+            {counts.owned !== undefined && counts.wanted !== undefined && (
+              <span className="text-muted text-sm">
+                {[
+                  t('shelf.count', { count: counts.owned }),
+                  t('more.wishes', { count: counts.wanted }),
+                ].join(' · ')}
+              </span>
+            )}
+          </span>
+        </section>
+
+        <nav aria-label={t('more.title')} className={GROUP}>
+          <Row to="/books/new" icon="pen">
+            {t('more.addByHand')}
+          </Row>
+          <Row to="/scan?mode=many" icon="stack">
+            {t('menu.addMany')}
+          </Row>
+          <Row
+            to="/pending"
+            icon="clock"
+            trailing={counts.pending ? <CountPill count={counts.pending} /> : undefined}
+          >
+            {t('pendingBooks.title')}
+          </Row>
+          <NotImplemented isBlock className={`${ROW} cursor-pointer hover:bg-ink/5`}>
+            <Icon name="download" />
+            <span className="flex-1">{t('more.install')}</span>
+            <Icon name="chevron" className="size-[18px] text-muted" />
+          </NotImplemented>
+        </nav>
+
+        <section className={GROUP}>
+          <div className={ROW}>
+            <Icon name="globe" />
+            <span className="flex-1">{t('language.label')}</span>
+            <LanguagePicker />
+          </div>
+          <div className={ROW}>
+            <Icon name="info" />
+            <span className="flex-1">{t('more.about')}</span>
+            <span className="text-muted text-sm tabular-nums">v{__APP_VERSION__}</span>
+          </div>
+          <button
+            type="button"
+            className={`${ROW} cursor-pointer text-wanted hover:bg-ink/5`}
+            onClick={async () => {
+              await authClient.signOut();
+              navigate('/', { replace: true });
+            }}
+          >
+            <Icon name="logout" />
+            {t('auth.signOut')}
+          </button>
+        </section>
+      </div>
+    </PageLayout>
+  );
+}
+
+interface RowProps {
+  to: string;
+  icon: IconName;
+  trailing?: ReactNode;
+  children: string;
+}
+
+function Row({ to, icon, trailing, children }: RowProps) {
+  return (
+    <Link to={to} className={`${ROW} hover:bg-ink/5`}>
+      <Icon name={icon} />
+      <span className="flex-1">{children}</span>
+      {trailing ?? <Icon name="chevron" className="size-[18px] text-muted" />}
+    </Link>
+  );
+}

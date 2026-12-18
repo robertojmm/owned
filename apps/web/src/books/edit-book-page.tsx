@@ -3,6 +3,7 @@ import { Navigate, useParams } from 'react-router';
 
 import { useSession } from '../auth/auth-client';
 import { withNextPath } from '../auth/next-path';
+import { BackButton } from '../components/back-button';
 import { PageLayout } from '../components/page-layout';
 import { useBook, useEditions } from './api';
 import { EditBookForm } from './components/edit-book-form';
@@ -29,17 +30,26 @@ export default function EditBookPage() {
   const problem = failed && getLookupProblem(failed.error);
 
   return (
-    <PageLayout>
+    <PageLayout hasTabBar={false}>
       <title>{`${t('manualBook.editTitle')} · Owned?`}</title>
-      <h1 className="font-display text-3xl">{t('manualBook.editTitle')}</h1>
+      <header className="mb-3 flex h-11 items-center">
+        <BackButton fallback={`/books/by-id/${id}`} />
+      </header>
       {book.data && editions.data && session.data && (
-        <>
-          <EditBookForm userId={session.data.user.id} book={book.data} edition={editions.data[0]} />
-          <RemoveBook userId={session.data.user.id} bookId={id} />
-        </>
+        <EditBookForm
+          userId={session.data.user.id}
+          book={book.data}
+          edition={editions.data[0]}
+          after={<RemoveBook userId={session.data.user.id} bookId={id} />}
+        />
+      )}
+      {!failed && !(book.data && editions.data) && (
+        <p role="status" className="text-muted">
+          {t('books.looking')}
+        </p>
       )}
       {failed && problem && (
-        <div className="mt-6">
+        <div>
           <LookupNotice
             problem={problem === 'notFound' ? 'bookNotFound' : problem}
             onRetry={problem === 'notFound' ? undefined : () => failed.refetch()}

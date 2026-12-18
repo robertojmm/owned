@@ -4,13 +4,14 @@ import { useNavigate, useSearchParams } from 'react-router';
 
 import { useChangeCollection } from '../../collection/api';
 import { MAIN_BUTTON, OTHER_BUTTON } from '../../components/button-styles';
+import { Icon } from '../../components/icon';
 import { addBook, forgetBooks } from '../api';
 import type { NewBook } from '../types';
 import { ManualBookForm } from './manual-book-form';
 
 type Intent = 'own' | 'want';
 
-export function NewBookForm({ userId }: { userId: string }) {
+export function NewBookForm({ userId, subtitle }: { userId: string; subtitle: string }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -32,6 +33,8 @@ export function NewBookForm({ userId }: { userId: string }) {
 
   return (
     <ManualBookForm
+      heading={t('manualBook.title')}
+      subtitle={subtitle}
       initial={{
         title: searchParams.get('title') ?? '',
         isbn: searchParams.get('isbn') ?? '',
@@ -39,11 +42,23 @@ export function NewBookForm({ userId }: { userId: string }) {
       error={save.error}
       onSubmit={(book, button) => save.mutate({ book, intent: button === 'want' ? 'want' : 'own' })}
     >
-      <button type="submit" value="own" disabled={save.isPending} className={MAIN_BUTTON}>
-        {t('collection.own')}
+      <button
+        type="submit"
+        value="want"
+        aria-label={t('collection.want')}
+        disabled={save.isPending}
+        className={`w-13 px-0 sm:w-auto sm:px-5 ${OTHER_BUTTON}`}
+      >
+        <Icon name="heart" className="size-5 text-wanted" />
+        <span className="hidden sm:inline">{t('collection.want')}</span>
       </button>
-      <button type="submit" value="want" disabled={save.isPending} className={OTHER_BUTTON}>
-        {t('collection.want')}
+      <button
+        type="submit"
+        value="own"
+        disabled={save.isPending}
+        className={`flex-1 ${MAIN_BUTTON}`}
+      >
+        {t('manualBook.saveOwned')}
       </button>
     </ManualBookForm>
   );

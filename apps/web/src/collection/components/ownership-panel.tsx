@@ -1,16 +1,22 @@
 import { useTranslation } from 'react-i18next';
 
-import { MAIN_BUTTON, OTHER_BUTTON } from '../../components/button-styles';
+import { SMALL_MAIN_BUTTON, SMALL_OTHER_BUTTON } from '../../components/button-styles';
+import { Icon, type IconName } from '../../components/icon';
 import { Notice } from '../../components/notice';
+import type { Tone } from '../../components/status-badge';
 import { type CollectionChange, useChangeCollection, useCheck } from '../api';
 import { getActions } from '../get-actions';
-import type { BookLabel, BookToCheck, CheckResult, Ownership } from '../types';
+import type { BookLabel, BookToCheck, CheckResult } from '../types';
 
-const STYLES: Record<Ownership, string> = {
-  'this-edition': 'border-accent bg-accent/15',
-  'unknown-edition': 'border-accent/60 bg-accent/5',
-  'another-edition': 'border-accent/60 bg-accent/5',
-  'not-owned': 'border-ink/20 bg-surface-deep/60',
+const BLOCKS: Record<Tone, { box: string; icon: string; title: string }> = {
+  owned: { box: 'border-owned/35 bg-owned/8', icon: 'bg-owned/15 text-owned', title: 'text-owned' },
+  other: { box: 'border-other/35 bg-other/8', icon: 'bg-other/15 text-other', title: 'text-other' },
+  wanted: {
+    box: 'border-wanted/35 bg-wanted/8',
+    icon: 'bg-wanted/15 text-wanted',
+    title: 'text-wanted',
+  },
+  neutral: { box: 'border-line bg-surface', icon: 'bg-raised text-ink', title: 'text-ink' },
 };
 
 const OWN_LABELS = {
@@ -20,7 +26,7 @@ const OWN_LABELS = {
   'unknown-edition': 'collection.itIsMyEdition',
 } as const;
 
-const PANEL = 'mb-8 rounded-3xl border-2 p-5 sm:p-6';
+const BLOCK = 'flex flex-col gap-3 rounded-[20px] border p-4';
 
 interface OwnershipPanelProps {
   userId: string;
@@ -58,18 +64,16 @@ export function OwnershipPanel({
   }
   if (check.isError && !check.isFetching) {
     return (
-      <div className="mb-8">
-        <Notice
-          title={t('collection.checkFailed')}
-          hint={t('books.problems.unexpected.hint')}
-          onRetry={() => check.refetch()}
-        />
-      </div>
+      <Notice
+        title={t('collection.checkFailed')}
+        hint={t('books.problems.unexpected.hint')}
+        onRetry={() => check.refetch()}
+      />
     );
   }
 
   return (
-    <p role="status" className={`border-ink/20 text-ink/75 ${PANEL}`}>
+    <p role="status" className={`${BLOCK} border-line text-muted`}>
       {t('collection.checking')}
     </p>
   );
@@ -88,79 +92,109 @@ function Answer({
   const isEdition = book.isbn !== undefined;
   const isOwned = check.ownership !== 'not-owned';
   const headline = isOwned && !isEdition ? 'unknown-edition' : check.ownership;
+  const [tone, icon] = look(headline, check.isWanted, isEdition);
+  const style = BLOCKS[tone];
   const otherIsbns = check.ownedBooks
     .map(({ isbn }) => isbn)
     .filter(isbn => isbn && isbn !== book.isbn)
     .join(', ');
+  const hints = [
+    !book.bookId &&
+      t(isOwned || check.isWanted ? 'collection.pendingSaved' : 'collection.pendingHint'),
+    check.ownership === 'unknown-edition' &&
+      (isEdition || canChooseEdition) &&
+      t(isEdition ? 'collection.unknownEditionHint' : 'collection.chooseEditionHint'),
+    otherIsbns &&
+      t(check.ownership === 'this-edition' ? 'collection.alsoOwned' : 'collection.otherEditions', {
+        isbns: otherIsbns,
+      }),
+    check.isWanted && isOwned && t('collection.isWanted'),
+  ].filter(hint => typeof hint === 'string');
 
-  const button = (label: string, className: string, value: CollectionChange) => (
-    <button
-      type="button"
-      disabled={change.isPending}
-      className={className}
-      onClick={() => change.mutate(value)}
-    >
-      {label}
-    </button>
-  );
+  const buttons = [
+    actions.canOwn && option(t(OWN_LABELS[check.ownership]), { type: 'own', ...book, label }),
+    actions.canWantAnyEdition &&
+      option(t('collection.want'), { type: 'want', bookId: book.bookId, label }),
+    actions.canWantThisEdition &&
+      option(t('collection.wantThisEdition'), { type: 'want', ...book }),
+    actions.entriesToUnwant.length > 0 &&
+      option(t('collection.unwant'), { type: 'unwant', ids: actions.entriesToUnwant }),
+    actions.entriesToDisown.length > 0 &&
+      option(t('collection.disown'), { type: 'disown', ids: actions.entriesToDisown }),
+  ].filter(button => button !== false);
 
   return (
     <section
       aria-label={t('collection.title')}
       aria-busy={change.isPending}
-      className={`${PANEL} ${STYLES[check.ownership]}`}
+      className={`${BLOCK} ${style.box}`}
     >
-      <div role="status">
-        <h2 className="font-display text-3xl">{t(`collection.ownership.${headline}`)}</h2>
-        {!book.bookId && (
-          <p className="mt-1 text-ink/80">
-            {t(isOwned || check.isWanted ? 'collection.pendingSaved' : 'collection.pendingHint')}
-          </p>
-        )}
-        {check.ownership === 'unknown-edition' && (isEdition || canChooseEdition) && (
-          <p className="mt-1 text-ink/80">
-            {t(isEdition ? 'collection.unknownEditionHint' : 'collection.chooseEditionHint')}
-          </p>
-        )}
-        {otherIsbns && (
-          <p className="mt-1 text-ink/80">
-            {t(
-              check.ownership === 'this-edition'
-                ? 'collection.alsoOwned'
-                : 'collection.otherEditions',
-              { isbns: otherIsbns },
-            )}
-          </p>
-        )}
-        {check.isWanted && (
-          <p className="mt-1 font-semibold text-accent">{t('collection.isWanted')}</p>
-        )}
+      <div role="status" className="flex items-start gap-3">
+        <span
+          className={`flex size-9 shrink-0 items-center justify-center rounded-xl ${style.icon}`}
+        >
+          <Icon name={icon} strokeWidth={2} />
+        </span>
+        <span className="flex flex-col gap-1">
+          <span className={`font-semibold text-[17px] ${style.title}`}>
+            {!isOwned && check.isWanted
+              ? t('collection.inWishes')
+              : t(`collection.ownership.${headline}`)}
+          </span>
+          {hints.map(hint => (
+            <span key={hint} className="text-sm leading-snug">
+              {hint}
+            </span>
+          ))}
+        </span>
       </div>
 
-      <div className="mt-5 flex flex-wrap gap-3">
-        {actions.canOwn &&
-          button(t(OWN_LABELS[check.ownership]), MAIN_BUTTON, { type: 'own', ...book, label })}
-        {actions.canWantAnyEdition &&
-          button(t('collection.want'), OTHER_BUTTON, { type: 'want', bookId: book.bookId, label })}
-        {actions.canWantThisEdition &&
-          button(t('collection.wantThisEdition'), OTHER_BUTTON, { type: 'want', ...book })}
-        {actions.entriesToUnwant.length > 0 &&
-          button(t('collection.unwant'), OTHER_BUTTON, {
-            type: 'unwant',
-            ids: actions.entriesToUnwant,
-          })}
-        {actions.entriesToDisown.length > 0 &&
-          button(t('collection.disown'), OTHER_BUTTON, {
-            type: 'disown',
-            ids: actions.entriesToDisown,
-          })}
-      </div>
+      {buttons.length > 0 && (
+        <div className="flex flex-wrap gap-2.5">
+          {buttons.map(({ text, value }, index) => (
+            <button
+              key={text}
+              type="button"
+              disabled={change.isPending}
+              className={`min-w-[40%] flex-1 ${
+                index === 0 && (value.type === 'own' || value.type === 'want')
+                  ? SMALL_MAIN_BUTTON
+                  : SMALL_OTHER_BUTTON
+              }`}
+              onClick={() => change.mutate(value)}
+            >
+              {text}
+            </button>
+          ))}
+        </div>
+      )}
 
       {change.isError && (
-        <p role="alert" className="mt-4 text-accent text-sm">
+        <p role="alert" className="text-accent text-sm">
           {t('collection.changeFailed')}
         </p>
       )}
     </section>
   );
+}
+
+function look(
+  headline: CheckResult['ownership'],
+  isWanted: boolean,
+  isEdition: boolean,
+): [Tone, IconName] {
+  switch (headline) {
+    case 'this-edition':
+      return ['owned', 'check'];
+    case 'another-edition':
+      return ['other', 'swap'];
+    case 'unknown-edition':
+      return isEdition ? ['other', 'info'] : ['owned', 'check'];
+    case 'not-owned':
+      return isWanted ? ['wanted', 'heart'] : ['neutral', 'plus'];
+  }
+}
+
+function option(text: string, value: CollectionChange) {
+  return { text, value };
 }

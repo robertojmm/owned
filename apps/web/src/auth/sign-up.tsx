@@ -2,34 +2,29 @@ import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
+import { Icon } from '../components/icon';
 import { TextField } from '../components/text-field';
 import { authClient } from './auth-client';
 import { AuthLayout, SubmitButton } from './components/auth-layout';
+import { PasswordField } from './components/password-field';
 import { withNextPath } from './next-path';
 import { useAuthForm } from './use-auth-form';
 
 export default function SignUp() {
   const { t } = useTranslation();
-  const { error, isSubmitting, nextPath, submit, fail } = useAuthForm();
+  const { error, isSubmitting, nextPath, submit } = useAuthForm();
 
   const signUp = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const username = String(form.get('username'));
-    const password = String(form.get('password'));
-
-    if (password !== form.get('repeatedPassword')) {
-      fail('passwordsDiffer');
-      return;
-    }
 
     submit(() =>
       authClient.signUp.email({
         username,
         name: username,
-        // Not asked for: the API puts one that does not exist.
         email: '',
-        password,
+        password: String(form.get('password')),
       }),
     );
   };
@@ -37,6 +32,7 @@ export default function SignUp() {
   return (
     <AuthLayout
       title={t('auth.signUpTitle')}
+      subtitle={t('auth.signUpSubtitle')}
       nextPath={nextPath}
       error={error}
       footer={
@@ -44,17 +40,18 @@ export default function SignUp() {
           {t('auth.haveAccount')}{' '}
           <Link
             to={withNextPath('/sign-in', nextPath)}
-            className="text-accent underline underline-offset-4"
+            className="font-semibold text-accent underline underline-offset-4"
           >
-            {t('auth.signIn')}
+            {t('auth.signInLink')}
           </Link>
         </>
       }
     >
-      <form className="flex flex-col gap-4" onSubmit={signUp}>
+      <form className="flex flex-col gap-[18px]" onSubmit={signUp}>
         <TextField
           label={t('auth.username')}
           hint={t('auth.usernameHint')}
+          placeholder={t('auth.usernamePlaceholder')}
           name="username"
           autoComplete="username"
           autoCapitalize="none"
@@ -62,25 +59,20 @@ export default function SignUp() {
           maxLength={20}
           pattern="[A-Za-z0-9_]+"
         />
-        <TextField
+        <PasswordField
           label={t('auth.password')}
           hint={t('auth.passwordHint')}
           name="password"
-          type="password"
           autoComplete="new-password"
           minLength={8}
           maxLength={128}
         />
-        <TextField
-          label={t('auth.repeatPassword')}
-          name="repeatedPassword"
-          type="password"
-          autoComplete="new-password"
-          minLength={8}
-          maxLength={128}
-        />
+        <p className="flex gap-2.5 rounded-[14px] border border-other/35 bg-other/8 px-4 py-3 text-sm leading-snug">
+          <Icon name="info" className="mt-0.5 size-4 shrink-0 text-other" />
+          {t('auth.noRecovery')}
+        </p>
         <SubmitButton isSubmitting={isSubmitting}>{t('auth.signUp')}</SubmitButton>
-        <p className="text-ink/60 text-xs">{t('auth.privacyNote')}</p>
+        <p className="text-muted text-xs leading-relaxed">{t('auth.privacyNote')}</p>
       </form>
     </AuthLayout>
   );

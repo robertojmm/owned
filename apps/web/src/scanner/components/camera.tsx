@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 
+import { Icon } from '../../components/icon';
 import { Notice } from '../../components/notice';
 import { useScanner } from '../use-scanner';
 
@@ -8,10 +10,21 @@ const WARNING_TIME_IN_MS = 2_500;
 
 interface CameraProps {
   hint: string;
+  isHintDone?: boolean;
+  className: string;
+  frameClassName: string;
+  hintClassName: string;
   onIsbn: (isbn: string) => void;
 }
 
-export function Camera({ hint, onIsbn }: CameraProps) {
+export function Camera({
+  hint,
+  isHintDone = false,
+  className,
+  frameClassName,
+  hintClassName,
+  onIsbn,
+}: CameraProps) {
   const { t } = useTranslation();
   const video = useRef<HTMLVideoElement>(null);
   const [otherBarcodeAt, setOtherBarcodeAt] = useState<number | null>(null);
@@ -35,34 +48,50 @@ export function Camera({ hint, onIsbn }: CameraProps) {
   }, [otherBarcodeAt]);
 
   const isWorking = status === 'starting' || status === 'scanning';
+  const isOtherBarcode = otherBarcodeAt !== null;
 
   return (
-    <>
-      <div
-        className={`relative aspect-square max-h-[60dvh] w-full overflow-hidden rounded-3xl bg-black sm:aspect-video ${isWorking ? '' : 'hidden'}`}
-      >
-        <video ref={video} muted playsInline className="size-full object-cover" />
-        <div
-          aria-hidden="true"
-          className="absolute inset-x-8 inset-y-1/4 rounded-2xl border-2 border-accent/80"
-        />
-      </div>
-
+    <div
+      className={`overflow-hidden bg-[radial-gradient(ellipse_at_50%_40%,#2a2824,#0c0c0e_70%)] ${className}`}
+    >
+      <video
+        ref={video}
+        muted
+        playsInline
+        className={`absolute inset-0 size-full object-cover ${isWorking ? '' : 'hidden'}`}
+      />
       {isWorking ? (
-        <p role="status" className="mt-4 text-center text-ink/80">
-          {status === 'starting'
-            ? t('scanner.starting')
-            : otherBarcodeAt === null
-              ? hint
-              : t('scanner.otherBarcode')}
-        </p>
+        <>
+          <div
+            aria-hidden="true"
+            className={`absolute rounded-[18px] border-[2.5px] border-accent ${frameClassName}`}
+          />
+          <p
+            role="status"
+            className={`absolute inset-x-6 flex items-center justify-center gap-1.5 text-center font-medium text-[15px] text-ink [text-shadow:0_1px_6px_rgba(0,0,0,0.8)] ${hintClassName}`}
+          >
+            {isHintDone && !isOtherBarcode && status === 'scanning' && (
+              <Icon name="check" className="size-4 text-owned" strokeWidth={2.4} />
+            )}
+            {status === 'starting'
+              ? t('scanner.starting')
+              : isOtherBarcode
+                ? t('scanner.otherBarcode')
+                : hint}
+          </p>
+        </>
       ) : (
-        <Notice
-          title={t(`scanner.problems.${status}.title`)}
-          hint={t(`scanner.problems.${status}.hint`)}
-          onRetry={retry}
-        />
+        <div className="absolute inset-x-5 top-24 flex flex-col gap-4">
+          <Notice
+            title={t(`scanner.problems.${status}.title`)}
+            hint={t(`scanner.problems.${status}.hint`)}
+            onRetry={retry}
+          />
+          <Link to="/" className="self-center font-medium text-accent text-sm">
+            {t('scanner.writeInstead')}
+          </Link>
+        </div>
       )}
-    </>
+    </div>
   );
 }

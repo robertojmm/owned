@@ -2,23 +2,30 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 
+import { SMALL_OTHER_BUTTON } from '../../components/button-styles';
+import { Icon } from '../../components/icon';
 import { Notice } from '../../components/notice';
 import { useShelf } from '../api';
 import { arrangeShelf, SHELF_ORDERS, toShelfOrder } from '../arrange-shelf';
-import type { ShelfList } from '../types';
-import { ShelfItem } from './shelf-item';
+import type { ShelfFilter } from '../shelf-filter';
+import { filterShelf, SHELF_FILTERS, toShelfFilter } from '../shelf-filter';
+import type { ShelfBook, ShelfList } from '../types';
+import { ShelfTile } from './shelf-tile';
+import { WishRow } from './wish-row';
 
-const PAGE_SIZE = 50;
-const FIELD =
-  'rounded-full border border-ink/25 bg-surface-deep/70 px-5 py-2.5 text-ink outline-accent placeholder:text-ink/50 focus:border-accent focus:outline-2';
+const PAGE_SIZE = 60;
 
 export function Shelf({ userId, list }: { userId: string; list: ShelfList }) {
   const { t, i18n } = useTranslation();
   const shelf = useShelf(userId, list);
+  const owned = useShelf(userId, 'owned', list === 'wanted');
   const [searchParams, setSearchParams] = useSearchParams();
   const [shownCount, setShownCount] = useState(PAGE_SIZE);
-  const filter = searchParams.get('q') ?? '';
+  const text = searchParams.get('q') ?? '';
   const order = toShelfOrder(searchParams.get('order'));
+  const filter = list === 'owned' ? toShelfFilter(searchParams.get('show')) : 'all';
+  const total = shelf.data?.length ?? 0;
+  const completing = shelf.data?.filter(book => !book.bookId).length ?? 0;
 
   const change = (name: string, value: string) => {
     setShownCount(PAGE_SIZE);
@@ -36,73 +43,161 @@ export function Shelf({ userId, list }: { userId: string; list: ShelfList }) {
     );
   };
 
-  if (!shelf.data) {
-    return shelf.isError && !shelf.isFetching ? (
-      <Notice
-        title={t('shelf.failed')}
-        hint={t('books.problems.unexpected.hint')}
-        onRetry={() => shelf.refetch()}
-      />
-    ) : (
-      <p role="status" className="text-ink/75">
-        {t('shelf.loading')}
-      </p>
-    );
-  }
-  if (shelf.data.length === 0) {
-    return <p role="status">{t(`shelf.empty.${list}`)}</p>;
-  }
-
-  const books = arrangeShelf(shelf.data, {
-    filter,
+  const books = arrangeShelf(filterShelf(shelf.data ?? [], filter), {
+    filter: text,
     order,
     language: i18n.resolvedLanguage ?? 'en',
   });
+  const ownedBookIds = new Set(owned.data?.map(({ bookId }) => bookId).filter(Boolean));
 
   return (
-    <>
-      <search className="flex flex-wrap gap-3">
-        <input
-          type="search"
-          aria-label={t('shelf.filter')}
-          placeholder={t('shelf.filter')}
-          autoComplete="off"
-          value={filter}
-          onChange={event => change('q', event.target.value)}
-          className={`min-w-0 flex-1 basis-56 ${FIELD}`}
-        />
-        <select
-          aria-label={t('shelf.order')}
-          value={order}
-          onChange={event => change('order', event.target.value)}
-          className={`cursor-pointer ${FIELD}`}
-        >
-          {SHELF_ORDERS.map(value => (
-            <option key={value} value={value} className="bg-surface text-ink">
-              {t(`shelf.orders.${value}`)}
-            </option>
-          ))}
-        </select>
-      </search>
-      <p role="status" className="mt-4 text-ink/60 text-sm">
-        {filter.trim()
-          ? t('shelf.matches', { count: books.length, total: shelf.data.length })
-          : t('shelf.count', { count: books.length })}
-      </p>
-      <ul className="mt-2 divide-y divide-ink/10">
-        {books.slice(0, shownCount).map(book => (
-          <ShelfItem key={book.bookId ?? book.entries[0].id} book={book} list={list} />
+    <div className="flex flex-col gap-4">
+      <title>{`${t(`shelf.${list}`)} · Owned?`}</title>
+      <header className="flex items-start justify-between gap-4 lg:items-end">
+        <div className="flex flex-col gap-1">
+          <h1 className="font-display font-semibold text-[34px] leading-[1.05] lg:text-[40px]">
+            {t(`shelf.${list}`)}
+          </h1>
+          {shelf.data && (
+            <p role="status" className="text-[15px] text-muted">
+              {text.trim() || filter !== 'all'
+                ? t('shelf.matches', { count: books.length, total })
+                : list === 'owned'
+                  ? [
+                      t('shelf.count', { count: total }),
+                      completing > 0 && t('shelf.completing', { count: completing }),
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')
+                  : t('shelf.wantedCount', { count: total })}
+            </p>
+          )}
+        </div>
+        <div className="flex items-center gap-3">
+          {list === 'owned' && total > 0 && (
+            <Chips
+              filter={filter}
+              className="hidden lg:flex"
+              onChange={value => change('show', value)}
+            />
+          )}
+          <label className="relative flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-[14px] border border-line hover:bg-ink/5">
+            <Icon name="sort" />
+            <select
+              aria-label={t('shelf.order')}
+              value={order}
+              onChange={event => change('order', event.target.value)}
+              className="absolute inset-0 cursor-pointer opacity-0"
+            >
+              {SHELF_ORDERS.map(value => (
+                <option key={value} value={value} className="bg-surface text-ink">
+                  {t(`shelf.orders.${value}`)}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+      </header>
+
+      {!shelf.data &&
+        (shelf.isError && !shelf.isFetching ? (
+          <Notice
+            title={t('shelf.failed')}
+            hint={t('books.problems.unexpected.hint')}
+            onRetry={() => shelf.refetch()}
+          />
+        ) : (
+          <p role="status" className="text-muted">
+            {t('shelf.loading')}
+          </p>
         ))}
-      </ul>
-      {books.length > shownCount && (
-        <button
-          type="button"
-          className="mt-6 cursor-pointer rounded-full border border-ink/40 px-5 py-2.5 font-semibold hover:bg-ink/10"
-          onClick={() => setShownCount(shownCount + PAGE_SIZE)}
-        >
-          {t('shelf.showMore')}
-        </button>
+
+      {shelf.data?.length === 0 && <p role="status">{t(`shelf.empty.${list}`)}</p>}
+
+      {total > 0 && (
+        <>
+          <search className="flex h-[50px] items-center gap-2.5 rounded-[14px] border border-line bg-surface px-4 focus-within:border-accent">
+            <Icon name="search" className="size-[18px] text-muted" />
+            <input
+              type="search"
+              aria-label={t(`shelf.filter.${list}`)}
+              placeholder={t(`shelf.filter.${list}`)}
+              autoComplete="off"
+              value={text}
+              onChange={event => change('q', event.target.value)}
+              className="min-w-0 flex-1 bg-transparent text-[15px] text-ink outline-none placeholder:text-muted"
+            />
+          </search>
+          {list === 'owned' && (
+            <Chips
+              filter={filter}
+              className="-mx-5 flex px-5 lg:hidden"
+              onChange={value => change('show', value)}
+            />
+          )}
+          {list === 'owned' ? (
+            <ul className="grid grid-cols-3 gap-x-5 gap-y-[18px] sm:grid-cols-[repeat(auto-fill,minmax(120px,1fr))] lg:gap-x-8 lg:gap-y-6">
+              {books.slice(0, shownCount).map(book => (
+                <ShelfTile key={keyOf(book)} book={book} />
+              ))}
+            </ul>
+          ) : (
+            <ul>
+              {books.slice(0, shownCount).map(book => (
+                <WishRow
+                  key={keyOf(book)}
+                  userId={userId}
+                  book={book}
+                  hasOtherEdition={Boolean(book.bookId && ownedBookIds.has(book.bookId))}
+                />
+              ))}
+            </ul>
+          )}
+          {books.length > shownCount && (
+            <button
+              type="button"
+              className={`self-start ${SMALL_OTHER_BUTTON}`}
+              onClick={() => setShownCount(shownCount + PAGE_SIZE)}
+            >
+              {t('shelf.showMore')}
+            </button>
+          )}
+        </>
       )}
-    </>
+    </div>
+  );
+}
+
+function keyOf(book: ShelfBook): string {
+  return book.bookId ?? book.entries[0].id;
+}
+
+interface ChipsProps {
+  filter: ShelfFilter;
+  className: string;
+  onChange: (value: string) => void;
+}
+
+function Chips({ filter, className, onChange }: ChipsProps) {
+  const { t } = useTranslation();
+
+  return (
+    <div className={`gap-2 overflow-x-auto [scrollbar-width:none] ${className}`}>
+      {SHELF_FILTERS.map(value => (
+        <button
+          key={value}
+          type="button"
+          aria-pressed={value === filter}
+          className={`h-9 shrink-0 cursor-pointer whitespace-nowrap rounded-full px-3.5 text-sm ${
+            value === filter
+              ? 'bg-ink font-semibold text-surface-deep'
+              : 'border border-line font-medium text-ink hover:bg-ink/5'
+          }`}
+          onClick={() => onChange(value === 'all' ? '' : value)}
+        >
+          {t(`shelf.filters.${value}`)}
+        </button>
+      ))}
+    </div>
   );
 }

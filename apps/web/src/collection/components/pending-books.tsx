@@ -1,41 +1,44 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
+import { Icon } from '../../components/icon';
 import { usePendingBooks } from '../api';
-
-const SHOWN_BOOKS = 20;
 
 export function PendingBooks({ userId }: { userId: string }) {
   const { t } = useTranslation();
   const pending = usePendingBooks(userId);
   const books = pending.data ?? [];
 
+  if (pending.isPending) {
+    return (
+      <p role="status" className="text-muted">
+        {t('shelf.loading')}
+      </p>
+    );
+  }
   if (books.length === 0) {
-    return null;
+    return <p role="status">{t('pendingBooks.none')}</p>;
   }
 
   return (
-    <section className="mt-12">
-      <h2 className="font-display text-2xl">{t('pendingBooks.title')}</h2>
-      <p className="mt-1 text-ink/75 text-sm">{t('pendingBooks.hint')}</p>
-      <ul className="mt-2 divide-y divide-ink/10">
-        {books.slice(0, SHOWN_BOOKS).map(({ id, isbn, list }) => (
-          <li key={id} className="py-4">
-            <Link
-              to={`/books/${isbn}`}
-              className="font-semibold tabular-nums underline underline-offset-4"
-            >
-              ISBN {isbn}
-            </Link>
-            <p className="text-ink/60 text-sm">{t(`pendingBooks.${list}`)}</p>
-          </li>
-        ))}
-      </ul>
-      {books.length > SHOWN_BOOKS && (
-        <p className="mt-2 text-ink/60 text-sm">
-          {t('pendingBooks.more', { count: books.length - SHOWN_BOOKS })}
-        </p>
-      )}
-    </section>
+    <ul>
+      {books.map(({ id, isbn, list }) => (
+        <li key={id} className="border-line border-t">
+          <Link
+            to={`/books/${isbn}`}
+            className="-mx-2 flex items-center gap-3.5 rounded-xl px-2 py-3.5 hover:bg-ink/5"
+          >
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-line border-dashed text-other">
+              <Icon name="clock" />
+            </span>
+            <span className="flex flex-1 flex-col gap-0.5">
+              <span className="font-semibold text-[15px] tabular-nums">ISBN {isbn}</span>
+              <span className="text-[13px] text-muted">{t(`pendingBooks.${list}`)}</span>
+            </span>
+            <Icon name="chevron" className="size-[18px] text-muted" />
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }

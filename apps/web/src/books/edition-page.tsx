@@ -4,19 +4,19 @@ import { Navigate, useParams } from 'react-router';
 import { useSession } from '../auth/auth-client';
 import { withNextPath } from '../auth/next-path';
 import { OwnershipPanel } from '../collection/components/ownership-panel';
+import { BackButton } from '../components/back-button';
 import { PageLayout } from '../components/page-layout';
 import { useEdition } from './api';
-import { BookCover } from './components/book-cover';
-import { BookNav } from './components/book-nav';
+import { BookHero } from './components/book-hero';
 import { EditBookLink } from './components/edit-book-link';
+import { EditionPicker } from './components/edition-picker';
 import { LookupNotice } from './components/lookup-notice';
-import { ManualBookLink } from './components/manual-book-link';
+import { ManualBookCard } from './components/manual-book-link';
 import { getLookupProblem, type LookupProblem } from './lookup-problem';
 import { parseIsbn } from './parse-search';
-import type { Edition } from './types';
 
 export default function EditionPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { isbn: text = '' } = useParams();
   const isbn = parseIsbn(text);
   const session = useSession();
@@ -28,27 +28,55 @@ export default function EditionPage() {
 
   const problem = getProblem(isbn, edition.error);
   const canRetry = problem === 'unavailable' || problem === 'unexpected';
+  const data = edition.data;
 
   return (
     <PageLayout>
-      <title>{`${edition.data?.title ?? isbn ?? text} · Owned?`}</title>
+      <title>{`${data?.title ?? isbn ?? text} · Owned?`}</title>
 
-      {edition.data && session.data && (
-        <>
+      {data && session.data && (
+        <div className="flex flex-col gap-[18px]">
+          <BookHero
+            title={data.title}
+            subtitle={data.subtitle}
+            authors={data.book.authors}
+            coverUrl={data.coverUrl}
+            details={[data.publisher, data.publishedYear]}
+          >
+            <span className="text-[13px] text-muted tabular-nums">
+              {[`ISBN ${data.isbn}`, data.language && nameLanguage(data.language, i18n.language)]
+                .filter(Boolean)
+                .join(' · ')}
+            </span>
+          </BookHero>
+          {data.book.title !== data.title && (
+            <p className="text-muted text-sm">
+              {t('books.originalTitle', { title: data.book.title })}
+            </p>
+          )}
           <OwnershipPanel
-            key={edition.data.isbn}
+            key={data.isbn}
             userId={session.data.user.id}
-            book={{ bookId: edition.data.book.id, isbn: edition.data.isbn }}
-            label={edition.data}
+            book={{ bookId: data.book.id, isbn: data.isbn }}
+            label={data}
           />
-          <EditionDetails edition={edition.data} />
-          <EditBookLink book={edition.data.book} />
-        </>
+          <EditBookLink book={data.book} />
+          {!data.book.isManual && (
+            <EditionPicker
+              userId={session.data.user.id}
+              bookId={data.book.id}
+              currentIsbn={data.isbn}
+            />
+          )}
+        </div>
       )}
 
-      {!edition.data && problem && !edition.isFetching && (
-        <>
-          <p className="mb-3 text-ink/60 text-sm tabular-nums">ISBN {isbn ?? text}</p>
+      {!data && problem && !edition.isFetching && (
+        <div className="flex flex-col gap-[18px]">
+          <header className="flex h-11 items-center">
+            <BackButton />
+          </header>
+          <p className="text-muted text-sm tabular-nums">ISBN {isbn ?? text}</p>
           {isbn && session.data && (
             <OwnershipPanel
               userId={session.data.user.id}
@@ -60,21 +88,20 @@ export default function EditionPage() {
             problem={problem}
             onRetry={canRetry ? () => edition.refetch() : undefined}
           />
-          {isbn && problem === 'notFound' && (
-            <div className="mt-6">
-              <ManualBookLink isbn={isbn} />
-            </div>
-          )}
+          {isbn && problem === 'notFound' && <ManualBookCard isbn={isbn} />}
+        </div>
+      )}
+
+      {!data && (!problem || edition.isFetching) && (
+        <>
+          <header className="flex h-11 items-center">
+            <BackButton />
+          </header>
+          <p role="status" className="mt-4 text-muted">
+            {t('books.looking')}
+          </p>
         </>
       )}
-
-      {!edition.data && (!problem || edition.isFetching) && (
-        <p role="status" className="text-ink/75">
-          {t('books.looking')}
-        </p>
-      )}
-
-      <BookNav />
     </PageLayout>
   );
 }
@@ -85,41 +112,6 @@ function getProblem(isbn: string | undefined, error: unknown): LookupProblem | n
   }
 
   return error ? getLookupProblem(error) : null;
-}
-
-function EditionDetails({ edition }: { edition: Edition }) {
-  const { t, i18n } = useTranslation();
-  const { book } = edition;
-  const details = [
-    [t('books.publisher'), edition.publisher],
-    [t('books.year'), edition.publishedYear],
-    [t('books.language'), edition.language && nameLanguage(edition.language, i18n.language)],
-    ['ISBN', edition.isbn],
-  ].filter(([, value]) => value);
-
-  return (
-    <article className="flex flex-col gap-6 sm:flex-row">
-      <BookCover url={edition.coverUrl} title={edition.title} className="w-40" />
-      <div className="min-w-0">
-        <h1 className="font-display text-3xl">{edition.title}</h1>
-        {edition.subtitle && <p className="mt-1 text-ink/80 text-lg">{edition.subtitle}</p>}
-        {book.authors.length > 0 && <p className="mt-2 text-lg">{book.authors.join(', ')}</p>}
-        {book.title !== edition.title && (
-          <p className="mt-1 text-ink/60 text-sm">
-            {t('books.originalTitle', { title: book.title })}
-          </p>
-        )}
-        <dl className="mt-6 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
-          {details.map(([label, value]) => (
-            <div key={label} className="contents">
-              <dt className="text-ink/60">{label}</dt>
-              <dd className="tabular-nums">{value}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
-    </article>
-  );
 }
 
 function nameLanguage(code: string, displayLanguage: string): string {

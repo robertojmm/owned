@@ -1,7 +1,7 @@
 {
   "name": "@owned/web",
   "private": true,
-  "version": "0.11.0",
+  "version": "0.12.0",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -9,6 +9,8 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@fontsource-variable/fraunces": "catalog:",
+    "@fontsource-variable/inter": "catalog:",
     "@owned/shared-kernel": "workspace:*",
     "@tanstack/react-query": "catalog:",
     "barcode-detector": "catalog:",

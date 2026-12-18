@@ -2,19 +2,28 @@ import { type FormEvent, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 
+import { FIELD_INPUT, ROUND_BUTTON } from '../../components/button-styles';
+import { Icon } from '../../components/icon';
 import { parseSearch } from '../parse-search';
 
 const MAX_TEXT_LENGTH = 200;
 
-export function SearchForm({ initialText }: { initialText: string }) {
+export function SearchForm({
+  initialText,
+  placeholder,
+}: {
+  initialText: string;
+  placeholder?: string;
+}) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const id = useId();
+  const [text, setText] = useState(initialText);
   const [error, setError] = useState<'wrongIsbn' | 'tooShort' | null>(null);
 
   const search = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const parsed = parseSearch(String(new FormData(event.currentTarget).get('q')));
+    const parsed = parseSearch(text);
 
     if (parsed.type === 'isbn') {
       setError(null);
@@ -30,34 +39,50 @@ export function SearchForm({ initialText }: { initialText: string }) {
   return (
     <search>
       <form onSubmit={search} noValidate>
-        <label htmlFor={id} className="mb-2 block font-display text-2xl">
-          {t('books.searchTitle')}
-        </label>
-        <div className="flex gap-2">
+        <div
+          className={`flex h-[52px] items-center gap-2.5 rounded-2xl border bg-surface pr-1.5 pl-4 focus-within:border-accent ${
+            initialText ? 'border-accent' : 'border-line'
+          }`}
+        >
+          <Icon name="search" className="size-5 text-muted" />
           <input
-            key={initialText}
             id={id}
             name="q"
             type="search"
             enterKeyHint="search"
             autoComplete="off"
             maxLength={MAX_TEXT_LENGTH}
-            defaultValue={initialText}
-            placeholder={t('books.searchPlaceholder')}
+            value={text}
+            placeholder={placeholder ?? t('books.searchPlaceholder')}
+            aria-label={t('books.searchTitle')}
             aria-invalid={error !== null}
             aria-describedby={error ? `${id}-error` : undefined}
-            className="min-w-0 flex-1 rounded-full border border-ink/25 bg-surface-deep/70 px-5 py-3 text-ink outline-accent placeholder:text-ink/50 focus:border-accent focus:outline-2"
-            onChange={() => setError(null)}
+            className={`${FIELD_INPUT} [&::-webkit-search-cancel-button]:hidden`}
+            onChange={event => {
+              setText(event.target.value);
+              setError(null);
+            }}
           />
-          <button
-            type="submit"
-            className="cursor-pointer rounded-full border border-ink/40 px-6 py-3 font-semibold hover:bg-ink/10"
-          >
-            {t('books.search')}
-          </button>
+          {text && (
+            <button
+              type="button"
+              aria-label={t('books.clearSearch')}
+              className={`${ROUND_BUTTON} text-muted`}
+              onClick={() => {
+                setText('');
+                setError(null);
+
+                if (initialText) {
+                  navigate('/');
+                }
+              }}
+            >
+              <Icon name="close" />
+            </button>
+          )}
         </div>
         {error && (
-          <p id={`${id}-error`} role="alert" className="mt-2 px-5 text-accent text-sm">
+          <p id={`${id}-error`} role="alert" className="mt-2 px-4 text-accent text-sm">
             {t(`books.${error}`)}
           </p>
         )}

@@ -1,20 +1,30 @@
 @import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/fraunces/opsz.css";
 
 @theme {
-  --color-surface: #26282f;
-  --color-surface-deep: #15161a;
+  --color-surface-deep: #121317;
+  --color-surface: #1b1c22;
+  --color-raised: #24262e;
+  --color-line: #2f313a;
   --color-ink: #f4f1ea;
+  --color-muted: #aaa69d;
   --color-accent: #ff5a36;
-  --font-display: Georgia, "Times New Roman", serif;
+  --color-owned: #6fdba2;
+  --color-other: #f5b84a;
+  --color-wanted: #ff8a70;
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-display: "Fraunces Variable", Georgia, "Times New Roman", serif;
 }
 
 html {
-  background: var(--color-surface-deep)
-    radial-gradient(circle at 50% 0, var(--color-surface), var(--color-surface-deep)) fixed;
+  background: var(--color-surface-deep);
+  color-scheme: dark;
 }
 
 body {
   color: var(--color-ink);
+  -webkit-tap-highlight-color: transparent;
 }
 
 html:has(dialog[open]) {

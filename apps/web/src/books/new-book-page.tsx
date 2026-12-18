@@ -3,6 +3,7 @@ import { Navigate, useLocation } from 'react-router';
 
 import { isAdmin, useSession } from '../auth/auth-client';
 import { withNextPath } from '../auth/next-path';
+import { BackButton } from '../components/back-button';
 import { PageLayout } from '../components/page-layout';
 import { NewBookForm } from './components/new-book-form';
 
@@ -16,16 +17,18 @@ export default function NewBookPage() {
   }
 
   return (
-    <PageLayout>
+    <PageLayout hasTabBar={false}>
       <title>{`${t('manualBook.title')} · Owned?`}</title>
-      <h1 className="font-display text-3xl">{t('manualBook.title')}</h1>
+      <header className="mb-3 flex h-11 items-center lg:hidden">
+        <BackButton />
+      </header>
       {session.data && (
-        <>
-          <p className="mt-2 text-ink/75">
-            {t(isAdmin(session.data.user) ? 'manualBook.forEverybody' : 'manualBook.onlyForYou')}
-          </p>
-          <NewBookForm userId={session.data.user.id} />
-        </>
+        <NewBookForm
+          userId={session.data.user.id}
+          subtitle={t(
+            isAdmin(session.data.user) ? 'manualBook.forEverybody' : 'manualBook.onlyForYou',
+          )}
+        />
       )}
     </PageLayout>
   );

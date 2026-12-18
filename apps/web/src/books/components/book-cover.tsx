@@ -1,34 +1,54 @@
 import { useState } from 'react';
 
+import { coverColor } from '../cover-color';
+
 interface BookCoverProps {
   url?: string;
   title: string;
+  author?: string;
+  isSmall?: boolean;
   className: string;
 }
 
-export function BookCover({ url, title, className }: BookCoverProps) {
+export function BookCover({ url, title, author, isSmall = false, className }: BookCoverProps) {
   const [failedUrl, setFailedUrl] = useState<string>();
-  const frame = `aspect-2/3 shrink-0 overflow-hidden rounded-md shadow-lg ${className}`;
+  const frame = `aspect-2/3 shrink-0 overflow-hidden rounded-l-[4px] rounded-r-[8px] shadow-[0_6px_14px_rgba(0,0,0,0.35)] ${className}`;
 
-  if (!url || url === failedUrl) {
+  if (url && url !== failedUrl) {
     return (
-      <div
-        aria-hidden="true"
-        className={`flex items-center justify-center border border-ink/15 bg-surface p-2 text-center font-display text-ink/60 text-xs ${frame}`}
-      >
-        <span className="line-clamp-4">{title}</span>
-      </div>
+      <img
+        src={url}
+        alt=""
+        loading="lazy"
+        referrerPolicy="no-referrer"
+        className={`bg-raised object-cover ${frame}`}
+        onError={() => setFailedUrl(url)}
+      />
     );
   }
 
   return (
-    <img
-      src={url}
-      alt=""
-      loading="lazy"
-      referrerPolicy="no-referrer"
-      className={`bg-ink/10 object-cover ${frame}`}
-      onError={() => setFailedUrl(url)}
-    />
+    <div
+      aria-hidden="true"
+      style={{ backgroundColor: coverColor(title) }}
+      className={`@container text-[#fff8ec] shadow-[inset_6px_0_0_rgba(0,0,0,0.18),0_6px_14px_rgba(0,0,0,0.35)] ${frame}`}
+    >
+      {isSmall ? (
+        <span className="flex size-full items-center justify-center font-display font-semibold text-[length:42cqw]">
+          {[...title.trim()][0]?.toUpperCase()}
+        </span>
+      ) : (
+        <span className="flex size-full flex-col justify-between py-[10cqw] pr-[8cqw] pl-[13cqw]">
+          <span className="line-clamp-4 font-display font-semibold text-[length:14cqw] leading-[1.1]">
+            {title}
+          </span>
+          {author && (
+            <span className="line-clamp-2 text-[length:8cqw] uppercase leading-tight tracking-[0.04em] opacity-85">
+              {author}
+            </span>
+          )}
+        </span>
+      )}
+    </div>
   );
 }

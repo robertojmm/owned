@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 
 import { ApiError } from '../../api/client';
-import { MAIN_BUTTON, OTHER_BUTTON } from '../../components/button-styles';
+import { SMALL_MAIN_BUTTON, SMALL_OTHER_BUTTON } from '../../components/button-styles';
 import { forgetBooks, removeBook } from '../api';
 
 export function RemoveBook({ userId, bookId }: { userId: string; bookId: string }) {
@@ -27,7 +27,7 @@ export function RemoveBook({ userId, bookId }: { userId: string; bookId: string 
     return (
       <button
         type="button"
-        className="mt-10 cursor-pointer self-start text-accent underline underline-offset-4"
+        className="mt-4 cursor-pointer self-start font-medium text-sm text-wanted underline underline-offset-4"
         onClick={() => setIsAsking(true)}
       >
         {t('manualBook.remove')}
@@ -36,14 +36,14 @@ export function RemoveBook({ userId, bookId }: { userId: string; bookId: string 
   }
 
   return (
-    <section className="mt-10 rounded-2xl border border-accent/60 p-5">
+    <section className="mt-4 rounded-[20px] border border-wanted/35 bg-wanted/8 p-4">
       <h2 className="font-semibold">{t('manualBook.removeTitle')}</h2>
-      <p className="mt-1 text-ink/75 text-sm">{t('manualBook.removeHint')}</p>
+      <p className="mt-1 text-muted text-sm">{t('manualBook.removeHint')}</p>
       <div className="mt-4 flex flex-wrap gap-3">
         <button
           type="button"
           disabled={remove.isPending}
-          className={MAIN_BUTTON}
+          className={SMALL_MAIN_BUTTON}
           onClick={() => remove.mutate()}
         >
           {t('manualBook.confirmRemove')}
@@ -51,7 +51,7 @@ export function RemoveBook({ userId, bookId }: { userId: string; bookId: string 
         <button
           type="button"
           disabled={remove.isPending}
-          className={OTHER_BUTTON}
+          className={SMALL_OTHER_BUTTON}
           onClick={() => {
             remove.reset();
             setIsAsking(false);

@@ -1,0 +1,28 @@
+export type Section = 'home' | 'owned' | 'wanted' | 'more' | 'many' | 'manual' | 'pending';
+
+export function sectionOf(pathname: string, search: string): Section | undefined {
+  if (pathname === '/scan') {
+    return new URLSearchParams(search).get('mode') === 'many' ? 'many' : undefined;
+  }
+  if (pathname === '/owned' || pathname === '/wanted' || pathname === '/more') {
+    return pathname === '/owned' ? 'owned' : pathname === '/wanted' ? 'wanted' : 'more';
+  }
+  if (pathname === '/pending') {
+    return 'pending';
+  }
+  if (pathname === '/books/new') {
+    return 'manual';
+  }
+
+  return pathname === '/' || pathname.startsWith('/books/') ? 'home' : undefined;
+}
+
+export function tabOf(
+  section: Section | undefined,
+): 'home' | 'owned' | 'wanted' | 'more' | undefined {
+  if (section === 'many' || section === 'manual' || section === 'pending') {
+    return 'more';
+  }
+
+  return section;
+}

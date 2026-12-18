@@ -1,38 +1,44 @@
 import type { ReactNode } from 'react';
-import { Link } from 'react-router';
 
-import { MenuContent } from '../menu/menu-content';
-import { MenuDrawer } from '../menu/menu-drawer';
-import { Logo } from './logo';
+import { DesktopBar } from '../navigation/desktop-bar';
+import { SideBar } from '../navigation/side-bar';
+import { TabBar } from '../navigation/tab-bar';
 
 interface PageLayoutProps {
-  isCentered?: boolean;
+  hasNavigation?: boolean;
+  isWide?: boolean;
+  hasTabBar?: boolean;
+  hasDesktopBar?: boolean;
   children: ReactNode;
 }
 
-export function PageLayout({ isCentered = false, children }: PageLayoutProps) {
+export function PageLayout({
+  hasNavigation = true,
+  isWide = false,
+  hasTabBar = true,
+  hasDesktopBar = false,
+  children,
+}: PageLayoutProps) {
+  if (!hasNavigation) {
+    return (
+      <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-6 pt-5 pb-8">
+        {children}
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-dvh lg:pl-64">
-      <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col gap-8 overflow-y-auto border-ink/10 border-r bg-surface-deep/60 px-3 py-6 lg:flex">
-        <Link to="/" className="px-4">
-          <Logo className="text-3xl" />
-        </Link>
-        <MenuContent />
-      </aside>
-
-      <div className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col px-4 pb-10">
-        <header className="flex items-center gap-2 py-3 lg:hidden">
-          <MenuDrawer />
-          <Link to="/">
-            <Logo className="text-2xl" />
-          </Link>
-        </header>
-        <main
-          className={`mt-6 flex-1 lg:mt-10 ${isCentered ? 'flex flex-col items-center justify-center' : ''}`}
-        >
-          {children}
-        </main>
-      </div>
+      <SideBar />
+      <main
+        className={`mx-auto flex w-full flex-col px-5 pt-5 lg:px-10 lg:pt-8 lg:pb-12 ${
+          isWide ? 'max-w-6xl' : 'max-w-2xl'
+        } ${hasTabBar ? 'pb-32' : 'pb-8'}`}
+      >
+        {hasDesktopBar && <DesktopBar />}
+        {children}
+      </main>
+      {hasTabBar && <TabBar />}
     </div>
   );
 }
