@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
+import { SearchForm } from '../../books/components/search-form';
 import { SMALL_MAIN_BUTTON, SMALL_OTHER_BUTTON } from '../../components/button-styles';
 import { Icon, type IconName } from '../../components/icon';
 import { Notice } from '../../components/notice';
@@ -95,6 +96,7 @@ function Answer({
   const actions = getActions(check, book);
   const isEdition = book.isbn !== undefined;
   const isOwned = check.ownership !== 'not-owned';
+  const isUnknown = isFromDevice && !isOwned && !book.bookId;
   const headline = isOwned && !isEdition ? 'unknown-edition' : check.ownership;
   const [tone, icon] = look(headline, check.isWanted, isEdition);
   const style = BLOCKS[tone];
@@ -103,7 +105,7 @@ function Answer({
     .filter(isbn => isbn && isbn !== book.isbn)
     .join(', ');
   const hints = [
-    isFromDevice && !isOwned && !book.bookId && t('pwa.maybeAnotherEdition'),
+    isUnknown && t('pwa.maybeAnotherEdition'),
     !isFromDevice &&
       !book.bookId &&
       t(isOwned || check.isWanted ? 'collection.pendingSaved' : 'collection.pendingHint'),
@@ -156,6 +158,8 @@ function Answer({
           ))}
         </span>
       </div>
+
+      {isUnknown && <SearchForm initialText="" placeholder={t('pwa.searchByTitle')} />}
 
       {buttons.length > 0 && (
         <div className="flex flex-wrap gap-2.5">

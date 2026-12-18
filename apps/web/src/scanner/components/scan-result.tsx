@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useEdition } from '../../books/api';
 import { BookCover } from '../../books/components/book-cover';
+import { SearchForm } from '../../books/components/search-form';
 import { getLookupProblem } from '../../books/lookup-problem';
 import { useCheck, useKeptShelves } from '../../collection/api';
 import { findOnShelves } from '../../collection/check-shelves';
@@ -65,6 +66,7 @@ export function ScanResult({ userId, isbn, onSee, onNext }: ScanResultProps) {
           </p>
         </div>
       </div>
+      {isMissing && !title && <SearchForm initialText="" placeholder={t('pwa.searchByTitle')} />}
       <div className="flex gap-2.5">
         <button type="button" className={`flex-1 ${SMALL_OTHER_BUTTON}`} onClick={onSee}>
           {t('scanner.see')}

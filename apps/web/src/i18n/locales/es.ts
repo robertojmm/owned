@@ -183,6 +183,7 @@ export const es = {
     notOnDevice: 'No está en tu colección',
     maybeAnotherEdition:
       'Sin conexión no sabemos qué libro es: búscalo por su título por si tienes otra edición.',
+    searchByTitle: 'Buscar por título',
     amongYours: 'Entre tus libros',
     noneAmongYours: 'No tienes ni quieres ningún libro con «{{text}}».',
     updateReady: 'Hay una versión nueva.',

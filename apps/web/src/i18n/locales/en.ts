@@ -184,6 +184,7 @@ export const en: Translations = {
     notOnDevice: 'Not in your collection',
     maybeAnotherEdition:
       "Without a connection we can't tell which book it is: search for its title, in case you own another edition.",
+    searchByTitle: 'Search by title',
     amongYours: 'Among your books',
     noneAmongYours: 'You neither own nor want any book with “{{text}}”.',
     updateReady: 'There is a new version.',
