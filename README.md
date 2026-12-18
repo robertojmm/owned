@@ -19,14 +19,13 @@
 - **Books saved with just their ISBN** when their details cannot be looked up. They are completed in the background.
 - **Accounts** with username and password, and an admin role. No email is asked for.
 - **Installable**, on phones and computers. It opens without a connection, and tells when there is a new version.
-- **Works without coverage.** The collection and the wish list are kept on the device (IndexedDB, with Dexie), so both lists, the scanner and the search among your books work without a connection, with the same rules as the server. Changes still need one.
+- **Works without coverage.** The collection and the wish list are kept on the device (IndexedDB, with Dexie), so both lists, the scanner and the search among your books work without a connection, with the same rules as the server.
+- **Changes without coverage too.** Books can be added and removed offline. The changes wait on the device, are sent once the connection is back, and are merged with those of your other devices.
 - **Spanish and English**, picked from the browser and changeable at any time.
 
 ### What comes next
 
-**Making changes without a connection**: adding and removing books offline, and synchronising the changes of several devices.
-
-Other ideas are listed in [TODO.md](TODO.md).
+**Observability**, with OpenTelemetry. Other ideas are listed in [TODO.md](TODO.md).
 
 ## Stack
 
@@ -63,6 +62,15 @@ A book saved with just its ISBN is completed by a job, without its reader coming
 - Once a day, a cron asks again for every book still pending, which also covers any lost job.
 - Up to 300 ISBNs can be sent at once. Those the catalog already knows are added straight away, and the rest are left to these jobs, which start without waiting.
 
+### Synchronising devices
+
+Adding or removing a book goes first to a queue on the device, with or without a connection:
+
+- Each change carries a hybrid logical clock, so the latest decision wins whichever device comes back first. A device whose clock is ahead has its changes stamped again.
+- Sending a change twice counts once, so an answer lost halfway does no harm.
+- Each device asks only for what changed since the last time.
+- The rules live in a library with no dependencies on the browser or the server (`libs/sync/protocol`), and are tested with simulations of several devices.
+
 ### Web
 
 - **[React](https://react.dev) 19** with **[Vite](https://vite.dev)** and **[React Router](https://reactrouter.com)**.
@@ -76,8 +84,9 @@ A book saved with just its ISBN is completed by a job, without its reader coming
 
 - **pnpm** workspaces, with versions shared through a catalog.
 - Tests with Node's own test runner (`node:test`), run through **tsx**, and property-based ones with **[fast-check](https://fast-check.dev)** for the synchronisation protocol.
+- **[Playwright](https://playwright.dev)** for the whole application: two devices, lost connections and retries, with the service worker included.
 - **[Biome](https://biomejs.dev)** to lint and format.
-- **GitHub Actions** to check every push, with an actual Redis for the tests of the queue.
+- **GitHub Actions** to check every push, with an actual Redis for the tests of the queue, and an actual Postgres for those of the whole application.
 - **[Vercel](https://vercel.com)** hosts both apps, with **Neon** for Postgres and **Upstash** for Redis.
 
 ## Running it
@@ -105,6 +114,15 @@ pnpm check
 pnpm typecheck
 pnpm test
 ```
+
+The whole application is tested in a browser, which has to be installed once:
+
+```sh
+pnpm --filter @owned/e2e exec playwright install chromium
+pnpm e2e
+```
+
+It starts its own API, web and database in memory, and answers in place of Open Library, so nothing else has to be running. To use an actual Postgres, set `E2E_DATABASE_URL` to the url of an empty database.
 
 ## Admin account
 

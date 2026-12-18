@@ -52,6 +52,7 @@ catalog:
 
   "@electric-sql/pglite": "0.6.3"
   "@electric-sql/pglite-socket": "0.3.4"
+  "@playwright/test": "1.66.1"
   "@types/node": "24.0.0"
   "@types/pg": "8.23.1"
   "@types/swagger-ui-express": "4.1.8"
