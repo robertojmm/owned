@@ -75,7 +75,7 @@ A book saved with just its ISBN is completed by a job, without its reader coming
 ### Tooling
 
 - **pnpm** workspaces, with versions shared through a catalog.
-- Tests with Node's own test runner (`node:test`), run through **tsx**.
+- Tests with Node's own test runner (`node:test`), run through **tsx**, and property-based ones with **[fast-check](https://fast-check.dev)** for the synchronisation protocol.
 - **[Biome](https://biomejs.dev)** to lint and format.
 - **GitHub Actions** to check every push, with an actual Redis for the tests of the queue.
 - **[Vercel](https://vercel.com)** hosts both apps, with **Neon** for Postgres and **Upstash** for Redis.
