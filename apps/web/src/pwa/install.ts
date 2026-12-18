@@ -20,6 +20,10 @@ export function listenForInstall(): void {
     window.matchMedia('(display-mode: standalone)').matches ||
     ('standalone' in navigator && navigator.standalone === true);
 
+  if (isInstalled) {
+    navigator.storage?.persist?.().catch(() => undefined);
+  }
+
   window.addEventListener('beforeinstallprompt', event => {
     event.preventDefault();
     change(() => {

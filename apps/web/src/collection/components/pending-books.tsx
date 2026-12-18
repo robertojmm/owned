@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
 import { Icon } from '../../components/icon';
+import { Notice } from '../../components/notice';
 import { usePendingBooks } from '../api';
 
 export function PendingBooks({ userId }: { userId: string }) {
@@ -9,6 +10,15 @@ export function PendingBooks({ userId }: { userId: string }) {
   const pending = usePendingBooks(userId);
   const books = pending.data ?? [];
 
+  if (pending.isError && !pending.data) {
+    return (
+      <Notice
+        title={t('shelf.failed')}
+        hint={t('books.problems.unexpected.hint')}
+        onRetry={() => pending.refetch()}
+      />
+    );
+  }
   if (pending.isPending) {
     return (
       <p role="status" className="text-muted">

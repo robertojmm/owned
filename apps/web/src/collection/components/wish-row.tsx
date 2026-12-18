@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 import type { BookPageState } from '../../books/book-page';
 import { BookCover } from '../../books/components/book-cover';
 import { Icon } from '../../components/icon';
+import { useIsOnline } from '../../pwa/use-is-online';
 import { useChangeCollection } from '../api';
 import { shelfPath } from '../shelf-path';
 import type { ShelfBook, ShelfEntry } from '../types';
@@ -17,6 +18,7 @@ interface WishRowProps {
 export function WishRow({ userId, book, hasOtherEdition }: WishRowProps) {
   const { t } = useTranslation();
   const change = useChangeCollection(userId);
+  const isOnline = useIsOnline();
   const { title, coverUrl, authors, entries, bookId } = book;
   const name = title ?? `ISBN ${entries[0].isbn}`;
   const label = title ? { title, coverUrl } : undefined;
@@ -53,7 +55,7 @@ export function WishRow({ userId, book, hasOtherEdition }: WishRowProps) {
       </Link>
       <button
         type="button"
-        disabled={change.isPending}
+        disabled={change.isPending || !isOnline}
         className="inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-line px-3.5 font-semibold text-sm hover:bg-ink/5 disabled:opacity-60"
         onClick={() =>
           change.mutate({

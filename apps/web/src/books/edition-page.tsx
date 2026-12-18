@@ -3,13 +3,17 @@ import { Navigate, useParams } from 'react-router';
 
 import { useSession } from '../auth/auth-client';
 import { withNextPath } from '../auth/next-path';
+import { useKeptShelves } from '../collection/api';
+import { findOnShelves } from '../collection/check-shelves';
 import { OwnershipPanel } from '../collection/components/ownership-panel';
 import { BackButton } from '../components/back-button';
 import { PageLayout } from '../components/page-layout';
+import { useIsOnline } from '../pwa/use-is-online';
 import { useEdition } from './api';
 import { BookHero } from './components/book-hero';
 import { EditBookLink } from './components/edit-book-link';
 import { EditionPicker } from './components/edition-picker';
+import { KeptBook } from './components/kept-book';
 import { LookupNotice } from './components/lookup-notice';
 import { ManualBookCard } from './components/manual-book-link';
 import { getLookupProblem, type LookupProblem } from './lookup-problem';
@@ -20,7 +24,11 @@ export default function EditionPage() {
   const { isbn: text = '' } = useParams();
   const isbn = parseIsbn(text);
   const session = useSession();
+  const isOnline = useIsOnline();
   const edition = useEdition(session.data ? isbn : undefined);
+
+  const shelves = useKeptShelves(session.data?.user.id ?? '');
+  const found = shelves && isbn ? findOnShelves(shelves, { isbn }) : undefined;
 
   if (!session.isPending && !session.data) {
     return <Navigate to={withNextPath('/sign-in', `/books/${text}`)} replace />;
@@ -29,6 +37,7 @@ export default function EditionPage() {
   const problem = getProblem(isbn, edition.error);
   const canRetry = problem === 'unavailable' || problem === 'unexpected';
   const data = edition.data;
+  const kept = !data && found?.title && problem !== 'notFound' ? found : undefined;
 
   return (
     <PageLayout>
@@ -71,7 +80,11 @@ export default function EditionPage() {
         </div>
       )}
 
-      {!data && problem && !edition.isFetching && (
+      {kept && session.data && (
+        <KeptBook userId={session.data.user.id} book={kept} bookId={kept.bookId} isbn={isbn} />
+      )}
+
+      {!data && !kept && problem && !edition.isFetching && (
         <div className="flex flex-col gap-[18px]">
           <header className="flex h-11 items-center">
             <BackButton />
@@ -81,18 +94,20 @@ export default function EditionPage() {
             <OwnershipPanel
               userId={session.data.user.id}
               book={{ isbn }}
-              isOnlyForKept={problem !== 'unavailable'}
+              isOnlyForKept={problem === 'notFound'}
             />
           )}
-          <LookupNotice
-            problem={problem}
-            onRetry={canRetry ? () => edition.refetch() : undefined}
-          />
+          {isOnline && (
+            <LookupNotice
+              problem={problem}
+              onRetry={canRetry ? () => edition.refetch() : undefined}
+            />
+          )}
           {isbn && problem === 'notFound' && <ManualBookCard isbn={isbn} />}
         </div>
       )}
 
-      {!data && (!problem || edition.isFetching) && (
+      {!data && !kept && (!problem || edition.isFetching) && (
         <>
           <header className="flex h-11 items-center">
             <BackButton />

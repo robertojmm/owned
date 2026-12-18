@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router';
 
 import { ApiError } from '../../api/client';
 import { SMALL_MAIN_BUTTON, SMALL_OTHER_BUTTON } from '../../components/button-styles';
+import { useIsOnline } from '../../pwa/use-is-online';
 import { forgetBooks, removeBook } from '../api';
 
 export function RemoveBook({ userId, bookId }: { userId: string; bookId: string }) {
@@ -13,6 +14,7 @@ export function RemoveBook({ userId, bookId }: { userId: string; bookId: string 
   const queryClient = useQueryClient();
   const [isAsking, setIsAsking] = useState(false);
 
+  const isOnline = useIsOnline();
   const remove = useMutation({
     mutationFn: () => removeBook(bookId),
     onSuccess: async () => {
@@ -42,7 +44,7 @@ export function RemoveBook({ userId, bookId }: { userId: string; bookId: string 
       <div className="mt-4 flex flex-wrap gap-3">
         <button
           type="button"
-          disabled={remove.isPending}
+          disabled={remove.isPending || !isOnline}
           className={SMALL_MAIN_BUTTON}
           onClick={() => remove.mutate()}
         >
@@ -50,7 +52,7 @@ export function RemoveBook({ userId, bookId }: { userId: string; bookId: string 
         </button>
         <button
           type="button"
-          disabled={remove.isPending}
+          disabled={remove.isPending || !isOnline}
           className={SMALL_OTHER_BUTTON}
           onClick={() => {
             remove.reset();

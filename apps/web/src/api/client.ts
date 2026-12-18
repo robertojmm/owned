@@ -4,6 +4,29 @@ export class ApiError extends Error {
   }
 }
 
+export function isUnreachable(error: unknown): boolean {
+  return !(error instanceof ApiError) || error.status >= 500;
+}
+
+export async function withTimeout<Result>(
+  signal: AbortSignal,
+  timeInMs: number,
+  ask: (signal: AbortSignal) => Promise<Result>,
+): Promise<Result> {
+  const controller = new AbortController();
+  const abort = () => controller.abort();
+  const timeout = setTimeout(abort, timeInMs);
+
+  signal.addEventListener('abort', abort, { once: true });
+
+  try {
+    return await ask(controller.signal);
+  } finally {
+    clearTimeout(timeout);
+    signal.removeEventListener('abort', abort);
+  }
+}
+
 export async function getJson<Body>(path: string, signal?: AbortSignal): Promise<Body> {
   const response = await request(path, { signal });
 

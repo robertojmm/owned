@@ -78,6 +78,12 @@ catalogs:
     bullmq:
       specifier: 6.7.15
       version: 6.7.15
+    dexie:
+      specifier: 4.4.7
+      version: 4.4.7
+    fake-indexeddb:
+      specifier: 6.2.9
+      version: 6.2.9
     i18next:
       specifier: 27.2.11
       version: 27.2.11
@@ -285,6 +291,12 @@ importers:
       '@fontsource-variable/inter':
         specifier: 'catalog:'
         version: 5.3.2
+      '@owned/collection-domain':
+        specifier: workspace:*
+        version: link:../../libs/collection/domain
+      '@owned/domain-driven-design-domain':
+        specifier: workspace:*
+        version: link:../../libs/domain-driven-design/domain
       '@owned/shared-kernel':
         specifier: workspace:*
         version: link:../../libs/shared-kernel
@@ -297,6 +309,9 @@ importers:
       better-auth:
         specifier: 'catalog:'
         version: 1.7.10(pg@8.23.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      dexie:
+        specifier: 'catalog:'
+        version: 4.4.7
       i18next:
         specifier: 'catalog:'
         version: 27.2.11(typescript@5.9.3)
@@ -337,6 +352,9 @@ importers:
       '@vitejs/plugin-react':
         specifier: 'catalog:'
         version: 6.3.1(vite@8.4.2(@types/node@24.0.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15))
+      fake-indexeddb:
+        specifier: 'catalog:'
+        version: 6.2.9
       tailwindcss:
         specifier: 'catalog:'
         version: 4.3.5
@@ -2847,6 +2865,9 @@ packages:
     resolution: {integrity: sha512-Btj2BOOO83o3WyH59e8MgXsxEQVcarkUOpEYrubB0urwnN10yQ364rsiByU11nZlqWYZm05i/of7io4mzihBtQ==}
     engines: {node: '>=8'}
 
+  dexie@4.4.7:
+    resolution: {integrity: sha512-wemFiCl3DTCnfzyqepUTX1ugbYbkTrw3aEZOG7YjAOUoEQB5g5PrEywPzk5JpbX/SxqQ9IvjUpxCDIEjoOWEfA==}
+
   dunder-proto@1.0.1:
     resolution: {integrity: sha512-KIN/nDJBQRcXw0MLVhZE9iQHmG68qAVIBg9CqmUYjmQIhgij9U5MFvrqkUL5FbtyyzZuOeOt0zdeRe4UY7ct+A==}
     engines: {node: '>= 0.4'}
@@ -2938,6 +2959,10 @@ packages:
   express@5.2.1:
     resolution: {integrity: sha512-hIS4idWWai69NezIdRt2xFVofaF4j+6INOpJlVOLDO8zXGpUVEVzIYk12UUi2JzjEzWL3IOAxcTubgz9Po0yXw==}
     engines: {node: '>= 18'}
+
+  fake-indexeddb@6.2.9:
+    resolution: {integrity: sha512-riYRHgdGy2MzV5yqahreP5RmPUFNSQqQvJo1NfJri+p3OjBE9x1wF4xx1Ibvr47AZEjHOsBUVSLl5ihaGkmEWg==}
+    engines: {node: '>=18'}
 
   fast-copy@4.2.0:
     resolution: {integrity: sha512-WSlnvPXaMdUjFdgxPkovE4e5aslybVod4TNKrEKKyoA8GoHZzbDLlhDXZOvqjtFgjtOHd9TYCstkUcGXy1+SEA==}
@@ -6014,6 +6039,8 @@ snapshots:
 
   detect-libc@2.1.2: {}
 
+  dexie@4.4.7: {}
+
   dunder-proto@1.0.1:
     dependencies:
       call-bind-apply-helpers: 1.0.2
@@ -6214,6 +6241,8 @@ snapshots:
       vary: 1.1.2
     transitivePeerDependencies:
       - supports-color
+
+  fake-indexeddb@6.2.9: {}
 
   fast-copy@4.2.0: {}
 

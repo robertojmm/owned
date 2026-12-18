@@ -176,7 +176,15 @@ export const es = {
   },
   pwa: {
     noConnection: 'Sin conexión',
-    offline: 'Sin conexión. Necesitas internet para consultar tus libros y hacer cambios.',
+    offline:
+      'Sin conexión. Ves lo guardado en este dispositivo; para hacer cambios necesitas internet.',
+    offlineSignedOut: 'Sin conexión. Necesitas internet para entrar.',
+    sendLater: 'Sin conexión. La lista se queda guardada: envíala cuando tengas internet.',
+    notOnDevice: 'No está en tu colección',
+    maybeAnotherEdition:
+      'Sin conexión no sabemos qué libro es: búscalo por su título por si tienes otra edición.',
+    amongYours: 'Entre tus libros',
+    noneAmongYours: 'No tienes ni quieres ningún libro con «{{text}}».',
     updateReady: 'Hay una versión nueva.',
     update: 'Actualizar',
     installOnApple: 'Pulsa el botón Compartir del navegador y elige «Añadir a pantalla de inicio».',

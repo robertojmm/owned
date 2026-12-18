@@ -1,14 +1,15 @@
 import { usernameClient } from 'better-auth/client/plugins';
 import { createAuthClient } from 'better-auth/react';
 
-import { readRememberedUser, rememberUser } from './remembered-user';
+import { deviceShelves } from '../device';
+import { type RememberedUser, readRememberedUser, rememberUser } from './remembered-user';
 
 export const authClient = createAuthClient({
   baseURL: window.location.origin,
   plugins: [usernameClient()],
 });
 
-export function startSession(): void {
+export function startSession(): RememberedUser | null {
   const user = readRememberedUser(localStorage);
 
   if (user) {
@@ -16,6 +17,19 @@ export function startSession(): void {
   }
 
   authClient.$store.atoms.session.subscribe(state => rememberUser(localStorage, state));
+
+  return user;
+}
+
+export async function signOut(userId: string): Promise<boolean> {
+  const { error } = await authClient.signOut();
+
+  if (error) {
+    return false;
+  }
+  await deviceShelves.forget(userId).catch(console.error);
+
+  return true;
 }
 
 export function useSession() {

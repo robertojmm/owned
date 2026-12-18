@@ -2,7 +2,7 @@ import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate } from 'react-router';
 
-import { authClient, useSession } from '../auth/auth-client';
+import { signOut, useSession } from '../auth/auth-client';
 import { withNextPath } from '../auth/next-path';
 import { CountPill } from '../components/count-pill';
 import { Icon, type IconName } from '../components/icon';
@@ -87,9 +87,8 @@ export default function MorePage() {
             className={`${ROW} cursor-pointer text-wanted hover:bg-ink/5 disabled:cursor-default disabled:opacity-60`}
             onClick={async () => {
               setIsSigningOut(true);
-              const { error } = await authClient.signOut();
 
-              if (error) {
+              if (!(await signOut(user?.id ?? ''))) {
                 setIsSigningOut(false);
               }
             }}

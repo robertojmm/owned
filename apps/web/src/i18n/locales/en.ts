@@ -178,7 +178,14 @@ export const en: Translations = {
   },
   pwa: {
     noConnection: 'No connection',
-    offline: 'No connection. You need internet to check your books and make changes.',
+    offline: 'No connection. You see what is kept on this device; making changes needs internet.',
+    offlineSignedOut: 'No connection. You need internet to sign in.',
+    sendLater: 'No connection. Your list is kept: send it once you have internet.',
+    notOnDevice: 'Not in your collection',
+    maybeAnotherEdition:
+      "Without a connection we can't tell which book it is: search for its title, in case you own another edition.",
+    amongYours: 'Among your books',
+    noneAmongYours: 'You neither own nor want any book with “{{text}}”.',
     updateReady: 'There is a new version.',
     update: 'Update',
     installOnApple: 'Tap the Share button of the browser and choose “Add to Home Screen”.',

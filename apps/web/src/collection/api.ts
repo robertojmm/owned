@@ -1,6 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { type QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMemo } from 'react';
 
-import { getJson, postJson, remove } from '../api/client';
+import { ApiError, getJson, isUnreachable, postJson, remove, withTimeout } from '../api/client';
+import { checkShelves, findPending, type Shelves } from './check-shelves';
+import { shelfKey } from './shelf-key';
 import { toBookRequest } from './to-book-request';
 import type {
   AddedBook,
@@ -14,6 +17,9 @@ import type {
 } from './types';
 
 const PENDING_REFRESH_IN_MS = 30_000;
+const CHECK_TIME_IN_MS = 8_000;
+
+const retryAnswers = (failures: number, error: Error) => error instanceof ApiError && failures < 1;
 
 export type CollectionChange =
   | { type: 'own'; bookId?: string; isbn?: string; label?: BookLabel }
@@ -21,29 +27,49 @@ export type CollectionChange =
   | { type: 'disown'; ids: string[] }
   | { type: 'unwant'; ids: string[] };
 
+export function useKeptShelves(userId: string): Shelves | undefined {
+  const { data: owned } = useShelf(userId, 'owned', false);
+  const { data: wanted } = useShelf(userId, 'wanted', false);
+
+  return useMemo(() => owned && wanted && { owned, wanted }, [owned, wanted]);
+}
+
 export function useCheck(userId: string, { bookId, isbn }: BookToCheck) {
-  return useQuery({
+  const shelves = useKeptShelves(userId);
+  const kept = useMemo(
+    () => shelves && checkShelves(shelves, { bookId, isbn }),
+    [shelves, bookId, isbn],
+  );
+  const { data, error, isError, isFetching, refetch } = useQuery({
     queryKey: ['collection', userId, 'check', bookId, isbn],
     queryFn: ({ signal }) =>
-      getJson<CheckResult>(
-        `collection/check?${new URLSearchParams({ ...(bookId && { bookId }), ...(isbn && { isbn }) })}`,
-        signal,
+      withTimeout(signal, CHECK_TIME_IN_MS, limited =>
+        getJson<CheckResult>(
+          `collection/check?${new URLSearchParams({ ...(bookId && { bookId }), ...(isbn && { isbn }) })}`,
+          limited,
+        ),
       ),
-    retry: 1,
+    retry: retryAnswers,
   });
+  const answer = data ?? (isError && isUnreachable(error) ? kept : undefined);
+
+  return { data: answer, isFromDevice: !data && Boolean(answer), isError, isFetching, refetch };
 }
 
 export function useShelf(userId: string, list: ShelfList, isEnabled = true) {
   return useQuery({
-    queryKey: ['collection', userId, 'shelf', list],
+    queryKey: shelfKey(userId, list),
     queryFn: ({ signal }) => getJson<ShelfBook[]>(`collection/${list}-books`, signal),
-    retry: 1,
+    retry: retryAnswers,
+    gcTime: Number.POSITIVE_INFINITY,
     enabled: isEnabled,
   });
 }
 
 export function usePendingBooks(userId: string, isEnabled = true) {
-  return useQuery({
+  const shelves = useKeptShelves(userId);
+  const kept = useMemo(() => shelves && findPending(shelves), [shelves]);
+  const { data, isError, isPending, refetch } = useQuery({
     enabled: isEnabled,
     queryKey: ['collection', userId, 'pending'],
     queryFn: async ({ signal }) => {
@@ -55,11 +81,21 @@ export function usePendingBooks(userId: string, isEnabled = true) {
       return [...toPendingBooks(ownedBooks, 'own'), ...toPendingBooks(wantedBooks, 'want')];
     },
     refetchInterval: query => (query.state.data?.length ? PENDING_REFRESH_IN_MS : false),
+    retry: retryAnswers,
   });
+
+  return { data: data ?? (isError ? kept : undefined), isError, isPending, refetch };
 }
 
 function toPendingBooks(entries: Entry[], list: PendingBook['list']): PendingBook[] {
   return entries.flatMap(({ id, isbn }) => (isbn ? [{ id, isbn, list }] : []));
+}
+
+function refreshCollection(queryClient: QueryClient, userId: string) {
+  return Promise.all([
+    queryClient.invalidateQueries({ queryKey: ['collection', userId] }),
+    queryClient.refetchQueries({ queryKey: ['collection', userId, 'shelf'], type: 'inactive' }),
+  ]);
 }
 
 export function useAddManyBooks(userId: string) {
@@ -68,7 +104,7 @@ export function useAddManyBooks(userId: string) {
   return useMutation({
     mutationFn: ({ list, isbns }: { list: ShelfList; isbns: string[] }) =>
       postJson<AddedBook[]>(`collection/${list}-books/bulk`, { isbns }),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: ['collection', userId] }),
+    onSettled: () => refreshCollection(queryClient, userId),
   });
 }
 
@@ -77,7 +113,7 @@ export function useChangeCollection(userId: string) {
 
   return useMutation({
     mutationFn: changeCollection,
-    onSettled: () => queryClient.invalidateQueries({ queryKey: ['collection', userId] }),
+    onSettled: () => refreshCollection(queryClient, userId),
   });
 }
 

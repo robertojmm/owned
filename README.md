@@ -19,11 +19,12 @@
 - **Books saved with just their ISBN** when their details cannot be looked up. They are completed in the background.
 - **Accounts** with username and password, and an admin role. No email is asked for.
 - **Installable**, on phones and computers. It opens without a connection, and tells when there is a new version.
+- **Works without coverage.** The collection and the wish list are kept on the device (IndexedDB, with Dexie), so both lists, the scanner and the search among your books work without a connection, with the same rules as the server. Changes still need one.
 - **Spanish and English**, picked from the browser and changeable at any time.
 
 ### What comes next
 
-**Working without a connection**, so that it helps in a bookshop with no coverage: checking books offline, and synchronising the changes of several devices.
+**Making changes without a connection**: adding and removing books offline, and synchronising the changes of several devices.
 
 Other ideas are listed in [TODO.md](TODO.md).
 

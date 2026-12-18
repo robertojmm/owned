@@ -3,6 +3,8 @@ import { Navigate, useLocation, useParams } from 'react-router';
 
 import { useSession } from '../auth/auth-client';
 import { withNextPath } from '../auth/next-path';
+import { useKeptShelves } from '../collection/api';
+import { findOnShelves } from '../collection/check-shelves';
 import { OwnershipPanel } from '../collection/components/ownership-panel';
 import { BackButton } from '../components/back-button';
 import { PageLayout } from '../components/page-layout';
@@ -10,6 +12,7 @@ import { useBook } from './api';
 import { BookHero } from './components/book-hero';
 import { EditBookLink } from './components/edit-book-link';
 import { EditionPicker } from './components/edition-picker';
+import { KeptBook } from './components/kept-book';
 import { LookupNotice } from './components/lookup-notice';
 import { getLookupProblem } from './lookup-problem';
 import type { BookKey, EditionDetails } from './types';
@@ -25,6 +28,9 @@ export default function BookPage() {
   const session = useSession();
   const key: BookKey = id ? { id } : { provider, bookId };
   const book = useBook(key, Boolean(session.data));
+
+  const shelves = useKeptShelves(session.data?.user.id ?? '');
+  const kept = id && shelves ? findOnShelves(shelves, { bookId: id }) : undefined;
 
   if (!session.isPending && !session.data) {
     return <Navigate to={withNextPath('/sign-in', pathname)} replace />;
@@ -64,7 +70,11 @@ export default function BookPage() {
         </div>
       )}
 
-      {!book.data && (
+      {!book.data && kept?.title && session.data && problem !== 'notFound' && (
+        <KeptBook userId={session.data.user.id} book={kept} bookId={id} />
+      )}
+
+      {!book.data && !(kept?.title && problem !== 'notFound') && (
         <div className="flex flex-col gap-[18px]">
           <header className="flex h-11 items-center">
             <BackButton />

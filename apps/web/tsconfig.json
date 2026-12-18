@@ -10,6 +10,7 @@
     "isolatedModules": true,
     "noEmit": true,
     "paths": {
+      "@owned/collection-domain": ["../../libs/collection/domain/src/index.ts"],
       "@owned/custom-types": ["../../libs/custom-types/src/index.ts"],
       "@owned/domain-driven-design-domain": ["../../libs/domain-driven-design/domain/src/index.ts"],
       "@owned/shared-kernel": ["../../libs/shared-kernel/src/index.ts"]

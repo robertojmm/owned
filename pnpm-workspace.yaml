@@ -40,6 +40,8 @@ catalog:
   "react-dom": "19.3.1"
   react-i18next: "18.0.3"
   "react-router": "7.18.7"
+  "dexie": "4.4.7"
+  "fake-indexeddb": "6.2.9"
   barcode-detector: "3.2.6"
   zxing-wasm: "3.1.9"
   "tailwindcss": "4.3.5"

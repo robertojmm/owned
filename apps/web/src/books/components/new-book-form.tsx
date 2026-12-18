@@ -5,6 +5,7 @@ import { useNavigate, useSearchParams } from 'react-router';
 import { useChangeCollection } from '../../collection/api';
 import { MAIN_BUTTON, OTHER_BUTTON } from '../../components/button-styles';
 import { Icon } from '../../components/icon';
+import { useIsOnline } from '../../pwa/use-is-online';
 import { addBook, forgetBooks } from '../api';
 import type { NewBook } from '../types';
 import { ManualBookForm } from './manual-book-form';
@@ -18,6 +19,7 @@ export function NewBookForm({ userId, subtitle }: { userId: string; subtitle: st
   const [searchParams] = useSearchParams();
   const change = useChangeCollection(userId);
 
+  const isOnline = useIsOnline();
   const save = useMutation({
     mutationFn: async ({ book, intent }: { book: NewBook; intent: Intent }) => {
       const { id } = await addBook(book);
@@ -46,7 +48,7 @@ export function NewBookForm({ userId, subtitle }: { userId: string; subtitle: st
         type="submit"
         value="want"
         aria-label={t('collection.want')}
-        disabled={save.isPending}
+        disabled={save.isPending || !isOnline}
         className={`w-13 px-0 sm:w-auto sm:px-5 ${OTHER_BUTTON}`}
       >
         <Icon name="heart" className="size-5 text-wanted" />
@@ -55,7 +57,7 @@ export function NewBookForm({ userId, subtitle }: { userId: string; subtitle: st
       <button
         type="submit"
         value="own"
-        disabled={save.isPending}
+        disabled={save.isPending || !isOnline}
         className={`flex-1 ${MAIN_BUTTON}`}
       >
         {t('manualBook.saveOwned')}

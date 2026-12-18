@@ -2,8 +2,10 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
 import { useCheck } from '../../collection/api';
+import { KeptMatches } from '../../collection/components/kept-matches';
 import { Icon } from '../../components/icon';
 import { StatusBadge } from '../../components/status-badge';
+import { useIsOnline } from '../../pwa/use-is-online';
 import { useBook, useBookSearch } from '../api';
 import type { BookPageState } from '../book-page';
 import { getLookupProblem } from '../lookup-problem';
@@ -14,6 +16,7 @@ import { ManualBookCard } from './manual-book-link';
 
 export function SearchResults({ userId, text }: { userId: string; text: string }) {
   const { t, i18n } = useTranslation();
+  const isOnline = useIsOnline();
   const results = useBookSearch(text, i18n.resolvedLanguage ?? 'en');
 
   if (results.isFetching) {
@@ -25,9 +28,17 @@ export function SearchResults({ userId, text }: { userId: string; text: string }
   }
   if (results.isError) {
     return (
-      <div className="mt-4">
-        <LookupNotice problem={getLookupProblem(results.error)} onRetry={() => results.refetch()} />
-      </div>
+      <>
+        {isOnline && (
+          <div className="mt-4">
+            <LookupNotice
+              problem={getLookupProblem(results.error)}
+              onRetry={() => results.refetch()}
+            />
+          </div>
+        )}
+        <KeptMatches userId={userId} text={text} />
+      </>
     );
   }
 

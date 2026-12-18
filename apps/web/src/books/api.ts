@@ -7,7 +7,6 @@ const ASK_ONCE = {
   staleTime: Number.POSITIVE_INFINITY,
   retry: false,
   refetchOnWindowFocus: false,
-  refetchOnReconnect: false,
 };
 
 export function useEdition(isbn: string | undefined) {

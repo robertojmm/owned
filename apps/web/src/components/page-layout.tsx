@@ -23,7 +23,7 @@ export function PageLayout({
   if (!hasNavigation) {
     return (
       <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-6 pt-5 pb-8">
-        <OfflineNotice />
+        <OfflineNotice isSignedIn={false} />
         {children}
       </div>
     );
@@ -37,7 +37,7 @@ export function PageLayout({
           isWide ? 'max-w-6xl' : 'max-w-2xl'
         } ${hasTabBar ? 'pb-32' : 'pb-8'}`}
       >
-        <OfflineNotice />
+        <OfflineNotice isSignedIn />
         {hasDesktopBar && <DesktopBar />}
         {children}
       </main>

@@ -6,6 +6,7 @@ import { MAIN_BUTTON, OTHER_BUTTON, SMALL_OTHER_BUTTON } from '../../components/
 import { Icon } from '../../components/icon';
 import { Notice } from '../../components/notice';
 import { Segmented } from '../../components/segmented';
+import { useIsOnline } from '../../pwa/use-is-online';
 import { Camera } from '../../scanner/components/camera';
 import { useAddManyBooks, useShelf } from '../api';
 import { addToList, type ListChange, readPastedIsbns } from '../isbn-list';
@@ -30,6 +31,7 @@ export function AddManyBooks({ userId, isPasting, onPasted }: AddManyBooksProps)
   const [scanned, setScanned] = useState<{ isbn: string; isNew: boolean; isFull: boolean }>();
   const lastScanned = useRef<string>(undefined);
   const addMany = useAddManyBooks(userId);
+  const isOnline = useIsOnline();
   const owned = useShelf(userId, 'owned');
   const ownedIsbns = new Set(
     owned.data?.flatMap(book => book.entries.map(({ isbn }) => isbn)).filter(Boolean),
@@ -165,6 +167,11 @@ export function AddManyBooks({ userId, isPasting, onPasted }: AddManyBooksProps)
               {addMany.isError && (
                 <Notice title={t('addMany.failed.title')} hint={t('addMany.failed.hint')} />
               )}
+              {!isOnline && (
+                <p role="status" className="text-muted text-sm">
+                  {t('pwa.sendLater')}
+                </p>
+              )}
               <Segmented<ShelfList>
                 label={t('addMany.destination')}
                 value={destination}
@@ -178,7 +185,7 @@ export function AddManyBooks({ userId, isPasting, onPasted }: AddManyBooksProps)
               <button
                 type="button"
                 className={MAIN_BUTTON}
-                disabled={addMany.isPending || list.length === 0}
+                disabled={addMany.isPending || list.length === 0 || !isOnline}
                 onClick={send}
               >
                 {addMany.isPending

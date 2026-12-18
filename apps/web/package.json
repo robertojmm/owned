@@ -1,7 +1,7 @@
 {
   "name": "@owned/web",
   "private": true,
-  "version": "0.14.0",
+  "version": "0.15.0",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -11,10 +11,13 @@
   "dependencies": {
     "@fontsource-variable/fraunces": "catalog:",
     "@fontsource-variable/inter": "catalog:",
+    "@owned/collection-domain": "workspace:*",
+    "@owned/domain-driven-design-domain": "workspace:*",
     "@owned/shared-kernel": "workspace:*",
     "@tanstack/react-query": "catalog:",
     "barcode-detector": "catalog:",
     "better-auth": "catalog:",
+    "dexie": "catalog:",
     "i18next": "catalog:",
     "i18next-browser-languagedetector": "catalog:",
     "react": "catalog:",
@@ -30,6 +33,7 @@
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "catalog:",
+    "fake-indexeddb": "catalog:",
     "tailwindcss": "catalog:",
     "tsx": "catalog:",
     "typescript": "catalog:",

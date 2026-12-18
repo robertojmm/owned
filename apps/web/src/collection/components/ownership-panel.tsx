@@ -4,6 +4,7 @@ import { SMALL_MAIN_BUTTON, SMALL_OTHER_BUTTON } from '../../components/button-s
 import { Icon, type IconName } from '../../components/icon';
 import { Notice } from '../../components/notice';
 import type { Tone } from '../../components/status-badge';
+import { useIsOnline } from '../../pwa/use-is-online';
 import { type CollectionChange, useChangeCollection, useCheck } from '../api';
 import { getActions } from '../get-actions';
 import type { BookLabel, BookToCheck, CheckResult } from '../types';
@@ -59,6 +60,7 @@ export function OwnershipPanel({
         label={label}
         canChooseEdition={canChooseEdition}
         check={check.data}
+        isFromDevice={check.isFromDevice}
       />
     );
   }
@@ -85,9 +87,11 @@ function Answer({
   label,
   canChooseEdition,
   check,
-}: OwnershipPanelProps & { check: CheckResult }) {
+  isFromDevice,
+}: OwnershipPanelProps & { check: CheckResult; isFromDevice: boolean }) {
   const { t } = useTranslation();
   const change = useChangeCollection(userId);
+  const isOnline = useIsOnline();
   const actions = getActions(check, book);
   const isEdition = book.isbn !== undefined;
   const isOwned = check.ownership !== 'not-owned';
@@ -99,7 +103,9 @@ function Answer({
     .filter(isbn => isbn && isbn !== book.isbn)
     .join(', ');
   const hints = [
-    !book.bookId &&
+    isFromDevice && !isOwned && !book.bookId && t('pwa.maybeAnotherEdition'),
+    !isFromDevice &&
+      !book.bookId &&
       t(isOwned || check.isWanted ? 'collection.pendingSaved' : 'collection.pendingHint'),
     check.ownership === 'unknown-edition' &&
       (isEdition || canChooseEdition) &&
@@ -139,7 +145,9 @@ function Answer({
           <span className={`font-semibold text-[17px] ${style.title}`}>
             {!isOwned && check.isWanted
               ? t('collection.inWishes')
-              : t(`collection.ownership.${headline}`)}
+              : t(
+                  isFromDevice && !isOwned ? 'pwa.notOnDevice' : `collection.ownership.${headline}`,
+                )}
           </span>
           {hints.map(hint => (
             <span key={hint} className="text-sm leading-snug">
@@ -155,7 +163,7 @@ function Answer({
             <button
               key={text}
               type="button"
-              disabled={change.isPending}
+              disabled={change.isPending || !isOnline}
               className={`min-w-[40%] flex-1 ${
                 index === 0 && (value.type === 'own' || value.type === 'want')
                   ? SMALL_MAIN_BUTTON
