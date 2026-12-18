@@ -42,7 +42,6 @@ export const en: Translations = {
     cancel: 'Cancel',
     back: 'Back',
     close: 'Close',
-    notImplemented: 'Not implemented yet',
   },
   status: {
     owned: 'You own it',
@@ -176,6 +175,14 @@ export const en: Translations = {
     own: 'In your collection',
     want: 'On your wish list',
     none: 'You have no books to complete.',
+  },
+  pwa: {
+    noConnection: 'No connection',
+    offline: 'No connection. You need internet to check your books and make changes.',
+    updateReady: 'There is a new version.',
+    update: 'Update',
+    installOnApple: 'Tap the Share button of the browser and choose “Add to Home Screen”.',
+    installFromMenu: 'Open the menu of the browser and look for “Install” or “Add to Home screen”.',
   },
   more: {
     title: 'More',

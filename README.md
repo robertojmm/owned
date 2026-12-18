@@ -18,11 +18,12 @@
 - **Many books at once**, scanning one after another or pasting their ISBNs, up to 300 at a time. Those the catalog knows are added straight away, and the rest are completed in the background.
 - **Books saved with just their ISBN** when their details cannot be looked up. They are completed in the background.
 - **Accounts** with username and password, and an admin role. No email is asked for.
+- **Installable**, on phones and computers. It opens without a connection, and tells when there is a new version.
 - **Spanish and English**, picked from the browser and changeable at any time.
 
 ### What comes next
 
-**Working without a connection**, so that it helps in a bookshop with no coverage: installing the app, checking books offline, and synchronising the changes of several devices.
+**Working without a connection**, so that it helps in a bookshop with no coverage: checking books offline, and synchronising the changes of several devices.
 
 Other ideas are listed in [TODO.md](TODO.md).
 
@@ -67,6 +68,7 @@ A book saved with just its ISBN is completed by a job, without its reader coming
 - **[TanStack Query](https://tanstack.com/query)** for server state.
 - **[Tailwind CSS](https://tailwindcss.com) 4** for styles.
 - **Barcode Detection API** for the scanner, with **[ZXing](https://github.com/Sec-ant/zxing-wasm)** in WebAssembly for browsers that lack it.
+- **Service worker** made by **[Workbox](https://developer.chrome.com/docs/workbox)** through **[vite-plugin-pwa](https://vite-pwa-org.netlify.app)**, which keeps the app on the device, but never the answers of the API.
 - **[i18next](https://www.i18next.com)** for translations.
 
 ### Tooling

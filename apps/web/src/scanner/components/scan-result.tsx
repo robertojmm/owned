@@ -7,6 +7,7 @@ import { useCheck } from '../../collection/api';
 import type { CheckResult } from '../../collection/types';
 import { SMALL_OTHER_BUTTON } from '../../components/button-styles';
 import { StatusBadge } from '../../components/status-badge';
+import { useIsOnline } from '../../pwa/use-is-online';
 
 interface ScanResultProps {
   userId: string;
@@ -17,6 +18,7 @@ interface ScanResultProps {
 
 export function ScanResult({ userId, isbn, onSee, onNext }: ScanResultProps) {
   const { t } = useTranslation();
+  const isOnline = useIsOnline();
   const edition = useEdition(isbn);
   const check = useCheck(userId, { bookId: edition.data?.book.id, isbn });
   const problem = edition.error && !edition.isFetching ? getLookupProblem(edition.error) : null;
@@ -49,7 +51,7 @@ export function ScanResult({ userId, isbn, onSee, onNext }: ScanResultProps) {
                   .filter(Boolean)
                   .join(' · ')
               : problem
-                ? t(`books.problems.${problem}.title`)
+                ? t(isOnline ? `books.problems.${problem}.title` : 'pwa.noConnection')
                 : t('books.looking')}
           </p>
         </div>

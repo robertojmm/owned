@@ -14,7 +14,7 @@
       "@owned/domain-driven-design-domain": ["../../libs/domain-driven-design/domain/src/index.ts"],
       "@owned/shared-kernel": ["../../libs/shared-kernel/src/index.ts"]
     },
-    "types": ["vite/client", "node"]
+    "types": ["vite/client", "vite-plugin-pwa/react", "node"]
   },
   "include": ["src", "vite.config.mts"]
 }

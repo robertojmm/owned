@@ -40,7 +40,6 @@ export const es = {
     cancel: 'Cancelar',
     back: 'Volver',
     close: 'Cerrar',
-    notImplemented: 'Todavía no está disponible',
   },
   status: {
     owned: 'Ya lo tienes',
@@ -174,6 +173,15 @@ export const es = {
     own: 'En tu colección',
     want: 'En tu lista de deseos',
     none: 'No tienes ningún libro por completar.',
+  },
+  pwa: {
+    noConnection: 'Sin conexión',
+    offline: 'Sin conexión. Necesitas internet para consultar tus libros y hacer cambios.',
+    updateReady: 'Hay una versión nueva.',
+    update: 'Actualizar',
+    installOnApple: 'Pulsa el botón Compartir del navegador y elige «Añadir a pantalla de inicio».',
+    installFromMenu:
+      'Abre el menú del navegador y busca «Instalar» o «Añadir a pantalla de inicio».',
   },
   more: {
     title: 'Más',

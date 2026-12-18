@@ -6,11 +6,12 @@ import { authClient, useSession } from '../auth/auth-client';
 import { withNextPath } from '../auth/next-path';
 import { CountPill } from '../components/count-pill';
 import { Icon, type IconName } from '../components/icon';
-import { NotImplemented } from '../components/not-implemented';
 import { PageLayout } from '../components/page-layout';
 import { LanguagePicker } from '../i18n/language-picker';
 import { Avatar } from '../navigation/side-bar';
 import { useCounts } from '../navigation/use-counts';
+import { InstallRow } from '../pwa/install-row';
+import { useIsOnline } from '../pwa/use-is-online';
 
 const ROW = 'flex min-h-14 w-full items-center gap-3.5 px-4 text-left text-base';
 const GROUP =
@@ -21,6 +22,7 @@ export default function MorePage() {
   const [isSigningOut, setIsSigningOut] = useState(false);
   const session = useSession();
   const counts = useCounts();
+  const isOnline = useIsOnline();
 
   if (!session.isPending && !session.data) {
     return <Navigate to={isSigningOut ? '/' : withNextPath('/sign-in', '/more')} replace />;
@@ -65,11 +67,7 @@ export default function MorePage() {
           >
             {t('pendingBooks.title')}
           </Row>
-          <NotImplemented className={`${ROW} cursor-pointer hover:bg-ink/5`}>
-            <Icon name="download" />
-            <span className="flex-1">{t('more.install')}</span>
-            <Icon name="chevron" className="size-[18px] text-muted" />
-          </NotImplemented>
+          <InstallRow className={ROW} />
         </nav>
 
         <section className={GROUP}>
@@ -85,10 +83,15 @@ export default function MorePage() {
           </div>
           <button
             type="button"
-            className={`${ROW} cursor-pointer text-wanted hover:bg-ink/5`}
-            onClick={() => {
+            disabled={!isOnline}
+            className={`${ROW} cursor-pointer text-wanted hover:bg-ink/5 disabled:cursor-default disabled:opacity-60`}
+            onClick={async () => {
               setIsSigningOut(true);
-              authClient.signOut();
+              const { error } = await authClient.signOut();
+
+              if (error) {
+                setIsSigningOut(false);
+              }
             }}
           >
             <Icon name="logout" />
