@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from 'react-router';
 
 import { Home } from './home/home';
 import { UpdateNotice } from './pwa/update-notice';
+import { Synchronisation } from './sync/synchronisation';
 
 const BookPage = lazy(() => import('./books/book-page'));
 const EditBookPage = lazy(() => import('./books/edit-book-page'));
@@ -35,6 +36,7 @@ export function App() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <UpdateNotice />
+      <Synchronisation />
     </Suspense>
   );
 }

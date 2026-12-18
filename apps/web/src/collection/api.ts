@@ -1,18 +1,20 @@
-import { type QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
-import { ApiError, getJson, isUnreachable, postJson, remove, withTimeout } from '../api/client';
+import { ApiError, getJson, isUnreachable, postJson, withTimeout } from '../api/client';
+import { addChanges } from '../device';
+import { useDeviceChanges } from '../sync/use-sync-status';
+import { applyChanges } from './apply-changes';
 import { checkShelves, findPending, type Shelves } from './check-shelves';
-import { shelfKey } from './shelf-key';
-import { toBookRequest } from './to-book-request';
+import { refreshCollection, shelfQuery } from './shelf-query';
+import { toNewChanges } from './to-new-changes';
 import type {
   AddedBook,
-  BookLabel,
   BookToCheck,
   CheckResult,
+  CollectionChange,
   Entry,
   PendingBook,
-  ShelfBook,
   ShelfList,
 } from './types';
 
@@ -21,25 +23,29 @@ const CHECK_TIME_IN_MS = 8_000;
 
 const retryAnswers = (failures: number, error: Error) => error instanceof ApiError && failures < 1;
 
-export type CollectionChange =
-  | { type: 'own'; bookId?: string; isbn?: string; label?: BookLabel }
-  | { type: 'want'; bookId?: string; isbn?: string; label?: BookLabel }
-  | { type: 'disown'; ids: string[] }
-  | { type: 'unwant'; ids: string[] };
-
-export function useKeptShelves(userId: string): Shelves | undefined {
-  const { data: owned } = useShelf(userId, 'owned', false);
-  const { data: wanted } = useShelf(userId, 'wanted', false);
+function useSavedShelves(userId: string) {
+  const { data: owned } = useQuery({ ...shelfQuery(userId, 'owned'), enabled: false });
+  const { data: wanted } = useQuery({ ...shelfQuery(userId, 'wanted'), enabled: false });
 
   return useMemo(() => owned && wanted && { owned, wanted }, [owned, wanted]);
 }
 
+export function useKeptShelves(userId: string): Shelves | undefined {
+  const saved = useSavedShelves(userId);
+  const changes = useDeviceChanges(userId);
+
+  return useMemo(() => saved && applyChanges(saved, changes ?? []), [saved, changes]);
+}
+
 export function useCheck(userId: string, { bookId, isbn }: BookToCheck) {
   const shelves = useKeptShelves(userId);
-  const kept = useMemo(
-    () => shelves && checkShelves(shelves, { bookId, isbn }),
-    [shelves, bookId, isbn],
-  );
+  const saved = useSavedShelves(userId);
+  const [kept, isChanged] = useMemo(() => {
+    const check = shelves && checkShelves(shelves, { bookId, isbn });
+    const previous = saved && checkShelves(saved, { bookId, isbn });
+
+    return [check, JSON.stringify(check) !== JSON.stringify(previous)];
+  }, [shelves, saved, bookId, isbn]);
   const { data, error, isError, isFetching, refetch } = useQuery({
     queryKey: ['collection', userId, 'check', bookId, isbn],
     queryFn: ({ signal }) =>
@@ -51,23 +57,25 @@ export function useCheck(userId: string, { bookId, isbn }: BookToCheck) {
       ),
     retry: retryAnswers,
   });
-  const answer = data ?? (isError && isUnreachable(error) ? kept : undefined);
+  const isFromDevice = isChanged || (isError && isUnreachable(error) && Boolean(kept));
 
-  return { data: answer, isFromDevice: !data && Boolean(answer), isError, isFetching, refetch };
+  return { data: isFromDevice ? kept : data, isFromDevice, isError, isFetching, refetch };
 }
 
 export function useShelf(userId: string, list: ShelfList, isEnabled = true) {
-  return useQuery({
-    queryKey: shelfKey(userId, list),
-    queryFn: ({ signal }) => getJson<ShelfBook[]>(`collection/${list}-books`, signal),
+  const { data, isError, isFetching, refetch } = useQuery({
+    ...shelfQuery(userId, list),
     retry: retryAnswers,
-    gcTime: Number.POSITIVE_INFINITY,
     enabled: isEnabled,
   });
+  const kept = useKeptShelves(userId);
+
+  return { data: data && (kept?.[list] ?? data), isError, isFetching, refetch };
 }
 
 export function usePendingBooks(userId: string, isEnabled = true) {
   const shelves = useKeptShelves(userId);
+  const hasChanges = useDeviceChanges(userId)?.some(({ status }) => status !== 'rejected');
   const kept = useMemo(() => shelves && findPending(shelves), [shelves]);
   const { data, isError, isPending, refetch } = useQuery({
     enabled: isEnabled,
@@ -84,54 +92,51 @@ export function usePendingBooks(userId: string, isEnabled = true) {
     retry: retryAnswers,
   });
 
-  return { data: data ?? (isError ? kept : undefined), isError, isPending, refetch };
+  return {
+    data: (hasChanges && kept) || (data ?? (isError ? kept : undefined)),
+    isError,
+    isPending,
+    refetch,
+  };
 }
 
 function toPendingBooks(entries: Entry[], list: PendingBook['list']): PendingBook[] {
   return entries.flatMap(({ id, isbn }) => (isbn ? [{ id, isbn, list }] : []));
 }
 
-function refreshCollection(queryClient: QueryClient, userId: string) {
-  return Promise.all([
-    queryClient.invalidateQueries({ queryKey: ['collection', userId] }),
-    queryClient.refetchQueries({ queryKey: ['collection', userId, 'shelf'], type: 'inactive' }),
-  ]);
-}
-
 export function useAddManyBooks(userId: string) {
   const queryClient = useQueryClient();
+  const shelves = useKeptShelves(userId);
 
   return useMutation({
-    mutationFn: ({ list, isbns }: { list: ShelfList; isbns: string[] }) =>
-      postJson<AddedBook[]>(`collection/${list}-books/bulk`, { isbns }),
-    onSettled: () => refreshCollection(queryClient, userId),
+    mutationFn: async ({ list, isbns }: { list: ShelfList; isbns: string[] }) => {
+      if (navigator.onLine) {
+        const added = await postJson<AddedBook[]>(`collection/${list}-books/bulk`, { isbns });
+        await refreshCollection(queryClient, userId).catch(console.error);
+
+        return added;
+      }
+
+      const isOwned = (isbn: string) =>
+        shelves && checkShelves(shelves, { isbn }).ownership === 'this-edition';
+      const type = list === 'owned' ? 'own' : 'want';
+      const newIsbns = isbns.filter(isbn => !isOwned(isbn));
+      await addChanges(
+        userId,
+        newIsbns.flatMap(isbn => toNewChanges({ type, isbn }, shelves)),
+      );
+
+      return isbns.map(
+        (isbn): AddedBook => ({ isbn, status: isOwned(isbn) ? 'already-owned' : 'queued' }),
+      );
+    },
   });
 }
 
 export function useChangeCollection(userId: string) {
-  const queryClient = useQueryClient();
+  const shelves = useKeptShelves(userId);
 
   return useMutation({
-    mutationFn: changeCollection,
-    onSettled: () => refreshCollection(queryClient, userId),
+    mutationFn: (change: CollectionChange) => addChanges(userId, toNewChanges(change, shelves)),
   });
-}
-
-async function changeCollection(change: CollectionChange): Promise<void> {
-  switch (change.type) {
-    case 'own':
-      await postJson('collection/owned-books', toBookRequest(change));
-      return;
-    case 'want':
-      await postJson('collection/wanted-books', toBookRequest(change));
-      return;
-    case 'disown':
-      return removeAll('owned-books', change.ids);
-    case 'unwant':
-      return removeAll('wanted-books', change.ids);
-  }
-}
-
-async function removeAll(list: 'owned-books' | 'wanted-books', ids: string[]): Promise<void> {
-  await Promise.all(ids.map(id => remove(`collection/${list}/${id}`)));
 }

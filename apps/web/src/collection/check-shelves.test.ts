@@ -29,7 +29,9 @@ test('tells the edition owned, another one and a book that is not there', () => 
 
   const same = checkShelves(shelves, { isbn: PAPERBACK });
   assert.equal(same.ownership, 'this-edition');
-  assert.deepEqual(same.ownedBooks, [{ id: dune.entries[0].id, isbn: PAPERBACK }]);
+  assert.deepEqual(same.ownedBooks, [
+    { id: dune.entries[0].id, bookId: dune.bookId, isbn: PAPERBACK },
+  ]);
 
   const other = checkShelves(shelves, { bookId: dune.bookId, isbn: OLD_PAPERBACK });
   assert.equal(other.ownership, 'another-edition');

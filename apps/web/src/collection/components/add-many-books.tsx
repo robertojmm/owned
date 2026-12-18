@@ -14,7 +14,7 @@ import type { AddedBook, ShelfList } from '../types';
 import { useIsbnList } from '../use-isbn-list';
 
 const VIBRATION_IN_MS = 50;
-const STATUSES: AddedBook['status'][] = ['added', 'pending', 'already-owned', 'invalid'];
+const STATUSES: AddedBook['status'][] = ['added', 'pending', 'queued', 'already-owned', 'invalid'];
 const PANEL =
   'absolute inset-x-0 top-[290px] bottom-0 flex flex-col rounded-t-[28px] border-line border-t bg-surface';
 
@@ -185,7 +185,7 @@ export function AddManyBooks({ userId, isPasting, onPasted }: AddManyBooksProps)
               <button
                 type="button"
                 className={MAIN_BUTTON}
-                disabled={addMany.isPending || list.length === 0 || !isOnline}
+                disabled={addMany.isPending || list.length === 0}
                 onClick={send}
               >
                 {addMany.isPending

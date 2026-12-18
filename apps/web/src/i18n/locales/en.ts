@@ -178,9 +178,9 @@ export const en: Translations = {
   },
   pwa: {
     noConnection: 'No connection',
-    offline: 'No connection. You see what is kept on this device; making changes needs internet.',
+    offline: 'No connection. Go on: what you add or remove will be sent once it is back.',
     offlineSignedOut: 'No connection. You need internet to sign in.',
-    sendLater: 'No connection. Your list is kept: send it once you have internet.',
+    sendLater: 'No connection. You can add them anyway: we will send them once it is back.',
     notOnDevice: 'Not in your collection',
     maybeAnotherEdition:
       "Without a connection we can't tell which book it is: search for its title, in case you own another edition.",
@@ -191,6 +191,23 @@ export const en: Translations = {
     update: 'Update',
     installOnApple: 'Tap the Share button of the browser and choose “Add to Home Screen”.',
     installFromMenu: 'Open the menu of the browser and look for “Install” or “Add to Home screen”.',
+  },
+  sync: {
+    unsent_one: 'You have {{count}} change to send.',
+    unsent_other: 'You have {{count}} changes to send.',
+    retrying: "We couldn't send it yet, but it is kept on this device.",
+    signInAgain: 'Your session has expired: sign in again to send it.',
+    rejected_one: "We couldn't save a change",
+    rejected_other: "We couldn't save {{count}} changes",
+    reasons: {
+      'already-owned': 'you already own it.',
+      'unknown-book': 'that book no longer exists.',
+      invalid: 'something is not right.',
+    },
+    understood: 'Got it',
+    signOutWarning_one: 'You have {{count}} change not sent. Signing out will lose it.',
+    signOutWarning_other: 'You have {{count}} changes not sent. Signing out will lose them.',
+    signOutAnyway: 'Sign out anyway',
   },
   more: {
     title: 'More',
@@ -268,6 +285,8 @@ export const en: Translations = {
       pending_one: '{{count}} saved with its ISBN: we will complete its details in a few minutes.',
       pending_other:
         '{{count}} saved with their ISBN: we will complete their details in a few minutes.',
+      queued_one: '{{count}} kept on this device: we will send it once there is a connection.',
+      queued_other: '{{count}} kept on this device: we will send them once there is a connection.',
       'already-owned_one': '{{count}} you already had.',
       'already-owned_other': '{{count}} you already had.',
       invalid_one: '{{count}} is not a valid ISBN.',

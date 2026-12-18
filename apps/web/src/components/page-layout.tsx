@@ -4,6 +4,7 @@ import { DesktopBar } from '../navigation/desktop-bar';
 import { SideBar } from '../navigation/side-bar';
 import { TabBar } from '../navigation/tab-bar';
 import { OfflineNotice } from '../pwa/offline-notice';
+import { SyncNotice } from '../sync/sync-notice';
 
 interface PageLayoutProps {
   hasNavigation?: boolean;
@@ -23,7 +24,7 @@ export function PageLayout({
   if (!hasNavigation) {
     return (
       <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-6 pt-5 pb-8">
-        <OfflineNotice isSignedIn={false} />
+        <OfflineNotice />
         {children}
       </div>
     );
@@ -37,7 +38,7 @@ export function PageLayout({
           isWide ? 'max-w-6xl' : 'max-w-2xl'
         } ${hasTabBar ? 'pb-32' : 'pb-8'}`}
       >
-        <OfflineNotice isSignedIn />
+        <SyncNotice />
         {hasDesktopBar && <DesktopBar />}
         {children}
       </main>

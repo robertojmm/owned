@@ -176,10 +176,9 @@ export const es = {
   },
   pwa: {
     noConnection: 'Sin conexión',
-    offline:
-      'Sin conexión. Ves lo guardado en este dispositivo; para hacer cambios necesitas internet.',
+    offline: 'Sin conexión. Puedes seguir: lo que añadas o quites se enviará cuando vuelva.',
     offlineSignedOut: 'Sin conexión. Necesitas internet para entrar.',
-    sendLater: 'Sin conexión. La lista se queda guardada: envíala cuando tengas internet.',
+    sendLater: 'Sin conexión. Puedes añadirlos igualmente: los enviaremos cuando vuelva.',
     notOnDevice: 'No está en tu colección',
     maybeAnotherEdition:
       'Sin conexión no sabemos qué libro es: búscalo por su título por si tienes otra edición.',
@@ -191,6 +190,23 @@ export const es = {
     installOnApple: 'Pulsa el botón Compartir del navegador y elige «Añadir a pantalla de inicio».',
     installFromMenu:
       'Abre el menú del navegador y busca «Instalar» o «Añadir a pantalla de inicio».',
+  },
+  sync: {
+    unsent_one: 'Tienes {{count}} cambio por enviar.',
+    unsent_other: 'Tienes {{count}} cambios por enviar.',
+    retrying: 'No hemos podido enviarlo todavía, pero está guardado en este dispositivo.',
+    signInAgain: 'Tu sesión ha caducado: vuelve a entrar para enviarlo.',
+    rejected_one: 'No hemos podido guardar un cambio',
+    rejected_other: 'No hemos podido guardar {{count}} cambios',
+    reasons: {
+      'already-owned': 'ya lo tienes en tu colección.',
+      'unknown-book': 'ese libro ya no existe.',
+      invalid: 'algo no es correcto.',
+    },
+    understood: 'Entendido',
+    signOutWarning_one: 'Tienes {{count}} cambio sin enviar. Si cierras sesión, se perderá.',
+    signOutWarning_other: 'Tienes {{count}} cambios sin enviar. Si cierras sesión, se perderán.',
+    signOutAnyway: 'Cerrar sesión igualmente',
   },
   more: {
     title: 'Más',
@@ -267,6 +283,8 @@ export const es = {
       added_other: '{{count}} añadidos con todos sus datos.',
       pending_one: '{{count}} guardado con su ISBN: completaremos sus datos en unos minutos.',
       pending_other: '{{count}} guardados con su ISBN: completaremos sus datos en unos minutos.',
+      queued_one: '{{count}} guardado en este dispositivo: lo enviaremos cuando haya conexión.',
+      queued_other: '{{count}} guardados en este dispositivo: los enviaremos cuando haya conexión.',
       'already-owned_one': '{{count}} ya lo tenías.',
       'already-owned_other': '{{count}} ya los tenías.',
       invalid_one: '{{count}} no es un ISBN válido.',

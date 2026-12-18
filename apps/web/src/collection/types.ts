@@ -2,6 +2,7 @@ export type Ownership = 'this-edition' | 'unknown-edition' | 'another-edition' |
 
 export interface Entry {
   id: string;
+  bookId?: string;
   isbn?: string;
 }
 
@@ -22,7 +23,7 @@ export type ShelfList = 'owned' | 'wanted';
 
 export type AddedBook =
   | { isbn: string; status: 'added' | 'pending'; id: string }
-  | { isbn: string; status: 'already-owned' | 'invalid' };
+  | { isbn: string; status: 'already-owned' | 'invalid' | 'queued' };
 
 export interface ShelfEntry {
   id: string;
@@ -50,4 +51,19 @@ export interface BookLabel {
 export interface BookToCheck {
   bookId?: string;
   isbn?: string;
+}
+
+export interface BookDetails
+  extends Pick<ShelfBook, 'title' | 'originalTitle' | 'authors' | 'isManual' | 'coverUrl'>,
+    Pick<ShelfEntry, 'publisher' | 'publishedYear'> {}
+
+export type CollectionChange =
+  | { type: 'own' | 'want'; bookId?: string; isbn?: string; label?: BookLabel }
+  | { type: 'disown' | 'unwant'; entries: BookToCheck[] };
+
+export interface NewChange extends BookToCheck {
+  type: 'add' | 'remove';
+  list: ShelfList;
+  label?: BookLabel;
+  book?: BookDetails;
 }

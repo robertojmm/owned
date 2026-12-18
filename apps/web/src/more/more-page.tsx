@@ -12,6 +12,7 @@ import { Avatar } from '../navigation/side-bar';
 import { useCounts } from '../navigation/use-counts';
 import { InstallRow } from '../pwa/install-row';
 import { useIsOnline } from '../pwa/use-is-online';
+import { useSyncStatus } from '../sync/use-sync-status';
 
 const ROW = 'flex min-h-14 w-full items-center gap-3.5 px-4 text-left text-base';
 const GROUP =
@@ -23,6 +24,8 @@ export default function MorePage() {
   const session = useSession();
   const counts = useCounts();
   const isOnline = useIsOnline();
+  const [isWarned, setIsWarned] = useState(false);
+  const unsentCount = useSyncStatus(session.data?.user.id ?? '').unsent.length;
 
   if (!session.isPending && !session.data) {
     return <Navigate to={isSigningOut ? '/' : withNextPath('/sign-in', '/more')} replace />;
@@ -81,11 +84,21 @@ export default function MorePage() {
             <span className="flex-1">{t('more.about')}</span>
             <span className="text-muted text-sm tabular-nums">v{__APP_VERSION__}</span>
           </div>
+          {isWarned && unsentCount > 0 && (
+            <p role="alert" className="px-4 py-3 text-sm leading-snug">
+              {t('sync.signOutWarning', { count: unsentCount })}
+            </p>
+          )}
           <button
             type="button"
             disabled={!isOnline}
             className={`${ROW} cursor-pointer text-wanted hover:bg-ink/5 disabled:cursor-default disabled:opacity-60`}
             onClick={async () => {
+              if (unsentCount > 0 && !isWarned) {
+                setIsWarned(true);
+
+                return;
+              }
               setIsSigningOut(true);
 
               if (!(await signOut(user?.id ?? ''))) {
@@ -94,7 +107,7 @@ export default function MorePage() {
             }}
           >
             <Icon name="logout" />
-            {t('auth.signOut')}
+            {t(isWarned && unsentCount > 0 ? 'sync.signOutAnyway' : 'auth.signOut')}
           </button>
         </section>
       </div>

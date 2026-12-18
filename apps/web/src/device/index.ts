@@ -1,7 +1,12 @@
 import { onlineManager, QueryClient } from '@tanstack/react-query';
 
-import { deviceDatabase } from './device-database';
+import { getJson, postJson } from '../api/client';
+import { refreshCollection } from '../collection/shelf-query';
+import type { NewChange } from '../collection/types';
+import { DeviceChanges } from './device-changes';
+import { type DeviceChange, deviceDatabase } from './device-database';
 import { DeviceShelves } from './device-shelves';
+import { type PullAnswer, type PushAnswer, Synchroniser } from './synchroniser';
 
 onlineManager.setOnline(navigator.onLine);
 
@@ -13,3 +18,71 @@ export const queryClient = new QueryClient({
 });
 
 export const deviceShelves = new DeviceShelves(deviceDatabase, queryClient);
+
+const deviceChanges = new DeviceChanges(deviceDatabase);
+
+const synchroniser = new Synchroniser(
+  deviceChanges,
+  {
+    push: operations => postJson<PushAnswer>('sync/push', { operations }),
+    pull: since => getJson<PullAnswer>(`sync/pull?since=${since}`),
+  },
+  userId => refreshCollection(queryClient, userId),
+  async (name, work) => {
+    await (navigator.locks ? navigator.locks.request(name, work) : work());
+  },
+);
+
+const changesKey = (userId: string) => ['device', userId, 'changes'];
+
+export function changesQuery(userId: string) {
+  return {
+    queryKey: changesKey(userId),
+    queryFn: () => deviceChanges.findAll(userId),
+    staleTime: Number.POSITIVE_INFINITY,
+    gcTime: Number.POSITIVE_INFINITY,
+    refetchOnReconnect: false,
+  };
+}
+
+export function syncQuery(userId: string) {
+  return {
+    queryKey: ['sync', userId],
+    queryFn: async () => {
+      await synchroniser.synchronise(userId);
+
+      return Date.now();
+    },
+    retry: false,
+  };
+}
+
+export function watchChanges(userId: string): () => void {
+  return deviceChanges.watch(userId, changes => showChanges(userId, changes));
+}
+
+export async function addChanges(userId: string, changes: readonly NewChange[]): Promise<void> {
+  await deviceChanges.add(userId, changes);
+  showChanges(userId, await deviceChanges.findAll(userId));
+  queryClient.refetchQueries({ queryKey: syncQuery(userId).queryKey }).catch(console.error);
+}
+
+export async function forgetRejectedChanges(userId: string): Promise<void> {
+  await deviceChanges.forgetRejected(userId);
+}
+
+export async function restoreDevice(userId: string): Promise<void> {
+  await Promise.all([
+    deviceShelves.restore(userId),
+    queryClient.prefetchQuery(changesQuery(userId)),
+  ]);
+}
+
+export async function forgetDevice(userId: string): Promise<void> {
+  await Promise.all([deviceShelves.forget(userId), deviceChanges.forget(userId)]);
+  queryClient.removeQueries({ queryKey: ['device', userId] });
+}
+
+function showChanges(userId: string, changes: DeviceChange[]): void {
+  queryClient.setQueryData(changesKey(userId), changes);
+}

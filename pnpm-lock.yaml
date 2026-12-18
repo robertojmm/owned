@@ -309,6 +309,9 @@ importers:
       '@owned/shared-kernel':
         specifier: workspace:*
         version: link:../../libs/shared-kernel
+      '@owned/sync-protocol':
+        specifier: workspace:*
+        version: link:../../libs/sync/protocol
       '@tanstack/react-query':
         specifier: 'catalog:'
         version: 5.108.7(@types/react@19.3.3)(react@19.3.1)

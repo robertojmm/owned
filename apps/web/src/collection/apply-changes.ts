@@ -1,0 +1,128 @@
+import {
+  ALREADY_OWNED,
+  BookReference,
+  CollectionChanges,
+  OwnedBook,
+  WantedBook,
+} from '@owned/collection-domain';
+import { Uuid } from '@owned/domain-driven-design-domain';
+import { Hlc } from '@owned/sync-protocol';
+
+import type { DeviceChange } from '../device/device-database';
+import { findEntries, findOnShelves, type Shelves } from './check-shelves';
+import type { ShelfBook, ShelfEntry } from './types';
+
+const CHANGES = { owned: CollectionChanges.owning, wanted: CollectionChanges.wanting };
+
+export function applyChanges(shelves: Shelves, changes: readonly DeviceChange[]): Shelves {
+  return changes
+    .filter(({ status }) => status !== 'rejected')
+    .reduce((current, change) => applyChange(current, change, shelves), shelves);
+}
+
+function applyChange(shelves: Shelves, change: DeviceChange, saved: Shelves): Shelves {
+  const isbn = change.isbn ?? undefined;
+  const bookId = change.bookId ?? findOnShelves(shelves, { isbn })?.bookId;
+  const reference = BookReference.fromPrimitives({ bookId, isbn });
+  const owned = findEntries(shelves.owned, { bookId, isbn });
+  const wanted = findEntries(shelves.wanted, { bookId, isbn });
+
+  if (change.type === 'remove') {
+    const isRemoved = (entry: { bookId?: string; isbn?: string }) =>
+      BookReference.fromPrimitives(entry).key === reference.key;
+    const removed = { owned, wanted }[change.list].filter(isRemoved);
+
+    return {
+      ...shelves,
+      [change.list]: without(
+        shelves[change.list],
+        removed.map(({ id }) => id),
+      ),
+    };
+  }
+
+  const result = CHANGES[change.list](reference, {
+    ownedBooks: owned.map(
+      ({ id, ...entry }) => new OwnedBook(Uuid.fromString(id), BookReference.fromPrimitives(entry)),
+    ),
+    wantedBooks: wanted.map(
+      ({ id, ...entry }) =>
+        new WantedBook(Uuid.fromString(id), BookReference.fromPrimitives(entry)),
+    ),
+  });
+
+  if (result === ALREADY_OWNED) {
+    return shelves;
+  }
+
+  const toIds = (entries: readonly (OwnedBook | WantedBook)[]) =>
+    entries.map(({ id }) => id.toPrimitives());
+  const left = {
+    owned: without(shelves.owned, toIds(result.ownedBooksToRemove)),
+    wanted: without(shelves.wanted, toIds(result.wantedBooksToRemove)),
+  };
+
+  if (!result.hasChanged) {
+    return left;
+  }
+
+  const completedId = toIds([result.entry])[0];
+  const isCompleted = { owned, wanted }[change.list].some(({ id }) => id === completedId);
+
+  return {
+    ...left,
+    [change.list]: withEntry(without(left[change.list], [completedId]), change, {
+      bookId,
+      known: findOnShelves(saved, { bookId, isbn }),
+      entry: { id: isCompleted ? completedId : change.id, isbn },
+    }),
+  };
+}
+
+function withEntry(
+  books: readonly ShelfBook[],
+  { book, hlc }: DeviceChange,
+  { bookId, known, entry }: { bookId?: string; known?: ShelfBook; entry: ShelfEntry },
+): ShelfBook[] {
+  const current = bookId && books.find(other => other.bookId === bookId);
+  const { publisher, publishedYear, ...details } = book ?? {};
+  const added = known?.entries.find(({ isbn }) => isbn === entry.isbn) ?? {
+    publisher,
+    publishedYear,
+  };
+  const addedAt = new Date(Hlc.fromString(hlc).time).toISOString();
+
+  return current
+    ? [
+        { ...current, addedAt, entries: [{ ...added, ...entry }, ...current.entries] },
+        ...books.filter(other => other !== current),
+      ]
+    : [
+        {
+          authors: [],
+          isManual: false,
+          ...details,
+          ...known,
+          bookId,
+          addedAt,
+          entries: [{ ...added, ...entry }],
+        },
+        ...books,
+      ];
+}
+
+function without(books: readonly ShelfBook[], ids: readonly string[]): readonly ShelfBook[] {
+  if (ids.length === 0) {
+    return books;
+  }
+
+  return books.flatMap(book => {
+    const entries = book.entries.filter(({ id }) => !ids.includes(id));
+
+    return entries.length === book.entries.length
+      ? [book]
+      : entries.length > 0
+        ? [{ ...book, entries }]
+        : [];
+  });
+}

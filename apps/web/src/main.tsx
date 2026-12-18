@@ -8,14 +8,14 @@ import { BrowserRouter } from 'react-router';
 
 import { App } from './app';
 import { startSession } from './auth/auth-client';
-import { deviceShelves, queryClient } from './device';
+import { deviceShelves, queryClient, restoreDevice } from './device';
 import { listenForInstall } from './pwa/install';
 
 const user = startSession();
 listenForInstall();
 
 if (user) {
-  await deviceShelves.restore(user.id).catch(console.error);
+  await restoreDevice(user.id).catch(console.error);
 }
 deviceShelves.keepUpdated();
 

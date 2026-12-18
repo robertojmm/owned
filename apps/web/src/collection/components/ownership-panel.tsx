@@ -5,10 +5,9 @@ import { SMALL_MAIN_BUTTON, SMALL_OTHER_BUTTON } from '../../components/button-s
 import { Icon, type IconName } from '../../components/icon';
 import { Notice } from '../../components/notice';
 import type { Tone } from '../../components/status-badge';
-import { useIsOnline } from '../../pwa/use-is-online';
-import { type CollectionChange, useChangeCollection, useCheck } from '../api';
+import { useChangeCollection, useCheck } from '../api';
 import { getActions } from '../get-actions';
-import type { BookLabel, BookToCheck, CheckResult } from '../types';
+import type { BookLabel, BookToCheck, CheckResult, CollectionChange } from '../types';
 
 const BLOCKS: Record<Tone, { box: string; icon: string; title: string }> = {
   owned: { box: 'border-owned/35 bg-owned/8', icon: 'bg-owned/15 text-owned', title: 'text-owned' },
@@ -92,7 +91,6 @@ function Answer({
 }: OwnershipPanelProps & { check: CheckResult; isFromDevice: boolean }) {
   const { t } = useTranslation();
   const change = useChangeCollection(userId);
-  const isOnline = useIsOnline();
   const actions = getActions(check, book);
   const isEdition = book.isbn !== undefined;
   const isOwned = check.ownership !== 'not-owned';
@@ -124,11 +122,11 @@ function Answer({
     actions.canWantAnyEdition &&
       option(t('collection.want'), { type: 'want', bookId: book.bookId, label }),
     actions.canWantThisEdition &&
-      option(t('collection.wantThisEdition'), { type: 'want', ...book }),
+      option(t('collection.wantThisEdition'), { type: 'want', ...book, label }),
     actions.entriesToUnwant.length > 0 &&
-      option(t('collection.unwant'), { type: 'unwant', ids: actions.entriesToUnwant }),
+      option(t('collection.unwant'), { type: 'unwant', entries: actions.entriesToUnwant }),
     actions.entriesToDisown.length > 0 &&
-      option(t('collection.disown'), { type: 'disown', ids: actions.entriesToDisown }),
+      option(t('collection.disown'), { type: 'disown', entries: actions.entriesToDisown }),
   ].filter(button => button !== false);
 
   return (
@@ -167,7 +165,7 @@ function Answer({
             <button
               key={text}
               type="button"
-              disabled={change.isPending || !isOnline}
+              disabled={change.isPending}
               className={`min-w-[40%] flex-1 ${
                 index === 0 && (value.type === 'own' || value.type === 'want')
                   ? SMALL_MAIN_BUTTON

@@ -1,6 +1,5 @@
 import { BookChecker, BookReference, OwnedBook, WantedBook } from '@owned/collection-domain';
 import { Uuid } from '@owned/domain-driven-design-domain';
-import { BookId, Isbn } from '@owned/shared-kernel';
 
 import type { BookToCheck, CheckResult, PendingBook, ShelfBook } from './types';
 
@@ -15,16 +14,18 @@ export function checkShelves(shelves: Shelves, { bookId, isbn }: BookToCheck): C
   const wanted = findEntries(shelves.wanted, book);
 
   return {
-    ...BookChecker.check(toReference(book), {
+    ...BookChecker.check(BookReference.fromPrimitives(book), {
       ownedBooks: owned.map(
-        ({ id, ...entry }) => new OwnedBook(Uuid.fromString(id), toReference(entry)),
+        ({ id, ...entry }) =>
+          new OwnedBook(Uuid.fromString(id), BookReference.fromPrimitives(entry)),
       ),
       wantedBooks: wanted.map(
-        ({ id, ...entry }) => new WantedBook(Uuid.fromString(id), toReference(entry)),
+        ({ id, ...entry }) =>
+          new WantedBook(Uuid.fromString(id), BookReference.fromPrimitives(entry)),
       ),
     }),
-    ownedBooks: owned.map(({ id, isbn }) => ({ id, isbn })),
-    wantedBooks: wanted.map(({ id, isbn }) => ({ id, isbn })),
+    ownedBooks: owned,
+    wantedBooks: wanted,
   };
 }
 
@@ -49,7 +50,7 @@ export function findPending({ owned, wanted }: Shelves): PendingBook[] {
   return [...pendingOf(owned, 'own'), ...pendingOf(wanted, 'want')];
 }
 
-function findEntries(books: readonly ShelfBook[], { bookId, isbn }: BookToCheck) {
+export function findEntries(books: readonly ShelfBook[], { bookId, isbn }: BookToCheck) {
   return books.flatMap(book =>
     book.entries
       .filter(
@@ -59,11 +60,4 @@ function findEntries(books: readonly ShelfBook[], { bookId, isbn }: BookToCheck)
       )
       .map(entry => ({ id: entry.id, bookId: book.bookId, isbn: entry.isbn })),
   );
-}
-
-function toReference({ bookId, isbn }: BookToCheck): BookReference {
-  return new BookReference({
-    bookId: bookId === undefined ? undefined : BookId.fromString(bookId),
-    isbn: isbn === undefined ? undefined : Isbn.fromString(isbn),
-  });
 }
