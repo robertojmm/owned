@@ -74,8 +74,8 @@ describe('Identifying pending books', () => {
   });
 
   test('completes the book of every reader who kept it', async () => {
-    await keep(own, ana, DUNE);
-    await keep(want, luis, DUNE);
+    const { id: idOfAna } = await keep(own, ana, DUNE);
+    const { id: idOfLuis } = await keep(want, luis, DUNE);
 
     await identify.execute({ isbns: [DUNE], attempt: 1 });
 
@@ -91,6 +91,8 @@ describe('Identifying pending books', () => {
       [reference],
     );
     assert.deepEqual(ofLuis.ownedBooks, []);
+    assert.equal(ofAna.ownedBooks[0].id.toPrimitives(), idOfAna);
+    assert.equal(ofLuis.wantedBooks[0].id.toPrimitives(), idOfLuis);
   });
 
   test('goes on after a book that cannot be looked up, and asks for it again later', async () => {

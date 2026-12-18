@@ -22,25 +22,27 @@ export class AddWantedBookUseCase extends UseCase<BookInput, { id: string }> {
   async execute(input: BookInput): Promise<{ id: string }> {
     const { userId, reference } = parseBookInput(input);
 
-    const { entry } = await this.uow.run(async () => {
+    const { id, isPending } = await this.uow.run(async () => {
       await ensureIsKnown(this.directory, reference, userId);
       const entries = await this.collection.findByBook(userId, reference);
-      const change = CollectionChanges.wanting(userId, reference, entries, input.label);
+      const change = CollectionChanges.wanting(reference, entries, input.label);
 
       if (change === ALREADY_OWNED) {
         throw new AlreadyOwnedException(reference);
       }
-      await this.collection.apply(userId, change);
 
-      return change;
+      return {
+        id: await this.collection.apply(userId, change),
+        isPending: !change.entry.reference.isIdentified,
+      };
     });
 
-    if (input.isbn && !reference.isIdentified) {
+    if (input.isbn && isPending) {
       await this.identification.request([Isbn.fromString(input.isbn)], {
         delayInSeconds: IDENTIFICATION_DELAY_IN_SECONDS,
       });
     }
 
-    return { id: entry.id.toPrimitives() };
+    return { id: id.toPrimitives() };
   }
 }

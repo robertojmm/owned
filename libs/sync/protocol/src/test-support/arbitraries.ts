@@ -1,9 +1,9 @@
 import * as fc from 'fast-check';
 
+import type { EntryList } from '@owned/collection-domain';
 import { Uuid } from '@owned/domain-driven-design-domain';
 
-import type { EntryList, EntryReference } from '../entries/entry-key';
-import type { Operation } from '../operations/operation';
+import type { EntryReference, Operation } from '../operations/operation';
 import { Hlc } from '../value-objects/hlc.value-object';
 
 const aUuid = fc.uuid({ version: 4 });

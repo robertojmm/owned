@@ -59,6 +59,7 @@ describe('KyselyCatalogRepository', () => {
 
   beforeEach(async () => {
     await db.deleteFrom('ownedBook').execute();
+    await db.deleteFrom('syncEntry').execute();
     await db.deleteFrom('edition').execute();
     await db.deleteFrom('bookSource').execute();
     await db.deleteFrom('book').execute();
@@ -306,13 +307,13 @@ describe('KyselyCatalogRepository', () => {
     });
 
     describe('and corrected later on', () => {
-      const own = async (book: Book, userId: UserId, isbn?: Isbn) =>
+      const own = async (book: Book | undefined, userId: UserId, isbn?: Isbn) =>
         db
           .insertInto('ownedBook')
           .values({
             id: UserId.generate().toPrimitives(),
             userId: userId.toPrimitives(),
-            bookId: book.id.toPrimitives(),
+            bookId: book?.id.toPrimitives() ?? null,
             isbn: isbn?.toPrimitives() ?? null,
           })
           .execute();
@@ -347,6 +348,61 @@ describe('KyselyCatalogRepository', () => {
           );
         }
         assert.equal(await catalog.findByIsbn(PAPERBACK, stranger), undefined);
+      });
+
+      test('joins the entry already kept with its new edition, only for that reader', async () => {
+        const { book, edition } = write('Cuentos', PAPERBACK);
+        const usage = new KyselyBookUsage(uow, new EntryJournal(uow, new SystemClock()));
+        await addManual({ book, edition });
+        await own(book, reader, PAPERBACK);
+        await own(undefined, reader, OLD_PAPERBACK);
+        await own(undefined, stranger, OLD_PAPERBACK);
+
+        await uow.run(async () => {
+          await usage.setEdition(book.id, undefined);
+          await catalog.replaceManualBook(
+            { book, edition: new Edition(OLD_PAPERBACK, book.id, { title: 'Cuentos' }) },
+            undefined,
+          );
+          await usage.setEdition(book.id, OLD_PAPERBACK);
+        });
+
+        const rows = await db
+          .selectFrom('ownedBook')
+          .select(['userId', 'bookId', 'isbn'])
+          .execute();
+        const isbn = OLD_PAPERBACK.toPrimitives();
+        assert.deepEqual(
+          new Set(rows),
+          new Set([
+            { userId: reader.toPrimitives(), bookId: book.id.toPrimitives(), isbn },
+            { userId: stranger.toPrimitives(), bookId: null, isbn },
+          ]),
+        );
+        const journal = await db
+          .selectFrom('syncEntry')
+          .select(['key', 'state'])
+          .where('userId', '=', reader.toPrimitives())
+          .execute();
+        const kept = journal.filter(
+          ({ state }) => (state as { isKept: { value: boolean } }).isKept.value,
+        );
+        assert.deepEqual(
+          kept.map(({ key }) => key),
+          [`owned:isbn:${isbn}`],
+        );
+      });
+
+      test('keeps one entry when its edition is no longer known', async () => {
+        const { book, edition } = write('Cuentos', PAPERBACK);
+        const usage = new KyselyBookUsage(uow, new EntryJournal(uow, new SystemClock()));
+        await addManual({ book, edition }, reader);
+        await own(book, reader);
+        await own(book, reader, PAPERBACK);
+
+        await usage.setEdition(book.id, undefined);
+
+        assert.deepEqual(await ownedIsbns(), [null]);
       });
 
       test('is removed along with its entries', async () => {

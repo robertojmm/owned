@@ -25,12 +25,21 @@ const dune = new BookReference({ bookId: DUNE });
 const paperback = new BookReference({ bookId: DUNE, isbn: PAPERBACK });
 const it = new BookReference({ bookId: IT });
 const pending = new BookReference({ isbn: PAPERBACK });
+const anotherPending = new BookReference({ isbn: Isbn.fromString('9788491677161') });
 const mismatched = new BookReference({ bookId: IT, isbn: PAPERBACK });
 
 describe('The collection in the database', () => {
   let db: Kysely<Database>;
   let collection: KyselyCollectionRepository;
   let directory: KyselyBookDirectory;
+
+  const keep = (userId: UserId, entry: OwnedBook | WantedBook) =>
+    collection.apply(userId, {
+      entry,
+      hasChanged: true,
+      ownedBooksToRemove: [],
+      wantedBooksToRemove: [],
+    });
 
   before(async () => {
     db = await createDatabase();
@@ -84,12 +93,12 @@ describe('The collection in the database', () => {
   after(() => db?.destroy());
 
   test('gives back what was added, with and without its edition', async () => {
-    const owned = [OwnedBook.create(reader, dune), OwnedBook.create(reader, paperback)];
-    const wanted = WantedBook.create(reader, paperback);
+    const owned = [OwnedBook.create(dune), OwnedBook.create(paperback)];
+    const wanted = WantedBook.create(paperback);
     for (const book of owned) {
-      await collection.addOwnedBook(reader, book);
+      await keep(reader, book);
     }
-    await collection.addWantedBook(reader, wanted);
+    await keep(reader, wanted);
 
     const found = await collection.findByBook(reader, dune);
 
@@ -101,15 +110,34 @@ describe('The collection in the database', () => {
   });
 
   test('keeps each book once', async () => {
-    await collection.addOwnedBook(reader, OwnedBook.create(reader, paperback));
-    await collection.addOwnedBook(reader, OwnedBook.create(reader, paperback));
+    for (const reference of [paperback, dune, anotherPending]) {
+      const id = await keep(reader, OwnedBook.create(reference));
 
-    assert.equal((await collection.findByBook(reader, dune)).ownedBooks.length, 1);
+      assert.ok((await keep(reader, OwnedBook.create(reference))).isEqualTo(id));
+      assert.equal((await collection.findByBook(reader, reference)).ownedBooks.length, 1);
+      await collection.removeOwnedBook(reader, id);
+    }
+  });
+
+  test('completes a book without changing its id nor its label, or forgetting it later', async () => {
+    const label = { title: 'Duna' };
+    const id = await keep(reader, OwnedBook.create(pending, label));
+
+    for (const reference of [paperback, pending]) {
+      assert.ok((await keep(reader, OwnedBook.create(reference))).isEqualTo(id));
+      const { ownedBooks } = await collection.findByBook(reader, pending);
+      assert.deepEqual(
+        ownedBooks.map(({ reference }) => reference.toPrimitives()),
+        [paperback.toPrimitives()],
+      );
+    }
+    const rows = await db.selectFrom('ownedBook').select('labelTitle').execute();
+    assert.deepEqual(rows, [{ labelTitle: label.title }]);
   });
 
   test('keeps readers and books apart', async () => {
-    const owned = OwnedBook.create(reader, paperback);
-    await collection.addOwnedBook(reader, owned);
+    const owned = OwnedBook.create(paperback);
+    await keep(reader, owned);
     await collection.removeOwnedBook(stranger, owned.id);
 
     assert.equal((await collection.findByBook(reader, dune)).ownedBooks.length, 1);
@@ -118,10 +146,10 @@ describe('The collection in the database', () => {
   });
 
   test('removes books from their own list only', async () => {
-    const owned = OwnedBook.create(reader, paperback);
-    const wanted = WantedBook.create(reader, paperback);
-    await collection.addOwnedBook(reader, owned);
-    await collection.addWantedBook(reader, wanted);
+    const owned = OwnedBook.create(paperback);
+    const wanted = WantedBook.create(paperback);
+    await keep(reader, owned);
+    await keep(reader, wanted);
 
     await collection.removeWantedBook(reader, wanted.id);
     await collection.removeWantedBook(reader, owned.id);
@@ -132,7 +160,7 @@ describe('The collection in the database', () => {
   });
 
   test('disappears along with the account', async () => {
-    await collection.addOwnedBook(reader, OwnedBook.create(reader, paperback));
+    await keep(reader, OwnedBook.create(paperback));
     await db.deleteFrom('user').where('id', '=', reader.toPrimitives()).execute();
 
     assert.deepEqual(await db.selectFrom('ownedBook').selectAll().execute(), []);
@@ -146,18 +174,15 @@ describe('The collection in the database', () => {
   });
 
   test('never takes an edition of another book', async () => {
-    await assert.rejects(
-      collection.addOwnedBook(reader, OwnedBook.create(reader, mismatched)),
-      /owned_book_edition_fkey/,
-    );
+    await assert.rejects(keep(reader, OwnedBook.create(mismatched)), /owned_book_edition_fkey/);
   });
 
   test('keeps books with just their ISBN until they are identified', async () => {
-    const owned = OwnedBook.create(reader, pending);
-    const wanted = WantedBook.create(reader, pending);
-    await collection.addOwnedBook(reader, owned);
-    await collection.addWantedBook(reader, wanted);
-    await collection.addOwnedBook(reader, OwnedBook.create(reader, dune));
+    const owned = OwnedBook.create(pending);
+    const wanted = WantedBook.create(pending);
+    await keep(reader, owned);
+    await keep(reader, wanted);
+    await keep(reader, OwnedBook.create(dune));
 
     const found = await collection.findPending(reader);
     assert.deepEqual(
@@ -180,10 +205,10 @@ describe('The collection in the database', () => {
     const pendingBooks = new KyselyPendingBooksReader(new KyselyUnitOfWork(db));
     assert.deepEqual(await pendingBooks.findIsbns(), []);
 
-    await collection.addOwnedBook(reader, OwnedBook.create(reader, pending));
-    await collection.addWantedBook(reader, WantedBook.create(reader, pending));
-    await collection.addWantedBook(stranger, WantedBook.create(stranger, pending));
-    await collection.addOwnedBook(stranger, OwnedBook.create(stranger, dune));
+    await keep(reader, OwnedBook.create(pending));
+    await keep(reader, WantedBook.create(pending));
+    await keep(stranger, WantedBook.create(pending));
+    await keep(stranger, OwnedBook.create(dune));
 
     assert.deepEqual(await pendingBooks.findIsbns(), [PAPERBACK]);
     const readers = await pendingBooks.findReaders(PAPERBACK);
@@ -198,12 +223,12 @@ describe('The collection in the database', () => {
     const shelves = new KyselyShelfReader(new KyselyUnitOfWork(db));
     const label = { title: 'Duna', coverUrl: 'https://covers.example/1.jpg' };
     const entries = [
-      OwnedBook.create(reader, pending),
-      OwnedBook.create(reader, paperback),
-      OwnedBook.create(reader, dune, label),
+      OwnedBook.create(anotherPending),
+      OwnedBook.create(paperback),
+      OwnedBook.create(dune, label),
     ];
     for (const [position, entry] of entries.entries()) {
-      await collection.addOwnedBook(reader, entry);
+      await keep(reader, entry);
       await db
         .updateTable('ownedBook')
         .set({ createdAt: new Date(Date.UTC(2026, 0, 1, 0, 0, position)) })
@@ -222,7 +247,7 @@ describe('The collection in the database', () => {
     assert.equal(found[0].edition, undefined);
     assert.equal(found[1].edition?.title, 'Dune');
     assert.equal(found[2].book, undefined);
-    assert.equal(found[2].isbn, PAPERBACK.toPrimitives());
+    assert.equal(found[2].isbn, anotherPending.toPrimitives().isbn);
     assert.deepEqual(await shelves.findNewestFirst('wanted', reader), []);
     assert.deepEqual(await shelves.findNewestFirst('owned', stranger), []);
   });

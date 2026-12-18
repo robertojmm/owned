@@ -1,9 +1,8 @@
 import { Uuid } from '@owned/domain-driven-design-domain';
 
-import type { EntryReference } from '../entries/entry-key';
 import type { EntryState } from '../entries/entry-state';
 import { type EntryStates, mergeEntries } from '../entries/merge-entries';
-import { type Operation, toEntryState } from '../operations/operation';
+import { type EntryReference, type Operation, toEntryState } from '../operations/operation';
 import { HybridClock } from '../services/hybrid-clock';
 import { Hlc } from '../value-objects/hlc.value-object';
 

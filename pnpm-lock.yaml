@@ -890,6 +890,9 @@ importers:
       '@nestjs/common':
         specifier: 'catalog:'
         version: 12.1.3(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@owned/collection-domain':
+        specifier: workspace:*
+        version: link:../../collection/domain
       '@owned/database':
         specifier: workspace:*
         version: link:../../database
@@ -930,6 +933,9 @@ importers:
 
   libs/sync/protocol:
     dependencies:
+      '@owned/collection-domain':
+        specifier: workspace:*
+        version: link:../../collection/domain
       '@owned/domain-driven-design-domain':
         specifier: workspace:*
         version: link:../../domain-driven-design/domain

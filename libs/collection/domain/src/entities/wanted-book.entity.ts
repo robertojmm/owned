@@ -1,10 +1,8 @@
 import type { Nullish } from '@owned/custom-types';
-import { Entity, type Uuid } from '@owned/domain-driven-design-domain';
-import type { UserId } from '@owned/shared-kernel';
+import { Entity, Uuid } from '@owned/domain-driven-design-domain';
 
 import type { BookReference } from '../value-objects/book-reference.value-object';
 import type { BookLabel } from './book-label';
-import { createEntryId } from './create-entry-id';
 
 export class WantedBook extends Entity<Uuid> {
   constructor(
@@ -15,18 +13,16 @@ export class WantedBook extends Entity<Uuid> {
     super(id);
   }
 
-  static create(userId: UserId, reference: BookReference, label?: Nullish<BookLabel>): WantedBook {
-    return new WantedBook(createEntryId('wanted', userId, reference), reference, label);
+  static create(reference: BookReference, label?: Nullish<BookLabel>): WantedBook {
+    return new WantedBook(Uuid.generate(), reference, label);
   }
 
   get isSpecificEdition(): boolean {
     return this.reference.hasEdition;
   }
 
-  isCompletedBy(book: BookReference): boolean {
-    return (
-      !this.reference.isIdentified && book.isIdentified && this.reference.isSameEditionAs(book)
-    );
+  identifiedAs(book: BookReference): WantedBook {
+    return this.reference.isIdentifiedBy(book) ? new WantedBook(this.id, book, this.label) : this;
   }
 
   isSatisfiedBy(book: BookReference): boolean {

@@ -71,27 +71,26 @@ export class InMemoryCollectionRepository extends CollectionRepository {
 
   async apply(
     userId: UserId,
-    { entry, isNew, ownedBooksToRemove, wantedBooksToRemove }: CollectionChange,
-  ): Promise<void> {
-    if (isNew) {
-      await (entry instanceof OwnedBook
-        ? this.addOwnedBook(userId, entry)
-        : this.addWantedBook(userId, entry));
+    { entry, hasChanged, ownedBooksToRemove, wantedBooksToRemove }: CollectionChange,
+  ): Promise<Uuid> {
+    const id = entry.id.toPrimitives();
+
+    if (hasChanged) {
+      if (entry instanceof OwnedBook) {
+        this.owned.set(id, { userId, book: entry });
+      } else {
+        this.wanted.set(id, { userId, book: entry });
+      }
     }
+
     for (const { id } of ownedBooksToRemove) {
       remove(this.owned, userId, id);
     }
     for (const { id } of wantedBooksToRemove) {
       remove(this.wanted, userId, id);
     }
-  }
 
-  async addOwnedBook(userId: UserId, book: OwnedBook): Promise<void> {
-    this.owned.set(book.id.toPrimitives(), { userId, book });
-  }
-
-  async addWantedBook(userId: UserId, book: WantedBook): Promise<void> {
-    this.wanted.set(book.id.toPrimitives(), { userId, book });
+    return entry.id;
   }
 
   async removeOwnedBook(userId: UserId, id: Uuid): Promise<void> {

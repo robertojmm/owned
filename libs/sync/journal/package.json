@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@nestjs/common": "catalog:",
+    "@owned/collection-domain": "workspace:*",
     "@owned/database": "workspace:*",
     "@owned/domain-driven-design-application": "workspace:*",
     "@owned/domain-driven-design-domain": "workspace:*",

@@ -1,5 +1,4 @@
 import type { Nullish } from '@owned/custom-types';
-import type { UserId } from '@owned/shared-kernel';
 
 import type { BookLabel } from '../entities/book-label';
 import { OwnedBook } from '../entities/owned-book.entity';
@@ -9,7 +8,7 @@ import type { MatchingEntries } from './book-checker';
 
 export interface CollectionChange<Entry extends OwnedBook | WantedBook = OwnedBook | WantedBook> {
   entry: Entry;
-  isNew: boolean;
+  hasChanged: boolean;
   ownedBooksToRemove: readonly OwnedBook[];
   wantedBooksToRemove: readonly WantedBook[];
 }
@@ -18,7 +17,6 @@ export const ALREADY_OWNED = 'already-owned';
 
 export class CollectionChanges {
   static owning(
-    userId: UserId,
     reference: BookReference,
     { ownedBooks, wantedBooks }: MatchingEntries,
     label?: Nullish<BookLabel>,
@@ -27,35 +25,36 @@ export class CollectionChanges {
       return ALREADY_OWNED;
     }
 
-    const existing = ownedBooks.find(owned => owned.reference.isEqualTo(reference));
+    const existing = ownedBooks.find(owned => owned.reference.key === reference.key);
+    const entry = existing?.identifiedAs(reference) ?? OwnedBook.create(reference, label);
 
     return {
-      entry: existing ?? OwnedBook.create(userId, reference, label),
-      isNew: !existing,
-      ownedBooksToRemove: ownedBooks.filter(owned => owned.isCompletedBy(reference)),
+      entry,
+      hasChanged: entry !== existing,
+      ownedBooksToRemove: ownedBooks.filter(owned => owned.isReplacedBy(reference)),
       wantedBooksToRemove: wantedBooks.filter(wanted => wanted.isSatisfiedBy(reference)),
     };
   }
 
   static wanting(
-    userId: UserId,
     reference: BookReference,
     { ownedBooks, wantedBooks }: MatchingEntries,
     label?: Nullish<BookLabel>,
   ): CollectionChange<WantedBook> | typeof ALREADY_OWNED {
-    const wanted = WantedBook.create(userId, reference, label);
+    const wanted = WantedBook.create(reference, label);
 
     if (ownedBooks.some(owned => wanted.isSatisfiedBy(owned.reference))) {
       return ALREADY_OWNED;
     }
 
-    const existing = wantedBooks.find(wish => wish.reference.isEqualTo(reference));
+    const existing = wantedBooks.find(wish => wish.reference.key === reference.key);
+    const entry = existing?.identifiedAs(reference) ?? wanted;
 
     return {
-      entry: existing ?? wanted,
-      isNew: !existing,
+      entry,
+      hasChanged: entry !== existing,
       ownedBooksToRemove: [],
-      wantedBooksToRemove: wantedBooks.filter(wish => wish.isCompletedBy(reference)),
+      wantedBooksToRemove: [],
     };
   }
 }

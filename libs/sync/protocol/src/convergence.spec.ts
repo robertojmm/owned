@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import * as fc from 'fast-check';
 
-import { createEntryKey } from './entries/entry-key';
+import { BookReference, createEntryKey } from '@owned/collection-domain';
+
 import type { Operation } from './operations/operation';
 import { aList, aReference, aType, REFERENCES } from './test-support/arbitraries';
 import { SimulatedDevice, SimulatedServer } from './test-support/simulation';
@@ -59,7 +60,8 @@ function simulate({
 }
 
 const isKept = (device: SimulatedDevice, list: Operation['list'] = 'owned') =>
-  device.entries.get(createEntryKey(list, PAPERBACK))?.isKept.value ?? false;
+  device.entries.get(createEntryKey(list, BookReference.fromPrimitives(PAPERBACK)))?.isKept.value ??
+  false;
 
 describe('Synchronising several devices', () => {
   test('always ends with the same entries everywhere, and the latest decision on each', async () => {
@@ -91,7 +93,10 @@ describe('Synchronising several devices', () => {
               devices[step.device].pull(server);
               break;
             case 'identify':
-              server.identify(createEntryKey('owned', PAPERBACK), IDENTIFIED.bookId ?? '');
+              server.identify(
+                createEntryKey('owned', BookReference.fromPrimitives(PAPERBACK)),
+                IDENTIFIED.bookId ?? '',
+              );
               break;
             case 'wait':
               time.now += step.time;
@@ -134,7 +139,10 @@ describe('Synchronising several devices', () => {
     synchronise();
     phone.change('remove', 'owned', PAPERBACK);
     time.now += 1_000;
-    server.identify(createEntryKey('owned', PAPERBACK), IDENTIFIED.bookId ?? '');
+    server.identify(
+      createEntryKey('owned', BookReference.fromPrimitives(PAPERBACK)),
+      IDENTIFIED.bookId ?? '',
+    );
     synchronise();
 
     assert.equal(isKept(phone), false);

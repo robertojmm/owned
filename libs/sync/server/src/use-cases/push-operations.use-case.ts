@@ -5,21 +5,15 @@ import {
   type BookDirectory,
   type CollectionRepository,
 } from '@owned/collection-application';
-import { BookReference } from '@owned/collection-domain';
+import { BookReference, createEntryKey } from '@owned/collection-domain';
 import type { Nullish } from '@owned/custom-types';
 import type { Database } from '@owned/database';
 import { type Clock, UseCase } from '@owned/domain-driven-design-application';
 import { DomainException } from '@owned/domain-driven-design-domain';
 import type { KyselyUnitOfWork } from '@owned/kysely-unit-of-work';
-import { BookId, Isbn, UserId } from '@owned/shared-kernel';
+import { Isbn, UserId } from '@owned/shared-kernel';
 import type { EntryJournal } from '@owned/sync-journal';
-import {
-  createEntryKey,
-  type EntryState,
-  Hlc,
-  type Operation,
-  toEntryState,
-} from '@owned/sync-protocol';
+import { type EntryState, Hlc, type Operation, toEntryState } from '@owned/sync-protocol';
 
 export const MAX_OPERATIONS_AT_ONCE = 100;
 export const CLOCK_TOLERANCE_IN_MS = 5 * 60 * 1000;
@@ -145,10 +139,10 @@ export class PushOperationsUseCase extends UseCase<PushOperationsInput, PushedOp
     const user = UserId.fromString(userId);
     const { ownedBooks, wantedBooks } = await this.collection.findByBook(
       user,
-      toReference(bookId, isbn),
+      BookReference.fromPrimitives({ bookId, isbn }),
     );
     const isIt = ({ reference }: { reference: BookReference }) =>
-      createEntryKey(list, reference.toPrimitives()) === key;
+      createEntryKey(list, reference) === key;
 
     if (list === 'owned') {
       for (const { id } of ownedBooks.filter(isIt)) {
@@ -168,7 +162,13 @@ export class PushOperationsUseCase extends UseCase<PushOperationsInput, PushedOp
   ): Promise<string | undefined> {
     const user = UserId.fromString(userId);
 
-    if (sentBookId && (await this.directory.isKnown(toReference(sentBookId, isbn), user))) {
+    if (
+      sentBookId &&
+      (await this.directory.isKnown(
+        BookReference.fromPrimitives({ bookId: sentBookId, isbn }),
+        user,
+      ))
+    ) {
       return sentBookId;
     }
     if (!isbn) {
@@ -223,11 +223,4 @@ function parse(operation: Operation): EntryState | undefined {
 
     throw error;
   }
-}
-
-function toReference(bookId: Nullish<string>, isbn: Nullish<string>): BookReference {
-  return new BookReference({
-    bookId: bookId ? BookId.fromString(bookId) : undefined,
-    isbn: isbn ? Isbn.fromString(isbn) : undefined,
-  });
 }

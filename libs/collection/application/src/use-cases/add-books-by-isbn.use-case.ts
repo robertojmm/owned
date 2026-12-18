@@ -71,16 +71,17 @@ export class AddBooksByIsbnUseCase extends UseCase<AddBooksByIsbnInput, AddedBoo
     reference: BookReference,
   ): Promise<Outcome> {
     const entries = await this.collection.findByBook(userId, reference);
-    const change = CHANGES[list](userId, reference, entries);
+    const change = CHANGES[list](reference, entries);
 
     if (change === ALREADY_OWNED) {
       return { status: 'already-owned' };
     }
-    await this.collection.apply(userId, change);
+
+    const id = await this.collection.apply(userId, change);
 
     return {
-      status: reference.isIdentified ? 'added' : 'pending',
-      id: change.entry.id.toPrimitives(),
+      status: change.entry.reference.isIdentified ? 'added' : 'pending',
+      id: id.toPrimitives(),
     };
   }
 }

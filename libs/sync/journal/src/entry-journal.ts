@@ -1,12 +1,11 @@
+import { BookReference, createEntryKey, type EntryList } from '@owned/collection-domain';
 import type { Nullish } from '@owned/custom-types';
 import type { Database } from '@owned/database';
 import type { Clock } from '@owned/domain-driven-design-application';
 import { Uuid } from '@owned/domain-driven-design-domain';
 import type { KyselyUnitOfWork } from '@owned/kysely-unit-of-work';
 import {
-  createEntryKey,
   type EntryLabel,
-  type EntryList,
   type EntryState,
   Hlc,
   HybridClock,
@@ -18,11 +17,6 @@ import { reconcileEntry, type StoredEntry } from './reconcile-entry';
 export const SERVER_DEVICE_ID = Uuid.fromString('5e7e7e7e-0000-4000-8000-000000000000');
 
 const TABLES = { owned: 'ownedBook', wanted: 'wantedBook' } as const;
-
-interface KeptReference {
-  bookId?: string | null;
-  isbn?: string | null;
-}
 
 interface TouchedEntry {
   list: EntryList;
@@ -40,9 +34,12 @@ export class EntryJournal {
     private readonly clock: Clock,
   ) {}
 
-  touch(userId: string, list: EntryList, reference: KeptReference): void {
-    const bookId = reference.bookId ?? undefined;
-    const isbn = reference.isbn ?? undefined;
+  touch(
+    userId: string,
+    list: EntryList,
+    kept: Parameters<typeof BookReference.fromPrimitives>[0],
+  ): void {
+    const reference = BookReference.fromPrimitives(kept);
     const transaction = this.uow.db;
     let users = this.#touched.get(transaction);
 
@@ -53,11 +50,7 @@ export class EntryJournal {
     }
 
     const entries = users.get(userId) ?? new Map<string, TouchedEntry>();
-    entries.set(createEntryKey(list, { bookId, isbn }), {
-      list,
-      bookId,
-      isbn,
-    });
+    entries.set(createEntryKey(list, reference), { list, ...reference.toPrimitives() });
     users.set(userId, entries);
   }
 
@@ -213,17 +206,12 @@ export class EntryJournal {
         .execute();
 
       for (const { bookId, isbn, labelTitle, labelCoverUrl } of rows) {
-        const key = createEntryKey(list, {
-          bookId: bookId ?? undefined,
-          isbn: isbn ?? undefined,
-        });
+        const key = createEntryKey(list, BookReference.fromPrimitives({ bookId, isbn }));
         const label: EntryLabel | undefined = labelTitle
           ? { title: labelTitle, ...(labelCoverUrl && { coverUrl: labelCoverUrl }) }
           : undefined;
 
-        if (bookId || !stored.has(key)) {
-          stored.set(key, { bookId: bookId ?? undefined, label });
-        }
+        stored.set(key, { bookId: bookId ?? undefined, label });
       }
     }
 

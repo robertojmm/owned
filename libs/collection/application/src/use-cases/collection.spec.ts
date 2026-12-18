@@ -3,8 +3,7 @@ import { beforeEach, describe, test } from 'node:test';
 
 import { BookReference, OwnedBook } from '@owned/collection-domain';
 import { NotFoundException } from '@owned/domain-driven-design-application';
-import { Uuid } from '@owned/domain-driven-design-domain';
-import { BookId, Isbn, UserId } from '@owned/shared-kernel';
+import { BookId, UserId } from '@owned/shared-kernel';
 
 import { AlreadyOwnedException } from '../exceptions/already-owned.exception';
 import { CheckBookQuery } from '../queries/check-book.query';
@@ -117,14 +116,15 @@ describe('The collection of a reader', () => {
   });
 
   test('keeps a book once even if its edition was corrected after adding it', async () => {
-    const reference = new BookReference({
-      bookId: BookId.fromString(bookId),
-      isbn: Isbn.fromString(paperback.isbn),
+    const entry = OwnedBook.create(BookReference.fromPrimitives(paperback));
+    await collection.apply(UserId.fromString(userId), {
+      entry,
+      hasChanged: true,
+      ownedBooksToRemove: [],
+      wantedBooksToRemove: [],
     });
-    const id = Uuid.generate();
-    await collection.addOwnedBook(UserId.fromString(userId), new OwnedBook(id, reference));
 
-    assert.equal((await own.execute(paperback)).id, id.toPrimitives());
+    assert.equal((await own.execute(paperback)).id, entry.id.toPrimitives());
     assert.equal(collection.size, 1);
   });
 
@@ -205,17 +205,17 @@ describe('The collection of a reader', () => {
     });
 
     test('is completed once it is identified, along with the one lacking its edition', async () => {
-      await own.execute(pending);
+      const { id } = await own.execute(pending);
       await own.execute(dune);
-      const { id } = await own.execute(paperback);
+      assert.equal((await own.execute(paperback)).id, id);
 
       assert.deepEqual((await check.execute(paperback)).ownedBooks, [{ id, isbn: paperback.isbn }]);
       assert.equal(collection.size, 1);
     });
 
     test('is completed in the wish list too', async () => {
-      await want.execute(pending);
-      const { id } = await want.execute(paperback);
+      const { id } = await want.execute(pending);
+      assert.equal((await want.execute(paperback)).id, id);
 
       assert.deepEqual((await check.execute(paperback)).wantedBooks, [
         { id, isbn: paperback.isbn },

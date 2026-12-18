@@ -11,7 +11,7 @@ import {
 import type { Database } from '@owned/database';
 import { Uuid } from '@owned/domain-driven-design-domain';
 import type { KyselyUnitOfWork } from '@owned/kysely-unit-of-work';
-import { BookId, Isbn, type UserId } from '@owned/shared-kernel';
+import type { UserId } from '@owned/shared-kernel';
 import type { EntryJournal } from '@owned/sync-journal';
 
 type EntryTable = 'ownedBook' | 'wantedBook';
@@ -36,27 +36,21 @@ export class KyselyCollectionRepository extends CollectionRepository {
 
   async apply(
     userId: UserId,
-    { entry, isNew, ownedBooksToRemove, wantedBooksToRemove }: CollectionChange,
-  ): Promise<void> {
-    await this.uow.run(async () => {
-      if (isNew) {
-        await this.add(entry instanceof OwnedBook ? 'ownedBook' : 'wantedBook', userId, entry);
-      }
+    { entry, hasChanged, ownedBooksToRemove, wantedBooksToRemove }: CollectionChange,
+  ): Promise<Uuid> {
+    return this.uow.run(async () => {
+      const table = entry instanceof OwnedBook ? 'ownedBook' : 'wantedBook';
+      const id = hasChanged ? await this.save(table, userId, entry) : entry.id;
+
       for (const { id } of ownedBooksToRemove) {
         await this.remove('ownedBook', userId, id);
       }
       for (const { id } of wantedBooksToRemove) {
         await this.remove('wantedBook', userId, id);
       }
+
+      return id;
     });
-  }
-
-  addOwnedBook(userId: UserId, book: OwnedBook): Promise<void> {
-    return this.add('ownedBook', userId, book);
-  }
-
-  addWantedBook(userId: UserId, book: WantedBook): Promise<void> {
-    return this.add('wantedBook', userId, book);
   }
 
   removeOwnedBook(userId: UserId, id: Uuid): Promise<void> {
@@ -92,35 +86,39 @@ export class KyselyCollectionRepository extends CollectionRepository {
 
     return rows.map(({ id, bookId, isbn }) => ({
       id: Uuid.fromString(id),
-      reference: new BookReference({
-        bookId: bookId ? BookId.fromString(bookId) : undefined,
-        isbn: isbn ? Isbn.fromString(isbn) : undefined,
-      }),
+      reference: BookReference.fromPrimitives({ bookId, isbn }),
     }));
   }
 
-  private async add(
+  private async save(
     table: EntryTable,
     userId: UserId,
     { id, reference, label }: OwnedBook | WantedBook,
-  ): Promise<void> {
+  ): Promise<Uuid> {
     const { bookId, isbn } = reference.toPrimitives();
+    const saved = await this.uow.db
+      .insertInto(table)
+      .values({
+        id: id.toPrimitives(),
+        userId: userId.toPrimitives(),
+        bookId: bookId ?? null,
+        isbn: isbn ?? null,
+        labelTitle: label?.title,
+        labelCoverUrl: label?.coverUrl,
+      })
+      .onConflict(conflict =>
+        (isbn
+          ? conflict.columns(['userId', 'isbn']).where('isbn', 'is not', null)
+          : conflict.columns(['userId', 'bookId']).where('isbn', 'is', null)
+        ).doUpdateSet({
+          bookId: sql`coalesce(excluded.book_id, ${sql.ref(`${table}.bookId`)})`,
+        }),
+      )
+      .returning('id')
+      .executeTakeFirstOrThrow();
+    this.journal.touch(userId.toPrimitives(), LISTS[table], { bookId, isbn });
 
-    await this.uow.run(async () => {
-      await this.uow.db
-        .insertInto(table)
-        .values({
-          id: id.toPrimitives(),
-          userId: userId.toPrimitives(),
-          bookId: bookId ?? null,
-          isbn: isbn ?? null,
-          labelTitle: label?.title,
-          labelCoverUrl: label?.coverUrl,
-        })
-        .onConflict(conflict => conflict.column('id').doNothing())
-        .execute();
-      this.journal.touch(userId.toPrimitives(), LISTS[table], { bookId, isbn });
-    });
+    return Uuid.fromString(saved.id);
   }
 
   private async remove(table: EntryTable, userId: UserId, id: Uuid): Promise<void> {

@@ -1,9 +1,13 @@
+import { BookReference, createEntryKey, type EntryList } from '@owned/collection-domain';
 import type { Nullish } from '@owned/custom-types';
-import { BookId, Isbn } from '@owned/shared-kernel';
 
-import { createEntryKey, type EntryList, type EntryReference } from '../entries/entry-key';
 import type { EntryLabel, EntryState } from '../entries/entry-state';
 import { Hlc } from '../value-objects/hlc.value-object';
+
+export interface EntryReference {
+  bookId?: Nullish<string>;
+  isbn?: Nullish<string>;
+}
 
 export interface Operation extends EntryReference {
   id: string;
@@ -14,15 +18,17 @@ export interface Operation extends EntryReference {
 }
 
 export function toEntryState(operation: Operation): EntryState {
-  const { type, list, bookId, isbn, label } = operation;
+  const { type, list, label } = operation;
+  const reference = BookReference.fromPrimitives(operation);
+  const { bookId, isbn } = reference.toPrimitives();
   const hlc = Hlc.fromString(operation.hlc).toPrimitives();
 
   return {
-    key: createEntryKey(list, operation),
+    key: createEntryKey(list, reference),
     list,
-    ...(isbn && { isbn: Isbn.fromString(isbn).toPrimitives() }),
+    ...(isbn && { isbn }),
     isKept: { value: type === 'add', hlc },
-    ...(bookId && { bookId: { value: BookId.fromString(bookId).toPrimitives(), hlc } }),
+    ...(bookId && { bookId: { value: bookId, hlc } }),
     ...(label && {
       label: {
         value: { title: label.title, ...(label.coverUrl && { coverUrl: label.coverUrl }) },

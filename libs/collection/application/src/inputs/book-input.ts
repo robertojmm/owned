@@ -1,7 +1,7 @@
 import { type BookLabel, BookReference } from '@owned/collection-domain';
 import type { Nullish } from '@owned/custom-types';
 import { NotFoundException } from '@owned/domain-driven-design-application';
-import { BookId, Isbn, UserId } from '@owned/shared-kernel';
+import { UserId } from '@owned/shared-kernel';
 
 import type { BookDirectory } from '../ports/book-directory';
 
@@ -15,10 +15,7 @@ export interface BookInput {
 export function parseBookInput({ userId, bookId, isbn }: BookInput) {
   return {
     userId: UserId.fromString(userId),
-    reference: new BookReference({
-      bookId: bookId ? BookId.fromString(bookId) : undefined,
-      isbn: isbn ? Isbn.fromString(isbn) : undefined,
-    }),
+    reference: BookReference.fromPrimitives({ bookId, isbn }),
   };
 }
 

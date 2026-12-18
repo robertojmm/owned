@@ -4,9 +4,10 @@ import assert from 'node:assert/strict';
 import { after, before, beforeEach, describe, test } from 'node:test';
 import * as fc from 'fast-check';
 
+import { BookReference, createEntryKey, type EntryList } from '@owned/collection-domain';
 import { Uuid } from '@owned/domain-driven-design-domain';
 import { UserId } from '@owned/shared-kernel';
-import { createEntryKey, type EntryList, type Operation } from '@owned/sync-protocol';
+import type { Operation } from '@owned/sync-protocol';
 
 import {
   addBook,
@@ -49,7 +50,7 @@ describe('Synchronising with the server', () => {
         .execute();
       keys.push(
         ...rows.map(({ bookId, isbn }) =>
-          createEntryKey(list, { bookId: bookId ?? undefined, isbn: isbn ?? undefined }),
+          createEntryKey(list, BookReference.fromPrimitives({ bookId, isbn })),
         ),
       );
     }
@@ -123,6 +124,29 @@ describe('Synchronising with the server', () => {
     assert.equal(phone.entries.get(`owned:isbn:${PAPERBACK}`)?.bookId?.value, DUNE);
     assert.equal(phone.entries.get(`owned:isbn:${UNKNOWN_ISBN}`)?.bookId, undefined);
     assert.deepEqual(sync.requested, [UNKNOWN_ISBN]);
+  });
+
+  test('identifying a book does not change its id', async () => {
+    phone.change('add', 'owned', { isbn: UNKNOWN_ISBN });
+    await phone.push();
+    const findEntries = () => sync.db.selectFrom('ownedBook').select(['id', 'bookId']).execute();
+    const [{ id }] = await findEntries();
+
+    const book = Uuid.generate().toPrimitives();
+    await addBook(sync.db, book, 'Found later', [UNKNOWN_ISBN]);
+    const entry = await sync.addOwnedBook.execute({
+      userId: reader,
+      bookId: book,
+      isbn: UNKNOWN_ISBN,
+    });
+    await phone.pull();
+
+    assert.equal(entry.id, id);
+    assert.deepEqual(await findEntries(), [{ id, bookId: book }]);
+    assert.equal(phone.entries.get(`owned:isbn:${UNKNOWN_ISBN}`)?.bookId?.value, book);
+    await sync.db.deleteFrom('ownedBook').execute();
+    await sync.db.deleteFrom('edition').where('bookId', '=', book).execute();
+    await sync.db.deleteFrom('book').where('id', '=', book).execute();
   });
 
   test('removes a book that was identified while the device was offline', async () => {

@@ -1,4 +1,4 @@
-import type { EntryList } from './entry-key';
+import type { EntryList } from '@owned/collection-domain';
 
 export interface Register<Value> {
   value: Value;
