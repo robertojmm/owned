@@ -11,6 +11,8 @@ import { Book, Edition } from '@owned/catalog-domain';
 import type { Database } from '@owned/database';
 import { KyselyUnitOfWork } from '@owned/kysely-unit-of-work';
 import { BookId, Isbn, UserId } from '@owned/shared-kernel';
+import { EntryJournal } from '@owned/sync-journal';
+import { SystemClock } from '@owned/system-clock';
 
 import { createDatabase } from '../test-support/database';
 import { KyselyBookUsage } from './kysely-book-usage';
@@ -319,7 +321,7 @@ describe('KyselyCatalogRepository', () => {
 
       test('changes its edition, also for those who own it', async () => {
         const { book, edition } = write('Cuentos', PAPERBACK);
-        const usage = new KyselyBookUsage(uow);
+        const usage = new KyselyBookUsage(uow, new EntryJournal(uow, new SystemClock()));
         await addManual({ book, edition }, reader);
         await own(book, reader, PAPERBACK);
 
@@ -349,7 +351,7 @@ describe('KyselyCatalogRepository', () => {
 
       test('is removed along with its entries', async () => {
         const { book, edition } = write('Cuentos', PAPERBACK);
-        const usage = new KyselyBookUsage(uow);
+        const usage = new KyselyBookUsage(uow, new EntryJournal(uow, new SystemClock()));
         await addManual({ book, edition });
         await own(book, reader, PAPERBACK);
 

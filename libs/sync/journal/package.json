@@ -1,0 +1,29 @@
+{
+  "name": "@owned/sync-journal",
+  "private": true,
+  "version": "0.1.0",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "tsx --test \"src/**/*.spec.ts\"",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@nestjs/common": "catalog:",
+    "@owned/database": "workspace:*",
+    "@owned/domain-driven-design-application": "workspace:*",
+    "@owned/domain-driven-design-domain": "workspace:*",
+    "@owned/kysely-unit-of-work": "workspace:*",
+    "@owned/sync-protocol": "workspace:*",
+    "@owned/system-clock": "workspace:*"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "catalog:",
+    "@owned/custom-types": "workspace:*",
+    "@types/node": "catalog:",
+    "kysely": "catalog:",
+    "tsx": "catalog:",
+    "typescript": "catalog:"
+  }
+}

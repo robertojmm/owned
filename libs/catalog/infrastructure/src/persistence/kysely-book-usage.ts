@@ -3,11 +3,16 @@ import type { Nullish } from '@owned/custom-types';
 import type { Database } from '@owned/database';
 import type { KyselyUnitOfWork } from '@owned/kysely-unit-of-work';
 import type { BookId, Isbn, UserId } from '@owned/shared-kernel';
+import type { EntryJournal } from '@owned/sync-journal';
 
 const TABLES = ['ownedBook', 'wantedBook'] as const;
+const LISTS = { ownedBook: 'owned', wantedBook: 'wanted' } as const;
 
 export class KyselyBookUsage extends BookUsage {
-  constructor(private readonly uow: KyselyUnitOfWork<Database>) {
+  constructor(
+    private readonly uow: KyselyUnitOfWork<Database>,
+    private readonly journal: EntryJournal,
+  ) {
     super();
   }
 
@@ -30,18 +35,43 @@ export class KyselyBookUsage extends BookUsage {
   }
 
   async setEdition(bookId: BookId, isbn: Nullish<Isbn>): Promise<void> {
-    for (const table of TABLES) {
-      await this.uow.db
+    await this.change(bookId, table =>
+      this.uow.db
         .updateTable(table)
         .set({ isbn: isbn?.toPrimitives() ?? null })
         .where('bookId', '=', bookId.toPrimitives())
-        .execute();
-    }
+        .execute(),
+    );
   }
 
   async remove(bookId: BookId): Promise<void> {
-    for (const table of TABLES) {
-      await this.uow.db.deleteFrom(table).where('bookId', '=', bookId.toPrimitives()).execute();
-    }
+    await this.change(bookId, table =>
+      this.uow.db.deleteFrom(table).where('bookId', '=', bookId.toPrimitives()).execute(),
+    );
+  }
+
+  private async change(
+    bookId: BookId,
+    write: (table: (typeof TABLES)[number]) => Promise<unknown>,
+  ): Promise<void> {
+    await this.uow.run(async () => {
+      for (const table of TABLES) {
+        const before = await this.findEntries(table, bookId);
+        await write(table);
+        const after = await this.findEntries(table, bookId);
+
+        for (const { userId, isbn } of [...before, ...after]) {
+          this.journal.touch(userId, LISTS[table], { bookId: bookId.toPrimitives(), isbn });
+        }
+      }
+    });
+  }
+
+  private findEntries(table: (typeof TABLES)[number], bookId: BookId) {
+    return this.uow.db
+      .selectFrom(table)
+      .select(['userId', 'isbn'])
+      .where('bookId', '=', bookId.toPrimitives())
+      .execute();
   }
 }

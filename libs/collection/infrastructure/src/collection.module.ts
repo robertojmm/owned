@@ -25,6 +25,7 @@ import type { Database } from '@owned/database';
 import { UnitOfWork } from '@owned/domain-driven-design-application';
 import { JobQueue } from '@owned/job-queue';
 import { KyselyUnitOfWork, KyselyUnitOfWorkModule } from '@owned/kysely-unit-of-work';
+import { EntryJournal, EntryJournalModule } from '@owned/sync-journal';
 
 import { CatalogBookIdentifier } from './catalog/catalog-book-identifier';
 import { CollectionController } from './http/collection.controller';
@@ -36,13 +37,14 @@ import { KyselyPendingBooksReader } from './persistence/kysely-pending-books-rea
 import { KyselyShelfReader } from './persistence/kysely-shelf-reader';
 
 @Module({
-  imports: [KyselyUnitOfWorkModule, CatalogModule],
+  imports: [KyselyUnitOfWorkModule, CatalogModule, EntryJournalModule],
   controllers: [CollectionController],
   providers: [
     {
       provide: CollectionRepository,
-      useFactory: (uow: KyselyUnitOfWork<Database>) => new KyselyCollectionRepository(uow),
-      inject: [KyselyUnitOfWork],
+      useFactory: (uow: KyselyUnitOfWork<Database>, journal: EntryJournal) =>
+        new KyselyCollectionRepository(uow, journal),
+      inject: [KyselyUnitOfWork, EntryJournal],
     },
     {
       provide: BookDirectory,
@@ -163,6 +165,12 @@ import { KyselyShelfReader } from './persistence/kysely-shelf-reader';
     },
     IdentifyPendingBooksJob,
   ],
-  exports: [RequeuePendingBooksUseCase],
+  exports: [
+    AddOwnedBookUseCase,
+    AddWantedBookUseCase,
+    BookDirectory,
+    CollectionRepository,
+    RequeuePendingBooksUseCase,
+  ],
 })
 export class CollectionModule {}

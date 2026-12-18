@@ -3,8 +3,13 @@ import type { Kysely, Transaction } from 'kysely';
 
 import { UnitOfWork } from '@owned/domain-driven-design-application';
 
+interface Work<Database> {
+  transaction: Transaction<Database>;
+  beforeCommit: (() => Promise<unknown>)[];
+}
+
 export class KyselyUnitOfWork<Database> extends UnitOfWork {
-  readonly #transaction = new AsyncLocalStorage<Transaction<Database>>();
+  readonly #work = new AsyncLocalStorage<Work<Database>>();
   readonly #connection: Kysely<Database>;
 
   constructor(connection: Kysely<Database>) {
@@ -15,7 +20,7 @@ export class KyselyUnitOfWork<Database> extends UnitOfWork {
 
   /** Where to run queries: the ongoing transaction or, outside of it, the plain connection. */
   get db(): Kysely<Database> {
-    return this.#transaction.getStore() ?? this.#connection;
+    return this.#work.getStore()?.transaction ?? this.#connection;
   }
 
   /** When called within another run, it joins its transaction. */
@@ -24,12 +29,31 @@ export class KyselyUnitOfWork<Database> extends UnitOfWork {
       return work();
     }
 
-    return this.#connection
-      .transaction()
-      .execute(transaction => this.#transaction.run(transaction, work));
+    return this.#connection.transaction().execute(transaction => {
+      const beforeCommit: Work<Database>['beforeCommit'] = [];
+
+      return this.#work.run({ transaction, beforeCommit }, async () => {
+        const result = await work();
+
+        for (const task of beforeCommit) {
+          await task();
+        }
+
+        return result;
+      });
+    });
+  }
+
+  beforeCommit(task: () => Promise<unknown>): void {
+    const work = this.#work.getStore();
+
+    if (!work) {
+      throw new Error('There is no transaction to wait for');
+    }
+    work.beforeCommit.push(task);
   }
 
   isRunning(): boolean {
-    return this.#transaction.getStore() !== undefined;
+    return this.#work.getStore() !== undefined;
   }
 }

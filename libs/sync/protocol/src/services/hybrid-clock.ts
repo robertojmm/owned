@@ -10,6 +10,10 @@ export class HybridClock {
     private latest?: Nullish<Hlc>,
   ) {}
 
+  get latestSeen(): Hlc | undefined {
+    return this.latest ?? undefined;
+  }
+
   tick(): Hlc {
     const now = this.now();
     const { latest, deviceId } = this;

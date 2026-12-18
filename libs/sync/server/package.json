@@ -1,0 +1,43 @@
+{
+  "name": "@owned/sync-server",
+  "private": true,
+  "version": "0.1.0",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "tsx --test \"src/**/*.spec.ts\"",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@nestjs/common": "catalog:",
+    "@nestjs/swagger": "catalog:",
+    "@owned/auth": "workspace:*",
+    "@owned/collection-application": "workspace:*",
+    "@owned/collection-domain": "workspace:*",
+    "@owned/collection-infrastructure": "workspace:*",
+    "@owned/database": "workspace:*",
+    "@owned/domain-driven-design-application": "workspace:*",
+    "@owned/domain-driven-design-domain": "workspace:*",
+    "@owned/kysely-unit-of-work": "workspace:*",
+    "@owned/schema": "workspace:*",
+    "@owned/schema-validation-pipe": "workspace:*",
+    "@owned/shared-kernel": "workspace:*",
+    "@owned/sync-journal": "workspace:*",
+    "@owned/sync-protocol": "workspace:*",
+    "@owned/system-clock": "workspace:*",
+    "@sinclair/typebox": "catalog:"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "catalog:",
+    "@nestjs/core": "catalog:",
+    "@owned/custom-types": "workspace:*",
+    "@types/node": "catalog:",
+    "fast-check": "catalog:",
+    "kysely": "catalog:",
+    "reflect-metadata": "catalog:",
+    "rxjs": "catalog:",
+    "tsx": "catalog:",
+    "typescript": "catalog:"
+  }
+}

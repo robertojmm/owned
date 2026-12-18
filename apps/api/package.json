@@ -1,7 +1,7 @@
 {
   "name": "@owned/api",
   "private": true,
-  "version": "0.16.0",
+  "version": "0.17.0",
   "main": "./dist/main.js",
   "scripts": {
     "dev": "tsx watch --env-file=.local.env src/main.ts",
@@ -21,6 +21,8 @@
     "@owned/domain-driven-design-domain": "workspace:*",
     "@owned/job-queue": "workspace:*",
     "@owned/schema": "workspace:*",
+    "@owned/sync-protocol": "workspace:*",
+    "@owned/sync-server": "workspace:*",
     "@owned/temporary-store": "workspace:*",
 
     "@nestjs/common": "catalog:",

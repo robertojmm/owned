@@ -19,6 +19,7 @@
     "@owned/schema": "workspace:*",
     "@owned/schema-validation-pipe": "workspace:*",
     "@owned/shared-kernel": "workspace:*",
+    "@owned/sync-journal": "workspace:*",
     "@owned/system-clock": "workspace:*",
     "@owned/temporary-store": "workspace:*",
     "@nestjs/common": "catalog:",

@@ -12,11 +12,17 @@ import type { Database } from '@owned/database';
 import { Uuid } from '@owned/domain-driven-design-domain';
 import type { KyselyUnitOfWork } from '@owned/kysely-unit-of-work';
 import { BookId, Isbn, type UserId } from '@owned/shared-kernel';
+import type { EntryJournal } from '@owned/sync-journal';
 
 type EntryTable = 'ownedBook' | 'wantedBook';
 
+const LISTS = { ownedBook: 'owned', wantedBook: 'wanted' } as const;
+
 export class KyselyCollectionRepository extends CollectionRepository {
-  constructor(private readonly uow: KyselyUnitOfWork<Database>) {
+  constructor(
+    private readonly uow: KyselyUnitOfWork<Database>,
+    private readonly journal: EntryJournal,
+  ) {
     super();
   }
 
@@ -32,15 +38,17 @@ export class KyselyCollectionRepository extends CollectionRepository {
     userId: UserId,
     { entry, isNew, ownedBooksToRemove, wantedBooksToRemove }: CollectionChange,
   ): Promise<void> {
-    if (isNew) {
-      await this.add(entry instanceof OwnedBook ? 'ownedBook' : 'wantedBook', userId, entry);
-    }
-    for (const { id } of ownedBooksToRemove) {
-      await this.remove('ownedBook', userId, id);
-    }
-    for (const { id } of wantedBooksToRemove) {
-      await this.remove('wantedBook', userId, id);
-    }
+    await this.uow.run(async () => {
+      if (isNew) {
+        await this.add(entry instanceof OwnedBook ? 'ownedBook' : 'wantedBook', userId, entry);
+      }
+      for (const { id } of ownedBooksToRemove) {
+        await this.remove('ownedBook', userId, id);
+      }
+      for (const { id } of wantedBooksToRemove) {
+        await this.remove('wantedBook', userId, id);
+      }
+    });
   }
 
   addOwnedBook(userId: UserId, book: OwnedBook): Promise<void> {
@@ -98,26 +106,36 @@ export class KyselyCollectionRepository extends CollectionRepository {
   ): Promise<void> {
     const { bookId, isbn } = reference.toPrimitives();
 
-    await this.uow.db
-      .insertInto(table)
-      .values({
-        id: id.toPrimitives(),
-        userId: userId.toPrimitives(),
-        bookId: bookId ?? null,
-        isbn: isbn ?? null,
-        labelTitle: label?.title,
-        labelCoverUrl: label?.coverUrl,
-      })
-      .onConflict(conflict => conflict.column('id').doNothing())
-      .execute();
+    await this.uow.run(async () => {
+      await this.uow.db
+        .insertInto(table)
+        .values({
+          id: id.toPrimitives(),
+          userId: userId.toPrimitives(),
+          bookId: bookId ?? null,
+          isbn: isbn ?? null,
+          labelTitle: label?.title,
+          labelCoverUrl: label?.coverUrl,
+        })
+        .onConflict(conflict => conflict.column('id').doNothing())
+        .execute();
+      this.journal.touch(userId.toPrimitives(), LISTS[table], { bookId, isbn });
+    });
   }
 
   private async remove(table: EntryTable, userId: UserId, id: Uuid): Promise<void> {
-    await this.uow.db
-      .deleteFrom(table)
-      .where('id', '=', id.toPrimitives())
-      .where('userId', '=', userId.toPrimitives())
-      .execute();
+    await this.uow.run(async () => {
+      const removed = await this.uow.db
+        .deleteFrom(table)
+        .where('id', '=', id.toPrimitives())
+        .where('userId', '=', userId.toPrimitives())
+        .returning(['bookId', 'isbn'])
+        .execute();
+
+      for (const reference of removed) {
+        this.journal.touch(userId.toPrimitives(), LISTS[table], reference);
+      }
+    });
   }
 }
 

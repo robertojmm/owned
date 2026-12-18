@@ -22,6 +22,8 @@
     "@owned/schema": "workspace:*",
     "@owned/schema-validation-pipe": "workspace:*",
     "@owned/shared-kernel": "workspace:*",
+    "@owned/sync-journal": "workspace:*",
+    "@owned/system-clock": "workspace:*",
     "@nestjs/common": "catalog:",
     "@nestjs/swagger": "catalog:",
     "@sinclair/typebox": "catalog:",

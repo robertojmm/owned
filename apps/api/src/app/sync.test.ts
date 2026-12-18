@@ -1,0 +1,109 @@
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { after, before, describe, test } from 'node:test';
+
+import type { UnknownAny } from '@owned/custom-types';
+
+import { signUp, startTestApp } from './test-support/test-app.js';
+
+const ISBN = '9788466356961';
+const OTHER_ISBN = '9788497596671';
+const DEVICE = '11111111-1111-4111-8111-111111111111';
+
+describe('Synchronisation', () => {
+  let started: Awaited<ReturnType<typeof startTestApp>>;
+  let reader: string;
+
+  const call = async (path: string, body?: object, method = body ? 'POST' : 'GET') => {
+    const response = await fetch(`${started.url}/api/v1/${path}`, {
+      method,
+      headers: { cookie: reader, 'content-type': 'application/json' },
+      body: body && JSON.stringify(body),
+    });
+    const text = await response.text();
+
+    return { status: response.status, body: (text ? JSON.parse(text) : undefined) as UnknownAny };
+  };
+  const operation = (changes: object = {}) => ({
+    id: randomUUID(),
+    type: 'add',
+    list: 'owned',
+    isbn: ISBN,
+    hlc: `${String(Date.now()).padStart(15, '0')}-00000-${DEVICE}`,
+    ...changes,
+  });
+  const kept = async (since = 0) => {
+    const { body } = await call(`sync/pull?since=${since}`);
+
+    return {
+      cursor: body.cursor,
+      entries: body.entries.map(({ key, isKept }: UnknownAny) => [key, isKept.value]),
+    };
+  };
+
+  before(async () => {
+    started = await startTestApp();
+    reader = await signUp(started.url, 'reader');
+  });
+
+  after(() => started?.app.close());
+
+  test('shows on the web what a device sends, and to a device what the web changes', async () => {
+    const pushed = await call('sync/push', { operations: [operation()] });
+    assert.equal(pushed.status, 200, JSON.stringify(pushed.body));
+    assert.equal(pushed.body.results[0].status, 'accepted');
+    assert.ok(Math.abs(pushed.body.serverTime - Date.now()) < 10_000);
+
+    const [book] = (await call('collection/owned-books')).body;
+    assert.equal(book.entries[0].isbn, ISBN);
+
+    const { cursor, entries } = await kept();
+    assert.deepEqual(entries, [[`owned:isbn:${ISBN}`, true]]);
+
+    await call(`collection/owned-books/${book.entries[0].id}`, undefined, 'DELETE');
+    assert.deepEqual((await kept(cursor)).entries, [[`owned:isbn:${ISBN}`, false]]);
+  });
+
+  test('follows a book written by hand when its ISBN is corrected', async () => {
+    const book = { title: 'Cuentos', authors: ['Ana'] };
+    const { id } = (await call('catalog/books', { ...book, edition: { isbn: ISBN } })).body;
+    await call('collection/owned-books', { bookId: id, isbn: ISBN });
+    const { cursor } = await kept();
+
+    const edit = (changes: object) =>
+      call(`catalog/books/${id}`, { ...book, ...changes }, 'PUT').then(({ status }) =>
+        assert.ok(status < 300, String(status)),
+      );
+
+    await edit({ title: 'Cuentos del sur', edition: { isbn: ISBN } });
+    assert.deepEqual(await kept(cursor), { cursor, entries: [] });
+
+    await edit({ edition: { isbn: OTHER_ISBN } });
+    assert.deepEqual((await kept(cursor)).entries.sort(), [
+      [`owned:isbn:${ISBN}`, false],
+      [`owned:isbn:${OTHER_ISBN}`, true],
+    ]);
+
+    await call(`catalog/books/${id}`, undefined, 'DELETE');
+    assert.deepEqual((await kept(cursor)).entries.sort(), [
+      [`owned:isbn:${ISBN}`, false],
+      [`owned:isbn:${OTHER_ISBN}`, false],
+    ]);
+  });
+
+  test('needs a session, and changes that can be understood', async () => {
+    assert.equal((await fetch(`${started.url}/api/v1/sync/pull`)).status, 401);
+    assert.equal((await fetch(`${started.url}/api/v1/sync/push`, { method: 'POST' })).status, 401);
+
+    for (const body of [
+      {},
+      { operations: [] },
+      { operations: [operation({ hlc: 'yesterday' })] },
+      { operations: [operation({ list: 'lent' })] },
+      { operations: Array.from({ length: 101 }, () => operation()) },
+    ]) {
+      assert.equal((await call('sync/push', body)).status, 400);
+    }
+    assert.equal((await call('sync/pull?since=-1')).status, 400);
+  });
+});

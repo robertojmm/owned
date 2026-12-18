@@ -6,6 +6,8 @@ import { BookReference, OwnedBook, WantedBook } from '@owned/collection-domain';
 import type { Database } from '@owned/database';
 import { KyselyUnitOfWork } from '@owned/kysely-unit-of-work';
 import { BookId, Isbn, UserId } from '@owned/shared-kernel';
+import { EntryJournal } from '@owned/sync-journal';
+import { SystemClock } from '@owned/system-clock';
 
 import { createDatabase } from '../test-support/database';
 import { KyselyBookDirectory } from './kysely-book-directory';
@@ -33,7 +35,7 @@ describe('The collection in the database', () => {
   before(async () => {
     db = await createDatabase();
     const uow = new KyselyUnitOfWork(db);
-    collection = new KyselyCollectionRepository(uow);
+    collection = new KyselyCollectionRepository(uow, new EntryJournal(uow, new SystemClock()));
     directory = new KyselyBookDirectory(uow);
 
     await db

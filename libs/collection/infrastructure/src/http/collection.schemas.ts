@@ -3,7 +3,7 @@ import { Type } from '@sinclair/typebox';
 import { MAX_BOOKS_AT_ONCE } from '@owned/collection-application';
 import { type GetSchema, Schema } from '@owned/schema';
 
-const UUID = Type.String({
+export const UUID = Type.String({
   pattern: '^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$',
 });
 
@@ -17,9 +17,9 @@ const ENTRIES = Type.Array(
   ),
 );
 
-const ISBN = Type.String({ minLength: 1, maxLength: 30 });
+export const ISBN = Type.String({ minLength: 1, maxLength: 30 });
 
-const LABEL = Type.Object(
+export const LABEL = Type.Object(
   {
     title: Type.String({
       maxLength: 500,

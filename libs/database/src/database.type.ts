@@ -4,6 +4,7 @@ import {
   BookTable,
   EditionTable,
   OwnedBookTable,
+  SyncTables,
   UserTable,
   WantedBookTable,
 } from './db-tables/index';
@@ -14,5 +15,6 @@ export interface Database
     BookTable,
     EditionTable,
     OwnedBookTable,
+    SyncTables,
     UserTable,
     WantedBookTable {}

@@ -8,6 +8,7 @@ import { CatalogModule } from '@owned/catalog-infrastructure';
 import { CollectionModule } from '@owned/collection-infrastructure';
 import { DatabaseModule } from '@owned/database';
 import { JobQueueModule } from '@owned/job-queue';
+import { SyncModule } from '@owned/sync-server';
 import { TemporaryStoreModule } from '@owned/temporary-store';
 
 import { APP_CONFIG, AppConfig } from '../app.config.js';
@@ -54,6 +55,7 @@ export class AppModule {
         ),
         CatalogModule,
         CollectionModule,
+        SyncModule,
       ],
       controllers: [HealthCheckController, CronController],
       providers: [

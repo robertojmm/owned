@@ -122,6 +122,32 @@ describe('KyselyUnitOfWork', () => {
     assert.deepEqual(log, ['1: begin', '1: a', '1: b', '1: c', 'commit']);
   });
 
+  test('runs what was left for the end, once, before committing', async () => {
+    const { uow, log, query } = setUp();
+
+    await uow.run(async () => {
+      uow.beforeCommit(() => query('last'));
+      await uow.run(() => query('a'));
+      await query('b');
+    });
+
+    assert.deepEqual(log, ['1: begin', '1: a', '1: b', '1: last', 'commit']);
+  });
+
+  test('rolls back when what was left for the end fails', async () => {
+    const { uow, log } = setUp();
+
+    await assert.rejects(
+      uow.run(async () => {
+        uow.beforeCommit(() => Promise.reject(new Error('end failed')));
+      }),
+      { message: 'end failed' },
+    );
+
+    assert.deepEqual(log, ['1: begin', 'rollback']);
+    assert.throws(() => uow.beforeCommit(async () => {}), /no transaction/);
+  });
+
   test('keeps simultaneous works apart', async () => {
     const { uow } = setUp();
     const work = () =>
