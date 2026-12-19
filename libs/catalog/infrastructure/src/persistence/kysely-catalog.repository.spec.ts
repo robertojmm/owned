@@ -421,6 +421,26 @@ describe('KyselyCatalogRepository', () => {
         assert.deepEqual(await countRows(), { books: 0, editions: 0 });
       });
 
+      test('is still used by those who read it, even if they no longer own it', async () => {
+        const { book, edition } = write('Guía');
+        const usage = new KyselyBookUsage(uow, new EntryJournal(uow, new SystemClock()));
+        await addManual({ book, edition });
+        await db
+          .insertInto('reading')
+          .values({
+            id: UserId.generate().toPrimitives(),
+            userId: reader.toPrimitives(),
+            bookId: book.id.toPrimitives(),
+            isFinished: true,
+            startedOn: null,
+            finishedOn: null,
+          })
+          .execute();
+
+        assert.ok(!(await usage.isUsedByOthers(book.id, reader)));
+        assert.ok(await usage.isUsedByOthers(book.id, stranger));
+      });
+
       test('is told apart from those of a provider', async () => {
         const mine = write('Cuentos');
         const common = write('Guía');

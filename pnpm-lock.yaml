@@ -218,6 +218,9 @@ importers:
       '@owned/job-queue':
         specifier: workspace:*
         version: link:../../libs/job-queue
+      '@owned/reading-infrastructure':
+        specifier: workspace:*
+        version: link:../../libs/reading/infrastructure
       '@owned/schema':
         specifier: workspace:*
         version: link:../../libs/schema
@@ -824,6 +827,120 @@ importers:
         specifier: 'catalog:'
         version: 0.29.6
     devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.0.0
+      tsx:
+        specifier: 'catalog:'
+        version: 4.23.15
+      typescript:
+        specifier: 'catalog:'
+        version: 5.9.3
+
+  libs/reading/application:
+    dependencies:
+      '@owned/domain-driven-design-application':
+        specifier: workspace:*
+        version: link:../../domain-driven-design/application
+      '@owned/domain-driven-design-domain':
+        specifier: workspace:*
+        version: link:../../domain-driven-design/domain
+      '@owned/reading-domain':
+        specifier: workspace:*
+        version: link:../domain
+      '@owned/shared-kernel':
+        specifier: workspace:*
+        version: link:../../shared-kernel
+    devDependencies:
+      '@owned/custom-types':
+        specifier: workspace:*
+        version: link:../../custom-types
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.0.0
+      tsx:
+        specifier: 'catalog:'
+        version: 4.23.15
+      typescript:
+        specifier: 'catalog:'
+        version: 5.9.3
+
+  libs/reading/domain:
+    dependencies:
+      '@owned/domain-driven-design-domain':
+        specifier: workspace:*
+        version: link:../../domain-driven-design/domain
+      '@owned/shared-kernel':
+        specifier: workspace:*
+        version: link:../../shared-kernel
+    devDependencies:
+      '@owned/custom-types':
+        specifier: workspace:*
+        version: link:../../custom-types
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.0.0
+      tsx:
+        specifier: 'catalog:'
+        version: 4.23.15
+      typescript:
+        specifier: 'catalog:'
+        version: 5.9.3
+
+  libs/reading/infrastructure:
+    dependencies:
+      '@nestjs/common':
+        specifier: 'catalog:'
+        version: 12.1.3(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/swagger':
+        specifier: 'catalog:'
+        version: 12.0.2(@nestjs/common@12.1.3(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.1.3)(reflect-metadata@0.2.2)(typescript@5.9.3)
+      '@owned/auth':
+        specifier: workspace:*
+        version: link:../../auth
+      '@owned/database':
+        specifier: workspace:*
+        version: link:../../database
+      '@owned/domain-driven-design-application':
+        specifier: workspace:*
+        version: link:../../domain-driven-design/application
+      '@owned/domain-driven-design-domain':
+        specifier: workspace:*
+        version: link:../../domain-driven-design/domain
+      '@owned/kysely-unit-of-work':
+        specifier: workspace:*
+        version: link:../../kysely-unit-of-work
+      '@owned/reading-application':
+        specifier: workspace:*
+        version: link:../application
+      '@owned/reading-domain':
+        specifier: workspace:*
+        version: link:../domain
+      '@owned/schema':
+        specifier: workspace:*
+        version: link:../../schema
+      '@owned/schema-validation-pipe':
+        specifier: workspace:*
+        version: link:../../schema-validation-pipe
+      '@owned/shared-kernel':
+        specifier: workspace:*
+        version: link:../../shared-kernel
+      '@owned/system-clock':
+        specifier: workspace:*
+        version: link:../../system-clock
+      '@sinclair/typebox':
+        specifier: 'catalog:'
+        version: 0.34.52
+      kysely:
+        specifier: 'catalog:'
+        version: 0.29.6
+    devDependencies:
+      '@electric-sql/pglite':
+        specifier: 'catalog:'
+        version: 0.6.3
+      '@owned/custom-types':
+        specifier: workspace:*
+        version: link:../../custom-types
       '@types/node':
         specifier: 'catalog:'
         version: 24.0.0

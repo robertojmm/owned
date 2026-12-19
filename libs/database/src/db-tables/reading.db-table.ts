@@ -1,0 +1,23 @@
+import { Generated } from 'kysely';
+
+export interface ReadingTables {
+  reading: ReadingTuple;
+  rating: RatingTuple;
+}
+
+export interface ReadingTuple {
+  id: string;
+  userId: string;
+  bookId: string;
+  isFinished: boolean;
+  startedOn: string | null;
+  finishedOn: string | null;
+  createdAt: Generated<Date>;
+}
+
+export interface RatingTuple {
+  userId: string;
+  bookId: string;
+  stars: number;
+  createdAt: Generated<Date>;
+}

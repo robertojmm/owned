@@ -4,6 +4,7 @@ import {
   BookTable,
   EditionTable,
   OwnedBookTable,
+  ReadingTables,
   SyncTables,
   UserTable,
   WantedBookTable,
@@ -15,6 +16,7 @@ export interface Database
     BookTable,
     EditionTable,
     OwnedBookTable,
+    ReadingTables,
     SyncTables,
     UserTable,
     WantedBookTable {}

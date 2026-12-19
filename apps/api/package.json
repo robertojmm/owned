@@ -20,6 +20,7 @@
     "@owned/domain-driven-design-application": "workspace:*",
     "@owned/domain-driven-design-domain": "workspace:*",
     "@owned/job-queue": "workspace:*",
+    "@owned/reading-infrastructure": "workspace:*",
     "@owned/schema": "workspace:*",
     "@owned/sync-protocol": "workspace:*",
     "@owned/sync-server": "workspace:*",

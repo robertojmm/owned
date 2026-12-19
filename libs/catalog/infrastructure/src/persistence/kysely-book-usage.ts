@@ -17,7 +17,7 @@ export class KyselyBookUsage extends BookUsage {
   }
 
   async isUsedByOthers(bookId: BookId, userId: UserId): Promise<boolean> {
-    for (const table of TABLES) {
+    for (const table of [...TABLES, 'reading'] as const) {
       const row = await this.uow.db
         .selectFrom(table)
         .select('id')

@@ -1,0 +1,83 @@
+import { Module } from '@nestjs/common';
+
+import type { Database } from '@owned/database';
+import { Clock, UnitOfWork } from '@owned/domain-driven-design-application';
+import { KyselyUnitOfWork, KyselyUnitOfWorkModule } from '@owned/kysely-unit-of-work';
+import {
+  GetReadingStatsQuery,
+  ListReadingsQuery,
+  OwnedBooks,
+  RateBookUseCase,
+  ReadingRepository,
+  ReadingStatsReader,
+  RemoveRatingUseCase,
+  RemoveReadingUseCase,
+  SaveReadingUseCase,
+} from '@owned/reading-application';
+import { SystemClockModule } from '@owned/system-clock';
+
+import { ReadingController } from './http/reading.controller';
+import { KyselyOwnedBooks } from './persistence/kysely-owned-books';
+import { KyselyReadingRepository } from './persistence/kysely-reading.repository';
+import { KyselyReadingStatsReader } from './persistence/kysely-reading-stats-reader';
+
+@Module({
+  imports: [KyselyUnitOfWorkModule, SystemClockModule],
+  controllers: [ReadingController],
+  providers: [
+    {
+      provide: ReadingRepository,
+      useFactory: (uow: KyselyUnitOfWork<Database>) => new KyselyReadingRepository(uow),
+      inject: [KyselyUnitOfWork],
+    },
+    {
+      provide: OwnedBooks,
+      useFactory: (uow: KyselyUnitOfWork<Database>) => new KyselyOwnedBooks(uow),
+      inject: [KyselyUnitOfWork],
+    },
+    {
+      provide: ReadingStatsReader,
+      useFactory: (uow: KyselyUnitOfWork<Database>) => new KyselyReadingStatsReader(uow),
+      inject: [KyselyUnitOfWork],
+    },
+    {
+      provide: ListReadingsQuery,
+      useFactory: (readings: ReadingRepository) => new ListReadingsQuery(readings),
+      inject: [ReadingRepository],
+    },
+    {
+      provide: GetReadingStatsQuery,
+      useFactory: (stats: ReadingStatsReader) => new GetReadingStatsQuery(stats),
+      inject: [ReadingStatsReader],
+    },
+    {
+      provide: SaveReadingUseCase,
+      useFactory: (
+        readings: ReadingRepository,
+        ownedBooks: OwnedBooks,
+        uow: UnitOfWork,
+        clock: Clock,
+      ) => new SaveReadingUseCase(readings, ownedBooks, uow, clock),
+      inject: [ReadingRepository, OwnedBooks, UnitOfWork, Clock],
+    },
+    {
+      provide: RemoveReadingUseCase,
+      useFactory: (readings: ReadingRepository, uow: UnitOfWork) =>
+        new RemoveReadingUseCase(readings, uow),
+      inject: [ReadingRepository, UnitOfWork],
+    },
+    {
+      provide: RateBookUseCase,
+      useFactory: (readings: ReadingRepository, ownedBooks: OwnedBooks, uow: UnitOfWork) =>
+        new RateBookUseCase(readings, ownedBooks, uow),
+      inject: [ReadingRepository, OwnedBooks, UnitOfWork],
+    },
+    {
+      provide: RemoveRatingUseCase,
+      useFactory: (readings: ReadingRepository, uow: UnitOfWork) =>
+        new RemoveRatingUseCase(readings, uow),
+      inject: [ReadingRepository, UnitOfWork],
+    },
+  ],
+})
+export class ReadingModule {}

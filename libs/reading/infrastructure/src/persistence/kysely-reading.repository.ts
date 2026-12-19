@@ -1,0 +1,144 @@
+import { sql } from 'kysely';
+
+import type { Database } from '@owned/database';
+import type { KyselyUnitOfWork } from '@owned/kysely-unit-of-work';
+import { ReadingRepository } from '@owned/reading-application';
+import { Rating, Reading, ReadingHistory } from '@owned/reading-domain';
+import { BookId, type UserId } from '@owned/shared-kernel';
+
+export class KyselyReadingRepository extends ReadingRepository {
+  constructor(private readonly uow: KyselyUnitOfWork<Database>) {
+    super();
+  }
+
+  async findForUpdate(userId: UserId, bookId: BookId): Promise<ReadingHistory> {
+    const lock = `reading:${userId.toPrimitives()}:${bookId.toPrimitives()}`;
+    await sql`select pg_advisory_xact_lock(hashtextextended(${lock}, 0))`.execute(this.uow.db);
+    const [history] = await this.find(userId, [bookId.toPrimitives()]);
+
+    return history ?? new ReadingHistory(bookId);
+  }
+
+  async findOfOwnedBooks(userId: UserId): Promise<ReadingHistory[]> {
+    const owned = await this.uow.db
+      .selectFrom('ownedBook')
+      .innerJoin('reading', join =>
+        join
+          .onRef('reading.userId', '=', 'ownedBook.userId')
+          .onRef('reading.bookId', '=', 'ownedBook.bookId'),
+      )
+      .select('reading.bookId')
+      .distinct()
+      .where('ownedBook.userId', '=', userId.toPrimitives())
+      .execute();
+
+    return this.find(
+      userId,
+      owned.map(({ bookId }) => bookId),
+    );
+  }
+
+  async save(userId: UserId, history: ReadingHistory): Promise<void> {
+    const owner = { userId: userId.toPrimitives(), bookId: history.bookId.toPrimitives() };
+    const readings = history.readings.map(reading => reading.toPrimitives());
+    const finishedFirst = readings.sort((a, b) => Number(b.isFinished) - Number(a.isFinished));
+
+    await this.uow.run(async () => {
+      await this.uow.db
+        .deleteFrom('reading')
+        .where('userId', '=', owner.userId)
+        .where('bookId', '=', owner.bookId)
+        .$if(readings.length > 0, query =>
+          query.where(
+            'id',
+            'not in',
+            readings.map(({ id }) => id),
+          ),
+        )
+        .execute();
+
+      for (const { id, isFinished, startedOn = null, finishedOn = null } of finishedFirst) {
+        await this.uow.db
+          .insertInto('reading')
+          .values({ ...owner, id, isFinished, startedOn, finishedOn })
+          .onConflict(conflict =>
+            conflict
+              .columns(['userId', 'bookId', 'id'])
+              .doUpdateSet({ isFinished, startedOn, finishedOn }),
+          )
+          .execute();
+      }
+
+      await this.saveRating(owner, history.rating?.toPrimitives());
+    });
+  }
+
+  private async saveRating(
+    owner: { userId: string; bookId: string },
+    stars: number | undefined,
+  ): Promise<void> {
+    if (stars === undefined) {
+      await this.uow.db
+        .deleteFrom('rating')
+        .where('userId', '=', owner.userId)
+        .where('bookId', '=', owner.bookId)
+        .execute();
+
+      return;
+    }
+
+    await this.uow.db
+      .insertInto('rating')
+      .values({ ...owner, stars })
+      .onConflict(conflict => conflict.columns(['userId', 'bookId']).doUpdateSet({ stars }))
+      .execute();
+  }
+
+  private async find(userId: UserId, bookIds: string[]): Promise<ReadingHistory[]> {
+    if (bookIds.length === 0) {
+      return [];
+    }
+
+    const readings = await this.uow.db
+      .selectFrom('reading')
+      .select([
+        'id',
+        'bookId',
+        'isFinished',
+        sql<string | null>`started_on::text`.as('startedOn'),
+        sql<string | null>`finished_on::text`.as('finishedOn'),
+      ])
+      .where('userId', '=', userId.toPrimitives())
+      .where('bookId', 'in', bookIds)
+      .orderBy('createdAt')
+      .orderBy('id')
+      .execute();
+    const ratings = await this.uow.db
+      .selectFrom('rating')
+      .select(['bookId', 'stars'])
+      .where('userId', '=', userId.toPrimitives())
+      .where('bookId', 'in', bookIds)
+      .execute();
+    const stars = new Map(ratings.map(rating => [rating.bookId, rating.stars]));
+    const bookIdsWithReadings = [...new Set(readings.map(({ bookId }) => bookId))];
+
+    return bookIdsWithReadings.map(id => {
+      const rating = stars.get(id);
+
+      return new ReadingHistory(
+        BookId.fromString(id),
+        readings
+          .filter(({ bookId }) => bookId === id)
+          .map(({ id, isFinished, startedOn, finishedOn }) =>
+            Reading.fromPrimitives({
+              id,
+              isFinished,
+              startedOn: startedOn ?? undefined,
+              finishedOn: finishedOn ?? undefined,
+            }),
+          ),
+        rating === undefined ? undefined : Rating.fromNumber(rating),
+      );
+    });
+  }
+}
