@@ -201,6 +201,9 @@ export const en: Translations = {
     rejected_other: "We couldn't save {{count}} changes",
     reasons: {
       'already-owned': 'you already own it.',
+      'already-reading': 'you were already reading it.',
+      'not-owned': 'it is no longer in your collection.',
+      'not-read': 'you can only rate it once you have read it.',
       'unknown-book': 'that book no longer exists.',
       invalid: 'something is not right.',
     },

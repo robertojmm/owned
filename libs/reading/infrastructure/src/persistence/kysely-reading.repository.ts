@@ -5,15 +5,18 @@ import type { KyselyUnitOfWork } from '@owned/kysely-unit-of-work';
 import { ReadingRepository } from '@owned/reading-application';
 import { Rating, Reading, ReadingHistory } from '@owned/reading-domain';
 import { BookId, type UserId } from '@owned/shared-kernel';
+import type { ReadingJournal } from '@owned/sync-journal';
 
 export class KyselyReadingRepository extends ReadingRepository {
-  constructor(private readonly uow: KyselyUnitOfWork<Database>) {
+  constructor(
+    private readonly uow: KyselyUnitOfWork<Database>,
+    private readonly journal: ReadingJournal,
+  ) {
     super();
   }
 
   async findForUpdate(userId: UserId, bookId: BookId): Promise<ReadingHistory> {
-    const lock = `reading:${userId.toPrimitives()}:${bookId.toPrimitives()}`;
-    await sql`select pg_advisory_xact_lock(hashtextextended(${lock}, 0))`.execute(this.uow.db);
+    await this.journal.lock(userId.toPrimitives());
     const [history] = await this.find(userId, [bookId.toPrimitives()]);
 
     return history ?? new ReadingHistory(bookId);
@@ -70,6 +73,7 @@ export class KyselyReadingRepository extends ReadingRepository {
       }
 
       await this.saveRating(owner, history.rating?.toPrimitives());
+      this.journal.touch(owner.userId, owner.bookId);
     });
   }
 

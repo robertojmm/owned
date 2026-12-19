@@ -19,12 +19,12 @@ export function toNewChanges(change: CollectionChange, shelves?: Shelves): NewCh
       bookId,
       isbn,
       label: isbn ? undefined : toLabel(label),
-      book: describe({ bookId, isbn }, label, shelves),
+      book: describeBook({ bookId, isbn }, label, shelves),
     },
   ];
 }
 
-function describe(
+export function describeBook(
   { bookId, isbn }: BookToCheck,
   label?: BookLabel,
   shelves?: Shelves,

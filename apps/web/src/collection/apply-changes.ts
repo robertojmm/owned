@@ -6,9 +6,9 @@ import {
   WantedBook,
 } from '@owned/collection-domain';
 import { Uuid } from '@owned/domain-driven-design-domain';
-import { Hlc } from '@owned/sync-protocol';
+import { Hlc, isReadingChange } from '@owned/sync-protocol';
 
-import type { DeviceChange } from '../device/device-database';
+import type { DeviceChange, EntryDeviceChange } from '../device/device-database';
 import { findEntries, findOnShelves, type Shelves } from './check-shelves';
 import type { ShelfBook, ShelfEntry } from './types';
 
@@ -16,11 +16,12 @@ const CHANGES = { owned: CollectionChanges.owning, wanted: CollectionChanges.wan
 
 export function applyChanges(shelves: Shelves, changes: readonly DeviceChange[]): Shelves {
   return changes
+    .filter(change => !isReadingChange(change))
     .filter(({ status }) => status !== 'rejected')
     .reduce((current, change) => applyChange(current, change, shelves), shelves);
 }
 
-function applyChange(shelves: Shelves, change: DeviceChange, saved: Shelves): Shelves {
+function applyChange(shelves: Shelves, change: EntryDeviceChange, saved: Shelves): Shelves {
   const isbn = change.isbn ?? undefined;
   const bookId = change.bookId ?? findOnShelves(shelves, { isbn })?.bookId;
   const reference = BookReference.fromPrimitives({ bookId, isbn });
@@ -81,7 +82,7 @@ function applyChange(shelves: Shelves, change: DeviceChange, saved: Shelves): Sh
 
 function withEntry(
   books: readonly ShelfBook[],
-  { book, hlc }: DeviceChange,
+  { book, hlc }: EntryDeviceChange,
   { bookId, known, entry }: { bookId?: string; known?: ShelfBook; entry: ShelfEntry },
 ): ShelfBook[] {
   const current = bookId && books.find(other => other.bookId === bookId);

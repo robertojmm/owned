@@ -1,12 +1,15 @@
 import { liveQuery } from 'dexie';
 
 import { Uuid } from '@owned/domain-driven-design-domain';
-import { Hlc, HybridClock, type Operation } from '@owned/sync-protocol';
+import { type DeviceOperation, Hlc, HybridClock, isReadingChange } from '@owned/sync-protocol';
 
 import type { NewChange } from '../collection/types';
+import type { NewReadingChange } from '../reading/types';
 import type { DeviceChange, DeviceDatabase, DeviceState } from './device-database';
 
 export const CLOCK_ERROR_IN_MS = 60_000;
+
+export type NewDeviceChange = NewChange | NewReadingChange;
 
 export interface PushResult {
   id: string;
@@ -20,7 +23,7 @@ export class DeviceChanges {
     private readonly now: () => number = Date.now,
   ) {}
 
-  async add(userId: string, changes: readonly NewChange[]): Promise<void> {
+  async add(userId: string, changes: readonly NewDeviceChange[]): Promise<void> {
     await this.write(userId, async state => {
       const clock = this.startClock(state, state.latestStamp);
 
@@ -159,7 +162,15 @@ export class DeviceChanges {
   }
 }
 
-export function toOperation({ id, type, list, bookId, isbn, label, hlc }: DeviceChange): Operation {
+export function toOperation(change: DeviceChange): DeviceOperation {
+  if (isReadingChange(change)) {
+    const { userId, status, reason, book, ...operation } = change;
+
+    return operation;
+  }
+
+  const { id, type, list, bookId, isbn, label, hlc } = change;
+
   return { id, type, list, bookId, isbn, label, hlc };
 }
 

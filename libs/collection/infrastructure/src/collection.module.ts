@@ -25,7 +25,7 @@ import type { Database } from '@owned/database';
 import { UnitOfWork } from '@owned/domain-driven-design-application';
 import { JobQueue } from '@owned/job-queue';
 import { KyselyUnitOfWork, KyselyUnitOfWorkModule } from '@owned/kysely-unit-of-work';
-import { EntryJournal, EntryJournalModule } from '@owned/sync-journal';
+import { EntryJournal, SyncJournalModule } from '@owned/sync-journal';
 
 import { CatalogBookIdentifier } from './catalog/catalog-book-identifier';
 import { CollectionController } from './http/collection.controller';
@@ -37,7 +37,7 @@ import { KyselyPendingBooksReader } from './persistence/kysely-pending-books-rea
 import { KyselyShelfReader } from './persistence/kysely-shelf-reader';
 
 @Module({
-  imports: [KyselyUnitOfWorkModule, CatalogModule, EntryJournalModule],
+  imports: [KyselyUnitOfWorkModule, CatalogModule, SyncJournalModule],
   controllers: [CollectionController],
   providers: [
     {

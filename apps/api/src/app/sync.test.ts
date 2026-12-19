@@ -91,6 +91,42 @@ describe('Synchronisation', () => {
     ]);
   });
 
+  test('shows on the web what a device reads, and to a device what the web changes', async () => {
+    const book = { title: 'Leído', authors: ['Ana'] };
+    const { id: bookId } = (await call('catalog/books', book)).body;
+    const reading = { id: randomUUID(), isFinished: true, finishedOn: '2026-01-02' };
+    const { id, hlc } = operation();
+    const push = async (change: object) =>
+      (await call('sync/push', { operations: [{ id, hlc, bookId, ...change }] })).body.results[0];
+
+    assert.equal((await push({ type: 'save-reading', reading })).reason, 'not-owned');
+    await call('collection/owned-books', { bookId });
+    const { cursor } = await kept();
+    assert.equal(
+      (await push({ id: randomUUID(), type: 'save-reading', reading })).status,
+      'accepted',
+    );
+    assert.deepEqual((await call('reading/books')).body[0].readings, [reading]);
+
+    const rated = await call(`reading/books/${bookId}/rating`, { rating: 4 }, 'PUT');
+    assert.equal(rated.status, 200);
+    const { readings } = (await call(`sync/pull?since=${cursor}`)).body;
+    assert.deepEqual(
+      readings.map(({ value }: { value: unknown }) => value),
+      [{ isFinished: true, finishedOn: '2026-01-02' }, 4],
+    );
+
+    for (const change of [
+      { type: 'rate', rating: 6 },
+      { type: 'save-reading', reading: { ...reading, finishedOn: 'yesterday' } },
+      { type: 'remove-reading' },
+      { type: 'lend' },
+    ]) {
+      const operations = [{ id, hlc, bookId, ...change }];
+      assert.equal((await call('sync/push', { operations })).status, 400);
+    }
+  });
+
   test('needs a session, and changes that can be understood', async () => {
     assert.equal((await fetch(`${started.url}/api/v1/sync/pull`)).status, 401);
     assert.equal((await fetch(`${started.url}/api/v1/sync/push`, { method: 'POST' })).status, 401);

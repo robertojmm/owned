@@ -1,8 +1,9 @@
 import Dexie, { type Table } from 'dexie';
 
-import type { Operation } from '@owned/sync-protocol';
+import type { Operation, ReadingOperation } from '@owned/sync-protocol';
 
 import type { BookDetails, ShelfBook, ShelfList } from '../collection/types';
+import type { BookReadings } from '../reading/types';
 
 export interface DeviceShelf {
   userId: string;
@@ -11,14 +12,24 @@ export interface DeviceShelf {
   savedAt: number;
 }
 
+export interface SavedReadings {
+  userId: string;
+  books: BookReadings[];
+  savedAt: number;
+}
+
 export type ChangeStatus = 'pending' | 'accepted' | 'rejected';
 
-export interface DeviceChange extends Operation {
+interface ChangeProgress {
   userId: string;
   status: ChangeStatus;
   reason?: string;
   book?: BookDetails;
 }
+
+export type EntryDeviceChange = Operation & ChangeProgress;
+export type ReadingDeviceChange = ReadingOperation & ChangeProgress;
+export type DeviceChange = EntryDeviceChange | ReadingDeviceChange;
 
 export interface DeviceState {
   userId: string;
@@ -31,6 +42,7 @@ export interface DeviceState {
 
 export class DeviceDatabase extends Dexie {
   readonly shelves!: Table<DeviceShelf, [string, ShelfList]>;
+  readonly readings!: Table<SavedReadings, string>;
   readonly changes!: Table<DeviceChange, string>;
   readonly states!: Table<DeviceState, string>;
 
@@ -42,6 +54,7 @@ export class DeviceDatabase extends Dexie {
       changes: 'id, userId',
       states: 'userId',
     });
+    this.version(3).stores({ readings: 'userId' });
   }
 }
 

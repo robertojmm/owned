@@ -10,8 +10,6 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@nestjs/common": "catalog:",
-    "@nestjs/swagger": "catalog:",
     "@owned/auth": "workspace:*",
     "@owned/database": "workspace:*",
     "@owned/domain-driven-design-application": "workspace:*",
@@ -22,7 +20,10 @@
     "@owned/schema": "workspace:*",
     "@owned/schema-validation-pipe": "workspace:*",
     "@owned/shared-kernel": "workspace:*",
+    "@owned/sync-journal": "workspace:*",
     "@owned/system-clock": "workspace:*",
+    "@nestjs/common": "catalog:",
+    "@nestjs/swagger": "catalog:",
     "@sinclair/typebox": "catalog:",
     "kysely": "catalog:"
   },

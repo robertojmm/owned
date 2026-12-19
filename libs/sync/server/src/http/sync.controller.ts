@@ -53,7 +53,9 @@ export class SyncController {
   }
 
   @Get('pull')
-  @ApiOperation({ summary: 'Gives the entries changed since a cursor, removed ones included' })
+  @ApiOperation({
+    summary: 'Gives the entries and readings changed since a cursor, removed ones included',
+  })
   @ApiQuery({ name: 'since', required: false, example: '0' })
   @ApiOkResponse({ schema: PullResponseSchema.getSchema() as UnknownAny })
   pull(

@@ -8,7 +8,7 @@ import { BrowserRouter } from 'react-router';
 
 import { App } from './app';
 import { startSession } from './auth/auth-client';
-import { deviceShelves, queryClient, restoreDevice } from './device';
+import { deviceCopies, queryClient, restoreDevice } from './device';
 import { listenForInstall } from './pwa/install';
 
 const user = startSession();
@@ -17,7 +17,7 @@ listenForInstall();
 if (user) {
   await restoreDevice(user.id).catch(console.error);
 }
-deviceShelves.keepUpdated();
+deviceCopies.keepUpdated();
 
 createRoot(document.getElementById('root') as HTMLElement).render(
   <StrictMode>

@@ -10,6 +10,14 @@ import { useSyncStatus } from './use-sync-status';
 const BOX =
   'mb-4 flex items-start gap-2.5 rounded-[14px] border border-other/35 bg-other/8 px-4 py-3 text-sm leading-snug';
 const LINK = 'shrink-0 cursor-pointer font-semibold underline underline-offset-4 hover:text-ink/80';
+const REASONS = [
+  'already-owned',
+  'already-reading',
+  'invalid',
+  'not-owned',
+  'not-read',
+  'unknown-book',
+] as const;
 
 export function SyncNotice() {
   const { t } = useTranslation();
@@ -61,10 +69,12 @@ export function SyncNotice() {
   );
 }
 
-function nameOf({ book, isbn }: DeviceChange, t: ReturnType<typeof useTranslation>['t']): string {
-  return book?.title ?? (isbn ? `ISBN ${isbn}` : t('books.book'));
+function nameOf(change: DeviceChange, t: ReturnType<typeof useTranslation>['t']): string {
+  const isbn = 'isbn' in change && change.isbn;
+
+  return change.book?.title ?? (isbn ? `ISBN ${isbn}` : t('books.book'));
 }
 
-function toReason(reason?: string): 'already-owned' | 'unknown-book' | 'invalid' {
-  return reason === 'already-owned' || reason === 'unknown-book' ? reason : 'invalid';
+function toReason(reason?: string): (typeof REASONS)[number] {
+  return REASONS.find(known => known === reason) ?? 'invalid';
 }

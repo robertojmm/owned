@@ -4,7 +4,16 @@ import assert from 'node:assert/strict';
 import { after, beforeEach, describe, test } from 'node:test';
 
 import { Uuid } from '@owned/domain-driven-design-domain';
-import { type EntryState, Hlc, type Operation, toEntryState } from '@owned/sync-protocol';
+import {
+  type DeviceOperation,
+  type EntryState,
+  Hlc,
+  isReadingChange,
+  type Operation,
+  type ReadingState,
+  toEntryState,
+  toReadingState,
+} from '@owned/sync-protocol';
 
 import { ApiError } from '../api/client';
 import type { NewChange } from '../collection/types';
@@ -19,26 +28,31 @@ const reader = 'reader';
 const add = (isbn: string): NewChange => ({ type: 'add', list: 'owned', isbn });
 const remove = (isbn: string): NewChange => ({ type: 'remove', list: 'owned', isbn });
 
+const isbnOf = (change: object) => ('isbn' in change ? change.isbn : undefined);
+
 class FakeServer {
   now = 1_800_000_000_000;
   isDown = false;
   isAnswerLost = false;
-  received: Operation[][] = [];
-  entries: EntryState[] = [];
-  reject: (operation: Operation) => string | undefined = () => undefined;
+  received: DeviceOperation[][] = [];
+  entries: (EntryState | ReadingState)[] = [];
+  reject: (operation: DeviceOperation) => string | undefined = () => undefined;
   beforeAnswer = async () => {};
 
-  async push(operations: Operation[]) {
+  async push(operations: DeviceOperation[]) {
     this.check();
     this.received.push(operations);
 
-    const results = operations.map(({ id, ...operation }): PushResult => {
+    const results = operations.map((operation): PushResult => {
+      const { id } = operation;
       const reason = Hlc.fromString(operation.hlc).isAheadOf(this.now, 300_000)
         ? 'clock-ahead'
-        : this.reject({ id, ...operation });
+        : this.reject(operation);
 
       if (!reason) {
-        this.entries.push(toEntryState({ id, ...operation }));
+        this.entries.push(
+          isReadingChange(operation) ? toReadingState(operation) : toEntryState(operation),
+        );
       }
 
       return reason ? { id, status: 'rejected', reason } : { id, status: 'accepted' };
@@ -54,10 +68,15 @@ class FakeServer {
 
   async pull(since: number) {
     this.check();
-    const entries = this.entries.slice(since, since + 2);
-    const cursor = since + entries.length;
+    const page = this.entries.slice(since, since + 2);
+    const cursor = since + page.length;
 
-    return { entries, cursor, hasMore: cursor < this.entries.length };
+    return {
+      entries: page.filter(state => 'list' in state),
+      readings: page.filter((state): state is ReadingState => !('list' in state)),
+      cursor,
+      hasMore: cursor < this.entries.length,
+    };
   }
 
   private check() {
@@ -114,7 +133,7 @@ describe('Synchronising a device', { timeout: 20_000 }, () => {
     await synchroniser.synchronise(reader);
 
     assert.deepEqual(
-      server.received[0].map(({ type, isbn }) => [type, isbn]),
+      server.received[0].map(change => [change.type, isbnOf(change)]),
       [
         ['add', PAPERBACK],
         ['remove', PAPERBACK],
@@ -206,7 +225,7 @@ describe('Synchronising a device', { timeout: 20_000 }, () => {
   });
 
   test('keeps a rejected change, with its reason, until it is acknowledged', async () => {
-    server.reject = ({ isbn }) => (isbn === PAPERBACK ? 'already-owned' : undefined);
+    server.reject = change => (isbnOf(change) === PAPERBACK ? 'already-owned' : undefined);
     await changes.add(reader, [add(PAPERBACK), add(OLD_PAPERBACK)]);
     await synchroniser.synchronise(reader);
 
@@ -221,7 +240,7 @@ describe('Synchronising a device', { timeout: 20_000 }, () => {
   test('a change the server cannot even read does not block the others', async () => {
     const push = server.push.bind(server);
     server.push = async operations => {
-      if (operations.some(({ isbn }) => isbn === 'broken')) {
+      if (operations.some(change => isbnOf(change) === 'broken')) {
         throw new ApiError(400);
       }
 
@@ -231,7 +250,7 @@ describe('Synchronising a device', { timeout: 20_000 }, () => {
     await synchroniser.synchronise(reader);
 
     assert.deepEqual(
-      (await changes.findAll(reader)).map(({ isbn, status }) => [isbn, status]),
+      (await changes.findAll(reader)).map(change => [isbnOf(change), change.status]),
       [['broken', 'rejected']],
     );
     assert.equal(server.entries.length, 2);
@@ -275,6 +294,45 @@ describe('Synchronising a device', { timeout: 20_000 }, () => {
 
     assert.deepEqual(await statuses(), []);
     assert.equal(refreshCount, 1);
+  });
+
+  test('sends the readings in order with the rest, without what only the device needs', async () => {
+    const bookId = Uuid.generate().toPrimitives();
+    const reading = { id: Uuid.generate().toPrimitives(), isFinished: true };
+    await changes.add(reader, [
+      { type: 'add', list: 'owned', bookId },
+      {
+        type: 'save-reading',
+        bookId,
+        reading,
+        book: { title: 'Dune', authors: [], isManual: false },
+      },
+      { type: 'rate', bookId, rating: 5 },
+    ]);
+    await synchroniser.synchronise(reader);
+
+    const [[, saved, rated]] = server.received;
+    const { id, hlc, ...sent } = saved;
+    assert.deepEqual(sent, { type: 'save-reading', bookId, reading });
+    assert.equal(rated.type, 'rate');
+    assert.deepEqual(await statuses(), []);
+  });
+
+  test('a change made after seeing a reading from another device is later', async () => {
+    const bookId = Uuid.generate().toPrimitives();
+    const seen = new Hlc({ time: server.now, counter: 4, deviceId: Uuid.generate() });
+    server.entries.push({
+      key: `rating:${bookId}`,
+      bookId,
+      value: 5,
+      hlc: seen.toPrimitives(),
+    });
+    deviceTime -= HOUR;
+    await synchroniser.synchronise(reader);
+    await changes.add(reader, [{ type: 'unrate', bookId }]);
+
+    assert.equal(refreshCount, 1);
+    assert.ok((await changes.findAll(reader))[0].hlc > seen.toPrimitives());
   });
 
   test('two tabs never stamp two changes with the same time', async () => {

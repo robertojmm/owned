@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
+import { isReadingChange } from '@owned/sync-protocol';
+
 import { ApiError, getJson, isUnreachable, postJson, withTimeout } from '../api/client';
 import { addChanges } from '../device';
 import { useDeviceChanges } from '../sync/use-sync-status';
@@ -75,7 +77,9 @@ export function useShelf(userId: string, list: ShelfList, isEnabled = true) {
 
 export function usePendingBooks(userId: string, isEnabled = true) {
   const shelves = useKeptShelves(userId);
-  const hasChanges = useDeviceChanges(userId)?.some(({ status }) => status !== 'rejected');
+  const hasChanges = useDeviceChanges(userId)?.some(
+    change => !isReadingChange(change) && change.status !== 'rejected',
+  );
   const kept = useMemo(() => shelves && findPending(shelves), [shelves]);
   const { data, isError, isPending, refetch } = useQuery({
     enabled: isEnabled,

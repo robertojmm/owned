@@ -6,7 +6,14 @@ import { KyselyBookDirectory, KyselyCollectionRepository } from '@owned/collecti
 import { type Database, runMigrations } from '@owned/database';
 import { Uuid } from '@owned/domain-driven-design-domain';
 import { KyselyUnitOfWork } from '@owned/kysely-unit-of-work';
-import { EntryJournal } from '@owned/sync-journal';
+import {
+  RateBookUseCase,
+  RemoveRatingUseCase,
+  RemoveReadingUseCase,
+  SaveReadingUseCase,
+} from '@owned/reading-application';
+import { KyselyOwnedBooks, KyselyReadingRepository } from '@owned/reading-infrastructure';
+import { EntryJournal, ReadingJournal, SyncLog } from '@owned/sync-journal';
 import {
   type EntryReference,
   type EntryStates,
@@ -18,6 +25,8 @@ import {
 } from '@owned/sync-protocol';
 
 import { PullEntriesQuery } from '../queries/pull-entries.query';
+import { EntryOperations } from '../services/entry-operations';
+import { ReadingOperations } from '../services/reading-operations';
 import { type OperationResult, PushOperationsUseCase } from '../use-cases/push-operations.use-case';
 
 export const DUNE = '11111111-1111-4111-8111-111111111111';
@@ -48,6 +57,10 @@ export async function setUpSync() {
   };
   const addOwnedBook = new AddOwnedBookUseCase(collection, directory, uow, identification);
   const addWantedBook = new AddWantedBookUseCase(collection, directory, uow, identification);
+  const readingJournal = new ReadingJournal(uow, clock);
+  const readings = new KyselyReadingRepository(uow, readingJournal);
+  const ownedBooks = new KyselyOwnedBooks(uow);
+  const saveReading = new SaveReadingUseCase(readings, ownedBooks, uow, clock);
 
   return {
     db,
@@ -58,16 +71,22 @@ export async function setUpSync() {
     requested,
     addOwnedBook,
     addWantedBook,
+    saveReading,
+    readings,
     push: new PushOperationsUseCase(
-      addOwnedBook,
-      addWantedBook,
-      collection,
-      directory,
+      new EntryOperations(addOwnedBook, addWantedBook, collection, directory, journal),
+      new ReadingOperations(
+        saveReading,
+        new RemoveReadingUseCase(readings, uow),
+        new RateBookUseCase(readings, ownedBooks, uow),
+        new RemoveRatingUseCase(readings, uow),
+        readingJournal,
+      ),
       journal,
       uow,
       clock,
     ),
-    pull: new PullEntriesQuery(journal, 3),
+    pull: new PullEntriesQuery(new SyncLog(uow, clock), 3),
   };
 }
 

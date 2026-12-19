@@ -6,8 +6,10 @@ import { QueryClient } from '@tanstack/react-query';
 
 import { shelfKey } from '../collection/shelf-key';
 import type { ShelfBook } from '../collection/types';
+import { readingsKey } from '../reading/readings-key';
+import type { BookReadings } from '../reading/types';
+import { DeviceCopies } from './device-copies';
 import { DeviceDatabase } from './device-database';
-import { DeviceShelves } from './device-shelves';
 
 const dune: ShelfBook = {
   bookId: '1',
@@ -18,11 +20,11 @@ const dune: ShelfBook = {
   entries: [{ id: 'a', isbn: '9788466356961' }],
 };
 
-describe('Shelves kept on the device', { timeout: 10_000 }, () => {
+describe('Copies kept on the device', { timeout: 10_000 }, () => {
   const database = new DeviceDatabase();
   const clients: QueryClient[] = [];
   let online: QueryClient;
-  let device: DeviceShelves;
+  let device: DeviceCopies;
 
   const newClient = () => {
     const client = new QueryClient();
@@ -32,7 +34,7 @@ describe('Shelves kept on the device', { timeout: 10_000 }, () => {
   };
   const reopen = async (userId: string) => {
     const client = newClient();
-    await new DeviceShelves(database, client).restore(userId);
+    await new DeviceCopies(database, client).restore(userId);
 
     return client.getQueryData(shelfKey(userId, 'owned'));
   };
@@ -44,8 +46,9 @@ describe('Shelves kept on the device', { timeout: 10_000 }, () => {
 
   beforeEach(async () => {
     await database.shelves.clear();
+    await database.readings.clear();
     online = newClient();
-    device = new DeviceShelves(database, online);
+    device = new DeviceCopies(database, online);
     device.keepUpdated();
   });
 
@@ -83,5 +86,25 @@ describe('Shelves kept on the device', { timeout: 10_000 }, () => {
     assert.equal(await reopen('reader'), undefined);
     assert.equal(online.getQueryData(shelfKey('reader', 'owned')), undefined);
     assert.deepEqual(await reopen('stranger'), [dune]);
+  });
+
+  test('include the readings', async () => {
+    const readings: BookReadings[] = [
+      { bookId: '1', status: 'read', rating: 5, readings: [{ id: 'r', isFinished: true }] },
+    ];
+    const restored = async () => {
+      const client = newClient();
+      await new DeviceCopies(database, client).restore('reader');
+
+      return client.getQueryData(readingsKey('reader'));
+    };
+    online.setQueryData(readingsKey('reader'), readings);
+    while ((await database.readings.count()) === 0) {
+      await new Promise(resolve => setTimeout(resolve, 5));
+    }
+    assert.deepEqual(await restored(), readings);
+
+    await device.forget('reader');
+    assert.equal(await restored(), undefined);
   });
 });

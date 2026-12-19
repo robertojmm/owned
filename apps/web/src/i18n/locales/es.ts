@@ -200,6 +200,9 @@ export const es = {
     rejected_other: 'No hemos podido guardar {{count}} cambios',
     reasons: {
       'already-owned': 'ya lo tienes en tu colección.',
+      'already-reading': 'ya tenías una lectura en curso de ese libro.',
+      'not-owned': 'ya no está en tu colección.',
+      'not-read': 'solo puedes puntuarlo si lo has leído.',
       'unknown-book': 'ese libro ya no existe.',
       invalid: 'algo no es correcto.',
     },

@@ -14,6 +14,7 @@ import {
   RemoveReadingUseCase,
   SaveReadingUseCase,
 } from '@owned/reading-application';
+import { ReadingJournal, SyncJournalModule } from '@owned/sync-journal';
 import { SystemClockModule } from '@owned/system-clock';
 
 import { ReadingController } from './http/reading.controller';
@@ -22,13 +23,14 @@ import { KyselyReadingRepository } from './persistence/kysely-reading.repository
 import { KyselyReadingStatsReader } from './persistence/kysely-reading-stats-reader';
 
 @Module({
-  imports: [KyselyUnitOfWorkModule, SystemClockModule],
+  imports: [KyselyUnitOfWorkModule, SyncJournalModule, SystemClockModule],
   controllers: [ReadingController],
   providers: [
     {
       provide: ReadingRepository,
-      useFactory: (uow: KyselyUnitOfWork<Database>) => new KyselyReadingRepository(uow),
-      inject: [KyselyUnitOfWork],
+      useFactory: (uow: KyselyUnitOfWork<Database>, journal: ReadingJournal) =>
+        new KyselyReadingRepository(uow, journal),
+      inject: [KyselyUnitOfWork, ReadingJournal],
     },
     {
       provide: OwnedBooks,
@@ -79,5 +81,6 @@ import { KyselyReadingStatsReader } from './persistence/kysely-reading-stats-rea
       inject: [ReadingRepository, UnitOfWork],
     },
   ],
+  exports: [RateBookUseCase, RemoveRatingUseCase, RemoveReadingUseCase, SaveReadingUseCase],
 })
 export class ReadingModule {}

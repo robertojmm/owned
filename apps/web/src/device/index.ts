@@ -2,10 +2,10 @@ import { onlineManager, QueryClient } from '@tanstack/react-query';
 
 import { getJson, postJson } from '../api/client';
 import { refreshCollection } from '../collection/shelf-query';
-import type { NewChange } from '../collection/types';
-import { DeviceChanges } from './device-changes';
+import { refreshReadings } from '../reading/readings-query';
+import { DeviceChanges, type NewDeviceChange } from './device-changes';
+import { DeviceCopies } from './device-copies';
 import { type DeviceChange, deviceDatabase } from './device-database';
-import { DeviceShelves } from './device-shelves';
 import { type PullAnswer, type PushAnswer, Synchroniser } from './synchroniser';
 
 onlineManager.setOnline(navigator.onLine);
@@ -17,7 +17,7 @@ export const queryClient = new QueryClient({
   },
 });
 
-export const deviceShelves = new DeviceShelves(deviceDatabase, queryClient);
+export const deviceCopies = new DeviceCopies(deviceDatabase, queryClient);
 
 const deviceChanges = new DeviceChanges(deviceDatabase);
 
@@ -27,7 +27,12 @@ const synchroniser = new Synchroniser(
     push: operations => postJson<PushAnswer>('sync/push', { operations }),
     pull: since => getJson<PullAnswer>(`sync/pull?since=${since}`),
   },
-  userId => refreshCollection(queryClient, userId),
+  async userId => {
+    await Promise.all([
+      refreshCollection(queryClient, userId),
+      refreshReadings(queryClient, userId),
+    ]);
+  },
   async (name, work) => {
     await (navigator.locks ? navigator.locks.request(name, work) : work());
   },
@@ -70,7 +75,10 @@ export function sendOnReconnect(userId: string): () => void {
   });
 }
 
-export async function addChanges(userId: string, changes: readonly NewChange[]): Promise<void> {
+export async function addChanges(
+  userId: string,
+  changes: readonly NewDeviceChange[],
+): Promise<void> {
   await deviceChanges.add(userId, changes);
   showChanges(userId, await deviceChanges.findAll(userId));
   send(userId);
@@ -92,13 +100,13 @@ export async function forgetRejectedChanges(userId: string): Promise<void> {
 
 export async function restoreDevice(userId: string): Promise<void> {
   await Promise.all([
-    deviceShelves.restore(userId),
+    deviceCopies.restore(userId),
     queryClient.prefetchQuery(changesQuery(userId)),
   ]);
 }
 
 export async function forgetDevice(userId: string): Promise<void> {
-  await Promise.all([deviceShelves.forget(userId), deviceChanges.forget(userId)]);
+  await Promise.all([deviceCopies.forget(userId), deviceChanges.forget(userId)]);
   queryClient.removeQueries({ queryKey: ['device', userId] });
 }
 

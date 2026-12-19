@@ -3,7 +3,7 @@ import { describe, test } from 'node:test';
 
 import { BookId } from '@owned/shared-kernel';
 
-import type { DeviceChange } from '../device/device-database';
+import type { EntryDeviceChange } from '../device/device-database';
 import { applyChanges } from './apply-changes';
 import { checkShelves, type Shelves } from './check-shelves';
 import type { ShelfBook, ShelfList } from './types';
@@ -17,11 +17,11 @@ const DEVICE = newId();
 let moment = 1_800_000_000_000;
 
 function change(
-  type: DeviceChange['type'],
+  type: EntryDeviceChange['type'],
   list: ShelfList,
   reference: { bookId?: string; isbn?: string },
-  rest: Partial<DeviceChange> = {},
-): DeviceChange {
+  rest: Partial<EntryDeviceChange> = {},
+): EntryDeviceChange {
   moment += 1;
 
   return {
@@ -135,7 +135,7 @@ describe('Changes not sent yet', () => {
   });
 
   test('disappear once rejected, and stay while accepted but not confirmed', () => {
-    const statusOf = (status: DeviceChange['status']) =>
+    const statusOf = (status: EntryDeviceChange['status']) =>
       applyChanges(empty, [change('add', 'owned', { isbn: PAPERBACK }, { status })]).owned.length;
 
     assert.equal(statusOf('rejected'), 0);

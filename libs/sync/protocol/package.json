@@ -12,6 +12,7 @@
   "dependencies": {
     "@owned/collection-domain": "workspace:*",
     "@owned/domain-driven-design-domain": "workspace:*",
+    "@owned/reading-domain": "workspace:*",
     "@owned/shared-kernel": "workspace:*"
   },
   "devDependencies": {

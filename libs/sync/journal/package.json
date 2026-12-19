@@ -10,20 +10,20 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@nestjs/common": "catalog:",
     "@owned/collection-domain": "workspace:*",
     "@owned/database": "workspace:*",
     "@owned/domain-driven-design-application": "workspace:*",
     "@owned/domain-driven-design-domain": "workspace:*",
     "@owned/kysely-unit-of-work": "workspace:*",
     "@owned/sync-protocol": "workspace:*",
-    "@owned/system-clock": "workspace:*"
+    "@owned/system-clock": "workspace:*",
+    "@nestjs/common": "catalog:",
+    "kysely": "catalog:"
   },
   "devDependencies": {
     "@electric-sql/pglite": "catalog:",
     "@owned/custom-types": "workspace:*",
     "@types/node": "catalog:",
-    "kysely": "catalog:",
     "tsx": "catalog:",
     "typescript": "catalog:"
   }

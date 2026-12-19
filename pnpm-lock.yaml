@@ -309,6 +309,9 @@ importers:
       '@owned/domain-driven-design-domain':
         specifier: workspace:*
         version: link:../../libs/domain-driven-design/domain
+      '@owned/reading-domain':
+        specifier: workspace:*
+        version: link:../../libs/reading/domain
       '@owned/shared-kernel':
         specifier: workspace:*
         version: link:../../libs/shared-kernel
@@ -925,6 +928,9 @@ importers:
       '@owned/shared-kernel':
         specifier: workspace:*
         version: link:../../shared-kernel
+      '@owned/sync-journal':
+        specifier: workspace:*
+        version: link:../../sync/journal
       '@owned/system-clock':
         specifier: workspace:*
         version: link:../../system-clock
@@ -1031,6 +1037,9 @@ importers:
       '@owned/system-clock':
         specifier: workspace:*
         version: link:../../system-clock
+      kysely:
+        specifier: 'catalog:'
+        version: 0.29.6
     devDependencies:
       '@electric-sql/pglite':
         specifier: 'catalog:'
@@ -1041,9 +1050,6 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 24.0.0
-      kysely:
-        specifier: 'catalog:'
-        version: 0.29.6
       tsx:
         specifier: 'catalog:'
         version: 4.23.15
@@ -1059,6 +1065,9 @@ importers:
       '@owned/domain-driven-design-domain':
         specifier: workspace:*
         version: link:../../domain-driven-design/domain
+      '@owned/reading-domain':
+        specifier: workspace:*
+        version: link:../../reading/domain
       '@owned/shared-kernel':
         specifier: workspace:*
         version: link:../../shared-kernel
@@ -1111,6 +1120,15 @@ importers:
       '@owned/kysely-unit-of-work':
         specifier: workspace:*
         version: link:../../kysely-unit-of-work
+      '@owned/reading-application':
+        specifier: workspace:*
+        version: link:../../reading/application
+      '@owned/reading-domain':
+        specifier: workspace:*
+        version: link:../../reading/domain
+      '@owned/reading-infrastructure':
+        specifier: workspace:*
+        version: link:../../reading/infrastructure
       '@owned/schema':
         specifier: workspace:*
         version: link:../../schema

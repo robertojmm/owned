@@ -16,7 +16,7 @@ import {
 import type { Database } from '@owned/database';
 import { Clock, UnitOfWork } from '@owned/domain-driven-design-application';
 import { KyselyUnitOfWork, KyselyUnitOfWorkModule } from '@owned/kysely-unit-of-work';
-import { EntryJournal, EntryJournalModule } from '@owned/sync-journal';
+import { EntryJournal, SyncJournalModule } from '@owned/sync-journal';
 import { SystemClockModule } from '@owned/system-clock';
 import { TemporaryStore } from '@owned/temporary-store';
 
@@ -30,7 +30,7 @@ import { KyselyBookUsage } from './persistence/kysely-book-usage';
 import { KyselyCatalogRepository } from './persistence/kysely-catalog.repository';
 
 @Module({
-  imports: [KyselyUnitOfWorkModule, SystemClockModule, EntryJournalModule],
+  imports: [KyselyUnitOfWorkModule, SystemClockModule, SyncJournalModule],
   controllers: [CatalogController],
   providers: [
     {

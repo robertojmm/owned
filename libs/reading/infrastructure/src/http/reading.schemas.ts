@@ -6,8 +6,8 @@ import { type GetSchema, Schema } from '@owned/schema';
 const UUID = Type.String({
   pattern: '^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$',
 });
-const DAY = Type.String({ pattern: '^\\d{4}-\\d{2}-\\d{2}$', examples: ['2026-12-19'] });
-const STARS = Type.Integer({ minimum: MIN_RATING, maximum: MAX_RATING });
+export const DAY = Type.String({ pattern: '^\\d{4}-\\d{2}-\\d{2}$', examples: ['2026-12-19'] });
+export const STARS = Type.Integer({ minimum: MIN_RATING, maximum: MAX_RATING });
 
 export const BookParamsSchema = Schema.create(Type => Type.Object({ bookId: UUID }));
 

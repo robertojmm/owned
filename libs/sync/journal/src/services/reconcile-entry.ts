@@ -1,12 +1,12 @@
 import type { Nullish } from '@owned/custom-types';
 import type { EntryLabel, EntryState, Register } from '@owned/sync-protocol';
 
+import type { Stamp } from './create-stamp';
+
 export interface StoredEntry {
   bookId?: Nullish<string>;
   label?: Nullish<EntryLabel>;
 }
-
-type Stamp = (previous: Nullish<string>) => string;
 
 export function reconcileEntry(
   { key, list, isbn }: Pick<EntryState, 'key' | 'list' | 'isbn'>,
@@ -51,7 +51,7 @@ function update<Value>(
     : { value, hlc: stamp(register?.hlc) };
 }
 
-function isSame(one: unknown, other: unknown): boolean {
+export function isSame(one: unknown, other: unknown): boolean {
   return toText(one) === toText(other);
 }
 

@@ -1,4 +1,4 @@
-import type { EntryState, Operation } from '@owned/sync-protocol';
+import type { DeviceOperation, EntryState, ReadingState } from '@owned/sync-protocol';
 
 import { ApiError } from '../api/client';
 import { type DeviceChanges, type PushResult, toOperation } from './device-changes';
@@ -13,12 +13,13 @@ export interface PushAnswer {
 
 export interface PullAnswer {
   entries: EntryState[];
+  readings: ReadingState[];
   cursor: number;
   hasMore: boolean;
 }
 
 export interface SyncApi {
-  push(operations: Operation[]): Promise<PushAnswer>;
+  push(operations: DeviceOperation[]): Promise<PushAnswer>;
   pull(since: number): Promise<PullAnswer>;
 }
 
@@ -131,7 +132,7 @@ export class Synchroniser {
         [isKept, bookId, label].flatMap(register => register?.hlc ?? []),
       );
 
-      await this.changes.observe(userId, stamps);
+      await this.changes.observe(userId, [...stamps, ...page.readings.map(({ hlc }) => hlc)]);
       ({ cursor, hasMore } = page);
     }
 
