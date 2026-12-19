@@ -267,6 +267,32 @@ export const en: Translations = {
     signOutWarning_other: 'You have {{count}} changes not sent. Signing out will lose them.',
     signOutAnyway: 'Sign out anyway',
   },
+  about: {
+    title: 'About Owned?',
+    summary:
+      'For people who buy books on paper and, in front of the shelf, cannot recall whether they already have one.',
+    featuresTitle: 'What you can do',
+    features: {
+      check: 'Scan a book, or search for it, and know whether you already own it or want it.',
+      editions: 'Tell owning a book from owning that very edition.',
+      readings: 'Keep when you read each book, as many times as you read it again, and rate it.',
+      offline: 'See and change your collection without coverage. It is sent once you are back.',
+    },
+    sourceTitle: 'Where the books come from',
+    source:
+      'Details and covers come from Open Library, an open catalogue that anyone can improve. If a book is missing, you can add it by hand.',
+    privacyTitle: 'What we keep about you',
+    privacy: {
+      account:
+        'Your username and a hash of your password, never the password itself. We do not ask for your email.',
+      books: 'Your collection, wishes, readings and ratings, on your devices too.',
+      totals:
+        'Others only see the totals of each book: how many are reading it and its average rating. Never your name nor your dates.',
+      network:
+        'A cookie to keep you signed in and, to stop bots, a hash of your IP for 24 hours at most. Covers are downloaded straight from Open Library.',
+    },
+    version: 'Version {{version}}',
+  },
   profile: {
     title: 'Your profile',
     memberSince: 'Member since {{date}}',

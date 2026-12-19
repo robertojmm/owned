@@ -58,6 +58,12 @@ export function Welcome() {
         <Link to="/sign-in" className={OTHER_BUTTON}>
           {t('welcome.signIn')}
         </Link>
+        <Link
+          to="/about"
+          className="flex min-h-11 items-center justify-center text-muted text-sm underline underline-offset-4 hover:text-ink"
+        >
+          {t('more.about')}
+        </Link>
       </div>
     </PageLayout>
   );

@@ -86,11 +86,9 @@ export default function MorePage() {
             <span className="flex-1">{t('language.label')}</span>
             <LanguagePicker />
           </div>
-          <div className={ROW}>
-            <Icon name="info" />
-            <span className="flex-1">{t('more.about')}</span>
-            <span className="text-muted text-sm tabular-nums">v{__APP_VERSION__}</span>
-          </div>
+          <Row to="/about" icon="info">
+            {t('more.about')}
+          </Row>
           {isWarned && unsentCount > 0 && (
             <p role="alert" className="px-4 py-3 text-sm leading-snug">
               {t('sync.signOutWarning', { count: unsentCount })}

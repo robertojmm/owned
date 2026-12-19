@@ -266,6 +266,32 @@ export const es = {
     signOutWarning_other: 'Tienes {{count}} cambios sin enviar. Si cierras sesión, se perderán.',
     signOutAnyway: 'Cerrar sesión igualmente',
   },
+  about: {
+    title: 'Acerca de Owned?',
+    summary:
+      'Para quien compra libros en papel y, delante de la estantería, no recuerda si ya tiene uno.',
+    featuresTitle: 'Qué puedes hacer',
+    features: {
+      check: 'Escanear un libro, o buscarlo, y saber si ya lo tienes o lo quieres.',
+      editions: 'Distinguir entre tener un libro y tener esa edición en concreto.',
+      readings: 'Guardar cuándo leíste cada libro, tantas veces como lo releas, y ponerle nota.',
+      offline: 'Consultar y cambiar tu colección sin cobertura. Se envía cuando vuelve.',
+    },
+    sourceTitle: 'De dónde salen los libros',
+    source:
+      'Los datos y las portadas vienen de Open Library, un catálogo abierto que cualquiera puede mejorar. Si falta un libro, puedes añadirlo a mano.',
+    privacyTitle: 'Qué guardamos de ti',
+    privacy: {
+      account:
+        'Tu nombre de usuario y un hash de tu contraseña, nunca la contraseña. No te pedimos el correo.',
+      books: 'Tu colección, tus deseos, tus lecturas y tus notas, también en tus dispositivos.',
+      totals:
+        'Los demás solo ven totales de cada libro: cuántos lo leen y su nota media. Nunca tu nombre ni tus fechas.',
+      network:
+        'Una cookie para mantener tu sesión y, para frenar a los bots, un hash de tu IP durante 24 horas como mucho. Las portadas se descargan directamente de Open Library.',
+    },
+    version: 'Versión {{version}}',
+  },
   profile: {
     title: 'Tu perfil',
     memberSince: 'Miembro desde {{date}}',

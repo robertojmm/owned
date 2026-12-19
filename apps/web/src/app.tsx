@@ -5,6 +5,7 @@ import { Home } from './home/home';
 import { UpdateNotice } from './pwa/update-notice';
 import { Synchronisation } from './sync/synchronisation';
 
+const AboutPage = lazy(() => import('./about/about-page'));
 const BookPage = lazy(() => import('./books/book-page'));
 const EditBookPage = lazy(() => import('./books/edit-book-page'));
 const EditionPage = lazy(() => import('./books/edition-page'));
@@ -30,6 +31,7 @@ export function App() {
         <Route path="/owned" element={<ShelfPage list="owned" />} />
         <Route path="/wanted" element={<ShelfPage list="wanted" />} />
         <Route path="/pending" element={<PendingPage />} />
+        <Route path="/about" element={<AboutPage />} />
         <Route path="/more" element={<MorePage />} />
         <Route path="/profile" element={<ProfilePage />} />
         <Route path="/scan" element={<ScanPage />} />

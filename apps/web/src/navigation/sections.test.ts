@@ -10,6 +10,7 @@ test('tells the section of each page', () => {
   assert.equal(sectionOf('/wanted', ''), 'wanted');
   assert.equal(sectionOf('/more', ''), 'more');
   assert.equal(sectionOf('/profile', ''), 'more');
+  assert.equal(sectionOf('/about', ''), 'more');
   assert.equal(sectionOf('/pending', ''), 'pending');
   assert.equal(sectionOf('/books/new', '?isbn=1'), 'manual');
   assert.equal(sectionOf('/scan', '?mode=many'), 'many');
