@@ -15,6 +15,7 @@ const user = {
   username: 'reader',
   displayUsername: 'Reader',
   role: 'admin',
+  createdAt: '2026-12-16T10:00:00.000Z',
 };
 const signedIn = { data: { user }, error: null, isPending: false };
 

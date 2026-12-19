@@ -11,6 +11,7 @@ const EditionPage = lazy(() => import('./books/edition-page'));
 const MorePage = lazy(() => import('./more/more-page'));
 const NewBookPage = lazy(() => import('./books/new-book-page'));
 const PendingPage = lazy(() => import('./collection/pending-page'));
+const ProfilePage = lazy(() => import('./profile/profile-page'));
 const ScanPage = lazy(() => import('./scanner/scan-page'));
 const ShelfPage = lazy(() => import('./collection/shelf-page'));
 const SignIn = lazy(() => import('./auth/sign-in'));
@@ -30,6 +31,7 @@ export function App() {
         <Route path="/wanted" element={<ShelfPage list="wanted" />} />
         <Route path="/pending" element={<PendingPage />} />
         <Route path="/more" element={<MorePage />} />
+        <Route path="/profile" element={<ProfilePage />} />
         <Route path="/scan" element={<ScanPage />} />
         <Route path="/sign-in" element={<SignIn />} />
         <Route path="/sign-up" element={<SignUp />} />

@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
 
-import { useSession } from '../auth/auth-client';
+import { nameOf, useSession } from '../auth/auth-client';
 import { CountPill } from '../components/count-pill';
 import { Icon, type IconName } from '../components/icon';
 import { Logo } from '../components/logo';
@@ -44,8 +44,7 @@ export function SideBar() {
   const current = sectionOf(pathname, search);
   const number = (count: number | undefined) =>
     count !== undefined && <span className="text-muted text-sm tabular-nums">{count}</span>;
-  const username =
-    session?.user.displayUsername ?? session?.user.username ?? session?.user.name ?? '';
+  const username = nameOf(session?.user);
 
   return (
     <aside className="fixed inset-y-0 left-0 z-20 hidden w-64 flex-col gap-6 overflow-y-auto border-line border-r bg-[#15161b] px-4 py-6 lg:flex">

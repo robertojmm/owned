@@ -6,6 +6,7 @@ export interface RememberedUser {
   username?: string | null;
   displayUsername?: string | null;
   role?: string | null;
+  createdAt?: string | Date;
 }
 
 interface SessionState {
@@ -19,11 +20,18 @@ export function rememberUser(
   { data, error, isPending }: SessionState,
 ): void {
   if (data) {
-    const { id, name, username, displayUsername, role } = data.user;
+    const { id, name, username, displayUsername, role, createdAt } = data.user;
 
     storage.setItem(
       STORAGE_KEY,
-      JSON.stringify({ id, name, username, displayUsername, role } satisfies RememberedUser),
+      JSON.stringify({
+        id,
+        name,
+        username,
+        displayUsername,
+        role,
+        createdAt,
+      } satisfies RememberedUser),
     );
   } else if (!isPending && (!error || error.status === 401)) {
     storage.removeItem(STORAGE_KEY);

@@ -2,7 +2,7 @@ import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate } from 'react-router';
 
-import { signOut, useSession } from '../auth/auth-client';
+import { nameOf, signOut, useSession } from '../auth/auth-client';
 import { withNextPath } from '../auth/next-path';
 import { CountPill } from '../components/count-pill';
 import { Icon, type IconName } from '../components/icon';
@@ -32,7 +32,7 @@ export default function MorePage() {
   }
 
   const user = session.data?.user;
-  const username = user?.displayUsername ?? user?.username ?? user?.name ?? '';
+  const username = nameOf(user);
 
   return (
     <PageLayout hasDesktopBar>
@@ -41,9 +41,12 @@ export default function MorePage() {
         {t('more.title')}
       </h1>
       <div className="mt-5 flex flex-col gap-4">
-        <section className="flex items-center gap-3.5 rounded-[20px] border border-line bg-surface p-4">
+        <Link
+          to="/profile"
+          className="flex items-center gap-3.5 rounded-[20px] border border-line bg-surface p-4 hover:bg-raised"
+        >
           <Avatar name={username} className="size-12 text-xl" />
-          <span className="flex min-w-0 flex-col gap-0.5">
+          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
             <span className="truncate font-semibold text-[17px]">{username}</span>
             {counts.owned !== undefined && counts.wanted !== undefined && (
               <span className="text-muted text-sm">
@@ -54,7 +57,11 @@ export default function MorePage() {
               </span>
             )}
           </span>
-        </section>
+          <span className="flex shrink-0 items-center gap-1 text-muted text-sm">
+            {t('more.profile')}
+            <Icon name="chevron" className="size-[18px]" />
+          </span>
+        </Link>
 
         <nav aria-label={t('more.title')} className={GROUP}>
           <Row to="/books/new" icon="pen">

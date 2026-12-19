@@ -39,3 +39,7 @@ export function useSession() {
 export function isAdmin(user: object): boolean {
   return 'role' in user && user.role === 'admin';
 }
+
+export function nameOf(user?: Pick<RememberedUser, 'name' | 'username' | 'displayUsername'>) {
+  return user?.displayUsername ?? user?.username ?? user?.name ?? '';
+}
