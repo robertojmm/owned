@@ -88,6 +88,14 @@ describe('Copies kept on the device', { timeout: 10_000 }, () => {
     assert.deepEqual(await reopen('stranger'), [dune]);
   });
 
+  test('do not replace what the server answered first', async () => {
+    await database.shelves.put({ userId: 'reader', list: 'owned', books: [dune], savedAt: 1000 });
+    online.setQueryData(shelfKey('reader', 'owned'), []);
+    await device.restore('reader');
+
+    assert.deepEqual(online.getQueryData(shelfKey('reader', 'owned')), []);
+  });
+
   test('include the readings', async () => {
     const readings: BookReadings[] = [
       { bookId: '1', status: 'read', rating: 5, readings: [{ id: 'r', isFinished: true }] },

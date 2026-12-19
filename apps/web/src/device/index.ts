@@ -8,6 +8,8 @@ import { DeviceCopies } from './device-copies';
 import { type DeviceChange, deviceDatabase } from './device-database';
 import { type PullAnswer, type PushAnswer, Synchroniser } from './synchroniser';
 
+const MAX_RESTORE_TIME_IN_MS = 2_000;
+
 onlineManager.setOnline(navigator.onLine);
 
 export const queryClient = new QueryClient({
@@ -99,10 +101,13 @@ export async function forgetRejectedChanges(userId: string): Promise<void> {
 }
 
 export async function restoreDevice(userId: string): Promise<void> {
-  await Promise.all([
+  const restored = Promise.all([
     deviceCopies.restore(userId),
     queryClient.prefetchQuery(changesQuery(userId)),
   ]);
+  const timeOut = new Promise(resolve => setTimeout(resolve, MAX_RESTORE_TIME_IN_MS));
+
+  await Promise.race([restored, timeOut]);
 }
 
 export async function forgetDevice(userId: string): Promise<void> {

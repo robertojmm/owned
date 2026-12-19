@@ -18,7 +18,7 @@ export class DeviceCopy<Data> {
   async restore(userId: string): Promise<void> {
     const saved = await this.storage.find(userId);
 
-    if (saved) {
+    if (saved && this.queryClient.getQueryData(this.keyOf(userId)) === undefined) {
       this.lastSaved.set(userId, saved.data);
       this.queryClient.setQueryData(this.keyOf(userId), saved.data, { updatedAt: saved.savedAt });
     }
