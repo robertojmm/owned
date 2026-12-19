@@ -1,14 +1,15 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 
 import { SMALL_OTHER_BUTTON } from '../../components/button-styles';
 import { Icon } from '../../components/icon';
 import { Notice } from '../../components/notice';
+import { useReadings } from '../../reading/api';
 import { useShelf } from '../api';
 import { arrangeShelf, SHELF_ORDERS, toShelfOrder } from '../arrange-shelf';
 import type { ShelfFilter } from '../shelf-filter';
-import { filterShelf, SHELF_FILTERS, toShelfFilter } from '../shelf-filter';
+import { filterShelf, isReadingFilter, SHELF_FILTERS, toShelfFilter } from '../shelf-filter';
 import type { ShelfBook, ShelfList } from '../types';
 import { ShelfTile } from './shelf-tile';
 import { WishRow } from './wish-row';
@@ -19,11 +20,18 @@ export function Shelf({ userId, list }: { userId: string; list: ShelfList }) {
   const { t, i18n } = useTranslation();
   const shelf = useShelf(userId, list);
   const owned = useShelf(userId, 'owned', list === 'wanted');
+  const { data: readings } = useReadings(userId, list === 'owned');
+  const readingsByBook = useMemo(
+    () => new Map(readings?.map(book => [book.bookId, book])),
+    [readings],
+  );
   const [searchParams, setSearchParams] = useSearchParams();
   const [shownCount, setShownCount] = useState(PAGE_SIZE);
   const text = searchParams.get('q') ?? '';
   const order = toShelfOrder(searchParams.get('order'));
-  const filter = list === 'owned' ? toShelfFilter(searchParams.get('show')) : 'all';
+  const filters = SHELF_FILTERS.filter(value => readings || !isReadingFilter(value));
+  const asked = list === 'owned' ? toShelfFilter(searchParams.get('show')) : 'all';
+  const filter = filters.includes(asked) ? asked : 'all';
   const total = shelf.data?.length ?? 0;
   const completing = shelf.data?.filter(book => !book.bookId).length ?? 0;
 
@@ -43,7 +51,7 @@ export function Shelf({ userId, list }: { userId: string; list: ShelfList }) {
     );
   };
 
-  const books = arrangeShelf(filterShelf(shelf.data ?? [], filter), {
+  const books = arrangeShelf(filterShelf(shelf.data ?? [], filter, readingsByBook), {
     filter: text,
     order,
     language: i18n.resolvedLanguage ?? 'en',
@@ -74,13 +82,6 @@ export function Shelf({ userId, list }: { userId: string; list: ShelfList }) {
           )}
         </div>
         <div className="flex items-center gap-3">
-          {list === 'owned' && total > 0 && (
-            <Chips
-              filter={filter}
-              className="hidden lg:flex"
-              onChange={value => change('show', value)}
-            />
-          )}
           <label className="relative flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-[14px] border border-line hover:bg-ink/5">
             <Icon name="sort" />
             <select
@@ -130,15 +131,20 @@ export function Shelf({ userId, list }: { userId: string; list: ShelfList }) {
           </search>
           {list === 'owned' && (
             <Chips
+              filters={filters}
               filter={filter}
-              className="-mx-5 flex px-5 lg:hidden"
+              className="-mx-5 flex px-5 lg:mx-0 lg:px-0"
               onChange={value => change('show', value)}
             />
           )}
           {list === 'owned' ? (
             <ul className="grid grid-cols-3 gap-x-5 gap-y-[18px] sm:grid-cols-[repeat(auto-fill,minmax(120px,1fr))] lg:gap-x-8 lg:gap-y-6">
               {books.slice(0, shownCount).map(book => (
-                <ShelfTile key={keyOf(book)} book={book} />
+                <ShelfTile
+                  key={keyOf(book)}
+                  book={book}
+                  readings={book.bookId ? readingsByBook.get(book.bookId) : undefined}
+                />
               ))}
             </ul>
           ) : (
@@ -173,17 +179,18 @@ function keyOf(book: ShelfBook): string {
 }
 
 interface ChipsProps {
+  filters: readonly ShelfFilter[];
   filter: ShelfFilter;
   className: string;
   onChange: (value: string) => void;
 }
 
-function Chips({ filter, className, onChange }: ChipsProps) {
+function Chips({ filters, filter, className, onChange }: ChipsProps) {
   const { t } = useTranslation();
 
   return (
     <div className={`gap-2 overflow-x-auto [scrollbar-width:none] ${className}`}>
-      {SHELF_FILTERS.map(value => (
+      {filters.map(value => (
         <button
           key={value}
           type="button"

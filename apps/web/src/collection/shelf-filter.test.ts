@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import type { BookReadings } from '../reading/types';
 import { filterShelf, toShelfFilter } from './shelf-filter';
 import type { ShelfBook } from './types';
 
@@ -36,6 +37,23 @@ test('shows the books still being completed', () => {
 
 test('shows the books added by hand', () => {
   assert.deepEqual(filterShelf(shelf, 'manual'), [manual]);
+});
+
+test('tells the books apart by their readings', () => {
+  const reading = (bookId: string, status: BookReadings['status'], finished: boolean[]) =>
+    [
+      bookId,
+      { bookId, status, readings: finished.map((isFinished, id) => ({ id: `${id}`, isFinished })) },
+    ] as const;
+  const readings = new Map<string, BookReadings>([
+    reading('Dune', 'read', [true]),
+    reading('It', 'reading', [false, true]),
+    reading('Zine', 'reading', [false]),
+  ]);
+
+  assert.deepEqual(filterShelf(shelf, 'toRead', readings), [completing]);
+  assert.deepEqual(filterShelf(shelf, 'reading', readings), [withoutEdition, manual]);
+  assert.deepEqual(filterShelf(shelf, 'read', readings), [withEdition, withoutEdition]);
 });
 
 test('falls back to every book for an unknown filter', () => {

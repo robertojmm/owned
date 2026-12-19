@@ -14,7 +14,7 @@ export function KeptBook({ userId, book, bookId, isbn }: KeptBookProps) {
   const entry = book.entries.find(entry => entry.isbn === isbn);
 
   return (
-    <div className="flex flex-col gap-[18px]">
+    <>
       <BookHero
         title={title}
         authors={book.authors}
@@ -29,6 +29,6 @@ export function KeptBook({ userId, book, bookId, isbn }: KeptBookProps) {
         label={{ title, coverUrl: book.coverUrl }}
         canChooseEdition={false}
       />
-    </div>
+    </>
   );
 }

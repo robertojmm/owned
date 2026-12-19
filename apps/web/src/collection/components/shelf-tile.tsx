@@ -4,10 +4,12 @@ import { Link } from 'react-router';
 import type { BookPageState } from '../../books/book-page';
 import { BookCover } from '../../books/components/book-cover';
 import { Icon } from '../../components/icon';
+import { ReadingMark } from '../../reading/components/reading-mark';
+import type { BookReadings } from '../../reading/types';
 import { shelfPath } from '../shelf-path';
 import type { ShelfBook } from '../types';
 
-export function ShelfTile({ book }: { book: ShelfBook }) {
+export function ShelfTile({ book, readings }: { book: ShelfBook; readings?: BookReadings }) {
   const { t } = useTranslation();
   const { title, coverUrl, entries, authors } = book;
 
@@ -45,6 +47,7 @@ export function ShelfTile({ book }: { book: ShelfBook }) {
           {authors.length > 0 && (
             <span className="truncate text-muted text-xs">{authors.join(', ')}</span>
           )}
+          {readings && <ReadingMark {...readings} />}
           {entries.length > 1 && (
             <span className="text-other text-xs">
               {t('shelf.editions', { count: entries.length })}

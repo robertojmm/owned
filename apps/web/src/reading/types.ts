@@ -10,4 +10,12 @@ export interface BookReadings {
   readings: ReadingPrimitives[];
 }
 
+export interface ReadingStats {
+  averageRating?: number;
+  ratingCount: number;
+  ratings: number[];
+  readingCount: number;
+  readCount: number;
+}
+
 export type NewReadingChange = ReadingChange & { book?: BookDetails };

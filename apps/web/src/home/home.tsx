@@ -13,6 +13,7 @@ import { Icon } from '../components/icon';
 import { Logo } from '../components/logo';
 import { PageLayout } from '../components/page-layout';
 import { useCounts } from '../navigation/use-counts';
+import { ReadingNow } from '../reading/components/reading-now';
 import { Welcome } from './welcome';
 
 const RECENT_BOOKS = 3;
@@ -95,6 +96,7 @@ function Dashboard({ userId }: { userId: string }) {
           </span>
         </Link>
       ) : null}
+      <ReadingNow userId={userId} />
       <RecentBooks userId={userId} />
     </div>
   );

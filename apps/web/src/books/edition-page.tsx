@@ -9,6 +9,8 @@ import { OwnershipPanel } from '../collection/components/ownership-panel';
 import { BackButton } from '../components/back-button';
 import { PageLayout } from '../components/page-layout';
 import { useIsOnline } from '../pwa/use-is-online';
+import { ReadersPanel } from '../reading/components/readers-panel';
+import { ReadingPanel } from '../reading/components/reading-panel';
 import { useEdition } from './api';
 import { BookHero } from './components/book-hero';
 import { EditBookLink } from './components/edit-book-link';
@@ -43,45 +45,57 @@ export default function EditionPage() {
     <PageLayout>
       <title>{`${data?.title ?? isbn ?? text} · Owned?`}</title>
 
-      {data && session.data && (
+      {(data || kept) && session.data && (
         <div className="flex flex-col gap-[18px]">
-          <BookHero
-            title={data.title}
-            subtitle={data.subtitle}
-            authors={data.book.authors}
-            coverUrl={data.coverUrl}
-            details={[data.publisher, data.publishedYear]}
-          >
-            <span className="text-[13px] text-muted tabular-nums">
-              {[`ISBN ${data.isbn}`, data.language && nameLanguage(data.language, i18n.language)]
-                .filter(Boolean)
-                .join(' · ')}
-            </span>
-          </BookHero>
-          {data.book.title !== data.title && (
-            <p className="text-muted text-sm">
-              {t('books.originalTitle', { title: data.book.title })}
-            </p>
+          {kept && (
+            <KeptBook userId={session.data.user.id} book={kept} bookId={kept.bookId} isbn={isbn} />
           )}
-          <OwnershipPanel
-            key={data.isbn}
-            userId={session.data.user.id}
-            book={{ bookId: data.book.id, isbn: data.isbn }}
-            label={data}
-          />
-          <EditBookLink book={data.book} />
-          {!data.book.isManual && (
-            <EditionPicker
-              userId={session.data.user.id}
-              bookId={data.book.id}
-              currentIsbn={data.isbn}
-            />
+          {data && (
+            <>
+              <BookHero
+                title={data.title}
+                subtitle={data.subtitle}
+                authors={data.book.authors}
+                coverUrl={data.coverUrl}
+                details={[data.publisher, data.publishedYear]}
+              >
+                <span className="text-[13px] text-muted tabular-nums">
+                  {[
+                    `ISBN ${data.isbn}`,
+                    data.language && nameLanguage(data.language, i18n.language),
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </span>
+              </BookHero>
+              {data.book.title !== data.title && (
+                <p className="text-muted text-sm">
+                  {t('books.originalTitle', { title: data.book.title })}
+                </p>
+              )}
+              <OwnershipPanel
+                key={data.isbn}
+                userId={session.data.user.id}
+                book={{ bookId: data.book.id, isbn: data.isbn }}
+                label={data}
+              />
+            </>
+          )}
+          <ReadingPanel userId={session.data.user.id} bookId={data?.book.id ?? kept?.bookId} />
+          {data && (
+            <>
+              <ReadersPanel userId={session.data.user.id} bookId={data.book.id} />
+              <EditBookLink book={data.book} />
+              {!data.book.isManual && (
+                <EditionPicker
+                  userId={session.data.user.id}
+                  bookId={data.book.id}
+                  currentIsbn={data.isbn}
+                />
+              )}
+            </>
           )}
         </div>
-      )}
-
-      {kept && session.data && (
-        <KeptBook userId={session.data.user.id} book={kept} bookId={kept.bookId} isbn={isbn} />
       )}
 
       {!data && !kept && problem && !edition.isFetching && (

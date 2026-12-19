@@ -17,16 +17,15 @@
 - **Books added by hand**, for those that nobody knows. Only their reader sees them, while those added by an admin are for everybody.
 - **Many books at once**, scanning one after another or pasting their ISBNs, up to 300 at a time. Those the catalog knows are added straight away, and the rest are completed in the background.
 - **Books saved with just their ISBN** when their details cannot be looked up. They are completed in the background.
+- **Readings and ratings.** Each owned book keeps when it was read, as many times as it is read again, with optional dates. Once read, it can be rated from 1 to 5 stars. Everybody sees the average and how many have read it, without names.
 - **Accounts** with username and password, and an admin role. No email is asked for.
 - **Installable**, on phones and computers. It opens without a connection, and tells when there is a new version.
-- **Works without coverage.** The collection and the wish list are kept on the device (IndexedDB, with Dexie), so both lists, the scanner and the search among your books work without a connection, with the same rules as the server. Changes still need one.
+- **Works without coverage.** The collection and the wish list are kept on the device (IndexedDB, with Dexie), so both lists, the scanner and the search among your books work without a connection, with the same rules as the server. Adding, removing, marking as read and rating work too: the changes are kept on the device, sent once the connection is back, and merged with those of your other devices.
 - **Spanish and English**, picked from the browser and changeable at any time.
 
 ### What comes next
 
-**Making changes without a connection**: adding and removing books offline, and synchronising the changes of several devices.
-
-Other ideas are listed in [TODO.md](TODO.md).
+Ideas are listed in [TODO.md](TODO.md).
 
 ## Stack
 
@@ -35,7 +34,7 @@ A pnpm monorepo in TypeScript, with two apps (`apps/api`, `apps/web`) and the li
 ### API
 
 - **[NestJS](https://nestjs.com)** on Node.js, documented with Swagger. Requests and responses are described with **[TypeBox](https://github.com/sinclairzx81/typebox)** schemas, which validate requests and give their types.
-- **Hexagonal architecture**, with a context for the `catalog`, shared by everybody, and another for the `collection` of each reader. Each one is split into three libraries:
+- **Hexagonal architecture**, with a context for the `catalog`, shared by everybody, another for the `collection` of each reader and another for their `reading`. Each one is split into three libraries:
   - `domain`: entities, value objects and rules, with no framework at all.
   - `application`: use cases and queries, which only know ports such as the repository.
   - `infrastructure`: the adapters, such as the Kysely repositories, the HTTP controllers and the Nest module.

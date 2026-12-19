@@ -8,6 +8,8 @@ import { findOnShelves } from '../collection/check-shelves';
 import { OwnershipPanel } from '../collection/components/ownership-panel';
 import { BackButton } from '../components/back-button';
 import { PageLayout } from '../components/page-layout';
+import { ReadersPanel } from '../reading/components/readers-panel';
+import { ReadingPanel } from '../reading/components/reading-panel';
 import { useBook } from './api';
 import { BookHero } from './components/book-hero';
 import { EditBookLink } from './components/edit-book-link';
@@ -39,42 +41,50 @@ export default function BookPage() {
   const edition = (state as BookPageState | null)?.edition;
   const problem = book.error && !book.isFetching ? getLookupProblem(book.error) : null;
   const title = edition?.title ?? book.data?.title;
+  const keptBook = !book.data && kept?.title && problem !== 'notFound' ? kept : undefined;
 
   return (
     <PageLayout>
       <title>{`${title ?? t('books.book')} · Owned?`}</title>
 
-      {book.data && session.data && (
+      {(book.data || keptBook) && session.data && (
         <div className="flex flex-col gap-[18px]">
-          <BookHero
-            title={title ?? book.data.title}
-            authors={book.data.authors}
-            coverUrl={edition?.coverUrl}
-            details={[edition?.publisher, edition?.publishedYear]}
-          />
-          {book.data.title !== title && (
-            <p className="text-muted text-sm">
-              {t('books.originalTitle', { title: book.data.title })}
-            </p>
+          {keptBook && <KeptBook userId={session.data.user.id} book={keptBook} bookId={id} />}
+          {book.data && (
+            <>
+              <BookHero
+                title={title ?? book.data.title}
+                authors={book.data.authors}
+                coverUrl={edition?.coverUrl}
+                details={[edition?.publisher, edition?.publishedYear]}
+              />
+              {book.data.title !== title && (
+                <p className="text-muted text-sm">
+                  {t('books.originalTitle', { title: book.data.title })}
+                </p>
+              )}
+              <OwnershipPanel
+                userId={session.data.user.id}
+                book={{ bookId: book.data.id }}
+                label={edition ?? book.data}
+                canChooseEdition={!book.data.isManual}
+              />
+            </>
           )}
-          <OwnershipPanel
-            userId={session.data.user.id}
-            book={{ bookId: book.data.id }}
-            label={edition ?? book.data}
-            canChooseEdition={!book.data.isManual}
-          />
-          <EditBookLink book={book.data} />
-          {!book.data.isManual && (
-            <EditionPicker userId={session.data.user.id} bookId={book.data.id} />
+          <ReadingPanel userId={session.data.user.id} bookId={book.data?.id ?? id} />
+          {book.data && (
+            <>
+              <ReadersPanel userId={session.data.user.id} bookId={book.data.id} />
+              <EditBookLink book={book.data} />
+              {!book.data.isManual && (
+                <EditionPicker userId={session.data.user.id} bookId={book.data.id} />
+              )}
+            </>
           )}
         </div>
       )}
 
-      {!book.data && kept?.title && session.data && problem !== 'notFound' && (
-        <KeptBook userId={session.data.user.id} book={kept} bookId={id} />
-      )}
-
-      {!book.data && !(kept?.title && problem !== 'notFound') && (
+      {!book.data && !keptBook && (
         <div className="flex flex-col gap-[18px]">
           <header className="flex h-11 items-center">
             <BackButton />
