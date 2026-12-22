@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { Module } from '@nestjs/common';
 
@@ -11,6 +12,8 @@ import {
   BookIdentifier,
   CheckBookQuery,
   CollectionRepository,
+  GetSharedWishListQuery,
+  GetWishListShareQuery,
   IdentificationQueue,
   IdentifyPendingBooksUseCase,
   ListPendingBooksQuery,
@@ -19,7 +22,10 @@ import {
   RemoveOwnedBookUseCase,
   RemoveWantedBookUseCase,
   RequeuePendingBooksUseCase,
+  ShareWishListUseCase,
   ShelfReader,
+  StopSharingWishListUseCase,
+  WishListShares,
 } from '@owned/collection-application';
 import type { Database } from '@owned/database';
 import { UnitOfWork } from '@owned/domain-driven-design-application';
@@ -29,16 +35,19 @@ import { EntryJournal, SyncJournalModule } from '@owned/sync-journal';
 
 import { CatalogBookIdentifier } from './catalog/catalog-book-identifier';
 import { CollectionController } from './http/collection.controller';
+import { SharedWishListController } from './http/shared-wish-list.controller';
+import { WishListShareController } from './http/wish-list-share.controller';
 import { IdentifyPendingBooksJob } from './jobs/identify-pending-books.job';
 import { JobIdentificationQueue } from './jobs/job-identification-queue';
 import { KyselyBookDirectory } from './persistence/kysely-book-directory';
 import { KyselyCollectionRepository } from './persistence/kysely-collection.repository';
 import { KyselyPendingBooksReader } from './persistence/kysely-pending-books-reader';
 import { KyselyShelfReader } from './persistence/kysely-shelf-reader';
+import { KyselyWishListShares } from './persistence/kysely-wish-list-shares';
 
 @Module({
   imports: [KyselyUnitOfWorkModule, CatalogModule, SyncJournalModule],
-  controllers: [CollectionController],
+  controllers: [CollectionController, WishListShareController, SharedWishListController],
   providers: [
     {
       provide: CollectionRepository,
@@ -65,6 +74,32 @@ import { KyselyShelfReader } from './persistence/kysely-shelf-reader';
       provide: ListShelfQuery,
       useFactory: (shelves: ShelfReader) => new ListShelfQuery(shelves),
       inject: [ShelfReader],
+    },
+    {
+      provide: WishListShares,
+      useFactory: (uow: KyselyUnitOfWork<Database>) => new KyselyWishListShares(uow),
+      inject: [KyselyUnitOfWork],
+    },
+    {
+      provide: GetWishListShareQuery,
+      useFactory: (shares: WishListShares) => new GetWishListShareQuery(shares),
+      inject: [WishListShares],
+    },
+    {
+      provide: ShareWishListUseCase,
+      useFactory: (shares: WishListShares) => new ShareWishListUseCase(shares, randomBytes),
+      inject: [WishListShares],
+    },
+    {
+      provide: StopSharingWishListUseCase,
+      useFactory: (shares: WishListShares) => new StopSharingWishListUseCase(shares),
+      inject: [WishListShares],
+    },
+    {
+      provide: GetSharedWishListQuery,
+      useFactory: (shares: WishListShares, shelves: ShelfReader) =>
+        new GetSharedWishListQuery(shares, shelves),
+      inject: [WishListShares, ShelfReader],
     },
     {
       provide: ListPendingBooksQuery,

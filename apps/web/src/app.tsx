@@ -15,6 +15,7 @@ const PendingPage = lazy(() => import('./collection/pending-page'));
 const ProfilePage = lazy(() => import('./profile/profile-page'));
 const ScanPage = lazy(() => import('./scanner/scan-page'));
 const ShelfPage = lazy(() => import('./collection/shelf-page'));
+const SharedWishListPage = lazy(() => import('./sharing/shared-wish-list-page'));
 const SignIn = lazy(() => import('./auth/sign-in'));
 const SignUp = lazy(() => import('./auth/sign-up'));
 
@@ -37,6 +38,7 @@ export function App() {
         <Route path="/scan" element={<ScanPage />} />
         <Route path="/sign-in" element={<SignIn />} />
         <Route path="/sign-up" element={<SignUp />} />
+        <Route path="/w/:token" element={<SharedWishListPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <UpdateNotice />

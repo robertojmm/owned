@@ -287,6 +287,8 @@ export const es = {
       books: 'Tu colección, tus deseos, tus lecturas y tus notas, también en tus dispositivos.',
       totals:
         'Los demás solo ven totales de cada libro: cuántos lo leen y su nota media. Nunca tu nombre ni tus fechas.',
+      sharing:
+        'Tu lista de deseos solo la ve quien tenga su enlace, si decides compartirla. Puedes cambiarlo o dejar de compartirla cuando quieras.',
       network:
         'Una cookie para mantener tu sesión y, para frenar a los bots, un hash de tu IP durante 24 horas como mucho. Las portadas se descargan directamente de Open Library.',
     },
@@ -312,6 +314,52 @@ export const es = {
     ratings: 'Tus notas',
     authors: 'Autores que más tienes',
     privacy: 'Solo tú ves esta página. Cuenta los libros que están en tu colección.',
+  },
+  sharing: {
+    panel: 'Compartir tu lista de deseos',
+    title: 'Lista de deseos de {{name}}',
+    page: 'Lista de deseos',
+    notShared: '¿Quieres que te regalen un libro?',
+    notSharedHint:
+      'Comparte tu lista con un enlace. Quien lo tenga verá tus deseos, pero no tu colección ni tus lecturas.',
+    shared: 'Tu lista está compartida',
+    sharedHint:
+      'Quien tenga este enlace ve tus deseos tal y como están ahora. Cámbialo o deja de compartir cuando quieras.',
+    link: 'Enlace de tu lista',
+    start: 'Compartir mi lista',
+    send: 'Compartir enlace',
+    renew: 'Cambiar enlace',
+    stop: 'Dejar de compartir',
+    confirm: {
+      renew: 'El enlace de ahora dejará de funcionar y tendrás que pasar el nuevo.',
+      stop: 'El enlace dejará de funcionar y nadie más verá tu lista.',
+    },
+    results: {
+      copied: 'Enlace copiado. Pégalo donde quieras.',
+      failed: 'No hemos podido copiarlo: selecciona el enlace y cópialo tú.',
+    },
+    unavailable: 'Necesitas conexión para compartir tu lista.',
+    changeFailed: 'No se ha podido cambiar. Comprueba tu conexión y vuelve a intentarlo.',
+    loading: 'Cargando la lista…',
+    count_one: '{{count}} libro que quiere tener',
+    count_other: '{{count}} libros que quiere tener',
+    empty: 'Su lista está vacía por ahora.',
+    problems: {
+      gone: {
+        title: 'Este enlace ya no funciona',
+        hint: 'Puede que haya dejado de compartir su lista o que haya cambiado el enlace. Pídele el nuevo.',
+      },
+      busy: {
+        title: 'Demasiadas visitas seguidas',
+        hint: 'Espera un minuto y vuelve a intentarlo.',
+      },
+      failed: {
+        title: 'No hemos podido cargar la lista',
+        hint: 'Comprueba tu conexión y vuelve a intentarlo.',
+      },
+    },
+    madeWith: 'Hecha con Owned?, para saber qué libros tienes ya.',
+    whatIsOwned: '¿Qué es Owned?',
   },
   more: {
     title: 'Más',

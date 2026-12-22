@@ -8,6 +8,7 @@ import {
   SyncTables,
   UserTable,
   WantedBookTable,
+  WishListShareTable,
 } from './db-tables/index';
 
 export interface Database
@@ -19,4 +20,5 @@ export interface Database
     ReadingTables,
     SyncTables,
     UserTable,
-    WantedBookTable {}
+    WantedBookTable,
+    WishListShareTable {}

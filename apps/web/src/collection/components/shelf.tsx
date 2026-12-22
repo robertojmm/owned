@@ -6,6 +6,7 @@ import { SMALL_OTHER_BUTTON } from '../../components/button-styles';
 import { Icon } from '../../components/icon';
 import { Notice } from '../../components/notice';
 import { useReadings } from '../../reading/api';
+import { ShareWishList } from '../../sharing/components/share-wish-list';
 import { useShelf } from '../api';
 import { arrangeShelf, SHELF_ORDERS, toShelfOrder } from '../arrange-shelf';
 import type { ShelfFilter } from '../shelf-filter';
@@ -99,6 +100,8 @@ export function Shelf({ userId, list }: { userId: string; list: ShelfList }) {
           </label>
         </div>
       </header>
+
+      {list === 'wanted' && shelf.data && <ShareWishList userId={userId} hasWishes={total > 0} />}
 
       {!shelf.data &&
         (shelf.isError && !shelf.isFetching ? (

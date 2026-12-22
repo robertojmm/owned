@@ -288,6 +288,8 @@ export const en: Translations = {
       books: 'Your collection, wishes, readings and ratings, on your devices too.',
       totals:
         'Others only see the totals of each book: how many are reading it and its average rating. Never your name nor your dates.',
+      sharing:
+        'Your wish list is only seen by whoever has its link, if you choose to share it. You can change the link or stop sharing it whenever you want.',
       network:
         'A cookie to keep you signed in and, to stop bots, a hash of your IP for 24 hours at most. Covers are downloaded straight from Open Library.',
     },
@@ -313,6 +315,52 @@ export const en: Translations = {
     ratings: 'Your ratings',
     authors: 'Authors you own the most',
     privacy: 'Only you can see this page. It counts the books in your collection.',
+  },
+  sharing: {
+    panel: 'Share your wish list',
+    title: "{{name}}'s wish list",
+    page: 'Wish list',
+    notShared: 'Would you like to be given a book?',
+    notSharedHint:
+      'Share your list with a link. Whoever has it will see your wishes, but not your collection nor your readings.',
+    shared: 'Your list is shared',
+    sharedHint:
+      'Whoever has this link sees your wishes as they are now. Change it or stop sharing whenever you want.',
+    link: 'Link to your list',
+    start: 'Share my list',
+    send: 'Share link',
+    renew: 'Change link',
+    stop: 'Stop sharing',
+    confirm: {
+      renew: 'The current link will stop working, and you will have to pass on the new one.',
+      stop: 'The link will stop working, and nobody else will see your list.',
+    },
+    results: {
+      copied: 'Link copied. Paste it wherever you like.',
+      failed: "We couldn't copy it: select the link and copy it yourself.",
+    },
+    unavailable: 'You need a connection to share your list.',
+    changeFailed: "It couldn't be changed. Check your connection and try again.",
+    loading: 'Loading the list…',
+    count_one: '{{count}} book they want to own',
+    count_other: '{{count}} books they want to own',
+    empty: 'Their list is empty for now.',
+    problems: {
+      gone: {
+        title: 'This link no longer works',
+        hint: 'They may have stopped sharing their list, or changed the link. Ask them for the new one.',
+      },
+      busy: {
+        title: 'Too many visits in a row',
+        hint: 'Wait a minute and try again.',
+      },
+      failed: {
+        title: "We couldn't load the list",
+        hint: 'Check your connection and try again.',
+      },
+    },
+    madeWith: 'Made with Owned?, to know which books you already have.',
+    whatIsOwned: 'What is Owned?',
   },
   more: {
     title: 'More',

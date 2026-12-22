@@ -3,6 +3,7 @@ import {
   type CollectionChange,
   type MatchingEntries,
   OwnedBook,
+  type ShareToken,
   type WantedBook,
 } from '@owned/collection-domain';
 import type { Nullish } from '@owned/custom-types';
@@ -15,6 +16,8 @@ import { BookIdentifier } from '../ports/book-identifier';
 import { CollectionRepository } from '../ports/collection.repository';
 import { IdentificationQueue } from '../ports/identification-queue';
 import { PendingBooksReader } from '../ports/pending-books-reader';
+import { type ShelfEntry, type ShelfList, ShelfReader } from '../ports/shelf-reader';
+import { type WishListOwner, WishListShares } from '../ports/wish-list-shares';
 
 export class FakeUnitOfWork extends UnitOfWork {
   run<Result>(work: () => Promise<Result>): Promise<Result> {
@@ -189,5 +192,39 @@ export class InMemoryPendingBooksReader extends PendingBooksReader {
     }
 
     return found;
+  }
+}
+
+export class InMemoryWishListShares extends WishListShares {
+  private readonly tokens = new Map<string, { owner: WishListOwner; token: ShareToken }>();
+
+  constructor(private readonly names: ReadonlyMap<string, string> = new Map()) {
+    super();
+  }
+
+  async findToken(userId: UserId): Promise<Nullish<ShareToken>> {
+    return this.tokens.get(userId.toPrimitives())?.token;
+  }
+
+  async findOwner(token: ShareToken): Promise<Nullish<WishListOwner>> {
+    return [...this.tokens.values()].find(share => share.token.isEqualTo(token))?.owner;
+  }
+
+  async save(userId: UserId, token: ShareToken): Promise<void> {
+    const name = this.names.get(userId.toPrimitives()) ?? userId.toPrimitives();
+
+    this.tokens.set(userId.toPrimitives(), { owner: { userId, name }, token });
+  }
+
+  async remove(userId: UserId): Promise<void> {
+    this.tokens.delete(userId.toPrimitives());
+  }
+}
+
+export class InMemoryShelfReader extends ShelfReader {
+  readonly wanted = new Map<string, ShelfEntry[]>();
+
+  async findNewestFirst(list: ShelfList, userId: UserId): Promise<ShelfEntry[]> {
+    return list === 'wanted' ? (this.wanted.get(userId.toPrimitives()) ?? []) : [];
   }
 }

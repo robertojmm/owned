@@ -16,7 +16,7 @@ import { APP_CONFIG, AppConfig } from '../app.config.js';
 import { CronController } from '../cron.controller.js';
 import { ExceptionFilter } from '../exception.filter.js';
 import { HealthCheckController } from '../health-check.controller.js';
-import { REDACTED, redactHeaders } from './log-redaction.js';
+import { redactHeaders, redactRequest } from './log-redaction.js';
 
 export class AppModule {
   static forRoot(config: AppConfig): DynamicModule {
@@ -31,11 +31,7 @@ export class AppModule {
                 ? undefined
                 : { target: 'pino-pretty', options: { singleLine: true, colorize: true } },
             serializers: {
-              req: req => ({
-                ...req,
-                headers: redactHeaders(req.headers),
-                remoteAddress: REDACTED,
-              }),
+              req: redactRequest,
               res: res => ({ ...res, headers: redactHeaders(res.headers ?? {}) }),
             },
           },

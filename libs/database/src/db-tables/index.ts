@@ -7,3 +7,4 @@ export * from './reading.db-table';
 export * from './sync.db-table';
 export * from './user.db-table';
 export * from './wanted-book.db-table';
+export * from './wish-list-share.db-table';

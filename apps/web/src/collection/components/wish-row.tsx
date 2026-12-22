@@ -5,8 +5,9 @@ import type { BookPageState } from '../../books/book-page';
 import { BookCover } from '../../books/components/book-cover';
 import { Icon } from '../../components/icon';
 import { useChangeCollection } from '../api';
+import { describeWish } from '../describe-wish';
 import { shelfPath } from '../shelf-path';
-import type { ShelfBook, ShelfEntry } from '../types';
+import type { ShelfBook } from '../types';
 
 interface WishRowProps {
   userId: string;
@@ -69,17 +70,4 @@ export function WishRow({ userId, book, hasOtherEdition }: WishRowProps) {
       </button>
     </li>
   );
-}
-
-function describeWish(
-  { isbn, publisher, publishedYear }: ShelfEntry,
-  t: ReturnType<typeof useTranslation>['t'],
-): string {
-  if (!isbn) {
-    return t('shelf.anyEdition');
-  }
-
-  const edition = [publisher, publishedYear].filter(Boolean).join(', ');
-
-  return edition ? t('shelf.onlyEdition', { edition }) : t('shelf.onlyIsbn', { isbn });
 }

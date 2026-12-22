@@ -13,7 +13,7 @@ const FEATURES = [
   { icon: 'clock', text: 'readings' },
   { icon: 'offline', text: 'offline' },
 ] as const satisfies readonly { icon: IconName; text: string }[];
-const PRIVACY = ['account', 'books', 'totals', 'network'] as const;
+const PRIVACY = ['account', 'books', 'totals', 'sharing', 'network'] as const;
 
 export default function AboutPage() {
   const { t } = useTranslation();
