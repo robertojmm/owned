@@ -1,9 +1,12 @@
 import type { NewPassword } from '@owned/account-domain';
 import { RecoveryCode } from '@owned/account-domain';
 import type { Nullish } from '@owned/custom-types';
+import { Clock } from '@owned/domain-driven-design-application';
 import { UserId } from '@owned/shared-kernel';
 
 import { Credentials } from '../ports/credentials';
+import { DemoAccounts, type OpenedDemo } from '../ports/demo-accounts';
+import { DemoLibrary } from '../ports/demo-library';
 import { type PersonalData, PersonalDataReader } from '../ports/personal-data-reader';
 import { RecoveryCodeRepository } from '../ports/recovery-code.repository';
 import { RecoveryCodeSecrets } from '../ports/recovery-code-secrets';
@@ -67,5 +70,63 @@ export class InMemoryPersonalData extends PersonalDataReader {
 
   async read(userId: UserId): Promise<Nullish<PersonalData>> {
     return this.data.get(userId.toPrimitives());
+  }
+}
+
+export class FixedClock extends Clock {
+  constructor(public time = new Date('2026-12-22T10:00:00Z')) {
+    super();
+  }
+
+  now(): Date {
+    return this.time;
+  }
+}
+
+export class InMemoryDemoAccounts extends DemoAccounts {
+  readonly opened = new Map<string, Date>();
+  private count = 0;
+
+  constructor(private readonly clock: Clock) {
+    super();
+  }
+
+  async open(): Promise<OpenedDemo> {
+    this.count += 1;
+    const userId = `demo-${this.count}`;
+    this.opened.set(userId, this.clock.now());
+
+    return { userId, cookies: [`session=${userId}`] };
+  }
+
+  async countOpenedSince(since: Date): Promise<number> {
+    return [...this.opened.values()].filter(openedAt => openedAt >= since).length;
+  }
+
+  async close(userId: string): Promise<void> {
+    this.opened.delete(userId);
+  }
+
+  async closeOpenedBefore(before: Date): Promise<number> {
+    const expired = [...this.opened].filter(([, openedAt]) => openedAt < before);
+
+    for (const [userId] of expired) {
+      this.opened.delete(userId);
+    }
+
+    return expired.length;
+  }
+}
+
+export class RecordedDemoLibrary extends DemoLibrary {
+  readonly filled: { userId: string; today: Date }[] = [];
+  error: Error | undefined;
+
+  async fill(userId: string, today: Date): Promise<void> {
+    if (this.error) {
+      throw this.error;
+    }
+
+    this.filled.push({ userId, today });
   }
 }

@@ -1,5 +1,6 @@
 import { Controller, Get, Header, Inject, Post, Query, Res, UseGuards } from '@nestjs/common';
 import {
+  ApiForbiddenResponse,
   ApiOkResponse,
   ApiOperation,
   ApiProduces,
@@ -16,7 +17,13 @@ import {
   type RecoveryCodeView,
   toCsv,
 } from '@owned/account-application';
-import { AuthGuard, CurrentUser, LimitRequests, type SessionUser } from '@owned/auth';
+import {
+  AuthGuard,
+  CurrentUser,
+  LimitRequests,
+  NotInDemoGuard,
+  type SessionUser,
+} from '@owned/auth';
 import type { UnknownAny } from '@owned/custom-types';
 import { SchemaValidationPipe } from '@owned/schema-validation-pipe';
 
@@ -57,6 +64,8 @@ export class AccountController {
     return this.getRecoveryCodeStatus.execute({ userId: user.id });
   }
 
+  @UseGuards(NotInDemoGuard)
+  @ApiForbiddenResponse({ description: 'Not for demo accounts' })
   @Post('recovery-code')
   @LimitRequests({ name: 'recovery-codes', ...RECOVERY_CODE_LIMIT })
   @Header('Cache-Control', 'no-store')

@@ -1,5 +1,6 @@
-import { sql } from 'kysely';
+import { type RawBuilder, type SqlBool, sql } from 'kysely';
 
+import { DEMO_ROLE } from '@owned/auth';
 import type { Nullish } from '@owned/custom-types';
 import type { Database } from '@owned/database';
 import type { KyselyUnitOfWork } from '@owned/kysely-unit-of-work';
@@ -26,10 +27,12 @@ export class KyselyReadingStatsReader extends ReadingStatsReader {
       return undefined;
     }
 
+    const viewer = userId.toPrimitives();
     const ratings = await this.uow.db
       .selectFrom('rating')
       .select(['stars', sql<number>`count(*)::int`.as('count')])
       .where('bookId', '=', id)
+      .where(isCounted(sql.ref('rating.user_id'), viewer))
       .groupBy('stars')
       .execute();
     const { readingCount, readCount } = await this.uow.db
@@ -42,6 +45,7 @@ export class KyselyReadingStatsReader extends ReadingStatsReader {
         sql<number>`(count(distinct user_id) filter (where is_finished))::int`.as('readCount'),
       ])
       .where('bookId', '=', id)
+      .where(isCounted(sql.ref('reading.user_id'), viewer))
       .executeTakeFirstOrThrow();
 
     return {
@@ -50,4 +54,10 @@ export class KyselyReadingStatsReader extends ReadingStatsReader {
       readCount,
     };
   }
+}
+
+function isCounted(userId: RawBuilder<unknown>, viewerId: string): RawBuilder<SqlBool> {
+  return sql<SqlBool>`(${userId} = ${viewerId} or not exists (
+    select from "user" where "user".id = ${userId} and "user".role = ${DEMO_ROLE}
+  ))`;
 }

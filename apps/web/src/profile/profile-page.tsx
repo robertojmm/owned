@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate } from 'react-router';
 
-import { nameOf, useSession } from '../auth/auth-client';
+import { isDemo, nameOf, useSession } from '../auth/auth-client';
 import { withNextPath } from '../auth/next-path';
 import { useShelf } from '../collection/api';
 import { BackButton } from '../components/back-button';
@@ -57,7 +57,7 @@ export default function ProfilePage() {
               )}
             </div>
           </div>
-          {user.username && (
+          {user.username && !isDemo(user) && (
             <PublicProfilePanel userId={user.id} username={user.username} name={username} />
           )}
           {user.username && <YearLink username={user.username} isOwn />}

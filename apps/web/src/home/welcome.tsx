@@ -6,6 +6,7 @@ import { MAIN_BUTTON, OTHER_BUTTON } from '../components/button-styles';
 import { Icon, type IconName } from '../components/icon';
 import { Logo } from '../components/logo';
 import { PageLayout } from '../components/page-layout';
+import { StartDemoButton } from '../demo/components/start-demo-button';
 
 const BENEFITS: { icon: IconName; text: 'scan' | 'devices' | 'offline' }[] = [
   { icon: 'scan', text: 'scan' },
@@ -58,6 +59,7 @@ export function Welcome() {
         <Link to="/sign-in" className={OTHER_BUTTON}>
           {t('welcome.signIn')}
         </Link>
+        <StartDemoButton className="flex min-h-11 cursor-pointer items-center justify-center font-semibold text-[15px] text-accent underline underline-offset-4 disabled:opacity-60" />
         <Link
           to="/about"
           className="flex min-h-11 items-center justify-center text-muted text-sm underline underline-offset-4 hover:text-ink"

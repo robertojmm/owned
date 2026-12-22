@@ -29,7 +29,7 @@ describe('Pending books in the background', () => {
   let reader: string;
 
   const callCron = async (headers: Record<string, string> = {}) =>
-    (await fetch(`${started.url}/api/v1/cron/pending-books`, { headers })).status;
+    (await fetch(`${started.url}/api/v1/cron/daily`, { headers })).status;
 
   async function getJson(path: string): Promise<UnknownAny> {
     return (

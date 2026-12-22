@@ -13,7 +13,9 @@ import { Icon } from '../components/icon';
 import { Logo } from '../components/logo';
 import { PageLayout } from '../components/page-layout';
 import { useCounts } from '../navigation/use-counts';
+import { useInstall } from '../pwa/install';
 import { ReadingNow } from '../reading/components/reading-now';
+import { Landing } from './landing';
 import { Welcome } from './welcome';
 
 const RECENT_BOOKS = 3;
@@ -22,9 +24,10 @@ export function Home() {
   const { data: session, isPending } = useSession();
   const [searchParams] = useSearchParams();
   const text = searchParams.get('q') ?? '';
+  const { isInstalled } = useInstall();
 
   if (!session) {
-    return isPending ? null : <Welcome />;
+    return isPending ? null : isInstalled ? <Welcome /> : <Landing />;
   }
 
   const search = parseSearch(text);

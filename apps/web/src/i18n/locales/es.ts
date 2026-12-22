@@ -35,6 +35,65 @@ export const es = {
     signUp: 'Crear una cuenta',
     signIn: 'Ya tengo cuenta',
   },
+  demo: {
+    start: 'Probar sin registrarme',
+    starting: 'Preparando tu demo…',
+    banner_one: 'Estás en una demo. Se borra en {{count}} hora.',
+    banner_other: 'Estás en una demo. Se borra en {{count}} horas.',
+    signUp: 'Crear mi cuenta',
+    leave: 'Salir de la demo',
+    account: {
+      title: 'Cuenta de demostración',
+      hint: 'Puedes probarlo todo: escanear, añadir libros y apuntar lecturas. No puedes hacer público el perfil, escribir reseñas ni compartir tus deseos. Se borra sola a las 24 horas; para guardar tus libros, crea tu cuenta.',
+    },
+    problems: {
+      busy: 'Has abierto varias demos seguidas. Espera un rato o crea una cuenta.',
+      full: 'Ahora mismo hay demasiadas demos abiertas. Vuelve a intentarlo más tarde.',
+      failed: 'No hemos podido preparar la demo. Comprueba tu conexión y vuelve a intentarlo.',
+    },
+  },
+  landing: {
+    title: 'Tu biblioteca en papel',
+    eyebrow: 'Tu biblioteca en papel',
+    intro:
+      'Escanea el código de barras en la librería y sabrás al momento si ya lo tienes, aunque no haya cobertura. Lleva tu colección, tus deseos y tus lecturas en el bolsillo.',
+    demoHint: 'La demo viene con libros de ejemplo y se borra sola a las 24 horas.',
+    features: {
+      check: {
+        title: '¿Lo tengo? Escanéalo y lo sabrás',
+        text: 'Apunta la cámara al código de barras y Owned? te dice si ya lo tienes, si tienes otra edición o si está en tus deseos.',
+      },
+      collection: {
+        title: 'Funciona sin cobertura',
+        text: 'Tu colección vive también en el móvil. Lo que hagas sin conexión se guarda y se sincroniza con tus otros dispositivos en cuanto vuelve la red.',
+      },
+      year: {
+        title: 'Tus lecturas, año a año',
+        text: 'Apunta cuándo empiezas y terminas cada libro y ponle nota. Cada año tienes un resumen con tus favoritos, tus páginas y tus meses más lectores, listo para compartir.',
+      },
+      social: {
+        title: 'Lectores con tus gustos',
+        text: 'Si haces público tu perfil, otros lectores ven lo que lees y tus reseñas. Y al visitar un perfil sabes cuánto se parecen vuestras notas.',
+      },
+      wishes: {
+        title: 'Que te regalen lo que quieres',
+        text: 'Comparte tu lista de deseos con un enlace. Quien lo abra verá solo tus deseos, nunca tu colección.',
+      },
+    },
+    shots: {
+      home: 'La pantalla de inicio de Owned?, con el libro que se está leyendo y los últimos añadidos',
+      check: 'La ficha de un libro que ya está en la colección',
+      collection: 'La colección, con las portadas de los libros',
+      year: 'El resumen del año, con los libros leídos mes a mes',
+      social: 'El perfil público de un lector, con la afinidad de notas',
+      wishes: 'Una lista de deseos compartida',
+    },
+    cta: {
+      title: 'Pruébalo con una biblioteca de ejemplo',
+      text: 'Sin registrarte: entra en una demo con treinta libros, lecturas y notas, y tócalo todo.',
+    },
+    footer: 'Owned? · versión {{version}}',
+  },
   common: {
     retry: 'Reintentar',
     cancel: 'Cancelar',

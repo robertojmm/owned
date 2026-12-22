@@ -42,6 +42,10 @@ export function isAdmin(user: object): boolean {
   return 'role' in user && user.role === 'admin';
 }
 
+export function isDemo(user?: object): boolean {
+  return Boolean(user && 'role' in user && user.role === 'demo');
+}
+
 export function nameOf(user?: Pick<RememberedUser, 'name' | 'username' | 'displayUsername'>) {
   return user?.displayUsername ?? user?.username ?? user?.name ?? '';
 }

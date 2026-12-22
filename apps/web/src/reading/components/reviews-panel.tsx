@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 
 import { MAX_REVIEW_LENGTH } from '@owned/reading-domain';
 
+import { isDemo, useSession } from '../../auth/auth-client';
 import { SMALL_MAIN_BUTTON, SMALL_OTHER_BUTTON } from '../../components/button-styles';
 import { Stars } from '../../components/stars';
 import { Avatar } from '../../profile/components/avatar';
@@ -16,13 +17,17 @@ export function ReviewsPanel({ userId, bookId }: { userId: string; bookId: strin
   const { t } = useTranslation();
   const { data } = useBookReviews(userId, bookId);
   const readings = useReadings(userId);
+  const session = useSession();
+  const canReview = !isDemo(session.data?.user);
   const hasRead = Boolean(
     readings.data
       ?.find(book => book.bookId === bookId)
       ?.readings.some(({ isFinished }) => isFinished),
   );
 
-  if (!data || (!hasRead && data.reviews.length === 0)) {
+  const canWrite = hasRead && canReview;
+
+  if (!data || (!canWrite && data.reviews.length === 0)) {
     return null;
   }
 
@@ -32,7 +37,7 @@ export function ReviewsPanel({ userId, bookId }: { userId: string; bookId: strin
       className="flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-4"
     >
       <h2 className="font-display font-medium text-[22px]">{t('reviews.title')}</h2>
-      {hasRead && <OwnReview userId={userId} bookId={bookId} review={data.own} />}
+      {canWrite && <OwnReview userId={userId} bookId={bookId} review={data.own} />}
       {data.reviews.length > 0 ? (
         <ul className="flex flex-col">
           {data.reviews.map((review, index) => (

@@ -1,7 +1,7 @@
 {
   "name": "@owned/api",
   "private": true,
-  "version": "0.30.0",
+  "version": "0.31.0",
   "main": "./dist/main.js",
   "scripts": {
     "dev": "tsx watch --env-file=.local.env src/main.ts",

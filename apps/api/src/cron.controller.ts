@@ -10,6 +10,7 @@ import {
 } from '@nestjs/common';
 import { ApiExcludeController } from '@nestjs/swagger';
 
+import { CloseExpiredDemosUseCase } from '@owned/account-application';
 import { RequeuePendingBooksUseCase } from '@owned/collection-application';
 
 import { APP_CONFIG, AppConfig } from './app.config';
@@ -22,11 +23,13 @@ export class CronController {
     private readonly config: AppConfig,
     @Inject(RequeuePendingBooksUseCase)
     private readonly requeuePendingBooks: RequeuePendingBooksUseCase,
+    @Inject(CloseExpiredDemosUseCase)
+    private readonly closeExpiredDemos: CloseExpiredDemosUseCase,
   ) {}
 
-  @Get('pending-books')
+  @Get('daily')
   @HttpCode(HttpStatus.NO_CONTENT)
-  async requeue(@Headers('authorization') authorization = ''): Promise<void> {
+  async runDaily(@Headers('authorization') authorization = ''): Promise<void> {
     const { cronSecret } = this.config;
 
     if (!cronSecret || !areEqual(authorization, `Bearer ${cronSecret}`)) {
@@ -34,6 +37,7 @@ export class CronController {
     }
 
     await this.requeuePendingBooks.execute();
+    await this.closeExpiredDemos.execute();
   }
 }
 

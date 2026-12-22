@@ -1,13 +1,14 @@
 import { Body, Controller, Get, Inject, Put, UseGuards } from '@nestjs/common';
 import {
   ApiBody,
+  ApiForbiddenResponse,
   ApiOkResponse,
   ApiOperation,
   ApiTags,
   ApiUnprocessableEntityResponse,
 } from '@nestjs/swagger';
 
-import { AuthGuard, CurrentUser, type SessionUser } from '@owned/auth';
+import { AuthGuard, CurrentUser, refuseDemo, type SessionUser } from '@owned/auth';
 import type { UnknownAny } from '@owned/custom-types';
 import {
   ChangeReaderProfileUseCase,
@@ -45,10 +46,15 @@ export class ReaderProfileController {
   @ApiBody({ schema: ReaderProfileRequestSchema.getSchema() as UnknownAny })
   @ApiOkResponse({ schema: ReaderProfileResponseSchema.getSchema() as UnknownAny })
   @ApiUnprocessableEntityResponse({ description: 'The avatar cannot be drawn' })
+  @ApiForbiddenResponse({ description: 'A demo account cannot make its profile public' })
   change(
     @CurrentUser() user: SessionUser,
     @Body(new SchemaValidationPipe(ReaderProfileRequestSchema)) profile: ReaderProfileRequest,
   ): Promise<ReaderProfileView> {
+    if (profile.isPublic) {
+      refuseDemo(user);
+    }
+
     return this.changeProfile.execute({ ...profile, userId: user.id });
   }
 }

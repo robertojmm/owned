@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 
+import { DemoBanner } from '../demo/components/demo-banner';
 import { DesktopBar } from '../navigation/desktop-bar';
 import { SideBar } from '../navigation/side-bar';
 import { TabBar } from '../navigation/tab-bar';
@@ -38,6 +39,7 @@ export function PageLayout({
           isWide ? 'max-w-6xl' : 'max-w-2xl'
         } ${hasTabBar ? 'pb-32' : 'pb-8'}`}
       >
+        <DemoBanner />
         <SyncNotice />
         {hasDesktopBar && <DesktopBar />}
         {children}

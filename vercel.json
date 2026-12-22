@@ -41,5 +41,5 @@
       ]
     }
   ],
-  "crons": [{ "path": "/api/v1/cron/pending-books", "schedule": "0 4 * * *" }]
+  "crons": [{ "path": "/api/v1/cron/daily", "schedule": "0 4 * * *" }]
 }

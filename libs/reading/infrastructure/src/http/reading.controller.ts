@@ -13,6 +13,7 @@ import {
 import {
   ApiBody,
   ApiConflictResponse,
+  ApiForbiddenResponse,
   ApiNoContentResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
@@ -22,7 +23,7 @@ import {
   ApiUnprocessableEntityResponse,
 } from '@nestjs/swagger';
 
-import { AuthGuard, CurrentUser, type SessionUser } from '@owned/auth';
+import { AuthGuard, CurrentUser, NotInDemoGuard, type SessionUser } from '@owned/auth';
 import type { UnknownAny } from '@owned/custom-types';
 import {
   type BookReaders,
@@ -115,6 +116,8 @@ export class ReadingController {
     return this.getBookReviews.execute({ viewerId: user.id, bookId });
   }
 
+  @UseGuards(NotInDemoGuard)
+  @ApiForbiddenResponse({ description: 'Not for demo accounts' })
   @Put(':bookId/review')
   @ApiOperation({ summary: 'Writes the review of a book the user has read, or changes it' })
   @ApiParam({ name: 'bookId' })

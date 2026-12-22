@@ -1,8 +1,8 @@
 import { type FormEvent, type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Navigate } from 'react-router';
+import { Navigate, useNavigate } from 'react-router';
 
-import { authClient, isAdmin, nameOf, useSession } from '../auth/auth-client';
+import { authClient, isAdmin, isDemo, nameOf, signOut, useSession } from '../auth/auth-client';
 import { PasswordField } from '../auth/components/password-field';
 import { withNextPath } from '../auth/next-path';
 import { BackButton } from '../components/back-button';
@@ -73,7 +73,12 @@ export default function AccountPage() {
         {t('account.title')}
       </h1>
       {!isOnline && <p className={`mt-4 ${ALERT}`}>{t('account.needsConnection')}</p>}
-      {user && (
+      {user && isDemo(user) && (
+        <div className="mt-5 flex flex-col gap-4">
+          <DemoSection userId={user.id} />
+        </div>
+      )}
+      {user && !isDemo(user) && (
         <div className="mt-5 flex flex-col gap-4">
           <PasswordSection isOnline={isOnline} />
           <RecoverySection userId={user.id} username={nameOf(user)} isOnline={isOnline} />
@@ -114,6 +119,46 @@ function Section({
       </h2>
       {children}
     </section>
+  );
+}
+
+function DemoSection({ userId }: { userId: string }) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const [isLeaving, setIsLeaving] = useState(false);
+
+  const leave = async (destination: string) => {
+    setIsLeaving(true);
+
+    if (await signOut(userId)) {
+      navigate(destination, { replace: true });
+    } else {
+      setIsLeaving(false);
+    }
+  };
+
+  return (
+    <Section icon="shield" title={t('demo.account.title')}>
+      <p className="text-[15px] text-muted leading-relaxed">{t('demo.account.hint')}</p>
+      <div className="flex flex-wrap gap-2.5">
+        <button
+          type="button"
+          disabled={isLeaving}
+          onClick={() => leave('/sign-up')}
+          className={SMALL_MAIN_BUTTON}
+        >
+          {t('demo.signUp')}
+        </button>
+        <button
+          type="button"
+          disabled={isLeaving}
+          onClick={() => leave('/')}
+          className={SMALL_OTHER_BUTTON}
+        >
+          {t('demo.leave')}
+        </button>
+      </div>
+    </Section>
   );
 }
 

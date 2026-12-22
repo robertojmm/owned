@@ -6,6 +6,10 @@ const reader = accessControl.newRole({
   ...defaultStatements,
 });
 
+const demo = accessControl.newRole({
+  ...reader.statements,
+});
+
 const manager = accessControl.newRole({
   ...reader.statements,
 });
@@ -16,4 +20,4 @@ const admin = accessControl.newRole({
   catalog: ['share'],
 });
 
-export const roles = { reader, manager, admin };
+export const roles = { reader, demo, manager, admin };

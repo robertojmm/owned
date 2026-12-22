@@ -63,6 +63,15 @@ A book saved with just its ISBN is completed by a job, without its reader coming
 - A book that cannot be looked up does not stop the rest. It is tried again after 1, 5 and 30 minutes.
 - Once a day, a cron asks again for every book still pending, which also covers any lost job.
 - Up to 300 ISBNs can be sent at once. Those the catalog already knows are added straight away, and the rest are left to these jobs, which start without waiting.
+- The same queue looks up the page count of the editions finished in a year, the first time someone opens that year in review.
+
+### Demo accounts
+
+Anyone can try Owned? from the landing page without signing up:
+
+- Each visitor gets an account of their own, with the role `demo`, filled with thirty sample books, readings and ratings. The books are in the code, so opening a demo asks nothing of Open Library.
+- A demo cannot make its profile public, write reviews, share its wish list or make a recovery code, and its ratings are left out of what others see of a book.
+- At most five demos an hour from the same place, and 300 open at once. The daily cron removes those a day old, with everything in them.
 
 ### Web
 

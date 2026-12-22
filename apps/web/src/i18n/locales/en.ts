@@ -37,6 +37,65 @@ export const en: Translations = {
     signUp: 'Create an account',
     signIn: 'I already have one',
   },
+  demo: {
+    start: 'Try it without signing up',
+    starting: 'Getting your demo ready…',
+    banner_one: 'You are in a demo. It goes away in {{count}} hour.',
+    banner_other: 'You are in a demo. It goes away in {{count}} hours.',
+    signUp: 'Create my account',
+    leave: 'Leave the demo',
+    account: {
+      title: 'Demo account',
+      hint: 'You can try everything: scan, add books and log readings. You cannot make the profile public, write reviews or share your wishes. It goes away by itself after 24 hours; to keep your books, create your account.',
+    },
+    problems: {
+      busy: 'You have opened several demos in a row. Wait a while or create an account.',
+      full: 'Too many demos are open right now. Try again later.',
+      failed: 'We could not get the demo ready. Check your connection and try again.',
+    },
+  },
+  landing: {
+    title: 'Your library on paper',
+    eyebrow: 'Your library on paper',
+    intro:
+      'Scan the barcode at the bookshop and know at once whether you already own it, even with no signal. Carry your collection, your wishes and your readings in your pocket.',
+    demoHint: 'The demo comes with sample books and goes away by itself after 24 hours.',
+    features: {
+      check: {
+        title: 'Do I own it? Scan it and see',
+        text: 'Point the camera at the barcode and Owned? tells you whether you own it, own another edition, or have it on your wish list.',
+      },
+      collection: {
+        title: 'Works with no signal',
+        text: 'Your collection lives on your phone too. Whatever you do offline is kept and synced with your other devices as soon as the network is back.',
+      },
+      year: {
+        title: 'Your readings, year by year',
+        text: 'Log when you start and finish each book and rate it. Each year you get a summary with your favourites, your pages and your busiest months, ready to share.',
+      },
+      social: {
+        title: 'Readers with your taste',
+        text: 'If you make your profile public, other readers see what you read and your reviews. And on a profile you see how alike your ratings are.',
+      },
+      wishes: {
+        title: 'Get the books you want as gifts',
+        text: 'Share your wish list with a link. Whoever opens it sees only your wishes, never your collection.',
+      },
+    },
+    shots: {
+      home: 'The Owned? home screen, with the book being read and the latest added',
+      check: 'The page of a book already in the collection',
+      collection: 'The collection, with the covers of the books',
+      year: 'The year in review, with the books read month by month',
+      social: 'The public profile of a reader, with how alike the ratings are',
+      wishes: 'A shared wish list',
+    },
+    cta: {
+      title: 'Try it with a sample library',
+      text: 'No sign-up: step into a demo with thirty books, readings and ratings, and touch everything.',
+    },
+    footer: 'Owned? · version {{version}}',
+  },
   common: {
     retry: 'Retry',
     cancel: 'Cancel',

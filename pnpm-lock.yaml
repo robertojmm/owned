@@ -477,6 +477,18 @@ importers:
       '@owned/auth':
         specifier: workspace:*
         version: link:../../auth
+      '@owned/catalog-application':
+        specifier: workspace:*
+        version: link:../../catalog/application
+      '@owned/catalog-infrastructure':
+        specifier: workspace:*
+        version: link:../../catalog/infrastructure
+      '@owned/collection-application':
+        specifier: workspace:*
+        version: link:../../collection/application
+      '@owned/collection-infrastructure':
+        specifier: workspace:*
+        version: link:../../collection/infrastructure
       '@owned/database':
         specifier: workspace:*
         version: link:../../database
@@ -486,6 +498,12 @@ importers:
       '@owned/kysely-unit-of-work':
         specifier: workspace:*
         version: link:../../kysely-unit-of-work
+      '@owned/reading-application':
+        specifier: workspace:*
+        version: link:../../reading/application
+      '@owned/reading-infrastructure':
+        specifier: workspace:*
+        version: link:../../reading/infrastructure
       '@owned/schema':
         specifier: workspace:*
         version: link:../../schema

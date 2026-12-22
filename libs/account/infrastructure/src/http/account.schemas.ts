@@ -43,5 +43,12 @@ export const ExportRequestSchema = Schema.create(Type =>
   ),
 );
 
+export const DemoResponseSchema = Schema.create(Type =>
+  Type.Object(
+    { expiresAt: Type.String({ description: 'When the demo account goes away, as an ISO date' }) },
+    { additionalProperties: false },
+  ),
+);
+
 export type RecoverAccountRequest = GetSchema<typeof RecoverAccountRequestSchema>;
 export type ExportRequest = GetSchema<typeof ExportRequestSchema>;

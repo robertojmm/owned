@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 
+import { isDemo, useSession } from '../../auth/auth-client';
 import { SMALL_OTHER_BUTTON } from '../../components/button-styles';
 import { Icon } from '../../components/icon';
 import { Notice } from '../../components/notice';
@@ -20,6 +21,7 @@ const PAGE_SIZE = 60;
 export function Shelf({ userId, list }: { userId: string; list: ShelfList }) {
   const { t, i18n } = useTranslation();
   const shelf = useShelf(userId, list);
+  const session = useSession();
   const owned = useShelf(userId, 'owned', list === 'wanted');
   const { data: readings } = useReadings(userId, list === 'owned');
   const readingsByBook = useMemo(
@@ -101,7 +103,9 @@ export function Shelf({ userId, list }: { userId: string; list: ShelfList }) {
         </div>
       </header>
 
-      {list === 'wanted' && shelf.data && <ShareWishList userId={userId} hasWishes={total > 0} />}
+      {list === 'wanted' && shelf.data && !isDemo(session.data?.user) && (
+        <ShareWishList userId={userId} hasWishes={total > 0} />
+      )}
 
       {!shelf.data &&
         (shelf.isError && !shelf.isFetching ? (

@@ -10,13 +10,14 @@ import {
 } from '@nestjs/common';
 import {
   ApiCreatedResponse,
+  ApiForbiddenResponse,
   ApiNoContentResponse,
   ApiOkResponse,
   ApiOperation,
   ApiTags,
 } from '@nestjs/swagger';
 
-import { AuthGuard, CurrentUser, type SessionUser } from '@owned/auth';
+import { AuthGuard, CurrentUser, NotInDemoGuard, type SessionUser } from '@owned/auth';
 import {
   GetWishListShareQuery,
   ShareWishListUseCase,
@@ -47,6 +48,8 @@ export class WishListShareController {
     return this.getShare.execute({ userId: user.id });
   }
 
+  @UseGuards(NotInDemoGuard)
+  @ApiForbiddenResponse({ description: 'Not for demo accounts' })
   @Post()
   @ApiOperation({
     summary: 'Shares the wish list by a new link, which replaces the one it had, if any',
