@@ -13,6 +13,7 @@ import { Stars } from '../components/stars';
 import { ReviewText } from '../reading/components/review-text';
 import { usePublicProfile } from './api';
 import { Avatar } from './components/avatar';
+import { YearLink } from './components/year-link';
 import type { Affinity, ProfileBook, PublicProfile, SharedRating } from './types';
 
 export default function PublicProfilePage() {
@@ -106,6 +107,7 @@ function Details({ profile }: { profile: PublicProfile }) {
         <Figure count={ownedCount} label={t('readers.owned')} />
         <Figure count={readCount} label={t('readers.read')} />
       </ul>
+      <YearLink username={profile.username} isOwn={isOwn} />
       {affinity && <AffinityPanel affinity={affinity} />}
       {reading.length > 0 && (
         <Shelf title={t('readers.readingNow')}>

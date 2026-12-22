@@ -48,3 +48,37 @@ export interface PublicProfile {
   read: ProfileBook[];
   affinity?: Affinity;
 }
+
+export interface YearBook {
+  bookId: string;
+  title: string;
+  authors: string[];
+  coverUrl?: string;
+}
+
+export interface YearTimedBook extends YearBook {
+  days: number;
+}
+
+export interface YearInReview {
+  username: string;
+  name: string;
+  avatar: Avatar;
+  isOwn: boolean;
+  year: number;
+  years: number[];
+  readCount: number;
+  previousYearCount?: number;
+  addedCount: number;
+  rereadCount: number;
+  undatedCount?: number;
+  months: number[];
+  pages?: { total: number; bookCount: number };
+  pendingPageCount: number;
+  averageRating?: number;
+  favorites: YearBook[];
+  topAuthor?: { name: string; count: number };
+  fastest?: YearTimedBook;
+  longest?: YearTimedBook;
+  books: (YearBook & { finishedOn?: string; rating?: number })[];
+}

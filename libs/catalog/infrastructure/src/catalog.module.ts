@@ -1,3 +1,4 @@
+import { setTimeout as sleep } from 'node:timers/promises';
 import { Module } from '@nestjs/common';
 
 import {
@@ -13,6 +14,7 @@ import {
   GetCoverQuery,
   GetEditionInformationUseCase,
   ListEditionsUseCase,
+  LookUpEditionDetailsUseCase,
   MetadataProvider,
   RemoveManualBookUseCase,
   SearchBooksQuery,
@@ -29,6 +31,7 @@ import { NotFoundCacheMetadataProviderDecorator } from './decorators/not-found-c
 import { RateLimitMetadataProviderDecorator } from './decorators/rate-limit.metadata-provider-decorator';
 import { CatalogController } from './http/catalog.controller';
 import { CoverController } from './http/cover.controller';
+import { LookUpEditionDetailsJob } from './jobs/look-up-edition-details.job';
 import { OpenLibraryMetadataProvider } from './open-library/open-library.metadata-provider';
 import { OpenLibraryCoverImages } from './open-library/open-library-cover-images';
 import { OPEN_LIBRARY } from './open-library/to-book-match';
@@ -100,6 +103,17 @@ import { KyselyCatalogInformationRepository } from './persistence/kysely-catalog
         new FindEditionUseCase(catalog, provider, uow),
       inject: [CatalogRepository, MetadataProvider, UnitOfWork],
     },
+    {
+      provide: LookUpEditionDetailsUseCase,
+      useFactory: (
+        information: CatalogInformationRepository,
+        provider: MetadataProvider,
+        uow: UnitOfWork,
+        clock: Clock,
+      ) => new LookUpEditionDetailsUseCase(information, provider, uow, clock, sleep),
+      inject: [CatalogInformationRepository, MetadataProvider, UnitOfWork, Clock],
+    },
+    LookUpEditionDetailsJob,
     {
       provide: FindBookUseCase,
       useFactory: (catalog: CatalogRepository, provider: MetadataProvider, uow: UnitOfWork) =>

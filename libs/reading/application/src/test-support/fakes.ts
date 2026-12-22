@@ -2,6 +2,7 @@ import type { Nullish } from '@owned/custom-types';
 import type { ReaderProfile, SharedRating } from '@owned/reading-domain';
 import type { UserId } from '@owned/shared-kernel';
 
+import { EditionDetailsRequests } from '../ports/edition-details-requests';
 import {
   PublicProfileReader,
   type PublicReader,
@@ -9,6 +10,11 @@ import {
   type ReaderBooks,
 } from '../ports/public-profile-reader';
 import { ReaderProfileRepository } from '../ports/reader-profile.repository';
+import {
+  type YearCount,
+  YearInReviewReader,
+  type YearReadingRecord,
+} from '../ports/year-in-review-reader';
 
 export class InMemoryReaderProfiles extends ReaderProfileRepository {
   readonly saved = new Map<string, ReaderProfile>();
@@ -45,5 +51,36 @@ export class InMemoryPublicProfileReader extends PublicProfileReader {
         read: [],
       }
     );
+  }
+}
+
+export class InMemoryYearInReviewReader extends YearInReviewReader {
+  readonly readings: YearReadingRecord[] = [];
+  readonly counts: YearCount[] = [];
+  added = 0;
+  undated = 0;
+
+  async findReadings(_: UserId, year: number): Promise<YearReadingRecord[]> {
+    return this.readings.filter(({ finishedOn }) => finishedOn.startsWith(String(year)));
+  }
+
+  async countByYear(): Promise<YearCount[]> {
+    return this.counts;
+  }
+
+  async countAdded(): Promise<number> {
+    return this.added;
+  }
+
+  async countUndated(): Promise<number> {
+    return this.undated;
+  }
+}
+
+export class RecordedEditionDetailsRequests extends EditionDetailsRequests {
+  readonly requested: string[][] = [];
+
+  async request(isbns: readonly string[]): Promise<void> {
+    this.requested.push([...isbns]);
   }
 }

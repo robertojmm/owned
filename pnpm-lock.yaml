@@ -625,6 +625,9 @@ importers:
       '@owned/domain-driven-design-application':
         specifier: workspace:*
         version: link:../../domain-driven-design/application
+      '@owned/job-queue':
+        specifier: workspace:*
+        version: link:../../job-queue
       '@owned/kysely-unit-of-work':
         specifier: workspace:*
         version: link:../../kysely-unit-of-work
@@ -1030,6 +1033,12 @@ importers:
       '@owned/auth':
         specifier: workspace:*
         version: link:../../auth
+      '@owned/catalog-application':
+        specifier: workspace:*
+        version: link:../../catalog/application
+      '@owned/catalog-infrastructure':
+        specifier: workspace:*
+        version: link:../../catalog/infrastructure
       '@owned/database':
         specifier: workspace:*
         version: link:../../database
@@ -1039,6 +1048,9 @@ importers:
       '@owned/domain-driven-design-domain':
         specifier: workspace:*
         version: link:../../domain-driven-design/domain
+      '@owned/job-queue':
+        specifier: workspace:*
+        version: link:../../job-queue
       '@owned/kysely-unit-of-work':
         specifier: workspace:*
         version: link:../../kysely-unit-of-work

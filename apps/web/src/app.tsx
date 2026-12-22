@@ -22,6 +22,7 @@ const ShelfPage = lazy(() => import('./collection/shelf-page'));
 const SharedWishListPage = lazy(() => import('./sharing/shared-wish-list-page'));
 const SignIn = lazy(() => import('./auth/sign-in'));
 const SignUp = lazy(() => import('./auth/sign-up'));
+const YearInReviewPage = lazy(() => import('./profile/year-in-review-page'));
 
 export function App() {
   return (
@@ -46,6 +47,7 @@ export function App() {
         <Route path="/sign-in" element={<SignIn />} />
         <Route path="/sign-up" element={<SignUp />} />
         <Route path="/u/:username" element={<PublicProfilePage />} />
+        <Route path="/u/:username/year/:year" element={<YearInReviewPage />} />
         <Route path="/w/:token" element={<SharedWishListPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

@@ -2,15 +2,18 @@ import { Module } from '@nestjs/common';
 
 import type { Database } from '@owned/database';
 import { Clock, UnitOfWork } from '@owned/domain-driven-design-application';
+import { JobQueue } from '@owned/job-queue';
 import { KyselyUnitOfWork, KyselyUnitOfWorkModule } from '@owned/kysely-unit-of-work';
 import {
   BookReadersReader,
   ChangeReaderProfileUseCase,
+  EditionDetailsRequests,
   GetBookReadersQuery,
   GetBookReviewsQuery,
   GetPublicProfileQuery,
   GetReaderProfileQuery,
   GetReadingStatsQuery,
+  GetYearInReviewQuery,
   ListReadingsQuery,
   OwnedBooks,
   PublicProfileReader,
@@ -24,10 +27,12 @@ import {
   ReviewRepository,
   SaveReadingUseCase,
   WriteReviewUseCase,
+  YearInReviewReader,
 } from '@owned/reading-application';
 import { ReadingJournal, SyncJournalModule } from '@owned/sync-journal';
 import { SystemClockModule } from '@owned/system-clock';
 
+import { JobEditionDetailsRequests } from './adapters/job-edition-details-requests';
 import { PublicProfileController } from './http/public-profile.controller';
 import { ReaderProfileController } from './http/reader-profile.controller';
 import { ReadingController } from './http/reading.controller';
@@ -38,6 +43,7 @@ import { KyselyReaderProfileRepository } from './persistence/kysely-reader-profi
 import { KyselyReadingRepository } from './persistence/kysely-reading.repository';
 import { KyselyReadingStatsReader } from './persistence/kysely-reading-stats-reader';
 import { KyselyReviewRepository } from './persistence/kysely-review.repository';
+import { KyselyYearInReviewReader } from './persistence/kysely-year-in-review-reader';
 
 @Module({
   imports: [KyselyUnitOfWorkModule, SyncJournalModule, SystemClockModule],
@@ -84,6 +90,31 @@ import { KyselyReviewRepository } from './persistence/kysely-review.repository';
       useFactory: (readers: PublicProfileReader, profiles: ReaderProfileRepository) =>
         new GetPublicProfileQuery(readers, profiles),
       inject: [PublicProfileReader, ReaderProfileRepository],
+    },
+    {
+      provide: YearInReviewReader,
+      useFactory: (uow: KyselyUnitOfWork<Database>) => new KyselyYearInReviewReader(uow),
+      inject: [KyselyUnitOfWork],
+    },
+    {
+      provide: EditionDetailsRequests,
+      useFactory: (jobs: JobQueue) => new JobEditionDetailsRequests(jobs),
+      inject: [JobQueue],
+    },
+    {
+      provide: GetYearInReviewQuery,
+      useFactory: (
+        readers: PublicProfileReader,
+        profiles: ReaderProfileRepository,
+        years: YearInReviewReader,
+        editionDetails: EditionDetailsRequests,
+      ) => new GetYearInReviewQuery(readers, profiles, years, editionDetails),
+      inject: [
+        PublicProfileReader,
+        ReaderProfileRepository,
+        YearInReviewReader,
+        EditionDetailsRequests,
+      ],
     },
     {
       provide: ReviewRepository,

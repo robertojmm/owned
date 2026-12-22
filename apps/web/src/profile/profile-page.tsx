@@ -14,6 +14,7 @@ import { RatingSummary } from '../reading/components/rating-summary';
 import { toDay } from '../reading/days';
 import { AvatarPicker } from './components/avatar-picker';
 import { PublicProfilePanel } from './components/public-profile-panel';
+import { YearLink } from './components/year-link';
 import { getProfileStats, type ProfileStats } from './get-profile-stats';
 
 const PANEL = 'flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-4';
@@ -59,6 +60,7 @@ export default function ProfilePage() {
           {user.username && (
             <PublicProfilePanel userId={user.id} username={user.username} name={username} />
           )}
+          {user.username && <YearLink username={user.username} isOwn />}
           <Stats userId={user.id} />
         </div>
       )}

@@ -11,9 +11,12 @@
   },
   "dependencies": {
     "@owned/auth": "workspace:*",
+    "@owned/catalog-application": "workspace:*",
+    "@owned/catalog-infrastructure": "workspace:*",
     "@owned/database": "workspace:*",
     "@owned/domain-driven-design-application": "workspace:*",
     "@owned/domain-driven-design-domain": "workspace:*",
+    "@owned/job-queue": "workspace:*",
     "@owned/kysely-unit-of-work": "workspace:*",
     "@owned/reading-application": "workspace:*",
     "@owned/reading-domain": "workspace:*",

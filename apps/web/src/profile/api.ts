@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { ApiError, getJson, putJson } from '../api/client';
 import { readRememberedProfile, rememberProfile } from './remembered-profile';
-import type { PublicProfile, ReaderProfile } from './types';
+import type { PublicProfile, ReaderProfile, YearInReview } from './types';
 
 const profileKey = (userId: string) => ['reader-profile', userId];
 
@@ -48,5 +48,14 @@ export function usePublicProfile(username: string) {
       getJson<PublicProfile>(`readers/${encodeURIComponent(username)}`, signal),
     retry: retryUnreachable,
     staleTime: 0,
+  });
+}
+
+export function useYearInReview(username: string, year: number) {
+  return useQuery({
+    queryKey: ['year-in-review', username.toLowerCase(), year],
+    queryFn: ({ signal }) =>
+      getJson<YearInReview>(`readers/${encodeURIComponent(username)}/years/${year}`, signal),
+    retry: retryUnreachable,
   });
 }

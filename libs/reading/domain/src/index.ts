@@ -8,6 +8,7 @@ export * from './exceptions/invalid-reading-dates.exception';
 export * from './exceptions/invalid-review.exception';
 export * from './exceptions/not-read.exception';
 export * from './services/affinity';
+export * from './services/year-in-review';
 export * from './value-objects/avatar.value-object';
 export * from './value-objects/rating.value-object';
 export * from './value-objects/reading-date.value-object';

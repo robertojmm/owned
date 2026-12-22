@@ -1,10 +1,9 @@
 import { Query } from '@owned/domain-driven-design-application';
-import { type Affinity, affinityBetween, ReaderProfile } from '@owned/reading-domain';
-import { UserId } from '@owned/shared-kernel';
+import { type Affinity, affinityBetween } from '@owned/reading-domain';
 
-import { ReaderNotFoundException } from '../exceptions/reader-not-found.exception';
 import type { PublicProfileReader, RatedBook } from '../ports/public-profile-reader';
 import type { ReaderProfileRepository } from '../ports/reader-profile.repository';
+import { findVisibleReader } from '../services/visible-reader';
 import type { AffinityView, PublicProfileView } from '../views/public-profile-view';
 
 export interface GetPublicProfileInput {
@@ -21,20 +20,12 @@ export class GetPublicProfileQuery extends Query<GetPublicProfileInput, PublicPr
   }
 
   async execute({ viewerId, username }: GetPublicProfileInput): Promise<PublicProfileView> {
-    const reader = await this.readers.findReader(username.toLowerCase());
-
-    if (!reader) {
-      throw new ReaderNotFoundException(username);
-    }
-
-    const profile =
-      (await this.profiles.find(reader.userId)) ?? ReaderProfile.byDefault(reader.userId);
-    const viewer = UserId.fromString(viewerId);
-    const isOwn = reader.userId.isEqualTo(viewer);
-
-    if (!profile.isPublic && !isOwn) {
-      throw new ReaderNotFoundException(username);
-    }
+    const { reader, profile, viewer, isOwn } = await findVisibleReader(
+      this.readers,
+      this.profiles,
+      username,
+      viewerId,
+    );
 
     return {
       username: reader.username,
