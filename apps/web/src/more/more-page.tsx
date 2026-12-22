@@ -2,7 +2,7 @@ import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate } from 'react-router';
 
-import { nameOf, signOut, useSession } from '../auth/auth-client';
+import { isAdmin, nameOf, signOut, useSession } from '../auth/auth-client';
 import { withNextPath } from '../auth/next-path';
 import { CountPill } from '../components/count-pill';
 import { Icon, type IconName } from '../components/icon';
@@ -89,6 +89,11 @@ export default function MorePage() {
           <Row to="/account" icon="key">
             {t('more.account')}
           </Row>
+          {user && isAdmin(user) && (
+            <Row to="/admin" icon="shield">
+              {t('more.admin')}
+            </Row>
+          )}
           <Row to="/about" icon="info">
             {t('more.about')}
           </Row>

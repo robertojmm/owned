@@ -56,7 +56,7 @@ export function SyncNotice() {
             <span className="font-semibold">{t('sync.rejected', { count: rejected.length })}</span>
             {rejected.map(change => (
               <span key={change.id}>
-                {nameOf(change, t)}: {t(`sync.reasons.${toReason(change.reason)}`)}
+                {nameOf(change, t('books.book'))}: {t(`sync.reasons.${toReason(change.reason)}`)}
               </span>
             ))}
           </span>
@@ -69,10 +69,10 @@ export function SyncNotice() {
   );
 }
 
-function nameOf(change: DeviceChange, t: ReturnType<typeof useTranslation>['t']): string {
+function nameOf(change: DeviceChange, unnamed: string): string {
   const isbn = 'isbn' in change && change.isbn;
 
-  return change.book?.title ?? (isbn ? `ISBN ${isbn}` : t('books.book'));
+  return change.book?.title ?? (isbn ? `ISBN ${isbn}` : unnamed);
 }
 
 function toReason(reason?: string): (typeof REASONS)[number] {

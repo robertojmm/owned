@@ -1,0 +1,125 @@
+import { Type } from '@sinclair/typebox';
+
+import { ADMIN_ACTIONS } from '@owned/admin-application';
+import { type GetSchema, Schema } from '@owned/schema';
+
+const UUID = Type.String({
+  pattern: '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
+});
+const PAGE = Type.String({ pattern: '^[1-9][0-9]{0,4}$', examples: ['1'] });
+const REASON = Type.String({ maxLength: 500 });
+const WHEN = Type.String({ description: 'An ISO date' });
+
+export const ReaderParamsSchema = Schema.create(Type => Type.Object({ userId: UUID }));
+
+export const ReviewParamsSchema = Schema.create(Type =>
+  Type.Object({ userId: UUID, bookId: UUID }),
+);
+
+export const ReadersRequestSchema = Schema.create(Type =>
+  Type.Object(
+    { q: Type.Optional(Type.String({ maxLength: 64 })), page: Type.Optional(PAGE) },
+    { additionalProperties: false },
+  ),
+);
+
+export const PageRequestSchema = Schema.create(Type =>
+  Type.Object({ page: Type.Optional(PAGE) }, { additionalProperties: false }),
+);
+
+export const ReasonRequestSchema = Schema.create(Type =>
+  Type.Object({ reason: Type.Optional(REASON) }, { additionalProperties: false }),
+);
+
+export const RemoveReaderRequestSchema = Schema.create(Type =>
+  Type.Object(
+    {
+      username: Type.String({
+        minLength: 1,
+        maxLength: 64,
+        description: 'The username of the reader, typed to confirm',
+      }),
+      reason: Type.Optional(REASON),
+    },
+    { additionalProperties: false },
+  ),
+);
+
+const ACTION = Type.Object({
+  id: Type.String(),
+  adminName: Type.String(),
+  action: Type.Union(ADMIN_ACTIONS.map(action => Type.Literal(action))),
+  targetName: Type.String(),
+  detail: Type.Optional(Type.String()),
+  createdAt: WHEN,
+});
+
+const COUNT = Type.Integer({ minimum: 0 });
+
+export const OverviewResponseSchema = Schema.create(Type =>
+  Type.Object({
+    readerCount: COUNT,
+    demoCount: COUNT,
+    bannedCount: COUNT,
+    activeLastWeek: COUNT,
+    activeLastMonth: COUNT,
+    catalogBookCount: COUNT,
+    pendingBookCount: COUNT,
+    publicProfileCount: COUNT,
+    reviewCount: COUNT,
+    signUps: Type.Array(
+      Type.Object({ weekStart: Type.String({ examples: ['2026-12-21'] }), count: COUNT }),
+    ),
+    latestActions: Type.Array(ACTION),
+  }),
+);
+
+function pageOf<Item extends ReturnType<typeof Type.Object>>(item: Item) {
+  return Type.Object({
+    items: Type.Array(item),
+    total: COUNT,
+    page: Type.Integer({ minimum: 1 }),
+    pageSize: Type.Integer({ minimum: 1 }),
+  });
+}
+
+export const ReadersResponseSchema = Schema.create(() =>
+  pageOf(
+    Type.Object({
+      userId: Type.String(),
+      username: Type.String(),
+      name: Type.String(),
+      isAdmin: Type.Boolean(),
+      isBanned: Type.Boolean(),
+      banReason: Type.Optional(Type.String()),
+      createdAt: WHEN,
+      lastActiveAt: Type.Optional(WHEN),
+      isPublic: Type.Boolean(),
+      ownedCount: COUNT,
+      readCount: COUNT,
+      reviewCount: COUNT,
+    }),
+  ),
+);
+
+export const ReviewsResponseSchema = Schema.create(() =>
+  pageOf(
+    Type.Object({
+      userId: Type.String(),
+      username: Type.String(),
+      isBanned: Type.Boolean(),
+      bookId: Type.String(),
+      bookTitle: Type.String(),
+      text: Type.String(),
+      hasSpoilers: Type.Boolean(),
+      writtenAt: WHEN,
+    }),
+  ),
+);
+
+export type ReaderParams = GetSchema<typeof ReaderParamsSchema>;
+export type ReviewParams = GetSchema<typeof ReviewParamsSchema>;
+export type ReadersRequest = GetSchema<typeof ReadersRequestSchema>;
+export type PageRequestQuery = GetSchema<typeof PageRequestSchema>;
+export type ReasonRequest = GetSchema<typeof ReasonRequestSchema>;
+export type RemoveReaderRequest = GetSchema<typeof RemoveReaderRequestSchema>;

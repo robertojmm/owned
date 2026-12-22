@@ -1,4 +1,12 @@
-export type Section = 'home' | 'owned' | 'wanted' | 'more' | 'many' | 'manual' | 'pending';
+export type Section =
+  | 'home'
+  | 'owned'
+  | 'wanted'
+  | 'more'
+  | 'many'
+  | 'manual'
+  | 'pending'
+  | 'admin';
 
 export function sectionOf(pathname: string, search: string): Section | undefined {
   if (pathname === '/scan') {
@@ -9,6 +17,9 @@ export function sectionOf(pathname: string, search: string): Section | undefined
   }
   if (pathname === '/profile' || pathname === '/about' || pathname === '/account') {
     return 'more';
+  }
+  if (pathname === '/admin') {
+    return 'admin';
   }
   if (pathname === '/pending') {
     return 'pending';
@@ -23,7 +34,7 @@ export function sectionOf(pathname: string, search: string): Section | undefined
 export function tabOf(
   section: Section | undefined,
 ): 'home' | 'owned' | 'wanted' | 'more' | undefined {
-  if (section === 'many' || section === 'manual' || section === 'pending') {
+  if (section === 'many' || section === 'manual' || section === 'pending' || section === 'admin') {
     return 'more';
   }
 

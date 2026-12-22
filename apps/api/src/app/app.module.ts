@@ -4,6 +4,7 @@ import { TerminusModule } from '@nestjs/terminus';
 import { LoggerModule } from 'nestjs-pino';
 
 import { AccountModule } from '@owned/account-infrastructure';
+import { AdminModule } from '@owned/admin-infrastructure';
 import { AuthModule } from '@owned/auth';
 import { CatalogModule } from '@owned/catalog-infrastructure';
 import { CollectionModule } from '@owned/collection-infrastructure';
@@ -52,6 +53,7 @@ export class AppModule {
           { global: true },
         ),
         AccountModule,
+        AdminModule,
         CatalogModule,
         CollectionModule,
         ReadingModule,

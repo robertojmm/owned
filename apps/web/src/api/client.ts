@@ -51,8 +51,25 @@ export async function putJson(path: string, body: object): Promise<void> {
   });
 }
 
-export async function remove(path: string): Promise<void> {
-  await request(path, { method: 'DELETE' });
+export async function remove(path: string, body?: object): Promise<void> {
+  await request(
+    path,
+    body
+      ? {
+          method: 'DELETE',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(body),
+        }
+      : { method: 'DELETE' },
+  );
+}
+
+export async function post(path: string, body: object): Promise<void> {
+  await request(path, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+  });
 }
 
 async function request(path: string, init: RequestInit): Promise<Response> {

@@ -7,6 +7,7 @@ import { Synchronisation } from './sync/synchronisation';
 
 const AboutPage = lazy(() => import('./about/about-page'));
 const AccountPage = lazy(() => import('./account/account-page'));
+const AdminPage = lazy(() => import('./admin/admin-page'));
 const BookPage = lazy(() => import('./books/book-page'));
 const EditBookPage = lazy(() => import('./books/edit-book-page'));
 const EditionPage = lazy(() => import('./books/edition-page'));
@@ -39,6 +40,7 @@ export function App() {
         <Route path="/pending" element={<PendingPage />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/account" element={<AccountPage />} />
+        <Route path="/admin" element={<AdminPage />} />
         <Route path="/account/recovery-code" element={<RecoveryCodePage />} />
         <Route path="/more" element={<MorePage />} />
         <Route path="/profile" element={<ProfilePage />} />

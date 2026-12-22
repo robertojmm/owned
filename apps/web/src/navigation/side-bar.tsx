@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
 
-import { nameOf, useSession } from '../auth/auth-client';
+import { isAdmin, nameOf, useSession } from '../auth/auth-client';
 import { CountPill } from '../components/count-pill';
 import { Icon, type IconName } from '../components/icon';
 import { Logo } from '../components/logo';
@@ -96,6 +96,11 @@ export function SideBar() {
         >
           {t('menu.pending')}
         </SideLink>
+        {session && isAdmin(session.user) && (
+          <SideLink to="/admin" icon="shield" section="admin" current={current}>
+            {t('menu.admin')}
+          </SideLink>
+        )}
       </nav>
       <div className="mt-auto flex items-center gap-3 rounded-[14px] border border-line p-3">
         <Link to="/more" className="flex min-w-0 flex-1 items-center gap-3">

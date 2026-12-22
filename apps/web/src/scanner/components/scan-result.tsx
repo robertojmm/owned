@@ -55,7 +55,7 @@ export function ScanResult({ userId, isbn, onSee, onNext }: ScanResultProps) {
           </h2>
           <p className="text-[13px] text-muted">
             {title
-              ? [authors.join(', '), check.data && detailOf(check.data, t)]
+              ? [authors.join(', '), check.data && detailOf(check.data, t('scanner.sameEdition'))]
                   .filter(Boolean)
                   .join(' · ')
               : isMissing
@@ -118,9 +118,6 @@ function Answer({ check, isFromDevice }: { check: CheckResult; isFromDevice: boo
   }
 }
 
-function detailOf(
-  check: CheckResult,
-  t: ReturnType<typeof useTranslation>['t'],
-): string | undefined {
-  return check.ownership === 'this-edition' ? t('scanner.sameEdition') : undefined;
+function detailOf(check: CheckResult, sameEdition: string): string | undefined {
+  return check.ownership === 'this-edition' ? sameEdition : undefined;
 }

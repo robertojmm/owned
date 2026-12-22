@@ -1,5 +1,6 @@
 import {
   AccountTable,
+  AdminActionTable,
   BookSourceTable,
   BookTable,
   CatalogInformationTables,
@@ -16,6 +17,7 @@ import {
 
 export interface Database
   extends AccountTable,
+    AdminActionTable,
     BookSourceTable,
     BookTable,
     CatalogInformationTables,

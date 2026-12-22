@@ -1,4 +1,5 @@
 export * from './account.db-table';
+export * from './admin-action.db-table';
 export * from './book.db-table';
 export * from './book-source.db-table';
 export * from './catalog-information.db-table';

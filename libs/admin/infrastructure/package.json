@@ -1,0 +1,31 @@
+{
+  "name": "@owned/admin-infrastructure",
+  "private": true,
+  "version": "0.1.0",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@owned/admin-application": "workspace:*",
+    "@owned/auth": "workspace:*",
+    "@owned/database": "workspace:*",
+    "@owned/domain-driven-design-application": "workspace:*",
+    "@owned/kysely-unit-of-work": "workspace:*",
+    "@owned/schema": "workspace:*",
+    "@owned/schema-validation-pipe": "workspace:*",
+    "@owned/system-clock": "workspace:*",
+    "@nestjs/common": "catalog:",
+    "@nestjs/swagger": "catalog:",
+    "@sinclair/typebox": "catalog:",
+    "kysely": "catalog:"
+  },
+  "devDependencies": {
+    "@owned/custom-types": "workspace:*",
+    "@types/node": "catalog:",
+    "tsx": "catalog:",
+    "typescript": "catalog:"
+  }
+}
