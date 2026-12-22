@@ -16,7 +16,14 @@ const books = {
   readCount: 1,
   reading: [],
   read: [
-    { bookId: 'b1', title: 'Dune', authors: ['Frank Herbert'], coverUrl: undefined, rating: 5 },
+    {
+      bookId: 'b1',
+      title: 'Dune',
+      authors: ['Frank Herbert'],
+      coverUrl: undefined,
+      rating: 5,
+      review: { text: 'Una joya.', hasSpoilers: false },
+    },
   ],
 };
 
@@ -44,6 +51,7 @@ test('shows a public profile to any other reader, whatever the case of the usern
     isPublic: true,
     isOwn: false,
     ...books,
+    affinity: undefined,
   });
 });
 
@@ -70,5 +78,35 @@ test('a hidden profile answers like a reader who does not exist', async () => {
   await assert.rejects(
     query.execute({ viewerId: viewer, username: 'nobody' }),
     ReaderNotFoundException,
+  );
+});
+
+test('tells another reader how much their ratings agree, from three books in common', async () => {
+  await profiles.save(ReaderProfile.byDefault(owner).shown());
+  const book = (title: string) => ({ bookId: title.toLowerCase(), title });
+  readers.sharedRatings.push(
+    { book: book('Dune'), theirs: 5, mine: 5 },
+    { book: book('Emma'), theirs: 4, mine: 4 },
+  );
+
+  assert.equal(
+    (await query.execute({ viewerId: viewer, username: 'anareads' })).affinity,
+    undefined,
+  );
+
+  readers.sharedRatings.push({ book: book('Ulysses'), theirs: 5, mine: 1 });
+
+  assert.deepEqual((await query.execute({ viewerId: viewer, username: 'anareads' })).affinity, {
+    percent: 67,
+    commonCount: 3,
+    agreed: [
+      { bookId: 'dune', title: 'Dune', theirs: 5, mine: 5 },
+      { bookId: 'emma', title: 'Emma', theirs: 4, mine: 4 },
+    ],
+    disagreed: [{ bookId: 'ulysses', title: 'Ulysses', theirs: 5, mine: 1 }],
+  });
+  assert.equal(
+    (await query.execute({ viewerId: owner.toPrimitives(), username: 'anareads' })).affinity,
+    undefined,
   );
 });

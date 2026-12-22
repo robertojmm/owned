@@ -4,7 +4,10 @@ import type { Database } from '@owned/database';
 import { Clock, UnitOfWork } from '@owned/domain-driven-design-application';
 import { KyselyUnitOfWork, KyselyUnitOfWorkModule } from '@owned/kysely-unit-of-work';
 import {
+  BookReadersReader,
   ChangeReaderProfileUseCase,
+  GetBookReadersQuery,
+  GetBookReviewsQuery,
   GetPublicProfileQuery,
   GetReaderProfileQuery,
   GetReadingStatsQuery,
@@ -17,7 +20,10 @@ import {
   ReadingStatsReader,
   RemoveRatingUseCase,
   RemoveReadingUseCase,
+  RemoveReviewUseCase,
+  ReviewRepository,
   SaveReadingUseCase,
+  WriteReviewUseCase,
 } from '@owned/reading-application';
 import { ReadingJournal, SyncJournalModule } from '@owned/sync-journal';
 import { SystemClockModule } from '@owned/system-clock';
@@ -25,11 +31,13 @@ import { SystemClockModule } from '@owned/system-clock';
 import { PublicProfileController } from './http/public-profile.controller';
 import { ReaderProfileController } from './http/reader-profile.controller';
 import { ReadingController } from './http/reading.controller';
+import { KyselyBookReadersReader } from './persistence/kysely-book-readers-reader';
 import { KyselyOwnedBooks } from './persistence/kysely-owned-books';
 import { KyselyPublicProfileReader } from './persistence/kysely-public-profile-reader';
 import { KyselyReaderProfileRepository } from './persistence/kysely-reader-profile.repository';
 import { KyselyReadingRepository } from './persistence/kysely-reading.repository';
 import { KyselyReadingStatsReader } from './persistence/kysely-reading-stats-reader';
+import { KyselyReviewRepository } from './persistence/kysely-review.repository';
 
 @Module({
   imports: [KyselyUnitOfWorkModule, SyncJournalModule, SystemClockModule],
@@ -76,6 +84,42 @@ import { KyselyReadingStatsReader } from './persistence/kysely-reading-stats-rea
       useFactory: (readers: PublicProfileReader, profiles: ReaderProfileRepository) =>
         new GetPublicProfileQuery(readers, profiles),
       inject: [PublicProfileReader, ReaderProfileRepository],
+    },
+    {
+      provide: ReviewRepository,
+      useFactory: (uow: KyselyUnitOfWork<Database>) => new KyselyReviewRepository(uow),
+      inject: [KyselyUnitOfWork],
+    },
+    {
+      provide: BookReadersReader,
+      useFactory: (uow: KyselyUnitOfWork<Database>) => new KyselyBookReadersReader(uow),
+      inject: [KyselyUnitOfWork],
+    },
+    {
+      provide: GetBookReadersQuery,
+      useFactory: (readers: BookReadersReader) => new GetBookReadersQuery(readers),
+      inject: [BookReadersReader],
+    },
+    {
+      provide: GetBookReviewsQuery,
+      useFactory: (readers: BookReadersReader, reviews: ReviewRepository) =>
+        new GetBookReviewsQuery(readers, reviews),
+      inject: [BookReadersReader, ReviewRepository],
+    },
+    {
+      provide: WriteReviewUseCase,
+      useFactory: (
+        reviews: ReviewRepository,
+        readings: ReadingRepository,
+        ownedBooks: OwnedBooks,
+        uow: UnitOfWork,
+      ) => new WriteReviewUseCase(reviews, readings, ownedBooks, uow),
+      inject: [ReviewRepository, ReadingRepository, OwnedBooks, UnitOfWork],
+    },
+    {
+      provide: RemoveReviewUseCase,
+      useFactory: (reviews: ReviewRepository) => new RemoveReviewUseCase(reviews),
+      inject: [ReviewRepository],
     },
     {
       provide: ListReadingsQuery,

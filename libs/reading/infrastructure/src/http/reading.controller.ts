@@ -25,6 +25,10 @@ import {
 import { AuthGuard, CurrentUser, type SessionUser } from '@owned/auth';
 import type { UnknownAny } from '@owned/custom-types';
 import {
+  type BookReaders,
+  type BookReviewsView,
+  GetBookReadersQuery,
+  GetBookReviewsQuery,
   GetReadingStatsQuery,
   ListReadingsQuery,
   RateBookUseCase,
@@ -32,13 +36,18 @@ import {
   type ReadingStatsView,
   RemoveRatingUseCase,
   RemoveReadingUseCase,
+  RemoveReviewUseCase,
+  type ReviewView,
   SaveReadingUseCase,
+  WriteReviewUseCase,
 } from '@owned/reading-application';
 import { SchemaValidationPipe } from '@owned/schema-validation-pipe';
 
 import {
   type BookParams,
   BookParamsSchema,
+  BookReadersResponseSchema,
+  BookReviewsResponseSchema,
   type RatingRequest,
   RatingRequestSchema,
   ReadingHistoriesResponseSchema,
@@ -48,6 +57,9 @@ import {
   type ReadingRequest,
   ReadingRequestSchema,
   ReadingStatsResponseSchema,
+  type ReviewRequest,
+  ReviewRequestSchema,
+  ReviewResponseSchema,
 } from './reading.schemas';
 
 @ApiTags('reading v1')
@@ -67,7 +79,68 @@ export class ReadingController {
     private readonly rateBook: RateBookUseCase,
     @Inject(RemoveRatingUseCase)
     private readonly removeRating: RemoveRatingUseCase,
+    @Inject(GetBookReadersQuery)
+    private readonly getBookReaders: GetBookReadersQuery,
+    @Inject(GetBookReviewsQuery)
+    private readonly getBookReviews: GetBookReviewsQuery,
+    @Inject(WriteReviewUseCase)
+    private readonly writeReview: WriteReviewUseCase,
+    @Inject(RemoveReviewUseCase)
+    private readonly removeReview: RemoveReviewUseCase,
   ) {}
+
+  @Get(':bookId/readers')
+  @ApiOperation({
+    summary: 'Names the readers with a public profile who read or are reading a book',
+  })
+  @ApiParam({ name: 'bookId' })
+  @ApiOkResponse({ schema: BookReadersResponseSchema.getSchema() as UnknownAny })
+  @ApiNotFoundResponse({ description: 'The catalog lacks that book' })
+  readers(
+    @CurrentUser() user: SessionUser,
+    @Param(new SchemaValidationPipe(BookParamsSchema)) { bookId }: BookParams,
+  ): Promise<BookReaders> {
+    return this.getBookReaders.execute({ viewerId: user.id, bookId });
+  }
+
+  @Get(':bookId/reviews')
+  @ApiOperation({ summary: 'Lists the reviews of a book, and the one of the user' })
+  @ApiParam({ name: 'bookId' })
+  @ApiOkResponse({ schema: BookReviewsResponseSchema.getSchema() as UnknownAny })
+  @ApiNotFoundResponse({ description: 'The catalog lacks that book' })
+  reviews(
+    @CurrentUser() user: SessionUser,
+    @Param(new SchemaValidationPipe(BookParamsSchema)) { bookId }: BookParams,
+  ): Promise<BookReviewsView> {
+    return this.getBookReviews.execute({ viewerId: user.id, bookId });
+  }
+
+  @Put(':bookId/review')
+  @ApiOperation({ summary: 'Writes the review of a book the user has read, or changes it' })
+  @ApiParam({ name: 'bookId' })
+  @ApiBody({ schema: ReviewRequestSchema.getSchema() as UnknownAny })
+  @ApiOkResponse({ schema: ReviewResponseSchema.getSchema() as UnknownAny })
+  @ApiConflictResponse({ description: 'The user does not own the book' })
+  @ApiUnprocessableEntityResponse({ description: 'Not read yet, or the text is empty or too long' })
+  review(
+    @CurrentUser() user: SessionUser,
+    @Param(new SchemaValidationPipe(BookParamsSchema)) { bookId }: BookParams,
+    @Body(new SchemaValidationPipe(ReviewRequestSchema)) review: ReviewRequest,
+  ): Promise<ReviewView> {
+    return this.writeReview.execute({ ...review, userId: user.id, bookId });
+  }
+
+  @Delete(':bookId/review')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Removes the review of a book' })
+  @ApiParam({ name: 'bookId' })
+  @ApiNoContentResponse({ description: 'It is no longer there, if it ever was' })
+  unreview(
+    @CurrentUser() user: SessionUser,
+    @Param(new SchemaValidationPipe(BookParamsSchema)) { bookId }: BookParams,
+  ): Promise<void> {
+    return this.removeReview.execute({ userId: user.id, bookId });
+  }
 
   @Get()
   @ApiOperation({ summary: 'Lists the readings and ratings of the books that the user owns' })

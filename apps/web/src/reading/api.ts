@@ -1,16 +1,16 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
 import type { ReadingChange } from '@owned/sync-protocol';
 
-import { ApiError, getJson } from '../api/client';
+import { ApiError, getJson, putJson, remove } from '../api/client';
 import { useKeptShelves } from '../collection/api';
 import { addChanges } from '../device';
 import { useDeviceChanges } from '../sync/use-sync-status';
 import { applyReadingChanges } from './apply-reading-changes';
 import { readingsQuery } from './readings-query';
 import { toNewReadingChange } from './to-new-reading-change';
-import type { ReadingStats } from './types';
+import type { BookReaders, BookReviews, ReadingStats, Review } from './types';
 
 export function useReadings(userId: string, isEnabled = true) {
   const { data, isError, isFetching, refetch } = useQuery({
@@ -39,5 +39,41 @@ export function useReadingStats(userId: string, bookId: string) {
     queryKey: ['reading', userId, 'stats', bookId],
     queryFn: ({ signal }) => getJson<ReadingStats>(`reading/books/${bookId}/stats`, signal),
     retry: false,
+  });
+}
+
+export function useBookReaders(userId: string, bookId: string) {
+  return useQuery({
+    queryKey: ['reading', userId, 'readers', bookId],
+    queryFn: ({ signal }) => getJson<BookReaders>(`reading/books/${bookId}/readers`, signal),
+    retry: false,
+  });
+}
+
+const reviewsKey = (userId: string, bookId: string) => ['reading', userId, 'reviews', bookId];
+
+export function useBookReviews(userId: string, bookId: string) {
+  return useQuery({
+    queryKey: reviewsKey(userId, bookId),
+    queryFn: ({ signal }) => getJson<BookReviews>(`reading/books/${bookId}/reviews`, signal),
+    retry: false,
+  });
+}
+
+export function useChangeReview(userId: string, bookId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (review: Review | undefined) => {
+      if (review) {
+        await putJson(`reading/books/${bookId}/review`, review);
+      } else {
+        await remove(`reading/books/${bookId}/review`);
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: reviewsKey(userId, bookId) });
+      queryClient.invalidateQueries({ queryKey: ['public-profile'] });
+    },
   });
 }

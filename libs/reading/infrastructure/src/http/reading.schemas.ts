@@ -1,6 +1,12 @@
 import { Type } from '@sinclair/typebox';
 
-import { MAX_RATING, MIN_RATING } from '@owned/reading-domain';
+import {
+  AVATAR_SEED_PATTERN,
+  AVATAR_STYLES,
+  MAX_RATING,
+  MAX_REVIEW_LENGTH,
+  MIN_RATING,
+} from '@owned/reading-domain';
 import { type GetSchema, Schema } from '@owned/schema';
 
 const UUID = Type.String({
@@ -8,6 +14,24 @@ const UUID = Type.String({
 });
 export const DAY = Type.String({ pattern: '^\\d{4}-\\d{2}-\\d{2}$', examples: ['2026-12-19'] });
 export const STARS = Type.Integer({ minimum: MIN_RATING, maximum: MAX_RATING });
+export const REVIEW = Type.Object(
+  {
+    text: Type.String({ minLength: 1, maxLength: MAX_REVIEW_LENGTH * 2 }),
+    hasSpoilers: Type.Boolean({ description: 'Hidden until the reader asks to see it' }),
+  },
+  { additionalProperties: false },
+);
+const READER = {
+  username: Type.String(),
+  name: Type.String(),
+  avatar: Type.Object(
+    {
+      style: Type.Union(AVATAR_STYLES.map(style => Type.Literal(style))),
+      seed: Type.String({ pattern: AVATAR_SEED_PATTERN.source }),
+    },
+    { additionalProperties: false },
+  ),
+};
 
 export const BookParamsSchema = Schema.create(Type => Type.Object({ bookId: UUID }));
 
@@ -70,6 +94,58 @@ export const ReadingStatsResponseSchema = Schema.create(Type =>
   ),
 );
 
+export const ReviewRequestSchema = Schema.create(() => REVIEW);
+
+export const ReviewResponseSchema = Schema.create(() => REVIEW);
+
+export const BookReadersResponseSchema = Schema.create(Type => {
+  const reader = Type.Object(
+    { ...READER, rating: Type.Optional(STARS) },
+    { additionalProperties: false },
+  );
+
+  return Type.Object(
+    {
+      reading: Type.Array(reader, { description: 'A few, the most recent first' }),
+      read: Type.Array(reader, { description: 'A few, the most recent first' }),
+      readingCount: Type.Integer(),
+      readCount: Type.Integer(),
+    },
+    {
+      additionalProperties: false,
+      description: 'Only readers who made their profile public, never the one who asks',
+    },
+  );
+});
+
+export const BookReviewsResponseSchema = Schema.create(Type =>
+  Type.Object(
+    {
+      own: Type.Optional(REVIEW),
+      reviews: Type.Array(
+        Type.Object(
+          {
+            author: Type.Optional(
+              Type.Object(READER, {
+                additionalProperties: false,
+                description: 'Missing when the reader keeps their profile private',
+              }),
+            ),
+            rating: Type.Optional(STARS),
+            text: Type.String(),
+            hasSpoilers: Type.Boolean(),
+            writtenAt: Type.String({ description: 'When it was last changed, as an ISO date' }),
+          },
+          { additionalProperties: false },
+        ),
+        { description: 'Those of other readers, the newest first' },
+      ),
+    },
+    { additionalProperties: false },
+  ),
+);
+
+export type ReviewRequest = GetSchema<typeof ReviewRequestSchema>;
 export type BookParams = GetSchema<typeof BookParamsSchema>;
 export type ReadingParams = GetSchema<typeof ReadingParamsSchema>;
 export type ReadingRequest = GetSchema<typeof ReadingRequestSchema>;

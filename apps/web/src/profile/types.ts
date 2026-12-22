@@ -1,5 +1,7 @@
 import type { AvatarStyle } from '@owned/reading-domain';
 
+import type { Review } from '../reading/types';
+
 export interface Avatar {
   style: AvatarStyle;
   seed: string;
@@ -16,6 +18,21 @@ export interface ProfileBook {
   authors: string[];
   coverUrl?: string;
   rating?: number;
+  review?: Review;
+}
+
+export interface SharedRating {
+  bookId: string;
+  title: string;
+  theirs: number;
+  mine: number;
+}
+
+export interface Affinity {
+  percent: number;
+  commonCount: number;
+  agreed: SharedRating[];
+  disagreed: SharedRating[];
 }
 
 export interface PublicProfile {
@@ -29,4 +46,5 @@ export interface PublicProfile {
   readCount: number;
   reading: ProfileBook[];
   read: ProfileBook[];
+  affinity?: Affinity;
 }

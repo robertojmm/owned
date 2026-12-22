@@ -73,6 +73,14 @@ export class KyselyReadingRepository extends ReadingRepository {
       }
 
       await this.saveRating(owner, history.rating?.toPrimitives());
+
+      if (!history.isRead) {
+        await this.uow.db
+          .deleteFrom('review')
+          .where('userId', '=', owner.userId)
+          .where('bookId', '=', owner.bookId)
+          .execute();
+      }
       this.journal.touch(owner.userId, owner.bookId);
     });
   }

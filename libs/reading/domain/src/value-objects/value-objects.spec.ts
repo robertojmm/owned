@@ -6,9 +6,11 @@ import { UserId } from '@owned/shared-kernel';
 import { InvalidAvatarException } from '../exceptions/invalid-avatar.exception';
 import { InvalidRatingException } from '../exceptions/invalid-rating.exception';
 import { InvalidReadingDatesException } from '../exceptions/invalid-reading-dates.exception';
+import { InvalidReviewException } from '../exceptions/invalid-review.exception';
 import { AVATAR_STYLES, Avatar } from './avatar.value-object';
 import { Rating } from './rating.value-object';
 import { ReadingDate } from './reading-date.value-object';
+import { MAX_REVIEW_LENGTH, Review } from './review.value-object';
 
 test('a rating goes from one to five whole stars', () => {
   for (const value of [1, 2, 3, 4, 5]) {
@@ -62,3 +64,18 @@ test('the avatar a reader starts with is always the same, and differs between re
 function userIdOf(index: number): string {
   return `00000000-0000-4000-8000-${String(index).padStart(12, '0')}`;
 }
+
+test('a review is tidied up, and cannot be empty nor too long', () => {
+  assert.deepEqual(
+    Review.create('  Me encantó.\r\n\r\n\r\n\r\nLo releeré.   ', true).toPrimitives(),
+    {
+      text: 'Me encantó.\n\nLo releeré.',
+      hasSpoilers: true,
+    },
+  );
+  assert.equal(Review.create('é'.repeat(MAX_REVIEW_LENGTH), false).text.length, MAX_REVIEW_LENGTH);
+
+  for (const text of ['', '   \n\n  ', 'x'.repeat(MAX_REVIEW_LENGTH + 1)]) {
+    assert.throws(() => Review.create(text, false), InvalidReviewException);
+  }
+});

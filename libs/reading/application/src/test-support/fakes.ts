@@ -1,10 +1,11 @@
 import type { Nullish } from '@owned/custom-types';
-import type { ReaderProfile } from '@owned/reading-domain';
+import type { ReaderProfile, SharedRating } from '@owned/reading-domain';
 import type { UserId } from '@owned/shared-kernel';
 
 import {
   PublicProfileReader,
   type PublicReader,
+  type RatedBook,
   type ReaderBooks,
 } from '../ports/public-profile-reader';
 import { ReaderProfileRepository } from '../ports/reader-profile.repository';
@@ -27,6 +28,12 @@ export class InMemoryPublicProfileReader extends PublicProfileReader {
 
   async findReader(username: string): Promise<Nullish<PublicReader>> {
     return this.readers.find(reader => reader.username === username);
+  }
+
+  readonly sharedRatings: SharedRating<RatedBook>[] = [];
+
+  async findSharedRatings(): Promise<SharedRating<RatedBook>[]> {
+    return this.sharedRatings;
   }
 
   async findBooks(userId: UserId): Promise<ReaderBooks> {

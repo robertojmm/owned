@@ -10,6 +10,7 @@ import { BackButton } from '../components/back-button';
 import { PageLayout } from '../components/page-layout';
 import { ReadersPanel } from '../reading/components/readers-panel';
 import { ReadingPanel } from '../reading/components/reading-panel';
+import { ReviewsPanel } from '../reading/components/reviews-panel';
 import { useBook } from './api';
 import { BookHero } from './components/book-hero';
 import { EditBookLink } from './components/edit-book-link';
@@ -75,6 +76,7 @@ export default function BookPage() {
           {book.data && (
             <>
               <ReadersPanel userId={session.data.user.id} bookId={book.data.id} />
+              <ReviewsPanel userId={session.data.user.id} bookId={book.data.id} />
               <EditBookLink book={book.data} />
               {!book.data.isManual && (
                 <EditionPicker userId={session.data.user.id} bookId={book.data.id} />

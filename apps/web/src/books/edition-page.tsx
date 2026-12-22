@@ -11,6 +11,7 @@ import { PageLayout } from '../components/page-layout';
 import { useIsOnline } from '../pwa/use-is-online';
 import { ReadersPanel } from '../reading/components/readers-panel';
 import { ReadingPanel } from '../reading/components/reading-panel';
+import { ReviewsPanel } from '../reading/components/reviews-panel';
 import { useEdition } from './api';
 import { BookHero } from './components/book-hero';
 import { EditBookLink } from './components/edit-book-link';
@@ -87,6 +88,7 @@ export default function EditionPage() {
           {data && (
             <>
               <ReadersPanel userId={session.data.user.id} bookId={data.book.id} />
+              <ReviewsPanel userId={session.data.user.id} bookId={data.book.id} />
               <EditBookLink book={data.book} />
               {!data.book.isManual && (
                 <OtherEditions

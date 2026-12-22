@@ -3,6 +3,7 @@ import { Generated } from 'kysely';
 export interface ReadingTables {
   reading: ReadingTuple;
   rating: RatingTuple;
+  review: ReviewTuple;
 }
 
 export interface ReadingTuple {
@@ -20,4 +21,13 @@ export interface RatingTuple {
   bookId: string;
   stars: number;
   createdAt: Generated<Date>;
+}
+
+export interface ReviewTuple {
+  userId: string;
+  bookId: string;
+  text: string;
+  hasSpoilers: boolean;
+  createdAt: Generated<Date>;
+  updatedAt: Generated<Date>;
 }

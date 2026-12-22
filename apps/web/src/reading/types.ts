@@ -2,6 +2,7 @@ import type { ReadingPrimitives, ReadingStatus } from '@owned/reading-domain';
 import type { ReadingChange } from '@owned/sync-protocol';
 
 import type { BookDetails } from '../collection/types';
+import type { Avatar } from '../profile/types';
 
 export interface BookReadings {
   bookId: string;
@@ -19,3 +20,36 @@ export interface ReadingStats {
 }
 
 export type NewReadingChange = ReadingChange & { book?: BookDetails };
+
+export interface Review {
+  text: string;
+  hasSpoilers: boolean;
+}
+
+export interface ReaderSummary {
+  username: string;
+  name: string;
+  avatar: Avatar;
+}
+
+export interface BookReader extends ReaderSummary {
+  rating?: number;
+}
+
+export interface BookReaders {
+  reading: BookReader[];
+  read: BookReader[];
+  readingCount: number;
+  readCount: number;
+}
+
+export interface BookReview extends Review {
+  author?: ReaderSummary;
+  rating?: number;
+  writtenAt: string;
+}
+
+export interface BookReviews {
+  own?: Review;
+  reviews: BookReview[];
+}

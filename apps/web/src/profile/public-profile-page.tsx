@@ -2,8 +2,6 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, useLocation, useParams } from 'react-router';
 
-import { MAX_RATING } from '@owned/reading-domain';
-
 import { ApiError } from '../api/client';
 import { useSession } from '../auth/auth-client';
 import { withNextPath } from '../auth/next-path';
@@ -11,10 +9,11 @@ import { BookCover } from '../books/components/book-cover';
 import { BackButton } from '../components/back-button';
 import { Notice } from '../components/notice';
 import { PageLayout } from '../components/page-layout';
-import { Star } from '../components/star';
+import { Stars } from '../components/stars';
+import { ReviewText } from '../reading/components/review-text';
 import { usePublicProfile } from './api';
 import { Avatar } from './components/avatar';
-import type { ProfileBook, PublicProfile } from './types';
+import type { Affinity, ProfileBook, PublicProfile, SharedRating } from './types';
 
 export default function PublicProfilePage() {
   const session = useSession();
@@ -64,8 +63,18 @@ function Profile() {
 
 function Details({ profile }: { profile: PublicProfile }) {
   const { t, i18n } = useTranslation();
-  const { name, avatar, memberSince, isOwn, isPublic, ownedCount, readCount, reading, read } =
-    profile;
+  const {
+    name,
+    avatar,
+    memberSince,
+    isOwn,
+    isPublic,
+    ownedCount,
+    readCount,
+    reading,
+    read,
+    affinity,
+  } = profile;
 
   return (
     <>
@@ -97,6 +106,7 @@ function Details({ profile }: { profile: PublicProfile }) {
         <Figure count={ownedCount} label={t('readers.owned')} />
         <Figure count={readCount} label={t('readers.read')} />
       </ul>
+      {affinity && <AffinityPanel affinity={affinity} />}
       {reading.length > 0 && (
         <Shelf title={t('readers.readingNow')}>
           {reading.map(book => (
@@ -138,8 +148,7 @@ function Shelf({ title, children }: { title: string; children: ReactNode }) {
 }
 
 function BookRow({ book, hasRating = false }: { book: ProfileBook; hasRating?: boolean }) {
-  const { t } = useTranslation();
-  const { bookId, title, authors, coverUrl, rating } = book;
+  const { bookId, title, authors, coverUrl, rating, review } = book;
   const path = `/books/by-id/${bookId}`;
 
   return (
@@ -155,18 +164,68 @@ function BookRow({ book, hasRating = false }: { book: ProfileBook; hasRating?: b
           {title}
         </Link>
         {authors.length > 0 && <span className="text-muted text-sm">{authors.join(', ')}</span>}
-        {hasRating && rating && (
-          <span
-            role="img"
-            aria-label={t('readers.rating', { count: rating })}
-            className="flex items-center gap-0.5"
-          >
-            {Array.from({ length: MAX_RATING }, (_, index) => (
-              <Star key={index} isOn={index < rating} />
-            ))}
+        {hasRating && rating && <Stars rating={rating} />}
+        {hasRating && review && (
+          <span className="mt-1">
+            <ReviewText review={review} />
           </span>
         )}
       </span>
     </li>
+  );
+}
+
+function AffinityPanel({ affinity }: { affinity: Affinity }) {
+  const { t } = useTranslation();
+  const { percent, commonCount, agreed, disagreed } = affinity;
+
+  return (
+    <section
+      aria-label={t('readers.affinity.title')}
+      className="flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-4"
+    >
+      <div className="flex items-baseline gap-3">
+        <span className="shrink-0 whitespace-nowrap font-display font-semibold text-[40px] text-accent leading-none tabular-nums">
+          {t('readers.affinity.percent', { percent })}
+        </span>
+        <span className="flex min-w-0 flex-col">
+          <span className="font-semibold">{t('readers.affinity.title')}</span>
+          <span className="text-[13px] text-muted">
+            {t('readers.affinity.common', { count: commonCount })}
+          </span>
+        </span>
+      </div>
+      {agreed.length > 0 && <SharedRatings title={t('readers.affinity.agreed')} ratings={agreed} />}
+      {disagreed.length > 0 && (
+        <SharedRatings title={t('readers.affinity.disagreed')} ratings={disagreed} />
+      )}
+    </section>
+  );
+}
+
+function SharedRatings({ title, ratings }: { title: string; ratings: SharedRating[] }) {
+  const { t } = useTranslation();
+
+  return (
+    <div className="flex flex-col gap-1 border-line border-t pt-3">
+      <h3 className="font-semibold text-sm">{title}</h3>
+      <ul className="flex flex-col gap-2.5">
+        {ratings.map(({ bookId, title: bookTitle, theirs, mine }) => (
+          <li key={bookId} className="flex flex-col gap-0.5">
+            <Link to={`/books/by-id/${bookId}`} className="truncate text-sm hover:text-accent">
+              {bookTitle}
+            </Link>
+            <span className="flex flex-wrap items-center gap-x-4 gap-y-0.5 text-[13px] text-muted">
+              <span className="flex items-center gap-1.5">
+                {t('readers.affinity.theirs')} <Stars rating={theirs} className="size-3" />
+              </span>
+              <span className="flex items-center gap-1.5">
+                {t('readers.affinity.mine')} <Stars rating={mine} className="size-3" />
+              </span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

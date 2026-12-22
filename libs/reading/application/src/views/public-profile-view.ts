@@ -1,6 +1,19 @@
+import type { Nullish } from '@owned/custom-types';
 import type { AvatarPrimitives } from '@owned/reading-domain';
 
-import type { ProfileBook } from '../ports/public-profile-reader';
+import type { ProfileBook, RatedBook } from '../ports/public-profile-reader';
+
+export interface SharedRatingView extends RatedBook {
+  theirs: number;
+  mine: number;
+}
+
+export interface AffinityView {
+  percent: number;
+  commonCount: number;
+  agreed: SharedRatingView[];
+  disagreed: SharedRatingView[];
+}
 
 export interface PublicProfileView {
   username: string;
@@ -13,4 +26,5 @@ export interface PublicProfileView {
   readCount: number;
   reading: ProfileBook[];
   read: ProfileBook[];
+  affinity: Nullish<AffinityView>;
 }
