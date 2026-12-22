@@ -1,4 +1,6 @@
 export * from './exceptions/book-in-use.exception';
+export * from './exceptions/cover-not-found.exception';
+export * from './exceptions/covers-unavailable.exception';
 export * from './exceptions/edition-already-known.exception';
 export * from './exceptions/metadata-provider-busy.exception';
 export * from './exceptions/metadata-provider-unavailable.exception';
@@ -6,8 +8,10 @@ export type { ManualBookInput } from './inputs/manual-book-input';
 export * from './ports/book-usage';
 export * from './ports/catalog.repository';
 export * from './ports/catalog-information.repository';
+export * from './ports/cover-images';
 export * from './ports/metadata-provider';
 export * from './queries/get-book.query';
+export * from './queries/get-cover.query';
 export * from './queries/search-books.query';
 export * from './use-cases/add-manual-book.use-case';
 export * from './use-cases/edit-manual-book.use-case';

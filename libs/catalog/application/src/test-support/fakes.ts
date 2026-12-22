@@ -21,6 +21,7 @@ import {
   CatalogInformationRepository,
   type Fetched,
 } from '../ports/catalog-information.repository';
+import { type CoverImage, CoverImages } from '../ports/cover-images';
 import {
   type BookMatch,
   type BookSource,
@@ -252,5 +253,16 @@ export class InMemoryCatalogInformationRepository extends CatalogInformationRepo
 
   async saveEdition(isbn: Isbn, information: EditionInformation, fetchedAt: Date): Promise<void> {
     this.editions.set(isbn.toPrimitives(), { information, fetchedAt });
+  }
+}
+
+export class FakeCoverImages extends CoverImages {
+  readonly images = new Map<number, CoverImage>();
+  readonly asked: number[] = [];
+
+  async find(coverId: number): Promise<Nullish<CoverImage>> {
+    this.asked.push(coverId);
+
+    return this.images.get(coverId);
   }
 }

@@ -21,6 +21,18 @@ export default defineConfig({
           'assets/{inter,fraunces}-latin-*.woff2',
         ],
         navigateFallbackDenylist: [/^\/api(\/|$)/],
+        runtimeCaching: [
+          {
+            urlPattern: ({ sameOrigin, url }) =>
+              sameOrigin && url.pathname.startsWith('/api/v1/covers/'),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'covers',
+              expiration: { maxEntries: 2000, maxAgeSeconds: 365 * 24 * 60 * 60 },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
+        ],
         cleanupOutdatedCaches: true,
       },
     }),

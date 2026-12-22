@@ -5,10 +5,12 @@ import {
   BookUsage,
   CatalogInformationRepository,
   CatalogRepository,
+  CoverImages,
   EditManualBookUseCase,
   FindBookUseCase,
   FindEditionUseCase,
   GetBookQuery,
+  GetCoverQuery,
   GetEditionInformationUseCase,
   ListEditionsUseCase,
   MetadataProvider,
@@ -26,7 +28,9 @@ import { CircuitBreakerMetadataProviderDecorator } from './decorators/circuit-br
 import { NotFoundCacheMetadataProviderDecorator } from './decorators/not-found-cache.metadata-provider-decorator';
 import { RateLimitMetadataProviderDecorator } from './decorators/rate-limit.metadata-provider-decorator';
 import { CatalogController } from './http/catalog.controller';
+import { CoverController } from './http/cover.controller';
 import { OpenLibraryMetadataProvider } from './open-library/open-library.metadata-provider';
+import { OpenLibraryCoverImages } from './open-library/open-library-cover-images';
 import { OPEN_LIBRARY } from './open-library/to-book-match';
 import { KyselyBookUsage } from './persistence/kysely-book-usage';
 import { KyselyCatalogRepository } from './persistence/kysely-catalog.repository';
@@ -34,7 +38,7 @@ import { KyselyCatalogInformationRepository } from './persistence/kysely-catalog
 
 @Module({
   imports: [KyselyUnitOfWorkModule, SystemClockModule, SyncJournalModule],
-  controllers: [CatalogController],
+  controllers: [CatalogController, CoverController],
   providers: [
     {
       provide: MetadataProvider,
@@ -53,6 +57,15 @@ import { KyselyCatalogInformationRepository } from './persistence/kysely-catalog
           store,
         ),
       inject: [TemporaryStore],
+    },
+    {
+      provide: CoverImages,
+      useFactory: () => new OpenLibraryCoverImages(),
+    },
+    {
+      provide: GetCoverQuery,
+      useFactory: (covers: CoverImages) => new GetCoverQuery(covers),
+      inject: [CoverImages],
     },
     {
       provide: CatalogRepository,

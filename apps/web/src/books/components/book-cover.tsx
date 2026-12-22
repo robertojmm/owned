@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 import { coverColor } from '../cover-color';
+import { servedCoverUrl } from '../cover-url';
 
 interface BookCoverProps {
   url?: string;
@@ -10,7 +11,14 @@ interface BookCoverProps {
   className: string;
 }
 
-export function BookCover({ url, title, author, isSmall = false, className }: BookCoverProps) {
+export function BookCover({
+  url: givenUrl,
+  title,
+  author,
+  isSmall = false,
+  className,
+}: BookCoverProps) {
+  const url = servedCoverUrl(givenUrl);
   const [failedUrl, setFailedUrl] = useState<string>();
   const frame = `aspect-2/3 shrink-0 overflow-hidden rounded-l-[4px] rounded-r-[8px] shadow-[0_6px_14px_rgba(0,0,0,0.35)] ${className}`;
 

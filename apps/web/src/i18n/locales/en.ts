@@ -314,7 +314,7 @@ export const en: Translations = {
       sharing:
         'Your wish list is only seen by whoever has its link, if you choose to share it. You can change the link or stop sharing it whenever you want.',
       network:
-        'A cookie to keep you signed in and, to stop bots, a hash of your IP for 24 hours at most. Covers are downloaded straight from Open Library.',
+        'A cookie to keep you signed in and, to stop bots, a hash of your IP for 24 hours at most. Covers go through our server, so Open Library does not see your IP, and those of your collection and wishes are kept on your device.',
     },
     avatarsTitle: 'Profile pictures',
     avatars:

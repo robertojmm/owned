@@ -313,7 +313,7 @@ export const es = {
       sharing:
         'Tu lista de deseos solo la ve quien tenga su enlace, si decides compartirla. Puedes cambiarlo o dejar de compartirla cuando quieras.',
       network:
-        'Una cookie para mantener tu sesión y, para frenar a los bots, un hash de tu IP durante 24 horas como mucho. Las portadas se descargan directamente de Open Library.',
+        'Una cookie para mantener tu sesión y, para frenar a los bots, un hash de tu IP durante 24 horas como mucho. Las portadas pasan por nuestro servidor, así que Open Library no ve tu IP, y las de tu colección y tus deseos se guardan en tu dispositivo.',
     },
     avatarsTitle: 'Las fotos de perfil',
     avatars:
