@@ -327,7 +327,7 @@ export const es = {
     privacyTitle: 'Qué guardamos de ti',
     privacy: {
       account:
-        'Tu nombre de usuario y un hash de tu contraseña, nunca la contraseña. No te pedimos el correo.',
+        'Tu nombre de usuario y un hash de tu contraseña y de tu código de recuperación, nunca ni la contraseña ni el código. No te pedimos el correo.',
       books: 'Tu colección, tus deseos, tus lecturas y tus notas, también en tus dispositivos.',
       totals:
         'Los demás solo ven totales de cada libro: cuántos lo leen y su nota media. Nunca tu nombre ni tus fechas.',
@@ -337,6 +337,8 @@ export const es = {
         'Tu lista de deseos solo la ve quien tenga su enlace, si decides compartirla. Puedes cambiarlo o dejar de compartirla cuando quieras.',
       network:
         'Una cookie para mantener tu sesión y, para frenar a los bots, un hash de tu IP durante 24 horas como mucho. Las portadas pasan por nuestro servidor, así que Open Library no ve tu IP, y las de tu colección y tus deseos se guardan en tu dispositivo.',
+      yours:
+        'Tus datos son tuyos: en Más › Cuenta puedes descargarlos todos, o borrar tu cuenta con todo lo que contiene, cuando quieras.',
     },
     avatarsTitle: 'Las fotos de perfil',
     avatars:
@@ -480,6 +482,7 @@ export const es = {
     addByHand: 'Añadir un libro a mano',
     install: 'Instalar la app',
     about: 'Acerca de Owned?',
+    account: 'Cuenta',
   },
   collection: {
     pendingHint: 'Puedes guardarlo ya con su ISBN y añadiremos sus datos más tarde.',
@@ -600,6 +603,89 @@ export const es = {
       },
     },
   },
+  account: {
+    title: 'Cuenta',
+    needsConnection: 'Para esto necesitas conexión.',
+    passwordTitle: 'Contraseña',
+    currentPassword: 'Contraseña actual',
+    newPassword: 'Contraseña nueva',
+    newPasswordHint: 'Al menos 8 caracteres. Cerraremos la sesión en tus otros dispositivos.',
+    changePassword: 'Cambiar la contraseña',
+    passwordChanged: 'Contraseña cambiada. Hemos cerrado la sesión en tus otros dispositivos.',
+    recoveryTitle: 'Código de recuperación',
+    recoveryWhat:
+      'Como no tenemos tu correo, este código es la única forma de entrar si olvidas la contraseña. Guárdalo donde guardes tus contraseñas.',
+    noCodeYet: 'Aún no tienes código. Si olvidas la contraseña, perderás la cuenta.',
+    hasCodeSince:
+      'Tienes un código desde el {{date}}. Por seguridad no podemos volver a enseñártelo.',
+    createCode: 'Crear el código',
+    createAnother: 'Crear uno nuevo',
+    confirmAnother: 'Sí, crear uno nuevo',
+    replaceWarning: 'El código que tienes dejará de valer.',
+    recoveryCode: 'Código de recuperación',
+    codeShownOnce:
+      'Solo lo verás ahora: nosotros guardamos una huella del código, nunca el código.',
+    copy: 'Copiar',
+    copied: 'Copiado',
+    copyFailed: 'No se ha podido copiar. Apúntalo o descárgalo.',
+    downloadCode: 'Descargar',
+    recoveryFile:
+      'Owned? · Código de recuperación\n\nUsuario: {{username}}\nCódigo: {{code}}\nCreado el {{date}}\n\nSirve una vez para poner una contraseña nueva en owned-library.vercel.app/recover.',
+    savedIt: 'Lo he guardado, continuar',
+    savedItShort: 'Lo he guardado',
+    offerTitle: 'Un código por si olvidas la contraseña',
+    offerIntro:
+      'No te pedimos el correo, así que no podemos mandarte un enlace para recuperar la cuenta. En su lugar te damos un código: con él podrás poner una contraseña nueva.',
+    offerLater: 'Si ahora no te viene bien, puedes crearlo cuando quieras en Más › Cuenta.',
+    createMine: 'Crear mi código',
+    notNow: 'Ahora no',
+    saveTitle: 'Guarda tu código',
+    saveIntro: 'Cópialo o descárgalo y guárdalo en un sitio seguro.',
+    recoverTitle: 'Recupera tu cuenta',
+    recoverSubtitle:
+      'Escribe tu nombre de usuario, tu código de recuperación y una contraseña nueva.',
+    recover: 'Poner la contraseña nueva',
+    backToSignIn: 'Volver a entrar',
+    noCodeNoWay:
+      'Si no tienes código de recuperación no podemos devolverte la cuenta: no tenemos tu correo ni ningún otro dato con el que comprobar que es tuya.',
+    recoveredTitle: 'Ya tienes contraseña nueva',
+    recoveredIntro:
+      'Hemos cerrado la sesión en todos tus dispositivos. El código que has usado ya no vale: este es el nuevo.',
+    recoveryProblems: {
+      refused: 'Ese código no corresponde a ese nombre de usuario.',
+      badCode: 'El código tiene 16 letras y números, como K7QM-2XRP-9VDA-H4TN.',
+      tooManyAttempts: 'Demasiados intentos. Espera un rato y vuelve a probar.',
+      offline: 'Para esto necesitas conexión.',
+      unexpected: 'Algo ha fallado. Inténtalo de nuevo.',
+    },
+    exportTitle: 'Tus datos',
+    exportWhat:
+      'Descarga todo lo que Owned? guarda de ti: tu colección, tus deseos, tus lecturas, notas y reseñas.',
+    export: {
+      csv: 'Hoja de cálculo (CSV)',
+      csvHint: 'Una fila por libro. Se abre en Excel o Numbers.',
+      json: 'Todo (JSON)',
+      jsonHint: 'Completo, para guardarlo o llevarlo a otra app.',
+    },
+    exportFailed: 'No se ha podido descargar. Inténtalo de nuevo.',
+    deleteTitle: 'Borrar la cuenta',
+    deleteWhat:
+      'Se borran tu cuenta, tu colección, tus deseos, tus lecturas, notas y reseñas, tu perfil y los libros que añadiste a mano. No se puede deshacer.',
+    deleteStart: 'Borrar mi cuenta',
+    deleteWarning:
+      'Esto no se puede deshacer. Si quieres conservar tus datos, descárgalos antes en «Tus datos».',
+    passwordToConfirm: 'Escribe tu contraseña para confirmarlo',
+    deleteForGood: 'Borrar para siempre',
+    adminStays:
+      'Eres administrador, así que no puedes borrar tu cuenta desde la app: la necesita el catálogo común.',
+    problems: {
+      wrongPassword: 'La contraseña no es correcta.',
+      invalidPassword: 'La contraseña nueva debe tener entre 8 y 128 caracteres.',
+      adminCannotLeave: 'Un administrador no puede borrar su cuenta desde la app.',
+      tooManyAttempts: 'Demasiados intentos. Espera un poco y vuelve a probar.',
+      unexpected: 'Algo ha fallado. Inténtalo de nuevo.',
+    },
+  },
   auth: {
     signIn: 'Entrar',
     signUp: 'Crear cuenta',
@@ -613,7 +699,10 @@ export const es = {
     usernamePlaceholder: 'Cómo quieres llamarte',
     showPassword: 'Mostrar la contraseña',
     hidePassword: 'Ocultar la contraseña',
-    noRecovery: 'Si olvidas la contraseña no podremos recuperarla, porque no tenemos tu correo.',
+    noRecovery:
+      'No te pedimos el correo. Al terminar te daremos un código de recuperación por si olvidas la contraseña.',
+    forgotPassword: '¿Has olvidado la contraseña?',
+    accountDeleted: 'Tu cuenta y todos sus datos se han borrado.',
     noAccount: '¿Aún no tienes cuenta?',
     haveAccount: '¿Ya tienes cuenta?',
     username: 'Nombre de usuario',

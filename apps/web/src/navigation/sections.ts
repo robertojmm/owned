@@ -7,7 +7,7 @@ export function sectionOf(pathname: string, search: string): Section | undefined
   if (pathname === '/owned' || pathname === '/wanted' || pathname === '/more') {
     return pathname === '/owned' ? 'owned' : pathname === '/wanted' ? 'wanted' : 'more';
   }
-  if (pathname === '/profile' || pathname === '/about') {
+  if (pathname === '/profile' || pathname === '/about' || pathname === '/account') {
     return 'more';
   }
   if (pathname === '/pending') {

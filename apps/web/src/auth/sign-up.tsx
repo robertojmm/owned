@@ -1,4 +1,4 @@
-import type { FormEvent } from 'react';
+import { type FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
@@ -14,18 +14,25 @@ export default function SignUp() {
   const { t } = useTranslation();
   const { error, isSubmitting, nextPath, submit } = useAuthForm();
 
+  const afterSignUp = withNextPath('/account/recovery-code', nextPath);
+  const [hasSubmitted, setHasSubmitted] = useState(false);
+
   const signUp = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const username = String(form.get('username'));
 
-    submit(() =>
-      authClient.signUp.email({
-        username,
-        name: username,
-        email: '',
-        password: String(form.get('password')),
-      }),
+    setHasSubmitted(true);
+
+    submit(
+      () =>
+        authClient.signUp.email({
+          username,
+          name: username,
+          email: '',
+          password: String(form.get('password')),
+        }),
+      afterSignUp,
     );
   };
 
@@ -33,7 +40,7 @@ export default function SignUp() {
     <AuthLayout
       title={t('auth.signUpTitle')}
       subtitle={t('auth.signUpSubtitle')}
-      nextPath={nextPath}
+      nextPath={hasSubmitted ? afterSignUp : nextPath}
       error={error}
       footer={
         <>

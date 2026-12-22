@@ -1,0 +1,103 @@
+import type { CollectionEntryData, PersonalData } from '../ports/personal-data-reader';
+
+export interface BookView {
+  bookId: string;
+  title: string;
+  authors: string[];
+}
+
+export interface CollectionEntryView {
+  bookId: string | null;
+  isbn: string | null;
+  title: string | null;
+  authors: string[];
+  editionTitle: string | null;
+  publisher: string | null;
+  publishedYear: number | null;
+  isAddedByHand: boolean;
+  addedAt: string;
+}
+
+export interface ReadingView extends BookView {
+  isFinished: boolean;
+  startedOn: string | null;
+  finishedOn: string | null;
+}
+
+export interface RatingView extends BookView {
+  stars: number;
+  ratedAt: string;
+}
+
+export interface ReviewView extends BookView {
+  text: string;
+  hasSpoilers: boolean;
+  writtenAt: string;
+  updatedAt: string;
+}
+
+export interface PersonalDataView {
+  exportedAt: string;
+  account: { username: string; name: string; memberSince: string };
+  profile: { avatar: { style: string; seed: string }; isPublic: boolean } | null;
+  sharesWishList: boolean;
+  owned: CollectionEntryView[];
+  wanted: CollectionEntryView[];
+  readings: ReadingView[];
+  ratings: RatingView[];
+  reviews: ReviewView[];
+}
+
+export function toPersonalDataView(data: PersonalData, exportedAt: Date): PersonalDataView {
+  return {
+    exportedAt: exportedAt.toISOString(),
+    account: { ...data.account, memberSince: data.account.memberSince.toISOString() },
+    profile: data.profile
+      ? {
+          avatar: { style: data.profile.avatarStyle, seed: data.profile.avatarSeed },
+          isPublic: data.profile.isPublic,
+        }
+      : null,
+    sharesWishList: data.sharesWishList,
+    owned: data.owned.map(toEntryView),
+    wanted: data.wanted.map(toEntryView),
+    readings: data.readings.map(reading => ({
+      bookId: reading.bookId,
+      title: reading.title,
+      authors: reading.authors,
+      isFinished: reading.isFinished,
+      startedOn: reading.startedOn ?? null,
+      finishedOn: reading.finishedOn ?? null,
+    })),
+    ratings: data.ratings.map(rating => ({
+      bookId: rating.bookId,
+      title: rating.title,
+      authors: rating.authors,
+      stars: rating.stars,
+      ratedAt: rating.ratedAt.toISOString(),
+    })),
+    reviews: data.reviews.map(review => ({
+      bookId: review.bookId,
+      title: review.title,
+      authors: review.authors,
+      text: review.text,
+      hasSpoilers: review.hasSpoilers,
+      writtenAt: review.writtenAt.toISOString(),
+      updatedAt: review.updatedAt.toISOString(),
+    })),
+  };
+}
+
+function toEntryView(entry: CollectionEntryData): CollectionEntryView {
+  return {
+    bookId: entry.bookId ?? null,
+    isbn: entry.isbn ?? null,
+    title: entry.title ?? null,
+    authors: entry.authors,
+    editionTitle: entry.editionTitle ?? null,
+    publisher: entry.publisher ?? null,
+    publishedYear: entry.publishedYear ?? null,
+    isAddedByHand: entry.isAddedByHand,
+    addedAt: entry.addedAt.toISOString(),
+  };
+}

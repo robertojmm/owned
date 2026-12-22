@@ -3,6 +3,7 @@ import { APP_FILTER } from '@nestjs/core';
 import { TerminusModule } from '@nestjs/terminus';
 import { LoggerModule } from 'nestjs-pino';
 
+import { AccountModule } from '@owned/account-infrastructure';
 import { AuthModule } from '@owned/auth';
 import { CatalogModule } from '@owned/catalog-infrastructure';
 import { CollectionModule } from '@owned/collection-infrastructure';
@@ -50,6 +51,7 @@ export class AppModule {
           { isOnVercel: config.isOnVercel, redisUrl: config.redisUrl },
           { global: true },
         ),
+        AccountModule,
         CatalogModule,
         CollectionModule,
         ReadingModule,

@@ -16,6 +16,8 @@ const ONE_DAY = 60 * 60 * 24;
 /** Reserved for addresses that do not exist (RFC 2606). */
 const NO_EMAIL_DOMAIN = 'no-email.invalid';
 const SIGN_UP_PATH = '/sign-up/email';
+const DELETE_USER_PATH = '/delete-user';
+const CHANGE_PASSWORD_PATH = '/change-password';
 
 type AppAdminOptions = {
   defaultRole: 'reader';
@@ -77,6 +79,20 @@ export function createAuth({
     },
     plugins: [adminPlugin, openApiPlugin, usernamePlugin],
 
+    user: {
+      deleteUser: {
+        enabled: true,
+        beforeDelete: async user => {
+          if ('role' in user && user.role === 'admin') {
+            throw new APIError('FORBIDDEN', {
+              code: 'ADMINS_CANNOT_BE_DELETED',
+              message: 'An administrator cannot delete their own account',
+            });
+          }
+        },
+      },
+    },
+
     session: {
       expiresIn: 7 * ONE_DAY,
       updateAge: ONE_DAY,
@@ -97,6 +113,17 @@ export function createAuth({
 
     hooks: {
       before: createAuthMiddleware(async context => {
+        if (context.path === DELETE_USER_PATH && !context.body?.password) {
+          throw new APIError('BAD_REQUEST', {
+            code: 'PASSWORD_REQUIRED',
+            message: 'The password is needed to delete the account',
+          });
+        }
+
+        if (context.path === CHANGE_PASSWORD_PATH) {
+          return { context: { body: { ...context.body, revokeOtherSessions: true } } };
+        }
+
         if (context.path !== SIGN_UP_PATH) {
           return;
         }

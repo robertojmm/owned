@@ -86,6 +86,9 @@ export default function MorePage() {
             <span className="flex-1">{t('language.label')}</span>
             <LanguagePicker />
           </div>
+          <Row to="/account" icon="key">
+            {t('more.account')}
+          </Row>
           <Row to="/about" icon="info">
             {t('more.about')}
           </Row>

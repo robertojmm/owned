@@ -6,6 +6,7 @@ import { UpdateNotice } from './pwa/update-notice';
 import { Synchronisation } from './sync/synchronisation';
 
 const AboutPage = lazy(() => import('./about/about-page'));
+const AccountPage = lazy(() => import('./account/account-page'));
 const BookPage = lazy(() => import('./books/book-page'));
 const EditBookPage = lazy(() => import('./books/edit-book-page'));
 const EditionPage = lazy(() => import('./books/edition-page'));
@@ -13,6 +14,8 @@ const MorePage = lazy(() => import('./more/more-page'));
 const NewBookPage = lazy(() => import('./books/new-book-page'));
 const PendingPage = lazy(() => import('./collection/pending-page'));
 const ProfilePage = lazy(() => import('./profile/profile-page'));
+const RecoverPage = lazy(() => import('./account/recover-page'));
+const RecoveryCodePage = lazy(() => import('./account/recovery-code-page'));
 const PublicProfilePage = lazy(() => import('./profile/public-profile-page'));
 const ScanPage = lazy(() => import('./scanner/scan-page'));
 const ShelfPage = lazy(() => import('./collection/shelf-page'));
@@ -34,8 +37,11 @@ export function App() {
         <Route path="/wanted" element={<ShelfPage list="wanted" />} />
         <Route path="/pending" element={<PendingPage />} />
         <Route path="/about" element={<AboutPage />} />
+        <Route path="/account" element={<AccountPage />} />
+        <Route path="/account/recovery-code" element={<RecoveryCodePage />} />
         <Route path="/more" element={<MorePage />} />
         <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/recover" element={<RecoverPage />} />
         <Route path="/scan" element={<ScanPage />} />
         <Route path="/sign-in" element={<SignIn />} />
         <Route path="/sign-up" element={<SignUp />} />

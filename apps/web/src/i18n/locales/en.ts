@@ -328,7 +328,7 @@ export const en: Translations = {
     privacyTitle: 'What we keep about you',
     privacy: {
       account:
-        'Your username and a hash of your password, never the password itself. We do not ask for your email.',
+        'Your username and a hash of your password and of your recovery code, never the password or the code themselves. We do not ask for your email.',
       books: 'Your collection, wishes, readings and ratings, on your devices too.',
       totals:
         'Others only see the totals of each book: how many are reading it and its average rating. Never your name nor your dates.',
@@ -338,6 +338,8 @@ export const en: Translations = {
         'Your wish list is only seen by whoever has its link, if you choose to share it. You can change the link or stop sharing it whenever you want.',
       network:
         'A cookie to keep you signed in and, to stop bots, a hash of your IP for 24 hours at most. Covers go through our server, so Open Library does not see your IP, and those of your collection and wishes are kept on your device.',
+      yours:
+        'Your data is yours: in More › Account you can download all of it, or delete your account with everything in it, whenever you want.',
     },
     avatarsTitle: 'Profile pictures',
     avatars:
@@ -481,6 +483,7 @@ export const en: Translations = {
     addByHand: 'Add a book by hand',
     install: 'Install the app',
     about: 'About Owned?',
+    account: 'Account',
   },
   collection: {
     pendingHint: 'You can save it now with its ISBN and we will add its details later.',
@@ -602,6 +605,86 @@ export const en: Translations = {
       },
     },
   },
+  account: {
+    title: 'Account',
+    needsConnection: 'You need a connection for this.',
+    passwordTitle: 'Password',
+    currentPassword: 'Current password',
+    newPassword: 'New password',
+    newPasswordHint: 'At least 8 characters. Your other devices will be signed out.',
+    changePassword: 'Change password',
+    passwordChanged: 'Password changed. Your other devices have been signed out.',
+    recoveryTitle: 'Recovery code',
+    recoveryWhat:
+      'Since we do not have your email, this code is the only way in if you forget your password. Keep it wherever you keep your passwords.',
+    noCodeYet: 'You have no code yet. If you forget your password, you will lose your account.',
+    hasCodeSince: 'You have had a code since {{date}}. For your safety we cannot show it again.',
+    createCode: 'Create the code',
+    createAnother: 'Create a new one',
+    confirmAnother: 'Yes, create a new one',
+    replaceWarning: 'The code you have will stop working.',
+    recoveryCode: 'Recovery code',
+    codeShownOnce: 'You will only see it now: we keep a fingerprint of the code, never the code.',
+    copy: 'Copy',
+    copied: 'Copied',
+    copyFailed: 'It could not be copied. Write it down or download it.',
+    downloadCode: 'Download',
+    recoveryFile:
+      'Owned? · Recovery code\n\nUsername: {{username}}\nCode: {{code}}\nCreated on {{date}}\n\nIt works once to set a new password at owned-library.vercel.app/recover.',
+    savedIt: 'I have saved it, continue',
+    savedItShort: 'I have saved it',
+    offerTitle: 'A code in case you forget your password',
+    offerIntro:
+      'We do not ask for your email, so we cannot send you a link to recover your account. Instead we give you a code: with it you can set a new password.',
+    offerLater: 'If now is not a good time, you can create it whenever you like in More › Account.',
+    createMine: 'Create my code',
+    notNow: 'Not now',
+    saveTitle: 'Save your code',
+    saveIntro: 'Copy it or download it and keep it somewhere safe.',
+    recoverTitle: 'Recover your account',
+    recoverSubtitle: 'Type your username, your recovery code and a new password.',
+    recover: 'Set the new password',
+    backToSignIn: 'Back to sign in',
+    noCodeNoWay:
+      'Without a recovery code we cannot give your account back: we have neither your email nor anything else to check that it is yours.',
+    recoveredTitle: 'You have a new password',
+    recoveredIntro:
+      'All your devices have been signed out. The code you used no longer works: here is the new one.',
+    recoveryProblems: {
+      refused: 'That code does not belong to that username.',
+      badCode: 'The code has 16 letters and digits, like K7QM-2XRP-9VDA-H4TN.',
+      tooManyAttempts: 'Too many attempts. Wait a while and try again.',
+      offline: 'You need a connection for this.',
+      unexpected: 'Something went wrong. Please try again.',
+    },
+    exportTitle: 'Your data',
+    exportWhat:
+      'Download everything Owned? keeps about you: your collection, your wishes, your readings, ratings and reviews.',
+    export: {
+      csv: 'Spreadsheet (CSV)',
+      csvHint: 'A row for each book. Opens in Excel or Numbers.',
+      json: 'Everything (JSON)',
+      jsonHint: 'Complete, to keep or to take to another app.',
+    },
+    exportFailed: 'It could not be downloaded. Please try again.',
+    deleteTitle: 'Delete account',
+    deleteWhat:
+      'This deletes your account, your collection, your wishes, your readings, ratings and reviews, your profile and the books you added by hand. It cannot be undone.',
+    deleteStart: 'Delete my account',
+    deleteWarning:
+      'This cannot be undone. If you want to keep your data, download it first from «Your data».',
+    passwordToConfirm: 'Type your password to confirm',
+    deleteForGood: 'Delete for good',
+    adminStays:
+      'You are an administrator, so you cannot delete your account from the app: the common catalog needs it.',
+    problems: {
+      wrongPassword: 'The password is not right.',
+      invalidPassword: 'The new password must have between 8 and 128 characters.',
+      adminCannotLeave: 'An administrator cannot delete their account from the app.',
+      tooManyAttempts: 'Too many attempts. Wait a little and try again.',
+      unexpected: 'Something went wrong. Please try again.',
+    },
+  },
   auth: {
     signIn: 'Sign in',
     signUp: 'Sign up',
@@ -615,7 +698,10 @@ export const en: Translations = {
     usernamePlaceholder: 'What to call you',
     showPassword: 'Show the password',
     hidePassword: 'Hide the password',
-    noRecovery: "If you forget the password we can't recover it, because we don't have your email.",
+    noRecovery:
+      "We don't ask for your email. When you're done we'll give you a recovery code in case you forget your password.",
+    forgotPassword: 'Forgot your password?',
+    accountDeleted: 'Your account and all its data have been deleted.',
     noAccount: "Don't have an account yet?",
     haveAccount: 'Already have an account?',
     username: 'Username',

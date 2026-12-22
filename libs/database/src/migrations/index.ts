@@ -14,6 +14,7 @@ import * as wishListShares from './011_wish_list_shares';
 import * as catalogInformation from './012_catalog_information';
 import * as readerProfiles from './013_reader_profiles';
 import * as reviews from './014_reviews';
+import * as recoveryCodes from './015_recovery_codes';
 
 /** Listed here, rather than read from the disk, because Vercel only deploys the files we import. */
 export const MIGRATIONS: Record<string, Migration> = {
@@ -31,4 +32,5 @@ export const MIGRATIONS: Record<string, Migration> = {
   '012_catalog_information': catalogInformation,
   '013_reader_profiles': readerProfiles,
   '014_reviews': reviews,
+  '015_recovery_codes': recoveryCodes,
 };

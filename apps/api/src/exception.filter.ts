@@ -10,6 +10,7 @@ import {
   ApplicationException,
   ConflictException,
   NotFoundException,
+  UnauthorizedException,
   UnavailableException,
 } from '@owned/domain-driven-design-application';
 import { DomainException, InvariantViolationException } from '@owned/domain-driven-design-domain';
@@ -44,6 +45,9 @@ function getStatusCode(exception: DomainException | ApplicationException): HttpS
   }
   if (exception instanceof ConflictException) {
     return HttpStatus.CONFLICT;
+  }
+  if (exception instanceof UnauthorizedException) {
+    return HttpStatus.UNAUTHORIZED;
   }
   if (exception instanceof UnavailableException) {
     return HttpStatus.SERVICE_UNAVAILABLE;

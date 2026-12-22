@@ -13,7 +13,7 @@ export function useAuthForm() {
   const [error, setError] = useState<AuthErrorReason | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  async function submit(request: AuthRequest) {
+  async function submit(request: AuthRequest, destination = nextPath) {
     setError(null);
     setIsSubmitting(true);
 
@@ -23,7 +23,7 @@ export function useAuthForm() {
       if (response.error) {
         setError(getAuthErrorReason(response.error));
       } else {
-        navigate(nextPath, { replace: true });
+        navigate(destination, { replace: true });
       }
     } catch {
       setError('unexpected');

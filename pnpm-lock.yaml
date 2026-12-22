@@ -200,6 +200,12 @@ importers:
       '@nestjs/terminus':
         specifier: 'catalog:'
         version: 12.1.0(@nestjs/axios@12.0.1(@nestjs/common@12.1.3(reflect-metadata@0.2.2)(rxjs@7.8.2))(axios@1.20.0)(rxjs@7.8.2))(@nestjs/common@12.1.3(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.1.3)(@nestjs/swagger@12.0.2(@nestjs/common@12.1.3(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.1.3)(reflect-metadata@0.2.2)(typescript@5.9.3))(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@owned/account-application':
+        specifier: workspace:*
+        version: link:../../libs/account/application
+      '@owned/account-infrastructure':
+        specifier: workspace:*
+        version: link:../../libs/account/infrastructure
       '@owned/auth':
         specifier: workspace:*
         version: link:../../libs/auth
@@ -406,6 +412,111 @@ importers:
       vite-plugin-pwa:
         specifier: 'catalog:'
         version: 2.0.0(vite@8.4.2(@types/node@24.0.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15))(workbox-build@7.4.1)(workbox-window@7.4.1)
+
+  libs/account/application:
+    dependencies:
+      '@owned/account-domain':
+        specifier: workspace:*
+        version: link:../domain
+      '@owned/domain-driven-design-application':
+        specifier: workspace:*
+        version: link:../../domain-driven-design/application
+      '@owned/domain-driven-design-domain':
+        specifier: workspace:*
+        version: link:../../domain-driven-design/domain
+      '@owned/shared-kernel':
+        specifier: workspace:*
+        version: link:../../shared-kernel
+    devDependencies:
+      '@owned/custom-types':
+        specifier: workspace:*
+        version: link:../../custom-types
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.0.0
+      tsx:
+        specifier: 'catalog:'
+        version: 4.23.15
+      typescript:
+        specifier: 'catalog:'
+        version: 5.9.3
+
+  libs/account/domain:
+    dependencies:
+      '@owned/domain-driven-design-domain':
+        specifier: workspace:*
+        version: link:../../domain-driven-design/domain
+    devDependencies:
+      '@owned/custom-types':
+        specifier: workspace:*
+        version: link:../../custom-types
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.0.0
+      tsx:
+        specifier: 'catalog:'
+        version: 4.23.15
+      typescript:
+        specifier: 'catalog:'
+        version: 5.9.3
+
+  libs/account/infrastructure:
+    dependencies:
+      '@nestjs/common':
+        specifier: 'catalog:'
+        version: 12.1.3(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/swagger':
+        specifier: 'catalog:'
+        version: 12.0.2(@nestjs/common@12.1.3(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.1.3)(reflect-metadata@0.2.2)(typescript@5.9.3)
+      '@owned/account-application':
+        specifier: workspace:*
+        version: link:../application
+      '@owned/account-domain':
+        specifier: workspace:*
+        version: link:../domain
+      '@owned/auth':
+        specifier: workspace:*
+        version: link:../../auth
+      '@owned/database':
+        specifier: workspace:*
+        version: link:../../database
+      '@owned/domain-driven-design-application':
+        specifier: workspace:*
+        version: link:../../domain-driven-design/application
+      '@owned/kysely-unit-of-work':
+        specifier: workspace:*
+        version: link:../../kysely-unit-of-work
+      '@owned/schema':
+        specifier: workspace:*
+        version: link:../../schema
+      '@owned/schema-validation-pipe':
+        specifier: workspace:*
+        version: link:../../schema-validation-pipe
+      '@owned/shared-kernel':
+        specifier: workspace:*
+        version: link:../../shared-kernel
+      '@owned/system-clock':
+        specifier: workspace:*
+        version: link:../../system-clock
+      '@sinclair/typebox':
+        specifier: 'catalog:'
+        version: 0.34.52
+      kysely:
+        specifier: 'catalog:'
+        version: 0.29.6
+    devDependencies:
+      '@owned/custom-types':
+        specifier: workspace:*
+        version: link:../../custom-types
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.0.0
+      tsx:
+        specifier: 'catalog:'
+        version: 4.23.15
+      typescript:
+        specifier: 'catalog:'
+        version: 5.9.3
 
   libs/auth:
     dependencies:

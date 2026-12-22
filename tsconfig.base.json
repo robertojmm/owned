@@ -13,6 +13,9 @@
     "sourceMap": true,
     "baseUrl": ".",
     "paths": {
+      "@owned/account-application": ["libs/account/application/src/index.ts"],
+      "@owned/account-domain": ["libs/account/domain/src/index.ts"],
+      "@owned/account-infrastructure": ["libs/account/infrastructure/src/index.ts"],
       "@owned/catalog-application": ["libs/catalog/application/src/index.ts"],
       "@owned/catalog-domain": ["libs/catalog/domain/src/index.ts"],
       "@owned/catalog-infrastructure": ["libs/catalog/infrastructure/src/index.ts"],
