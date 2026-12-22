@@ -14,10 +14,11 @@ import { ReadingPanel } from '../reading/components/reading-panel';
 import { useEdition } from './api';
 import { BookHero } from './components/book-hero';
 import { EditBookLink } from './components/edit-book-link';
-import { EditionPicker } from './components/edition-picker';
+import { EditionInformation } from './components/edition-information';
 import { KeptBook } from './components/kept-book';
 import { LookupNotice } from './components/lookup-notice';
 import { ManualBookCard } from './components/manual-book-link';
+import { OtherEditions } from './components/other-editions';
 import { getLookupProblem, type LookupProblem } from './lookup-problem';
 import { parseIsbn } from './parse-search';
 
@@ -79,6 +80,7 @@ export default function EditionPage() {
                 book={{ bookId: data.book.id, isbn: data.isbn }}
                 label={data}
               />
+              <EditionInformation isbn={data.isbn} />
             </>
           )}
           <ReadingPanel userId={session.data.user.id} bookId={data?.book.id ?? kept?.bookId} />
@@ -87,7 +89,7 @@ export default function EditionPage() {
               <ReadersPanel userId={session.data.user.id} bookId={data.book.id} />
               <EditBookLink book={data.book} />
               {!data.book.isManual && (
-                <EditionPicker
+                <OtherEditions
                   userId={session.data.user.id}
                   bookId={data.book.id}
                   currentIsbn={data.isbn}

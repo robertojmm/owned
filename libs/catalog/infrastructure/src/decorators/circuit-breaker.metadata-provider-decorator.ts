@@ -2,7 +2,9 @@ import {
   type BookMatch,
   type BookSource,
   type FoundBook,
+  type FoundBookInformation,
   type FoundEdition,
+  type FoundEditionInformation,
   MetadataProvider,
   MetadataProviderUnavailableException,
   type TitleSearch,
@@ -15,7 +17,7 @@ const MAX_FAILURES_IN_A_ROW = 5;
 const FAILURES_TTL_IN_SECONDS = 5 * 60;
 const PAUSE_IN_SECONDS = 30;
 
-type Operation = 'isbn' | 'title' | 'book' | 'editions';
+type Operation = 'isbn' | 'title' | 'book' | 'editions' | 'information';
 
 export class CircuitBreakerMetadataProviderDecorator extends MetadataProvider {
   constructor(
@@ -40,6 +42,14 @@ export class CircuitBreakerMetadataProviderDecorator extends MetadataProvider {
 
   findEditions(book: FoundBook): Promise<FoundEdition[]> {
     return this.run('editions', () => this.provider.findEditions(book));
+  }
+
+  findBookInformation(source: BookSource): Promise<Nullish<FoundBookInformation>> {
+    return this.run('information', () => this.provider.findBookInformation(source));
+  }
+
+  findEditionInformation(isbn: Isbn): Promise<Nullish<FoundEditionInformation>> {
+    return this.run('information', () => this.provider.findEditionInformation(isbn));
   }
 
   private async run<Result>(operation: Operation, ask: () => Promise<Result>): Promise<Result> {

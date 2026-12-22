@@ -1,7 +1,15 @@
 import { type QueryClient, useQuery } from '@tanstack/react-query';
 
 import { getJson, postJson, putJson, remove } from '../api/client';
-import type { Book, BookKey, BookMatch, Edition, EditionOption, NewBook } from './types';
+import type {
+  Book,
+  BookKey,
+  BookMatch,
+  Edition,
+  EditionInformation,
+  EditionOption,
+  NewBook,
+} from './types';
 
 const ASK_ONCE = {
   staleTime: Number.POSITIVE_INFINITY,
@@ -15,6 +23,18 @@ export function useEdition(isbn: string | undefined) {
     queryKey: ['edition', isbn],
     queryFn: ({ signal }) => getJson<Edition>(`catalog/editions/${isbn}`, signal),
     enabled: isbn !== undefined,
+  });
+}
+
+export function useEditionInformation(isbn: string, language: string) {
+  return useQuery({
+    ...ASK_ONCE,
+    queryKey: ['edition', isbn, 'information', language],
+    queryFn: ({ signal }) =>
+      getJson<EditionInformation>(
+        `catalog/editions/${isbn}/information?${new URLSearchParams({ language })}`,
+        signal,
+      ),
   });
 }
 

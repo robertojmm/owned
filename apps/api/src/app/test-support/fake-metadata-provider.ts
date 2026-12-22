@@ -2,7 +2,9 @@ import {
   type BookMatch,
   type BookSource,
   type FoundBook,
+  type FoundBookInformation,
   type FoundEdition,
+  type FoundEditionInformation,
   MetadataProvider,
   MetadataProviderUnavailableException,
   type TitleSearch,
@@ -13,6 +15,8 @@ import { Isbn } from '@owned/shared-kernel';
 export class FakeMetadataProvider extends MetadataProvider {
   readonly requests: (string | TitleSearch)[] = [];
   readonly editions = new Map<string, BookMatch>();
+  readonly bookInformation = new Map<string, FoundBookInformation>();
+  readonly editionInformation = new Map<string, FoundEditionInformation>();
   isDown = false;
 
   async findByIsbn(isbn: Isbn): Promise<Nullish<BookMatch>> {
@@ -40,6 +44,18 @@ export class FakeMetadataProvider extends MetadataProvider {
     return [...this.editions]
       .filter(([, { book }]) => book.source.bookId === source.bookId)
       .map(([isbn, { edition }]) => ({ isbn: Isbn.fromString(isbn), details: edition }));
+  }
+
+  async findBookInformation(source: BookSource): Promise<Nullish<FoundBookInformation>> {
+    this.register(`information of ${source.bookId}`);
+
+    return this.bookInformation.get(source.bookId);
+  }
+
+  async findEditionInformation(isbn: Isbn): Promise<Nullish<FoundEditionInformation>> {
+    this.register(`information of ${isbn.toPrimitives()}`);
+
+    return this.editionInformation.get(isbn.toPrimitives());
   }
 
   private register(request: string | TitleSearch): void {

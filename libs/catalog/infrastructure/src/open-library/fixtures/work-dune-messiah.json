@@ -1,0 +1,72 @@
+{
+  "title": "Dune Messiah",
+  "covers": [
+    980253, 2421405, 1009421, 5277575, 284503, 8450071, 8771464, 10328275, 11422534, 11290920,
+    10849793, 979507, 8376882, 8366709, 8742566, 12355429, 12371348, 12377554, 12476637, 13115944,
+    14060988, 13769308, 13934483, 13944172, 13944180, 10376632
+  ],
+  "key": "/works/OL893461W",
+  "authors": [
+    {
+      "author": {
+        "key": "/authors/OL79034A"
+      },
+      "type": {
+        "key": "/type/author_role"
+      }
+    }
+  ],
+  "type": {
+    "key": "/type/work"
+  },
+  "subjects": [
+    "American Science fiction",
+    "Dune (Imaginary place)",
+    "Fiction",
+    "Imaginary places",
+    "Science Fiction",
+    "Translations into Russian",
+    "Novela",
+    "Dune (Lugar imaginario)",
+    "Lectures et morceaux choisis",
+    "Roman ame ricain",
+    "Science-fiction ame ricaine",
+    "Long Now Manual for Civilization",
+    "Roman américain",
+    "Science-fiction américaine",
+    "Dune (imaginary place), fiction",
+    "Fiction, science fiction, general",
+    "American fiction",
+    "Translations into Vietnamese",
+    "Anglais (Langue)"
+  ],
+  "description": "**Book Two in the Magnificent Dune Chronicles—the Bestselling Science Fiction Adventure of All Time**\r\n\r\nDune Messiah continues the story of Paul Atreides, better known—and feared—as the man christened Muad’Dib. As Emperor of the known universe, he possesses more power than a single man was ever meant to wield. Worshipped as a religious icon by the fanatical Fremen, Paul faces the enmity of the political houses he displaced when he assumed the throne—and a conspiracy conducted within his own sphere of influence.\r\n\r\nAnd even as House Atreides begins to crumble around him from the machinations of his enemies, the true threat to Paul comes to his lover, Chani, and the unborn heir to his family’s dynasty...",
+  "series": [
+    {
+      "series": {
+        "key": "/series/OL331367L"
+      },
+      "position": "2"
+    }
+  ],
+  "literary_forms": [
+    {
+      "key": "/tags/OL183T"
+    }
+  ],
+  "genres": [
+    {
+      "key": "/tags/OL179T"
+    }
+  ],
+  "latest_revision": 13,
+  "revision": 13,
+  "created": {
+    "type": "/type/datetime",
+    "value": "2009-12-09T06:52:50.872607"
+  },
+  "last_modified": {
+    "type": "/type/datetime",
+    "value": "2026-12-05T08:46:46.712685"
+  }
+}

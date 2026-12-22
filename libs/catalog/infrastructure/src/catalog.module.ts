@@ -3,11 +3,13 @@ import { Module } from '@nestjs/common';
 import {
   AddManualBookUseCase,
   BookUsage,
+  CatalogInformationRepository,
   CatalogRepository,
   EditManualBookUseCase,
   FindBookUseCase,
   FindEditionUseCase,
   GetBookQuery,
+  GetEditionInformationUseCase,
   ListEditionsUseCase,
   MetadataProvider,
   RemoveManualBookUseCase,
@@ -28,6 +30,7 @@ import { OpenLibraryMetadataProvider } from './open-library/open-library.metadat
 import { OPEN_LIBRARY } from './open-library/to-book-match';
 import { KyselyBookUsage } from './persistence/kysely-book-usage';
 import { KyselyCatalogRepository } from './persistence/kysely-catalog.repository';
+import { KyselyCatalogInformationRepository } from './persistence/kysely-catalog-information.repository';
 
 @Module({
   imports: [KyselyUnitOfWorkModule, SystemClockModule, SyncJournalModule],
@@ -55,6 +58,28 @@ import { KyselyCatalogRepository } from './persistence/kysely-catalog.repository
       provide: CatalogRepository,
       useFactory: (uow: KyselyUnitOfWork<Database>) => new KyselyCatalogRepository(uow),
       inject: [KyselyUnitOfWork],
+    },
+    {
+      provide: CatalogInformationRepository,
+      useFactory: (uow: KyselyUnitOfWork<Database>) => new KyselyCatalogInformationRepository(uow),
+      inject: [KyselyUnitOfWork],
+    },
+    {
+      provide: GetEditionInformationUseCase,
+      useFactory: (
+        catalog: CatalogRepository,
+        information: CatalogInformationRepository,
+        provider: MetadataProvider,
+        uow: UnitOfWork,
+        clock: Clock,
+      ) => new GetEditionInformationUseCase(catalog, information, provider, uow, clock),
+      inject: [
+        CatalogRepository,
+        CatalogInformationRepository,
+        MetadataProvider,
+        UnitOfWork,
+        Clock,
+      ],
     },
     {
       provide: FindEditionUseCase,

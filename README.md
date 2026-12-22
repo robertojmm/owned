@@ -13,6 +13,7 @@
 
 - **Scan a barcode** with the camera, or search by title, author or ISBN, and the app tells whether you own the book, own another edition of it, or want it.
 - **Books and editions.** What you own is a book, such as *It*. Its edition is optional: it can be added by its title alone, and choosing or scanning the edition later completes it instead of counting it twice.
+- **About each book**: its synopsis, preferably in your language, and the pages, format and series of the edition, from Open Library. They are asked for the first time someone opens the book, and kept for a month.
 - **Collection and wish list**, which can be filtered and sorted. A wish is for any edition or for a given one, and goes away once you own a book that fulfils it.
 - **A wish list to share.** Its owner can share it with a link, which shows their wishes and the edition wanted to anyone who has it, without an account and without the collection or the readings. The link can be changed or stopped at any time, and stops working at once.
 - **Books added by hand**, for those that nobody knows. Only their reader sees them, while those added by an admin are for everybody.

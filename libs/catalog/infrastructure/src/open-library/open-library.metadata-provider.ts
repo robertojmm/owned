@@ -2,7 +2,9 @@ import {
   type BookMatch,
   type BookSource,
   type FoundBook,
+  type FoundBookInformation,
   type FoundEdition,
+  type FoundEditionInformation,
   MetadataProvider,
   MetadataProviderUnavailableException,
   type TitleSearch,
@@ -17,6 +19,11 @@ import {
   type OpenLibraryWork,
 } from './open-library.response';
 import { OpenLibraryEditionsResponseSchema } from './open-library-editions.response';
+import {
+  OpenLibraryEditionResponseSchema,
+  type OpenLibraryText,
+  OpenLibraryWorkResponseSchema,
+} from './open-library-information.response';
 import { OPEN_LIBRARY, toBookMatch } from './to-book-match';
 import { toFoundEditions } from './to-found-editions';
 
@@ -24,6 +31,7 @@ const BASE_URL = 'https://openlibrary.org';
 const WORK_ID = /^OL\d+W$/;
 const MAX_EDITIONS = 500;
 const UNPROCESSABLE_ENTITY = 422;
+const NOT_FOUND = 404;
 const MIN_QUERY_LENGTH = 3;
 const MAX_RESULTS = '10';
 const DEFAULT_TIMEOUT_IN_MS = 5_000;
@@ -110,6 +118,46 @@ export class OpenLibraryMetadataProvider extends MetadataProvider {
     return toFoundEditions(entries, title);
   }
 
+  async findBookInformation(source: BookSource): Promise<Nullish<FoundBookInformation>> {
+    if (!isWork(source)) {
+      return undefined;
+    }
+
+    const work = await this.request(
+      `works/${source.bookId}.json`,
+      async response => OpenLibraryWorkResponseSchema.validate(await response.json()),
+      { whenMissing: null },
+    );
+
+    if (!work) {
+      return undefined;
+    }
+
+    return {
+      description: textOf(work.description),
+      firstPublishDate: work.first_publish_date,
+    };
+  }
+
+  async findEditionInformation(isbn: Isbn): Promise<Nullish<FoundEditionInformation>> {
+    const edition = await this.request(
+      `isbn/${isbn.toPrimitives()}.json`,
+      async response => OpenLibraryEditionResponseSchema.validate(await response.json()),
+      { whenMissing: null },
+    );
+
+    if (!edition) {
+      return undefined;
+    }
+
+    return {
+      description: textOf(edition.description),
+      pageCount: edition.number_of_pages,
+      physicalFormat: edition.physical_format,
+      series: edition.series,
+    };
+  }
+
   private search(
     params: Record<string, string>,
     { isRejectionEmpty = false } = {},
@@ -117,14 +165,14 @@ export class OpenLibraryMetadataProvider extends MetadataProvider {
     return this.request(
       `search.json?${new URLSearchParams({ ...params, fields: FIELDS })}`,
       async response => OpenLibraryResponseSchema.validate(await response.json()),
-      isRejectionEmpty ? { docs: [] } : undefined,
+      isRejectionEmpty ? { whenRejected: { docs: [] } } : {},
     );
   }
 
   private async request<Body>(
     path: string,
     read: (response: Response) => Promise<Body>,
-    whenRejected?: Body,
+    { whenRejected, whenMissing }: { whenRejected?: Body; whenMissing?: Body } = {},
   ): Promise<Body> {
     try {
       const response = await this.fetch(`${BASE_URL}/${path}`, {
@@ -133,6 +181,9 @@ export class OpenLibraryMetadataProvider extends MetadataProvider {
 
       if (whenRejected && response.status === UNPROCESSABLE_ENTITY) {
         return whenRejected;
+      }
+      if (whenMissing !== undefined && response.status === NOT_FOUND) {
+        return whenMissing;
       }
       if (!response.ok) {
         throw new Error(`Unexpected status: ${response.status}`);
@@ -151,4 +202,8 @@ function isWork({ provider, bookId }: BookSource): boolean {
 
 function editionsOf(work: OpenLibraryWork): OpenLibraryEdition[] {
   return work.editions?.docs ?? [];
+}
+
+function textOf(text: OpenLibraryText): Nullish<string> {
+  return typeof text === 'string' ? text : text?.value;
 }

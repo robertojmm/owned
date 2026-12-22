@@ -2,7 +2,9 @@ import {
   type BookMatch,
   type BookSource,
   type FoundBook,
+  type FoundBookInformation,
   type FoundEdition,
+  type FoundEditionInformation,
   MetadataProvider,
   type TitleSearch,
 } from '@owned/catalog-application';
@@ -47,5 +49,13 @@ export class NotFoundCacheMetadataProviderDecorator extends MetadataProvider {
 
   findEditions(book: FoundBook): Promise<FoundEdition[]> {
     return this.provider.findEditions(book);
+  }
+
+  findBookInformation(source: BookSource): Promise<Nullish<FoundBookInformation>> {
+    return this.provider.findBookInformation(source);
+  }
+
+  findEditionInformation(isbn: Isbn): Promise<Nullish<FoundEditionInformation>> {
+    return this.provider.findEditionInformation(isbn);
   }
 }

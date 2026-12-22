@@ -1,5 +1,6 @@
 import { Type } from '@sinclair/typebox';
 
+import { BOOK_FORMATS } from '@owned/catalog-domain';
 import { Schema } from '@owned/schema';
 
 const EDITION_DETAILS = {
@@ -66,6 +67,26 @@ export const BookResponseSchema = Schema.create(() => BOOK);
 
 export const AddedBookResponseSchema = Schema.create(Type =>
   Type.Object({ id: Type.String() }, { additionalProperties: false }),
+);
+
+export const EditionInformationResponseSchema = Schema.create(Type =>
+  Type.Object(
+    {
+      description: Type.Optional(
+        Type.String({ description: 'The synopsis, in the language asked for if there is one' }),
+      ),
+      descriptionLanguage: Type.Optional(
+        Type.String({ description: 'Guessed from its text, when it can be told' }),
+      ),
+      firstPublishedYear: Type.Optional(
+        Type.Integer({ description: 'Of the book, in any edition' }),
+      ),
+      pageCount: Type.Optional(Type.Integer()),
+      format: Type.Optional(Type.Union(BOOK_FORMATS.map(format => Type.Literal(format)))),
+      series: Type.Optional(Type.String()),
+    },
+    { additionalProperties: false },
+  ),
 );
 
 export const EditionOptionsResponseSchema = Schema.create(Type =>

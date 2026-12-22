@@ -1,0 +1,41 @@
+{
+  "type": {
+    "key": "/type/edition"
+  },
+  "title": "El mesías de Dune",
+  "authors": [
+    {
+      "key": "/authors/OL79034A"
+    },
+    {
+      "key": "/authors/OL1933932A"
+    }
+  ],
+  "publish_date": "Feb 18, 2021",
+  "source_records": ["amazon:8466356967", "promise:bwb_daily_pallets_2023-03-22:P8-BPQ-212"],
+  "number_of_pages": 304,
+  "publishers": ["Debolsillo"],
+  "physical_format": "mass market paperback",
+  "notes": "Source title: El mesías de Dune (Las crónicas de Dune 2)",
+  "full_title": "El mesías de Dune",
+  "covers": [14060988],
+  "works": [
+    {
+      "key": "/works/OL893461W"
+    }
+  ],
+  "key": "/books/OL47456633M",
+  "local_id": ["urn:bwbsku:P8-BPQ-212"],
+  "isbn_10": ["8466356967"],
+  "isbn_13": ["9788466356961"],
+  "latest_revision": 5,
+  "revision": 5,
+  "created": {
+    "type": "/type/datetime",
+    "value": "2023-04-16T16:50:36.008227"
+  },
+  "last_modified": {
+    "type": "/type/datetime",
+    "value": "2026-12-15T09:36:06.875421"
+  }
+}

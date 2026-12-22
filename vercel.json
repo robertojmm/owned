@@ -28,5 +28,14 @@
     { "source": "/api/(.*)", "destination": { "service": "api" } },
     { "source": "/(.*)", "destination": { "service": "web" } }
   ],
+  "headers": [
+    {
+      "source": "/w/(.*)",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
+        { "key": "Referrer-Policy", "value": "no-referrer" }
+      ]
+    }
+  ],
   "crons": [{ "path": "/api/v1/cron/pending-books", "schedule": "0 4 * * *" }]
 }

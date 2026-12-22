@@ -68,6 +68,27 @@ export const en: Translations = {
     showOtherEditions_one: 'Show another edition in other languages',
     showOtherEditions_other: 'Show {{count}} more editions in other languages',
     ownedEdition: 'Yours',
+    information: {
+      title: 'About this book',
+      inLanguage: 'Synopsis in {{language}}',
+      readMore: 'Read more',
+      readLess: 'Read less',
+      pages: 'Pages',
+      pageCount_one: '{{count}} page',
+      pageCount_other: '{{count}} pages',
+      format: 'Format',
+      formats: {
+        hardcover: 'Hardcover',
+        paperback: 'Paperback',
+        pocket: 'Pocket',
+        ebook: 'Ebook',
+        audiobook: 'Audiobook',
+      },
+      series: 'Series',
+      firstPublished: 'First published',
+      source: 'Data from Open Library',
+      otherEditions: 'See other editions',
+    },
     originalTitle: 'Original title: {{title}}',
     problems: {
       notFound: {

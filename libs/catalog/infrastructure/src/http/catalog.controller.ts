@@ -32,12 +32,14 @@ import {
   AddManualBookUseCase,
   type BookResult,
   type BookView,
+  type EditionInformationView,
   type EditionOption,
   type EditionView,
   EditManualBookUseCase,
   FindBookUseCase,
   FindEditionUseCase,
   GetBookQuery,
+  GetEditionInformationUseCase,
   ListEditionsUseCase,
   RemoveManualBookUseCase,
   SearchBooksQuery,
@@ -49,6 +51,7 @@ import {
   AddedBookResponseSchema,
   BookMatchesResponseSchema,
   BookResponseSchema,
+  EditionInformationResponseSchema,
   EditionOptionsResponseSchema,
   EditionResponseSchema,
 } from './catalog.responses';
@@ -83,6 +86,8 @@ export class CatalogController {
     private readonly editManualBook: EditManualBookUseCase,
     @Inject(RemoveManualBookUseCase)
     private readonly removeManualBook: RemoveManualBookUseCase,
+    @Inject(GetEditionInformationUseCase)
+    private readonly getEditionInformation: GetEditionInformationUseCase,
   ) {}
 
   @Get('editions/:isbn')
@@ -97,6 +102,25 @@ export class CatalogController {
       userId: user.id,
       canShare: canInCatalog(user, 'share'),
     });
+  }
+
+  @Get('editions/:isbn/information')
+  @ApiOperation({
+    summary: 'Tells about an edition and its book: synopsis, pages, format, series',
+  })
+  @ApiParam({ name: 'isbn', example: '9788466356961' })
+  @ApiQuery({ name: 'language', example: 'es' })
+  @ApiOkResponse({ schema: EditionInformationResponseSchema.getSchema() as UnknownAny })
+  @ApiNotFoundResponse({ description: 'The catalog does not have that edition' })
+  @ApiServiceUnavailableResponse({
+    description: 'Open Library did not answer, and nothing was kept',
+  })
+  findInformation(
+    @CurrentUser() user: SessionUser,
+    @Param('isbn') isbn: string,
+    @Query(new SchemaValidationPipe(ListEditionsRequestSchema)) { language }: ListEditionsRequest,
+  ): Promise<EditionInformationView> {
+    return this.getEditionInformation.execute({ isbn, language, userId: user.id });
   }
 
   @Get('books')

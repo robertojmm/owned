@@ -2,7 +2,9 @@ import {
   type BookMatch,
   type BookSource,
   type FoundBook,
+  type FoundBookInformation,
   type FoundEdition,
+  type FoundEditionInformation,
   MetadataProvider,
   MetadataProviderBusyException,
   type TitleSearch,
@@ -49,6 +51,18 @@ export class RateLimitMetadataProviderDecorator extends MetadataProvider {
     await this.waitForTurn();
 
     return this.provider.findEditions(book);
+  }
+
+  async findBookInformation(source: BookSource): Promise<Nullish<FoundBookInformation>> {
+    await this.waitForTurn();
+
+    return this.provider.findBookInformation(source);
+  }
+
+  async findEditionInformation(isbn: Isbn): Promise<Nullish<FoundEditionInformation>> {
+    await this.waitForTurn();
+
+    return this.provider.findEditionInformation(isbn);
   }
 
   private async waitForTurn(): Promise<void> {

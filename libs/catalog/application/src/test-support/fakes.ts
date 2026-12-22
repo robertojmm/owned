@@ -1,4 +1,9 @@
-import { Book, Edition } from '@owned/catalog-domain';
+import {
+  Book,
+  type BookInformation,
+  Edition,
+  type EditionInformation,
+} from '@owned/catalog-domain';
 import type { Nullish } from '@owned/custom-types';
 import { UnitOfWork } from '@owned/domain-driven-design-application';
 import { BookId, type Isbn, type UserId } from '@owned/shared-kernel';
@@ -13,10 +18,16 @@ import {
   type SourceState,
 } from '../ports/catalog.repository';
 import {
+  CatalogInformationRepository,
+  type Fetched,
+} from '../ports/catalog-information.repository';
+import {
   type BookMatch,
   type BookSource,
   type FoundBook,
+  type FoundBookInformation,
   type FoundEdition,
+  type FoundEditionInformation,
   MetadataProvider,
 } from '../ports/metadata-provider';
 
@@ -124,9 +135,9 @@ export class InMemoryCatalogRepository extends CatalogRepository {
     return this.manualBooks.filter(({ ownerId }) => !ownerId || ownerId.isEqualTo(userId));
   }
 
-  async findOrAdd(isbn: Isbn, { book, edition }: BookMatch): Promise<CatalogEntry> {
-    const bookId = BookId.generate();
-    const entry = { book: new Book(bookId, book), edition: new Edition(isbn, bookId, edition) };
+  async findOrAdd(isbn: Isbn, { book: found, edition }: BookMatch): Promise<CatalogEntry> {
+    const book = (await this.findBookBySource(found.source)) ?? (await this.findOrAddBook(found));
+    const entry = { book, edition: new Edition(isbn, book.id, edition) };
 
     this.entries.set(isbn.toPrimitives(), entry);
 
@@ -159,6 +170,9 @@ export class FakeMetadataProvider extends MetadataProvider {
   editions: FoundEdition[] = [];
   listings = 0;
   error: Nullish<Error>;
+  bookInformation: Nullish<FoundBookInformation>;
+  editionInformation: Nullish<FoundEditionInformation>;
+  readonly informationRequests: string[] = [];
 
   constructor(private readonly uow: FakeUnitOfWork) {
     super();
@@ -191,11 +205,52 @@ export class FakeMetadataProvider extends MetadataProvider {
     return this.editions;
   }
 
+  async findBookInformation({ bookId }: BookSource): Promise<Nullish<FoundBookInformation>> {
+    this.informationRequests.push(bookId);
+
+    if (this.error) {
+      throw this.error;
+    }
+
+    return this.bookInformation;
+  }
+
+  async findEditionInformation(isbn: Isbn): Promise<Nullish<FoundEditionInformation>> {
+    this.informationRequests.push(isbn.toPrimitives());
+
+    if (this.error) {
+      throw this.error;
+    }
+
+    return this.editionInformation;
+  }
+
   async searchByTitle(): Promise<BookMatch[]> {
     if (this.error) {
       throw this.error;
     }
 
     return this.match ? [this.match] : [];
+  }
+}
+
+export class InMemoryCatalogInformationRepository extends CatalogInformationRepository {
+  readonly books = new Map<string, Fetched<BookInformation>>();
+  readonly editions = new Map<string, Fetched<EditionInformation>>();
+
+  async findBook(bookId: BookId): Promise<Nullish<Fetched<BookInformation>>> {
+    return this.books.get(bookId.toPrimitives());
+  }
+
+  async saveBook(bookId: BookId, information: BookInformation, fetchedAt: Date): Promise<void> {
+    this.books.set(bookId.toPrimitives(), { information, fetchedAt });
+  }
+
+  async findEdition(isbn: Isbn): Promise<Nullish<Fetched<EditionInformation>>> {
+    return this.editions.get(isbn.toPrimitives());
+  }
+
+  async saveEdition(isbn: Isbn, information: EditionInformation, fetchedAt: Date): Promise<void> {
+    this.editions.set(isbn.toPrimitives(), { information, fetchedAt });
   }
 }

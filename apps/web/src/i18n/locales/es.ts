@@ -66,6 +66,27 @@ export const es = {
     showOtherEditions_one: 'Ver otra edición en otros idiomas',
     showOtherEditions_other: 'Ver otras {{count}} ediciones en otros idiomas',
     ownedEdition: 'La tuya',
+    information: {
+      title: 'Sobre este libro',
+      inLanguage: 'Sinopsis en {{language}}',
+      readMore: 'Leer más',
+      readLess: 'Leer menos',
+      pages: 'Páginas',
+      pageCount_one: '{{count}} página',
+      pageCount_other: '{{count}} páginas',
+      format: 'Formato',
+      formats: {
+        hardcover: 'Tapa dura',
+        paperback: 'Tapa blanda',
+        pocket: 'Bolsillo',
+        ebook: 'Libro electrónico',
+        audiobook: 'Audiolibro',
+      },
+      series: 'Serie',
+      firstPublished: 'Primera publicación',
+      source: 'Datos de Open Library',
+      otherEditions: 'Ver otras ediciones',
+    },
     originalTitle: 'Título original: {{title}}',
     problems: {
       notFound: {

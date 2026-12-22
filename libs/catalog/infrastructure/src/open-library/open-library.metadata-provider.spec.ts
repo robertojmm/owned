@@ -331,6 +331,59 @@ describe('OpenLibraryMetadataProvider', () => {
     });
   });
 
+  describe('telling about a book and its edition', () => {
+    test('gives the synopsis of the book and when it was first published', async () => {
+      const { provider, requests } = setUp(() => new Response(fixture('work-dune-messiah')));
+
+      const information = await provider.findBookInformation(BOOK.source);
+
+      assert.equal(requests[0].pathname, '/works/OL893461W.json');
+      assert.match(information?.description ?? '', /^\*\*Book Two in the Magnificent Dune/);
+      assert.equal(information?.firstPublishDate, undefined);
+    });
+
+    test('gives the pages, the format and the series of an edition', async () => {
+      const { provider, requests } = setUp(() => new Response(fixture('edition-9788466356961')));
+
+      assert.deepEqual(await provider.findEditionInformation(ISBN), {
+        description: undefined,
+        pageCount: 304,
+        physicalFormat: 'mass market paperback',
+        series: undefined,
+      });
+      assert.equal(requests[0].pathname, '/isbn/9788466356961.json');
+    });
+
+    test('reads synopses kept as text or as objects', async () => {
+      for (const description of ['Plain', { type: '/type/text', value: 'Plain' }]) {
+        const { provider } = setUp(() =>
+          Response.json({
+            key: '/works/OL893461W',
+            description,
+            first_publish_date: 'October 1969',
+          }),
+        );
+
+        assert.equal((await provider.findBookInformation(BOOK.source))?.description, 'Plain');
+        assert.equal((await provider.findEditionInformation(ISBN))?.description, 'Plain');
+      }
+    });
+
+    test('gives nothing for what Open Library does not have', async () => {
+      const { provider } = setUp(() => Response.json({ error: 'notfound' }, { status: 404 }));
+
+      assert.equal(await provider.findBookInformation(BOOK.source), undefined);
+      assert.equal(await provider.findEditionInformation(ISBN), undefined);
+    });
+
+    test('does not ask for what cannot be an id of Open Library', async () => {
+      const { provider, requests } = setUp(() => new Response(fixture('work-dune-messiah')));
+
+      assert.equal(await provider.findBookInformation(openLibrary('../admin')), undefined);
+      assert.equal(requests.length, 0);
+    });
+  });
+
   describe('being unavailable is not the same as not finding', () => {
     const FAILURES: Record<string, () => Response | Promise<Response>> = {
       'the server fails': () => new Response('', { status: 503 }),
@@ -347,6 +400,14 @@ describe('OpenLibraryMetadataProvider', () => {
         await assert.rejects(provider.findByIsbn(ISBN), MetadataProviderUnavailableException);
         await assert.rejects(provider.findBook(BOOK.source), MetadataProviderUnavailableException);
         await assert.rejects(provider.findEditions(BOOK), MetadataProviderUnavailableException);
+        await assert.rejects(
+          provider.findBookInformation(BOOK.source),
+          MetadataProviderUnavailableException,
+        );
+        await assert.rejects(
+          provider.findEditionInformation(ISBN),
+          MetadataProviderUnavailableException,
+        );
         await assert.rejects(
           provider.searchByTitle({ text: 'it', language: 'es' }),
           MetadataProviderUnavailableException,

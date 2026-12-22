@@ -20,6 +20,17 @@ export interface Book {
   isEditable: boolean;
 }
 
+export type BookFormat = 'hardcover' | 'paperback' | 'pocket' | 'ebook' | 'audiobook';
+
+export interface EditionInformation {
+  description?: string;
+  descriptionLanguage?: string;
+  firstPublishedYear?: number;
+  pageCount?: number;
+  format?: BookFormat;
+  series?: string;
+}
+
 export interface EditionOption extends EditionDetails {
   isbn: string;
   isInLanguage: boolean;
