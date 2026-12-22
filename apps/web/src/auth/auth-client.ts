@@ -2,6 +2,7 @@ import { usernameClient } from 'better-auth/client/plugins';
 import { createAuthClient } from 'better-auth/react';
 
 import { forgetDevice } from '../device';
+import { forgetProfile } from '../profile/remembered-profile';
 import { type RememberedUser, readRememberedUser, rememberUser } from './remembered-user';
 
 export const authClient = createAuthClient({
@@ -27,6 +28,7 @@ export async function signOut(userId: string): Promise<boolean> {
   if (error) {
     return false;
   }
+  forgetProfile(localStorage, userId);
   await forgetDevice(userId).catch(console.error);
 
   return true;

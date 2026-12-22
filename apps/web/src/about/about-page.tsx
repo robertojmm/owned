@@ -13,7 +13,7 @@ const FEATURES = [
   { icon: 'clock', text: 'readings' },
   { icon: 'offline', text: 'offline' },
 ] as const satisfies readonly { icon: IconName; text: string }[];
-const PRIVACY = ['account', 'books', 'totals', 'sharing', 'network'] as const;
+const PRIVACY = ['account', 'books', 'totals', 'profile', 'sharing', 'network'] as const;
 
 export default function AboutPage() {
   const { t } = useTranslation();
@@ -65,6 +65,18 @@ export default function AboutPage() {
               <li key={text}>{t(`about.privacy.${text}`)}</li>
             ))}
           </ul>
+        </Panel>
+
+        <Panel title={t('about.avatarsTitle')}>
+          <p className="text-[15px] leading-relaxed">{t('about.avatars')}</p>
+          <a
+            href="https://www.dicebear.com"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex min-h-11 items-center self-start text-accent text-sm underline underline-offset-4"
+          >
+            dicebear.com
+          </a>
         </Panel>
 
         <p className="text-[13px] text-muted tabular-nums">

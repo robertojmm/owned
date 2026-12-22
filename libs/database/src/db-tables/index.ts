@@ -4,6 +4,7 @@ export * from './book-source.db-table';
 export * from './catalog-information.db-table';
 export * from './edition.db-table';
 export * from './owned-book.db-table';
+export * from './reader-profile.db-table';
 export * from './reading.db-table';
 export * from './sync.db-table';
 export * from './user.db-table';

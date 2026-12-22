@@ -12,6 +12,7 @@ import * as uniqueEntries from './009_unique_entries';
 import * as readings from './010_readings';
 import * as wishListShares from './011_wish_list_shares';
 import * as catalogInformation from './012_catalog_information';
+import * as readerProfiles from './013_reader_profiles';
 
 /** Listed here, rather than read from the disk, because Vercel only deploys the files we import. */
 export const MIGRATIONS: Record<string, Migration> = {
@@ -27,4 +28,5 @@ export const MIGRATIONS: Record<string, Migration> = {
   '010_readings': readings,
   '011_wish_list_shares': wishListShares,
   '012_catalog_information': catalogInformation,
+  '013_reader_profiles': readerProfiles,
 };

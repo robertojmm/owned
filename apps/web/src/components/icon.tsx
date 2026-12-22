@@ -79,6 +79,9 @@ const SHAPES = {
   ),
   logout: <path d="M14 4h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5M10 8l-4 4 4 4M6 12h10" />,
   chevron: <path d="m9 6 6 6-6 6" />,
+  refresh: (
+    <path d="M20 11a8 8 0 0 0-14.7-4.3L4 8M4 4v4h4M4 13a8 8 0 0 0 14.7 4.3L20 16M20 20v-4h-4" />
+  ),
   offline: (
     <path d="M3 3l18 18M8.5 8.6A8 8 0 0 0 5 10.5M12 6.5a12 12 0 0 1 9 3.5M8.5 14a5 5 0 0 1 6-1M12 19h.01" />
   ),

@@ -6,6 +6,7 @@ import { CountPill } from '../components/count-pill';
 import { Icon, type IconName } from '../components/icon';
 import { Logo } from '../components/logo';
 import { LANGUAGES } from '../i18n';
+import { ReaderAvatar } from '../profile/components/avatar';
 import { type Section, sectionOf } from './sections';
 import { useCounts } from './use-counts';
 
@@ -98,23 +99,14 @@ export function SideBar() {
       </nav>
       <div className="mt-auto flex items-center gap-3 rounded-[14px] border border-line p-3">
         <Link to="/more" className="flex min-w-0 flex-1 items-center gap-3">
-          <Avatar name={username} className="size-9 text-base" />
+          {session && (
+            <ReaderAvatar userId={session.user.id} name={username} className="size-9 text-base" />
+          )}
           <span className="truncate font-semibold text-sm">{username}</span>
         </Link>
         <CompactLanguages />
       </div>
     </aside>
-  );
-}
-
-export function Avatar({ name, className }: { name: string; className: string }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={`flex shrink-0 items-center justify-center rounded-full bg-raised font-display font-semibold ${className}`}
-    >
-      {[...name][0]?.toUpperCase()}
-    </span>
   );
 }
 

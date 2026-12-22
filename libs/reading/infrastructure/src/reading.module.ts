@@ -4,10 +4,15 @@ import type { Database } from '@owned/database';
 import { Clock, UnitOfWork } from '@owned/domain-driven-design-application';
 import { KyselyUnitOfWork, KyselyUnitOfWorkModule } from '@owned/kysely-unit-of-work';
 import {
+  ChangeReaderProfileUseCase,
+  GetPublicProfileQuery,
+  GetReaderProfileQuery,
   GetReadingStatsQuery,
   ListReadingsQuery,
   OwnedBooks,
+  PublicProfileReader,
   RateBookUseCase,
+  ReaderProfileRepository,
   ReadingRepository,
   ReadingStatsReader,
   RemoveRatingUseCase,
@@ -17,14 +22,18 @@ import {
 import { ReadingJournal, SyncJournalModule } from '@owned/sync-journal';
 import { SystemClockModule } from '@owned/system-clock';
 
+import { PublicProfileController } from './http/public-profile.controller';
+import { ReaderProfileController } from './http/reader-profile.controller';
 import { ReadingController } from './http/reading.controller';
 import { KyselyOwnedBooks } from './persistence/kysely-owned-books';
+import { KyselyPublicProfileReader } from './persistence/kysely-public-profile-reader';
+import { KyselyReaderProfileRepository } from './persistence/kysely-reader-profile.repository';
 import { KyselyReadingRepository } from './persistence/kysely-reading.repository';
 import { KyselyReadingStatsReader } from './persistence/kysely-reading-stats-reader';
 
 @Module({
   imports: [KyselyUnitOfWorkModule, SyncJournalModule, SystemClockModule],
-  controllers: [ReadingController],
+  controllers: [ReadingController, ReaderProfileController, PublicProfileController],
   providers: [
     {
       provide: ReadingRepository,
@@ -41,6 +50,32 @@ import { KyselyReadingStatsReader } from './persistence/kysely-reading-stats-rea
       provide: ReadingStatsReader,
       useFactory: (uow: KyselyUnitOfWork<Database>) => new KyselyReadingStatsReader(uow),
       inject: [KyselyUnitOfWork],
+    },
+    {
+      provide: ReaderProfileRepository,
+      useFactory: (uow: KyselyUnitOfWork<Database>) => new KyselyReaderProfileRepository(uow),
+      inject: [KyselyUnitOfWork],
+    },
+    {
+      provide: PublicProfileReader,
+      useFactory: (uow: KyselyUnitOfWork<Database>) => new KyselyPublicProfileReader(uow),
+      inject: [KyselyUnitOfWork],
+    },
+    {
+      provide: GetReaderProfileQuery,
+      useFactory: (profiles: ReaderProfileRepository) => new GetReaderProfileQuery(profiles),
+      inject: [ReaderProfileRepository],
+    },
+    {
+      provide: ChangeReaderProfileUseCase,
+      useFactory: (profiles: ReaderProfileRepository) => new ChangeReaderProfileUseCase(profiles),
+      inject: [ReaderProfileRepository],
+    },
+    {
+      provide: GetPublicProfileQuery,
+      useFactory: (readers: PublicProfileReader, profiles: ReaderProfileRepository) =>
+        new GetPublicProfileQuery(readers, profiles),
+      inject: [PublicProfileReader, ReaderProfileRepository],
     },
     {
       provide: ListReadingsQuery,

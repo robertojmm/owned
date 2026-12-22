@@ -9,10 +9,11 @@ import { BackButton } from '../components/back-button';
 import { Bars } from '../components/bars';
 import { Notice } from '../components/notice';
 import { PageLayout } from '../components/page-layout';
-import { Avatar } from '../navigation/side-bar';
 import { useReadings } from '../reading/api';
 import { RatingSummary } from '../reading/components/rating-summary';
 import { toDay } from '../reading/days';
+import { AvatarPicker } from './components/avatar-picker';
+import { PublicProfilePanel } from './components/public-profile-panel';
 import { getProfileStats, type ProfileStats } from './get-profile-stats';
 
 const PANEL = 'flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-4';
@@ -37,9 +38,9 @@ export default function ProfilePage() {
       </header>
       {user && (
         <div className="mt-3 flex flex-col gap-[18px]">
-          <div className="flex items-center gap-4">
-            <Avatar name={username} className="size-[72px] text-3xl" />
-            <div className="flex min-w-0 flex-col gap-1">
+          <div className="flex flex-wrap items-end gap-x-5 gap-y-4">
+            <AvatarPicker userId={user.id} name={username} />
+            <div className="flex min-w-0 flex-col gap-1 pb-1">
               <h1 className="break-words font-display font-semibold text-[32px] leading-[1.05] lg:text-[40px]">
                 {username}
               </h1>
@@ -55,6 +56,9 @@ export default function ProfilePage() {
               )}
             </div>
           </div>
+          {user.username && (
+            <PublicProfilePanel userId={user.id} username={user.username} name={username} />
+          )}
           <Stats userId={user.id} />
         </div>
       )}

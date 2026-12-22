@@ -8,8 +8,8 @@ import { CountPill } from '../components/count-pill';
 import { Icon, type IconName } from '../components/icon';
 import { PageLayout } from '../components/page-layout';
 import { LanguagePicker } from '../i18n/language-picker';
-import { Avatar } from '../navigation/side-bar';
 import { useCounts } from '../navigation/use-counts';
+import { ReaderAvatar } from '../profile/components/avatar';
 import { InstallRow } from '../pwa/install-row';
 import { useIsOnline } from '../pwa/use-is-online';
 import { useSyncStatus } from '../sync/use-sync-status';
@@ -45,7 +45,7 @@ export default function MorePage() {
           to="/profile"
           className="flex items-center gap-3.5 rounded-[20px] border border-line bg-surface p-4 hover:bg-raised"
         >
-          <Avatar name={username} className="size-12 text-xl" />
+          {user && <ReaderAvatar userId={user.id} name={username} className="size-12 text-xl" />}
           <span className="flex min-w-0 flex-1 flex-col gap-0.5">
             <span className="truncate font-semibold text-[17px]">{username}</span>
             {counts.owned !== undefined && counts.wanted !== undefined && (

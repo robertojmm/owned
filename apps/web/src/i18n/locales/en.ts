@@ -309,11 +309,16 @@ export const en: Translations = {
       books: 'Your collection, wishes, readings and ratings, on your devices too.',
       totals:
         'Others only see the totals of each book: how many are reading it and its average rating. Never your name nor your dates.',
+      profile:
+        'Your profile is only seen by other readers with an account if you make it public: your picture, your name, what you read and your ratings. Never your wishes nor your dates.',
       sharing:
         'Your wish list is only seen by whoever has its link, if you choose to share it. You can change the link or stop sharing it whenever you want.',
       network:
         'A cookie to keep you signed in and, to stop bots, a hash of your IP for 24 hours at most. Covers are downloaded straight from Open Library.',
     },
+    avatarsTitle: 'Profile pictures',
+    avatars:
+      'Your device draws them with DiceBear, using the Notionists style, by Zoish, and the Lorelei style, by Lisa Wischofsky. Both are in the public domain (CC0).',
     version: 'Version {{version}}',
   },
   profile: {
@@ -336,6 +341,58 @@ export const en: Translations = {
     ratings: 'Your ratings',
     authors: 'Authors you own the most',
     privacy: 'Only you can see this page. It counts the books in your collection.',
+    changeFailed: 'It could not be changed. Check your connection and try again.',
+    avatar: {
+      label: 'Your picture',
+      style: '{{style}} style',
+      styles: { notionists: 'Notionists', lorelei: 'Lorelei' },
+      another: 'Another face',
+    },
+    public: {
+      panel: 'Your public profile',
+      hidden: 'Your profile is private',
+      hiddenHint:
+        'If you make it public, anyone with an Owned? account can see your picture, your name, what you are reading and the books you have read, with your rating. Never your wishes, the rest of your collection nor your dates.',
+      shown: 'Your profile is public',
+      shownHint:
+        'Anyone with an Owned? account who reaches this link can see it. Make it private whenever you want.',
+      link: 'Link to your profile',
+      show: 'Make it public',
+      hide: 'Make it private',
+      send: 'Share link',
+      view: 'See how it looks',
+      confirm:
+        'Your ratings will no longer be anonymous: whoever sees your profile will know how you rated each book you have read.',
+      shareTitle: "{{name}}'s profile on Owned?",
+    },
+  },
+  readers: {
+    page: 'Reader profile',
+    loading: 'Loading the profile…',
+    owned: 'In their collection',
+    read: 'Read',
+    readingNow: 'Reading now',
+    readBooks: 'Books read',
+    noneRead: 'They have not finished any book yet.',
+    rating_one: '{{count}} star out of 5',
+    rating_other: '{{count}} stars out of 5',
+    ownPrivate: 'Only you see this page, because your profile is private.',
+    ownPublic: 'This is how other readers see your profile.',
+    change: 'Change it',
+    problems: {
+      gone: {
+        title: 'We could not find this profile',
+        hint: 'The name may be misspelt, or their profile may be private.',
+      },
+      busy: {
+        title: 'Too many visits in a row',
+        hint: 'Wait a minute and try again.',
+      },
+      failed: {
+        title: 'We could not load the profile',
+        hint: 'Check your connection and try again.',
+      },
+    },
   },
   sharing: {
     panel: 'Share your wish list',

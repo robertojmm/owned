@@ -308,11 +308,16 @@ export const es = {
       books: 'Tu colección, tus deseos, tus lecturas y tus notas, también en tus dispositivos.',
       totals:
         'Los demás solo ven totales de cada libro: cuántos lo leen y su nota media. Nunca tu nombre ni tus fechas.',
+      profile:
+        'Tu perfil solo lo ven otros lectores con cuenta si lo haces público: tu foto, tu nombre, qué lees y tus notas. Nunca tus deseos ni tus fechas.',
       sharing:
         'Tu lista de deseos solo la ve quien tenga su enlace, si decides compartirla. Puedes cambiarlo o dejar de compartirla cuando quieras.',
       network:
         'Una cookie para mantener tu sesión y, para frenar a los bots, un hash de tu IP durante 24 horas como mucho. Las portadas se descargan directamente de Open Library.',
     },
+    avatarsTitle: 'Las fotos de perfil',
+    avatars:
+      'Las dibuja tu dispositivo con DiceBear, usando los estilos Notionists, de Zoish, y Lorelei, de Lisa Wischofsky. Los dos son de dominio público (CC0).',
     version: 'Versión {{version}}',
   },
   profile: {
@@ -335,6 +340,58 @@ export const es = {
     ratings: 'Tus notas',
     authors: 'Autores que más tienes',
     privacy: 'Solo tú ves esta página. Cuenta los libros que están en tu colección.',
+    changeFailed: 'No se ha podido cambiar. Comprueba tu conexión y vuelve a intentarlo.',
+    avatar: {
+      label: 'Tu foto',
+      style: 'Estilo {{style}}',
+      styles: { notionists: 'Notionists', lorelei: 'Lorelei' },
+      another: 'Otra cara',
+    },
+    public: {
+      panel: 'Tu perfil público',
+      hidden: 'Tu perfil es privado',
+      hiddenHint:
+        'Si lo haces público, quien tenga cuenta en Owned? podrá ver tu foto, tu nombre, qué estás leyendo y los libros que has leído, con tu nota. Nunca tus deseos, el resto de tu colección ni tus fechas.',
+      shown: 'Tu perfil es público',
+      shownHint:
+        'Lo ve quien tenga cuenta en Owned? y llegue a este enlace. Hazlo privado cuando quieras.',
+      link: 'Enlace de tu perfil',
+      show: 'Hacerlo público',
+      hide: 'Hacerlo privado',
+      send: 'Compartir enlace',
+      view: 'Ver cómo se ve',
+      confirm:
+        'Tus notas dejarán de ser anónimas: quien vea tu perfil sabrá qué nota le has puesto a cada libro que has leído.',
+      shareTitle: 'Perfil de {{name}} en Owned?',
+    },
+  },
+  readers: {
+    page: 'Perfil de lector',
+    loading: 'Cargando el perfil…',
+    owned: 'En su colección',
+    read: 'Leídos',
+    readingNow: 'Leyendo ahora',
+    readBooks: 'Libros leídos',
+    noneRead: 'Todavía no ha terminado ningún libro.',
+    rating_one: '{{count}} estrella de 5',
+    rating_other: '{{count}} estrellas de 5',
+    ownPrivate: 'Solo tú ves esta página, porque tu perfil es privado.',
+    ownPublic: 'Así ven tu perfil los demás lectores.',
+    change: 'Cambiarlo',
+    problems: {
+      gone: {
+        title: 'No encontramos este perfil',
+        hint: 'Puede que el nombre no esté bien escrito o que su perfil sea privado.',
+      },
+      busy: {
+        title: 'Demasiadas visitas seguidas',
+        hint: 'Espera un minuto y vuelve a intentarlo.',
+      },
+      failed: {
+        title: 'No hemos podido cargar el perfil',
+        hint: 'Comprueba tu conexión y vuelve a intentarlo.',
+      },
+    },
   },
   sharing: {
     panel: 'Compartir tu lista de deseos',

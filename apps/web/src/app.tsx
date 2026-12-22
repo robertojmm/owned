@@ -13,6 +13,7 @@ const MorePage = lazy(() => import('./more/more-page'));
 const NewBookPage = lazy(() => import('./books/new-book-page'));
 const PendingPage = lazy(() => import('./collection/pending-page'));
 const ProfilePage = lazy(() => import('./profile/profile-page'));
+const PublicProfilePage = lazy(() => import('./profile/public-profile-page'));
 const ScanPage = lazy(() => import('./scanner/scan-page'));
 const ShelfPage = lazy(() => import('./collection/shelf-page'));
 const SharedWishListPage = lazy(() => import('./sharing/shared-wish-list-page'));
@@ -38,6 +39,7 @@ export function App() {
         <Route path="/scan" element={<ScanPage />} />
         <Route path="/sign-in" element={<SignIn />} />
         <Route path="/sign-up" element={<SignUp />} />
+        <Route path="/u/:username" element={<PublicProfilePage />} />
         <Route path="/w/:token" element={<SharedWishListPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
