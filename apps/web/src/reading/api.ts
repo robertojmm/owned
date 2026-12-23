@@ -6,8 +6,10 @@ import type { ReadingChange } from '@owned/sync-protocol';
 import { ApiError, getJson, post, putJson, remove } from '../api/client';
 import { useKeptShelves } from '../collection/api';
 import { addChanges } from '../device';
+import { playSound } from '../sounds/play-sound';
 import { useDeviceChanges } from '../sync/use-sync-status';
 import { applyReadingChanges } from './apply-reading-changes';
+import { readingSoundOf } from './reading-sound';
 import { readingsQuery } from './readings-query';
 import { toNewReadingChange } from './to-new-reading-change';
 import type { BookReaders, BookReviews, ReadingGoal, ReadingStats, Review } from './types';
@@ -24,17 +26,34 @@ export function useReadings(userId: string, isEnabled = true) {
   return { data: books, isError, isFetching, refetch };
 }
 
+const goalKey = (userId: string, year: number) => ['reading', userId, 'goal', year];
+
 export function useChangeReading(userId: string) {
+  const queryClient = useQueryClient();
   const { data: books } = useReadings(userId, false);
   const shelves = useKeptShelves(userId);
 
   return useMutation({
-    mutationFn: async (change: ReadingChange) =>
-      addChanges(userId, [toNewReadingChange(change, books ?? [], shelves, new Date())]),
+    mutationFn: async (change: ReadingChange) => {
+      const now = new Date();
+      const year = now.getFullYear();
+      const sound = readingSoundOf(
+        change,
+        books ?? [],
+        queryClient.getQueryData<ReadingGoal>(goalKey(userId, year)),
+        year,
+      );
+      await addChanges(userId, [toNewReadingChange(change, books ?? [], shelves, now)]);
+
+      return sound;
+    },
+    onSuccess: sound => {
+      if (sound) {
+        playSound(sound.name, { count: sound.count });
+      }
+    },
   });
 }
-
-const goalKey = (userId: string, year: number) => ['reading', userId, 'goal', year];
 
 export function useReadingGoal(userId: string, year: number, isEnabled = true) {
   return useQuery({

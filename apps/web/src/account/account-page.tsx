@@ -13,6 +13,7 @@ import { forgetDevice, queryClient } from '../device';
 import { PushSection } from '../notifications/components/push-section';
 import { forgetProfile } from '../profile/remembered-profile';
 import { useIsOnline } from '../pwa/use-is-online';
+import { SoundSection } from '../sounds/components/sound-section';
 import {
   downloadExport,
   type ExportFormat,
@@ -77,11 +78,13 @@ export default function AccountPage() {
       {user && isDemo(user) && (
         <div className="mt-5 flex flex-col gap-4">
           <DemoSection userId={user.id} />
+          <SoundSection />
         </div>
       )}
       {user && !isDemo(user) && (
         <div className="mt-5 flex flex-col gap-4">
           <PushSection isOnline={isOnline} />
+          <SoundSection />
           <PasswordSection isOnline={isOnline} />
           <RecoverySection userId={user.id} username={nameOf(user)} isOnline={isOnline} />
           <ExportSection isOnline={isOnline} />

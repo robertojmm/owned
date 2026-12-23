@@ -5,6 +5,7 @@ import { isReadingChange } from '@owned/sync-protocol';
 
 import { ApiError, getJson, isUnreachable, postJson, withTimeout } from '../api/client';
 import { addChanges } from '../device';
+import { playSound } from '../sounds/play-sound';
 import { useDeviceChanges } from '../sync/use-sync-status';
 import { applyChanges } from './apply-changes';
 import { checkShelves, findPending, type Shelves } from './check-shelves';
@@ -141,6 +142,21 @@ export function useChangeCollection(userId: string) {
   const shelves = useKeptShelves(userId);
 
   return useMutation({
-    mutationFn: (change: CollectionChange) => addChanges(userId, toNewChanges(change, shelves)),
+    mutationFn: async (change: CollectionChange) => {
+      const isWished =
+        change.type === 'own' &&
+        shelves !== undefined &&
+        checkShelves(shelves, { bookId: change.bookId, isbn: change.isbn }).isWanted;
+      await addChanges(userId, toNewChanges(change, shelves));
+
+      return isWished;
+    },
+    onSuccess: (isWished, change) => {
+      if (change.type === 'own') {
+        playSound(isWished ? 'fulfilled' : 'shelved');
+      } else if (change.type === 'disown' || change.type === 'unwant') {
+        playSound('removed');
+      }
+    },
   });
 }

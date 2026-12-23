@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 
 import { Icon } from '../../components/icon';
 import { Notice } from '../../components/notice';
+import { playSound } from '../../sounds/play-sound';
 import { useScanner } from '../use-scanner';
 
 const WARNING_TIME_IN_MS = 2_500;
@@ -30,12 +31,19 @@ export function Camera({
   const { t } = useTranslation();
   const video = useRef<HTMLVideoElement>(null);
   const [otherBarcodeAt, setOtherBarcodeAt] = useState<number | null>(null);
+  const unreadSoundAt = useRef(0);
 
   const { status, retry } = useScanner(video, reading => {
     if (reading.type === 'isbn') {
       onIsbn(reading.isbn);
     } else if (reading.type === 'other') {
-      setOtherBarcodeAt(Date.now());
+      const now = Date.now();
+
+      if (now - unreadSoundAt.current > WARNING_TIME_IN_MS) {
+        unreadSoundAt.current = now;
+        playSound('unread');
+      }
+      setOtherBarcodeAt(now);
     }
   });
 

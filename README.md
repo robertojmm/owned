@@ -103,6 +103,7 @@
 - **Notifications**: a bell with new followers, reviews found helpful, goals reached, reviews taken down and, for admins, new reports. They can also arrive as push notifications on phones and computers.
 - **Accounts** with a recovery code, password change, export and deletion. A demo account lets anyone try it without signing up.
 - **An admin panel** with figures, readers to ban or delete, reviews and reports to deal with, and the common catalog to correct and clean of duplicates.
+- **Sounds**: the scanner tells by ear whether you own the book, another edition or wish for it, and with every sound on, adding a book, finishing it, reaching the goal and new notifications sound too. Each device chooses all, only the scanner or none.
 - **Installable** on phones and computers, it opens without a connection, and comes in Spanish and English.
 
 ## Stack
@@ -183,6 +184,7 @@ Anyone can try Owned? from the landing page without signing up:
 - **Barcode Detection API** for the scanner, with **[ZXing](https://github.com/Sec-ant/zxing-wasm)** in WebAssembly for browsers that lack it.
 - **Service worker** made by **[Workbox](https://developer.chrome.com/docs/workbox)** through **[vite-plugin-pwa](https://vite-pwa-org.netlify.app)**, which keeps the app on the device, but never the answers of the API.
 - **[i18next](https://www.i18next.com)** for translations.
+- **Web Audio API** for the [sounds](apps/web/src/sounds/sounds.ts), made in the browser from tones and noise, so there are no audio files to download or license.
 
 ### Tooling
 

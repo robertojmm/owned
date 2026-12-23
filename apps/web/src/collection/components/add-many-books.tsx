@@ -8,6 +8,7 @@ import { Notice } from '../../components/notice';
 import { Segmented } from '../../components/segmented';
 import { useIsOnline } from '../../pwa/use-is-online';
 import { Camera } from '../../scanner/components/camera';
+import { playSound } from '../../sounds/play-sound';
 import { useAddManyBooks, useShelf } from '../api';
 import { addToList, type ListChange, readPastedIsbns } from '../isbn-list';
 import type { AddedBook, ShelfList } from '../types';
@@ -55,6 +56,7 @@ export function AddManyBooks({ userId, isPasting, onPasted }: AddManyBooksProps)
 
     if (isNew) {
       navigator.vibrate?.(VIBRATION_IN_MS);
+      playSound('listed');
     }
     setScanned({ isbn, isNew, isFull: change.left.length > 0 });
   }

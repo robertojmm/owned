@@ -329,6 +329,15 @@ export const es = {
     readingCount_one: '{{count}} lo está leyendo',
     readingCount_other: '{{count}} lo están leyendo',
   },
+  sounds: {
+    title: 'Sonidos',
+    hint: 'Se guarda en este dispositivo.',
+    options: {
+      scanner: { label: 'Solo el escáner', hint: 'Lee, acierta o falla, y nada más.' },
+      all: { label: 'Todos', hint: 'Añade los de colección, lectura, retos y avisos.' },
+      none: { label: 'Ninguno', hint: 'Silencio total, también al escanear.' },
+    },
+  },
   notifications: {
     title: 'Avisos',
     bellUnread_one: 'Avisos: {{count}} sin leer',

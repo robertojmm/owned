@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useEdition } from '../../books/api';
@@ -10,6 +11,8 @@ import type { CheckResult } from '../../collection/types';
 import { SMALL_OTHER_BUTTON } from '../../components/button-styles';
 import { StatusBadge } from '../../components/status-badge';
 import { useIsOnline } from '../../pwa/use-is-online';
+import { playSound } from '../../sounds/play-sound';
+import type { SoundName } from '../../sounds/sounds';
 
 interface ScanResultProps {
   userId: string;
@@ -29,6 +32,16 @@ export function ScanResult({ userId, isbn, onSee, onNext }: ScanResultProps) {
   const title = edition.data?.title ?? kept?.title;
   const authors = edition.data?.book.authors ?? kept?.authors ?? [];
   const isMissing = check.isFromDevice && check.data?.ownership === 'not-owned';
+  const answer =
+    check.data && (edition.data || check.isFromDevice) ? soundOf(check.data) : undefined;
+  const hasSounded = useRef(false);
+
+  useEffect(() => {
+    if (answer && !hasSounded.current) {
+      hasSounded.current = true;
+      playSound(answer);
+    }
+  }, [answer]);
 
   return (
     <section
@@ -115,6 +128,18 @@ function Answer({ check, isFromDevice }: { check: CheckResult; isFromDevice: boo
           {t(isFromDevice ? 'pwa.notOnDevice' : 'collection.ownership.not-owned')}
         </StatusBadge>
       );
+  }
+}
+
+function soundOf(check: CheckResult): SoundName {
+  switch (check.ownership) {
+    case 'this-edition':
+      return 'owned';
+    case 'another-edition':
+    case 'unknown-edition':
+      return 'edition';
+    case 'not-owned':
+      return check.isWanted ? 'wished' : 'missing';
   }
 }
 

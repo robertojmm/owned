@@ -332,6 +332,18 @@ export const en: Translations = {
     readingCount_one: '{{count}} is reading it',
     readingCount_other: '{{count}} are reading it',
   },
+  sounds: {
+    title: 'Sounds',
+    hint: 'It is kept on this device.',
+    options: {
+      scanner: { label: 'Only the scanner', hint: 'It reads, finds or misses, and nothing else.' },
+      all: {
+        label: 'All',
+        hint: 'Adds those of the collection, reading, goals and notifications.',
+      },
+      none: { label: 'None', hint: 'Total silence, also when scanning.' },
+    },
+  },
   notifications: {
     title: 'Notifications',
     bellUnread_one: 'Notifications: {{count}} unread',

@@ -43,6 +43,7 @@ const SHAPES = {
       <path d="M10 19.5a2 2 0 0 0 4 0" />
     </>
   ),
+  speaker: <path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" />,
   user: (
     <>
       <circle cx="12" cy="8" r="4" />

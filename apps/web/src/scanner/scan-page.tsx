@@ -7,6 +7,7 @@ import { withNextPath } from '../auth/next-path';
 import { AddManyBooks } from '../collection/components/add-many-books';
 import { Icon } from '../components/icon';
 import { Segmented } from '../components/segmented';
+import { playSound } from '../sounds/play-sound';
 import { Camera } from './components/camera';
 import { ScanResult } from './components/scan-result';
 
@@ -104,6 +105,7 @@ function ScanOne({ userId }: { userId: string }) {
             return;
           }
           navigator.vibrate?.(VIBRATION_IN_MS);
+          playSound('read');
           setIsbn(read);
         }}
       />
