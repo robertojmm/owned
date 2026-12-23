@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useSession } from '../auth/auth-client';
 import { BackButton } from '../components/back-button';
+import { GithubMark, REPOSITORY_URL } from '../components/github-mark';
 import { Icon, type IconName } from '../components/icon';
 import { Logo } from '../components/logo';
 import { PageLayout } from '../components/page-layout';
@@ -56,6 +57,19 @@ export default function AboutPage() {
             className="inline-flex min-h-11 items-center self-start text-accent text-sm underline underline-offset-4"
           >
             openlibrary.org
+          </a>
+        </Panel>
+
+        <Panel title={t('about.openSourceTitle')}>
+          <p className="text-[15px] leading-relaxed">{t('about.openSource')}</p>
+          <a
+            href={REPOSITORY_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex min-h-11 items-center gap-2 self-start text-accent text-sm underline underline-offset-4"
+          >
+            <GithubMark className="size-4" />
+            github.com/robertojmm/owned
           </a>
         </Panel>
 

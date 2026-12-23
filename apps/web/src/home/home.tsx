@@ -12,6 +12,7 @@ import { shelfPath } from '../collection/shelf-path';
 import { Icon } from '../components/icon';
 import { Logo } from '../components/logo';
 import { PageLayout } from '../components/page-layout';
+import { DemoSourceCard } from '../demo/components/demo-source-card';
 import { useCounts } from '../navigation/use-counts';
 import { useInstall } from '../pwa/install';
 import { ReadingNow } from '../reading/components/reading-now';
@@ -101,6 +102,7 @@ function Dashboard({ userId }: { userId: string }) {
       ) : null}
       <ReadingNow userId={userId} />
       <RecentBooks userId={userId} />
+      <DemoSourceCard />
     </div>
   );
 }

@@ -43,6 +43,10 @@ export const es = {
     banner_other: 'Estás en una demo. Se borra en {{count}} horas.',
     signUp: 'Crear mi cuenta',
     leave: 'Salir de la demo',
+    source: {
+      title: '¿Te interesa cómo está hecho?',
+      text: 'Owned? es de código abierto. Mira el código en GitHub.',
+    },
     account: {
       title: 'Cuenta de demostración',
       hint: 'Puedes probarlo todo: escanear, añadir libros y apuntar lecturas. No puedes hacer público el perfil, escribir reseñas ni compartir tus deseos. Se borra sola a las 24 horas; para guardar tus libros, crea tu cuenta.',
@@ -94,6 +98,7 @@ export const es = {
       text: 'Sin registrarte: entra en una demo con treinta libros, lecturas y notas, y tócalo todo.',
     },
     footer: 'Owned? · versión {{version}}',
+    sourceCode: 'Código en GitHub',
   },
   common: {
     retry: 'Reintentar',
@@ -396,6 +401,9 @@ export const es = {
       readings: 'Guardar cuándo leíste cada libro, tantas veces como lo releas, y ponerle nota.',
       offline: 'Consultar y cambiar tu colección sin cobertura. Se envía cuando vuelve.',
     },
+    openSourceTitle: 'Código abierto',
+    openSource:
+      'Owned? es de código abierto, con licencia MIT. Puedes ver cómo está hecho, desde la sincronización sin conexión hasta esta página.',
     sourceTitle: 'De dónde salen los libros',
     source:
       'Los datos y las portadas vienen de Open Library, un catálogo abierto que cualquiera puede mejorar. Si falta un libro, puedes añadirlo a mano.',
@@ -405,7 +413,7 @@ export const es = {
         'Tu nombre de usuario y un hash de tu contraseña y de tu código de recuperación, nunca ni la contraseña ni el código. No te pedimos el correo.',
       books: 'Tu colección, tus deseos, tus lecturas y tus notas, también en tus dispositivos.',
       totals:
-        'Los demás solo ven totales de cada libro: cuántos lo leen y su nota media. Nunca tu nombre ni tus fechas.',
+        'Si tu perfil es privado, los demás solo ven totales de cada libro: cuántos lo leen y su nota media, nunca tu nombre. Tus fechas no las ve nadie.',
       profile:
         'Tu perfil solo lo ven otros lectores con cuenta si lo haces público: tu foto, tu nombre, qué lees, tus notas y cuántos libros terminas cada mes. Nunca tus deseos ni las fechas de cada lectura.',
       sharing:

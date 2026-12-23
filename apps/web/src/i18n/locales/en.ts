@@ -45,6 +45,10 @@ export const en: Translations = {
     banner_other: 'You are in a demo. It goes away in {{count}} hours.',
     signUp: 'Create my account',
     leave: 'Leave the demo',
+    source: {
+      title: 'Curious about how it is made?',
+      text: 'Owned? is open source. See the code on GitHub.',
+    },
     account: {
       title: 'Demo account',
       hint: 'You can try everything: scan, add books and log readings. You cannot make the profile public, write reviews or share your wishes. It goes away by itself after 24 hours; to keep your books, create your account.',
@@ -96,6 +100,7 @@ export const en: Translations = {
       text: 'No sign-up: step into a demo with thirty books, readings and ratings, and touch everything.',
     },
     footer: 'Owned? · version {{version}}',
+    sourceCode: 'Code on GitHub',
   },
   common: {
     retry: 'Retry',
@@ -397,6 +402,9 @@ export const en: Translations = {
       readings: 'Keep when you read each book, as many times as you read it again, and rate it.',
       offline: 'See and change your collection without coverage. It is sent once you are back.',
     },
+    openSourceTitle: 'Open source',
+    openSource:
+      'Owned? is open source, under the MIT licence. You can see how it is made, from the offline synchronisation to this very page.',
     sourceTitle: 'Where the books come from',
     source:
       'Details and covers come from Open Library, an open catalogue that anyone can improve. If a book is missing, you can add it by hand.',
@@ -406,7 +414,7 @@ export const en: Translations = {
         'Your username and a hash of your password and of your recovery code, never the password or the code themselves. We do not ask for your email.',
       books: 'Your collection, wishes, readings and ratings, on your devices too.',
       totals:
-        'Others only see the totals of each book: how many are reading it and its average rating. Never your name nor your dates.',
+        'If your profile is private, others only see the totals of each book: how many are reading it and its average rating, never your name. Nobody sees your dates.',
       profile:
         'Your profile is only seen by other readers with an account if you make it public: your picture, your name, what you read, your ratings and how many books you finish each month. Never your wishes nor the dates of each reading.',
       sharing:

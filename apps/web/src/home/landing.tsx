@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
 import { MAIN_BUTTON, OTHER_BUTTON } from '../components/button-styles';
+import { GithubMark, REPOSITORY_URL } from '../components/github-mark';
 import { Icon, type IconName } from '../components/icon';
 import { Logo } from '../components/logo';
 import { StartDemoButton } from '../demo/components/start-demo-button';
@@ -82,9 +83,23 @@ export function Landing() {
       </main>
       <footer className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 border-line border-t px-5 py-6 text-muted text-sm lg:px-10">
         <span>{t('landing.footer', { version: __APP_VERSION__ })}</span>
-        <Link to="/about" className="underline underline-offset-4 hover:text-ink">
-          {t('more.about')}
-        </Link>
+        <span className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <a
+            href={REPOSITORY_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-2 text-accent underline underline-offset-4 hover:brightness-110"
+          >
+            <GithubMark className="size-4" />
+            {t('landing.sourceCode')}
+          </a>
+          <Link
+            to="/about"
+            className="text-accent underline underline-offset-4 hover:brightness-110"
+          >
+            {t('more.about')}
+          </Link>
+        </span>
       </footer>
     </div>
   );
