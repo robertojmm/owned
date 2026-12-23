@@ -23,6 +23,11 @@ export const EnvSchema = Schema.create(Type =>
 
     // redis
     REDIS_URL: Type.Optional(WellKnownSchemas.NonEmptyString),
+
+    // push notifications
+    VAPID_PUBLIC_KEY: Type.Optional(WellKnownSchemas.NonEmptyString),
+    VAPID_PRIVATE_KEY: Type.Optional(WellKnownSchemas.NonEmptyString),
+    VAPID_SUBJECT: Type.Optional(WellKnownSchemas.NonEmptyString),
   }),
 );
 

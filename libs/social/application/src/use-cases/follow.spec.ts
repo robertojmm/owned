@@ -3,6 +3,7 @@ import { beforeEach, describe, it } from 'node:test';
 
 import { NotFoundException } from '@owned/domain-driven-design-application';
 import { DomainException } from '@owned/domain-driven-design-domain';
+import { RecordingNotifier } from '@owned/notifications-application';
 
 import { GetFollowStatusQuery } from '../queries/get-follow-status.query';
 import { GetFollowedActivityQuery } from '../queries/get-followed-activity.query';
@@ -22,7 +23,7 @@ describe('following readers', () => {
 
   beforeEach(() => {
     follows = new InMemoryFollows();
-    follow = new FollowReaderUseCase(follows);
+    follow = new FollowReaderUseCase(follows, new RecordingNotifier());
     follows.add('ana');
     follows.add('marta');
     follows.add('lucas', false);
@@ -64,7 +65,10 @@ describe('following readers', () => {
   it('unfollows even a reader who made their profile private', async () => {
     follows.edges.add('id-ana>id-lucas');
 
-    await new UnfollowReaderUseCase(follows).execute({ followerId: 'id-ana', username: 'lucas' });
+    await new UnfollowReaderUseCase(follows, new RecordingNotifier()).execute({
+      followerId: 'id-ana',
+      username: 'lucas',
+    });
 
     assert.deepEqual([...follows.edges], []);
   });

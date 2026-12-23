@@ -314,6 +314,43 @@ export const es = {
     readingCount_one: '{{count}} lo está leyendo',
     readingCount_other: '{{count}} lo están leyendo',
   },
+  notifications: {
+    title: 'Avisos',
+    bellUnread_one: 'Avisos: {{count}} sin leer',
+    bellUnread_other: 'Avisos: {{count}} sin leer',
+    unread: 'Sin leer',
+    loading: 'Cargando los avisos…',
+    empty:
+      'No tienes avisos. Aquí verás quién empieza a seguirte, a quién le ha servido tu reseña y cuándo cumples tu reto.',
+    problem: {
+      title: 'No se han podido cargar los avisos',
+      hint: 'Comprueba la conexión y vuelve a intentarlo.',
+    },
+    kinds: {
+      follow: '{{name}} te sigue.',
+      followPrivate: 'Un lector con perfil privado te sigue.',
+      helpful_one: 'A {{count}} lector le ha servido tu reseña de {{title}}.',
+      helpful_other: 'A {{count}} lectores les ha servido tu reseña de {{title}}.',
+      goal: '¡Has cumplido tu reto de {{year}}!',
+      reviewRemoved: 'Un administrador retiró tu reseña de {{title}}.',
+      reports_one: 'Hay {{count}} denuncia nueva por revisar.',
+      reports_other: 'Hay {{count}} denuncias nuevas por revisar.',
+    },
+    push: {
+      title: 'Avisos en este dispositivo',
+      hints: {
+        off: 'Recibe tus avisos aunque tengas la app cerrada. Se activa solo en este dispositivo.',
+        on: 'Este dispositivo recibe tus avisos aunque tengas la app cerrada.',
+        blocked:
+          'El navegador tiene bloqueados los avisos de Owned?. Puedes permitirlos en los ajustes del sitio.',
+        needsInstall:
+          'En iPhone y iPad, los avisos llegan solo con Owned? en la pantalla de inicio: toca Compartir y luego «Añadir a pantalla de inicio».',
+      },
+      turnOn: 'Activar avisos',
+      turnOff: 'Desactivar avisos',
+      failed: 'No se ha podido cambiar. Inténtalo de nuevo con conexión.',
+    },
+  },
   goal: {
     title: 'Reto {{year}}',
     invite_zero: '¿Te pones un objetivo de libros para {{year}}?',

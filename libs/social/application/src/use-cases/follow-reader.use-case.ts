@@ -1,4 +1,5 @@
 import { UseCase } from '@owned/domain-driven-design-application';
+import type { Notifier } from '@owned/notifications-application';
 
 import { ReaderNotFoundException } from '../exceptions/reader-not-found.exception';
 import { SelfFollowException } from '../exceptions/self-follow.exception';
@@ -13,7 +14,10 @@ export interface FollowReaderInput {
 }
 
 export class FollowReaderUseCase extends UseCase<FollowReaderInput, void> {
-  constructor(private readonly follows: Follows) {
+  constructor(
+    private readonly follows: Follows,
+    private readonly notifier: Notifier,
+  ) {
     super();
   }
 
@@ -34,5 +38,6 @@ export class FollowReaderUseCase extends UseCase<FollowReaderInput, void> {
     }
 
     await this.follows.follow(followerId, reader.userId);
+    await this.notifier.followed(followerId, reader.userId);
   }
 }

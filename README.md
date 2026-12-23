@@ -46,6 +46,8 @@
   - [Looking up books](#looking-up-books)
   - [Completing books in the background](#completing-books-in-the-background)
   - [Merging duplicates](#merging-duplicates)
+  - [Readers and goals](#readers-and-goals)
+  - [Notifications](#notifications)
   - [Demo accounts](#demo-accounts)
   - [Web](#web)
   - [Tooling](#tooling)
@@ -65,13 +67,14 @@
 - **Hexagonal architecture with bounded contexts.** Catalog, collection, reading and account each have a domain with no framework, use cases that only know ports, and adapters for Kysely and NestJS. Use cases that change several things run in a [unit of work](libs/kysely-unit-of-work/src/kysely-unit-of-work.ts).
 - **Respectful of a free API.** Calls to Open Library go through a chain of decorators: a [cache of the books not found](libs/catalog/infrastructure/src/decorators/not-found-cache.metadata-provider-decorator.ts), a [circuit breaker](libs/catalog/infrastructure/src/decorators/circuit-breaker.metadata-provider-decorator.ts) and a [rate limit](libs/catalog/infrastructure/src/decorators/rate-limit.metadata-provider-decorator.ts) of one request per second shared by every serverless function.
 - **Background jobs behind a port**, with [BullMQ](libs/job-queue/src/adapters/bullmq-job-queue.ts) on a Redis of your own and [Vercel Queues](libs/job-queue/src/adapters/vercel-job-queue.ts) in production. [The same tests](libs/job-queue/src/job-queue.spec.ts) run against both.
+- **Notifications that can be taken back.** A [single port](libs/notifications/application/src/services/notifier.ts) lets every context tell readers what happened. Notices of the same kind are [grouped until read](libs/notifications/infrastructure/src/persistence/kysely-notification-inbox.ts), a follow or a vote taken back removes them, and [Web Push](libs/notifications/infrastructure/src/adapters/web-push-sender.ts) sends them to every device through the job queue.
 - **Admin tools that keep data whole.** [Merging two duplicate books](libs/admin/infrastructure/src/persistence/kysely-catalog-curation.ts) moves editions, collections, wishes, readings, ratings and reviews in one transaction, and tells every device of each reader involved.
-- **Tested against a real Postgres.** Nearly 700 tests, with [PGlite](https://pglite.dev) running an actual Postgres in memory, so no Docker is needed. End-to-end tests with Playwright, on two devices that lose their connection, live in the `e2e-tests` branch.
+- **Tested against a real Postgres.** Over 700 tests, with [PGlite](https://pglite.dev) running an actual Postgres in memory, so no Docker is needed. End-to-end tests with Playwright, on two devices that lose their connection, live in the `e2e-tests` branch.
 
 ## Design decisions
 
 - **Last writer wins, field by field, instead of a CRDT.** An entry is a few registers (whether it is kept, its book, its label), and a reading is one value. Comparing hybrid clocks is enough for that, keeps the protocol small enough to test exhaustively, and gives the result people expect: the latest decision wins, even from a phone with a slow clock.
-- **Operations are idempotent.** Each change has its own id, and the server remembers those it has applied, so a lost answer can be retried safely.
+- **Operations are idempotent.** Each change has its own id, and the server remembers those it has applied, so a lost answer can be retried safely. It forgets them after 30 days: one sent again later is answered as superseded when a newer change exists, so it never undoes anything.
 - **Books and editions apart.** What you own is a book; its edition is optional and can be chosen later. An entry points to its edition through a composite foreign key `(isbn, book_id)`, so the database itself guarantees that an edition belongs to its book.
 - **No email.** Accounts only need a username and a password. Whoever forgets the password signs in with a recovery code, of which only a fingerprint is kept.
 - **Serverless, with no server of its own.** Web, API and jobs run on Vercel, with Neon and Upstash. Anything shared among functions, such as rate limits, lives in Redis, and jobs are retried and caught up by a daily cron.
@@ -83,6 +86,7 @@
 - Admins see figures, public reviews and reports, never what each reader keeps in their collection, readings or wishes. Every action they take is logged.
 - Reports of a review never tell its author who sent them, and its author sees how many found it helpful, not who.
 - Following is only possible for public profiles. Their news shows when something was noted, never the dates of a reading.
+- Notifications never name a reader whose profile is private, and a review found helpful tells how many, not who. Push messages go through the push service of each browser, and signing out stops them on that device.
 - Readers can export their data, in JSON or CSV, and delete their account with everything in it.
 - Requests to Open Library carry details of books only, never anything about readers.
 - Sensitive data is [redacted from the logs](apps/api/src/app/log-redaction.ts), and the endpoints open to anybody, such as recovery, public profiles, shared lists and demos, are rate limited.
@@ -96,6 +100,7 @@
 - **Readings and ratings**, with optional dates and as many rereads as wanted, a review once read, a yearly reading goal with its pace, and a year in review that can be shared as an image.
 - **Readers**: a drawn picture, an optional public profile at `u/username`, and how alike two readers rate.
 - **Social**: follow public readers and see what they start, finish, rate and review; discover readers who rate like you and the books they loved; mark the reviews that helped you.
+- **Notifications**: a bell with new followers, reviews found helpful, goals reached, reviews taken down and, for admins, new reports. They can also arrive as push notifications on phones and computers.
 - **Accounts** with a recovery code, password change, export and deletion. A demo account lets anyone try it without signing up.
 - **An admin panel** with figures, readers to ban or delete, reviews and reports to deal with, and the common catalog to correct and clean of duplicates.
 - **Installable** on phones and computers, it opens without a connection, and comes in Spanish and English.
@@ -111,7 +116,7 @@ A pnpm monorepo in TypeScript, with two apps (`apps/api`, `apps/web`) and the li
   - `domain`: entities, value objects and rules, with no framework at all.
   - `application`: use cases and queries, which only know ports such as the repository.
   - `infrastructure`: the adapters, such as the Kysely repositories, the HTTP controllers and the Nest module.
-- The `admin` and `social` contexts have no domain of their own: their use cases act on the other contexts through ports.
+- The `admin`, `social` and `notifications` contexts have no domain of their own: their use cases act on the other contexts through ports.
 - **Unit of work** around the use cases that change several things, so that either all of them are saved or none is.
 - **[PostgreSQL](https://www.postgresql.org)** through **[Kysely](https://kysely.dev)**, a type-safe query builder, with migrations that run on startup. Tests use **[PGlite](https://pglite.dev)**, an actual Postgres that lives in memory.
 - **[Better Auth](https://www.better-auth.com)** for accounts and sessions.
@@ -145,6 +150,21 @@ An admin can merge two books of the common catalog that are the same. In one tra
 - Readings are joined, and the most recent rating stays.
 - When a reader reviewed both, the review of the book that stays is kept.
 
+### Readers and goals
+
+- **Following** needs a public profile and no approval. Followers see what is started, finished, rated and reviewed, dated by when it was noted. The home page also shows the latest of public readers not followed yet.
+- **Readers alike** have a public profile, at least three books rated in common and an affinity of 70 % or more. Recommendations are the books they and the readers followed rated four or five stars, among those the reader neither owns nor wants.
+- **Reviews** are sorted by how many found them helpful, then by date.
+- **A yearly goal** counts every reading finished in the year, rereads included; those with no date count on the day they were marked. Home shows its pace, and a public profile shows it to others.
+
+### Notifications
+
+- Other contexts tell what happened through a `Notifier` port. Each notice is kept in Postgres, grouped by kind until read, so ten votes on a review make a single notice.
+- Taking back a follow or a vote before it is seen removes its notice. A goal reached is noticed when the reader next looks, or by the daily cron.
+- The app asks for the unread count every two minutes and when it comes back to the front.
+- For push, each device subscribes with the VAPID key of the server. A job sends every notice to the devices of its reader, in the language of each one, and forgets the subscriptions the browser no longer accepts. On iPhone and iPad they arrive only when the app is on the home screen.
+- Notices older than 90 days are forgotten by the daily cron.
+
 ### Demo accounts
 
 Anyone can try Owned? from the landing page without signing up:
@@ -152,6 +172,7 @@ Anyone can try Owned? from the landing page without signing up:
 - Each visitor gets an account of their own, with the role `demo`, filled with thirty sample books, readings and ratings. The books are in the code, so opening a demo asks nothing of Open Library.
 - A demo cannot make its profile public, write reviews, share its wish list or make a recovery code, and its ratings are left out of what others see of a book.
 - At most five demos an hour from the same place, and 300 open at once. The daily cron removes those a day old, with everything in them.
+- Demos get no notifications.
 
 ### Web
 
@@ -241,6 +262,9 @@ These environment variables are needed:
 | `CRON_SECRET` | A long random text, which Vercel sends when it calls the cron. Without it, the cron is rejected |
 | `ADMIN_PASSWORD` | Optional |
 | `BACKEND_URL` | Optional: the production url of the project by default |
+| `VAPID_PUBLIC_KEY` | Optional, for push notifications: made with `npx web-push generate-vapid-keys` |
+| `VAPID_PRIVATE_KEY` | Optional: the private key made with the public one. Keep it secret |
+| `VAPID_SUBJECT` | Optional: a contact for the push services, such as the url of the web |
 
 ## License
 

@@ -26,6 +26,8 @@ test('lights the tab of More for what it holds', () => {
   assert.equal(tabOf('admin'), 'more');
   assert.equal(sectionOf('/readers', ''), 'readers');
   assert.equal(tabOf('readers'), 'more');
+  assert.equal(sectionOf('/notifications', ''), 'notifications');
+  assert.equal(tabOf('notifications'), 'more');
   assert.equal(tabOf('owned'), 'owned');
   assert.equal(tabOf(undefined), undefined);
 });

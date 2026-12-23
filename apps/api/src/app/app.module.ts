@@ -10,6 +10,7 @@ import { CatalogModule } from '@owned/catalog-infrastructure';
 import { CollectionModule } from '@owned/collection-infrastructure';
 import { DatabaseModule } from '@owned/database';
 import { JobQueueModule } from '@owned/job-queue';
+import { NotificationsModule } from '@owned/notifications-infrastructure';
 import { ReadingModule } from '@owned/reading-infrastructure';
 import { SocialModule } from '@owned/social-infrastructure';
 import { SyncModule } from '@owned/sync-server';
@@ -53,6 +54,7 @@ export class AppModule {
           { isOnVercel: config.isOnVercel, redisUrl: config.redisUrl },
           { global: true },
         ),
+        NotificationsModule.forRoot({ vapid: config.vapid }, { global: true }),
         AccountModule,
         AdminModule,
         CatalogModule,

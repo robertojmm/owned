@@ -2,6 +2,7 @@ import { usernameClient } from 'better-auth/client/plugins';
 import { createAuthClient } from 'better-auth/react';
 
 import { forgetDevice } from '../device';
+import { forgetPushOnThisDevice } from '../notifications/push';
 import { forgetProfile } from '../profile/remembered-profile';
 import { type RememberedUser, readRememberedUser, rememberUser } from './remembered-user';
 
@@ -23,6 +24,7 @@ export function startSession(): RememberedUser | null {
 }
 
 export async function signOut(userId: string): Promise<boolean> {
+  await forgetPushOnThisDevice().catch(console.error);
   const { error } = await authClient.signOut();
 
   if (error) {

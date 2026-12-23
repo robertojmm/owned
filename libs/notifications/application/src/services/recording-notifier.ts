@@ -1,0 +1,29 @@
+import { Notifier } from './notifier';
+
+export class RecordingNotifier extends Notifier {
+  readonly notices: string[] = [];
+
+  async followed(followerId: string, followedId: string): Promise<void> {
+    this.notices.push(`follow ${followerId}>${followedId}`);
+  }
+
+  async unfollowed(followerId: string, followedId: string): Promise<void> {
+    this.notices.push(`unfollow ${followerId}>${followedId}`);
+  }
+
+  async markedHelpful(reviewId: string, authorId: string): Promise<void> {
+    this.notices.push(`helpful ${reviewId}>${authorId}`);
+  }
+
+  async unmarkedHelpful(reviewId: string, authorId: string): Promise<void> {
+    this.notices.push(`unhelpful ${reviewId}>${authorId}`);
+  }
+
+  async reviewTakenDown(authorId: string, bookId: string): Promise<void> {
+    this.notices.push(`taken down ${bookId}>${authorId}`);
+  }
+
+  async reviewReported(): Promise<void> {
+    this.notices.push('reported');
+  }
+}

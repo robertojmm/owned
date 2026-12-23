@@ -3,6 +3,7 @@ import { Module } from '@nestjs/common';
 import type { Database } from '@owned/database';
 import { Clock } from '@owned/domain-driven-design-application';
 import { KyselyUnitOfWork, KyselyUnitOfWorkModule } from '@owned/kysely-unit-of-work';
+import { Notifier } from '@owned/notifications-application';
 import {
   ActivityReader,
   DiscoverReadersQuery,
@@ -58,8 +59,18 @@ const withActivity = (Handler: new (activity: ActivityReader, clock: Clock) => u
       useFactory: (discovery: Discovery) => new DiscoverReadersQuery(discovery),
       inject: [Discovery],
     },
-    withFollows(FollowReaderUseCase),
-    withFollows(UnfollowReaderUseCase),
+    {
+      provide: FollowReaderUseCase,
+      useFactory: (follows: Follows, notifier: Notifier) =>
+        new FollowReaderUseCase(follows, notifier),
+      inject: [Follows, Notifier],
+    },
+    {
+      provide: UnfollowReaderUseCase,
+      useFactory: (follows: Follows, notifier: Notifier) =>
+        new UnfollowReaderUseCase(follows, notifier),
+      inject: [Follows, Notifier],
+    },
     withFollows(GetFollowStatusQuery),
     withFollows(ListFollowsQuery),
     withActivity(GetFollowedActivityQuery),

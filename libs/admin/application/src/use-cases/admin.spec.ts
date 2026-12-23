@@ -3,6 +3,7 @@ import { beforeEach, describe, it } from 'node:test';
 
 import { ConflictException, NotFoundException } from '@owned/domain-driven-design-application';
 import { DomainException } from '@owned/domain-driven-design-domain';
+import { RecordingNotifier } from '@owned/notifications-application';
 
 import { GetOverviewQuery } from '../queries/get-overview.query';
 import { ListReadersQuery } from '../queries/list-readers.query';
@@ -78,7 +79,8 @@ describe('admin panel', () => {
   it('takes down a review and keeps the title of the book in the log', async () => {
     const reviews = new InMemoryModeratedReviews();
     reviews.add('u1', 'b1', { username: 'marta', bookTitle: 'Dune' });
-    const takeDown = new TakeDownReviewUseCase(reviews, log);
+    const notifier = new RecordingNotifier();
+    const takeDown = new TakeDownReviewUseCase(reviews, log, notifier);
 
     await takeDown.execute({ ...actor, userId: 'u1', bookId: 'b1', reason: 'insults' });
     await assert.rejects(
@@ -88,6 +90,7 @@ describe('admin panel', () => {
 
     assert.equal(reviews.reviews.size, 0);
     assert.equal(log.entries[0]?.detail, 'Dune: insults');
+    assert.deepEqual(notifier.notices, ['taken down b1>u1']);
   });
 
   it('sums up the last twelve weeks, filling those without sign-ups', async () => {

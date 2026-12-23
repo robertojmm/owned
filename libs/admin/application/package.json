@@ -12,6 +12,7 @@
   "dependencies": {
     "@owned/catalog-domain": "workspace:*",
     "@owned/domain-driven-design-application": "workspace:*",
+    "@owned/notifications-application": "workspace:*",
     "@owned/domain-driven-design-domain": "workspace:*"
   },
   "devDependencies": {

@@ -16,6 +16,7 @@
     "@owned/database": "workspace:*",
     "@owned/domain-driven-design-application": "workspace:*",
     "@owned/kysely-unit-of-work": "workspace:*",
+    "@owned/notifications-application": "workspace:*",
     "@owned/schema": "workspace:*",
     "@owned/schema-validation-pipe": "workspace:*",
     "@owned/sync-journal": "workspace:*",

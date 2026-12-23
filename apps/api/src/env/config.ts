@@ -14,6 +14,14 @@ export async function loadConfig(): Promise<AppConfig> {
     databaseUrl: env.DATABASE_URL,
     isOnVercel: env.VERCEL !== undefined,
     cronSecret: env.CRON_SECRET,
+    vapid:
+      env.VAPID_PUBLIC_KEY && env.VAPID_PRIVATE_KEY && env.VAPID_SUBJECT
+        ? {
+            publicKey: env.VAPID_PUBLIC_KEY,
+            privateKey: env.VAPID_PRIVATE_KEY,
+            subject: env.VAPID_SUBJECT,
+          }
+        : undefined,
   };
 }
 

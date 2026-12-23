@@ -10,6 +10,7 @@ import { SMALL_MAIN_BUTTON, SMALL_OTHER_BUTTON } from '../components/button-styl
 import { Icon, type IconName } from '../components/icon';
 import { PageLayout } from '../components/page-layout';
 import { forgetDevice, queryClient } from '../device';
+import { PushSection } from '../notifications/components/push-section';
 import { forgetProfile } from '../profile/remembered-profile';
 import { useIsOnline } from '../pwa/use-is-online';
 import {
@@ -80,6 +81,7 @@ export default function AccountPage() {
       )}
       {user && !isDemo(user) && (
         <div className="mt-5 flex flex-col gap-4">
+          <PushSection isOnline={isOnline} />
           <PasswordSection isOnline={isOnline} />
           <RecoverySection userId={user.id} username={nameOf(user)} isOnline={isOnline} />
           <ExportSection isOnline={isOnline} />

@@ -3,6 +3,7 @@ import { beforeEach, describe, it } from 'node:test';
 
 import { NotFoundException } from '@owned/domain-driven-design-application';
 import { DomainException } from '@owned/domain-driven-design-domain';
+import { RecordingNotifier } from '@owned/notifications-application';
 
 import { InMemoryReviewReports } from '../test-support/fakes';
 import { ReportReviewUseCase } from './report-review.use-case';
@@ -14,7 +15,7 @@ describe('ReportReviewUseCase', () => {
   beforeEach(() => {
     reports = new InMemoryReviewReports();
     reports.reviews.set('review-1', { authorId: 'marta' });
-    reportReview = new ReportReviewUseCase(reports);
+    reportReview = new ReportReviewUseCase(reports, new RecordingNotifier());
   });
 
   it('keeps one report for each reader and review, with a tidy detail', async () => {

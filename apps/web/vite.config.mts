@@ -34,6 +34,7 @@ export default defineConfig({
           },
         ],
         cleanupOutdatedCaches: true,
+        importScripts: ['push-sw.js'],
       },
     }),
   ],

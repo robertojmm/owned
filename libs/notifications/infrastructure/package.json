@@ -1,0 +1,36 @@
+{
+  "name": "@owned/notifications-infrastructure",
+  "private": true,
+  "version": "0.1.0",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@nestjs/common": "catalog:",
+    "@nestjs/swagger": "catalog:",
+    "@owned/auth": "workspace:*",
+    "@owned/database": "workspace:*",
+    "@owned/domain-driven-design-application": "workspace:*",
+    "@owned/job-queue": "workspace:*",
+    "@owned/kysely-unit-of-work": "workspace:*",
+    "@owned/notifications-application": "workspace:*",
+    "@owned/reading-domain": "workspace:*",
+    "@owned/schema": "workspace:*",
+    "@owned/schema-validation-pipe": "workspace:*",
+    "@owned/shared-kernel": "workspace:*",
+    "@owned/system-clock": "workspace:*",
+    "@sinclair/typebox": "catalog:",
+    "kysely": "catalog:",
+    "web-push": "3.6.7"
+  },
+  "devDependencies": {
+    "@owned/custom-types": "workspace:*",
+    "@types/node": "catalog:",
+    "@types/web-push": "3.6.4",
+    "tsx": "catalog:",
+    "typescript": "catalog:"
+  }
+}

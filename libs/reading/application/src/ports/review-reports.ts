@@ -15,5 +15,5 @@ export interface ReviewReport {
 
 export abstract class ReviewReports {
   abstract findReportable(reviewId: string): Promise<ReportableReview | undefined>;
-  abstract save(report: ReviewReport): Promise<void>;
+  abstract save(report: ReviewReport): Promise<boolean>;
 }

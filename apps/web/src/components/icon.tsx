@@ -37,6 +37,12 @@ const SHAPES = {
   back: <path d="M15 5 8 12l7 7" />,
   sort: <path d="M7 4v16M4 17l3 3 3-3M17 20V4M14 7l3-3 3 3" />,
   swap: <path d="M4 8h13l-3-3M20 16H7l3 3" />,
+  bell: (
+    <>
+      <path d="M6 9.5a6 6 0 0 1 12 0c0 4.5 1.5 6 2 6.5H4c.5-.5 2-2 2-6.5Z" />
+      <path d="M10 19.5a2 2 0 0 0 4 0" />
+    </>
+  ),
   user: (
     <>
       <circle cx="12" cy="8" r="4" />

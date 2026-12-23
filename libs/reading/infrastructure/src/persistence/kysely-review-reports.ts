@@ -27,11 +27,13 @@ export class KyselyReviewReports extends ReviewReports {
     return row && { authorId: row.userId };
   }
 
-  async save({ reviewId, reporterId, reason, detail }: ReviewReport): Promise<void> {
-    await this.uow.db
+  async save({ reviewId, reporterId, reason, detail }: ReviewReport): Promise<boolean> {
+    const { numInsertedOrUpdatedRows } = await this.uow.db
       .insertInto('reviewReport')
       .values({ id: randomUUID(), reviewId, reporterId, reason, detail })
       .onConflict(conflict => conflict.columns(['reviewId', 'reporterId']).doNothing())
-      .execute();
+      .executeTakeFirst();
+
+    return Number(numInsertedOrUpdatedRows ?? 0) > 0;
   }
 }

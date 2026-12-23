@@ -10,6 +10,7 @@ import { Icon, type IconName } from '../components/icon';
 import { PageLayout } from '../components/page-layout';
 import { LanguagePicker } from '../i18n/language-picker';
 import { useCounts } from '../navigation/use-counts';
+import { useCanBeNotified, useUnreadNotifications } from '../notifications/api';
 import { ReaderAvatar } from '../profile/components/avatar';
 import { InstallRow } from '../pwa/install-row';
 import { useIsOnline } from '../pwa/use-is-online';
@@ -24,6 +25,8 @@ export default function MorePage() {
   const [isSigningOut, setIsSigningOut] = useState(false);
   const session = useSession();
   const counts = useCounts();
+  const canBeNotified = useCanBeNotified();
+  const unread = useUnreadNotifications().data?.count;
   const isOnline = useIsOnline();
   const [isWarned, setIsWarned] = useState(false);
   const pendingReports = usePendingReports(Boolean(session.data && isAdmin(session.data.user))).data
@@ -70,6 +73,15 @@ export default function MorePage() {
           <Row to="/readers" icon="user">
             {t('menu.readers')}
           </Row>
+          {canBeNotified && (
+            <Row
+              to="/notifications"
+              icon="bell"
+              trailing={unread ? <CountPill count={unread} /> : undefined}
+            >
+              {t('notifications.title')}
+            </Row>
+          )}
           <Row to="/books/new" icon="pen">
             {t('more.addByHand')}
           </Row>

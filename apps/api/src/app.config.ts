@@ -7,6 +7,7 @@ export interface AppConfig {
   databaseUrl: string;
   isOnVercel: boolean;
   cronSecret?: string;
+  vapid?: { publicKey: string; privateKey: string; subject: string };
 }
 
 export const APP_CONFIG = Symbol('App Config');

@@ -1,4 +1,5 @@
 import { UseCase } from '@owned/domain-driven-design-application';
+import type { Notifier } from '@owned/notifications-application';
 
 import { OwnReviewVoteException } from '../exceptions/own-review-vote.exception';
 import { ReviewNotFoundException } from '../exceptions/review-not-found.exception';
@@ -11,7 +12,10 @@ export interface MarkReviewHelpfulInput {
 }
 
 export class MarkReviewHelpfulUseCase extends UseCase<MarkReviewHelpfulInput, void> {
-  constructor(private readonly votes: ReviewVotes) {
+  constructor(
+    private readonly votes: ReviewVotes,
+    private readonly notifier: Notifier,
+  ) {
     super();
   }
 
@@ -25,6 +29,12 @@ export class MarkReviewHelpfulUseCase extends UseCase<MarkReviewHelpfulInput, vo
       throw new OwnReviewVoteException();
     }
 
-    await (isHelpful ? this.votes.vote(reviewId, voterId) : this.votes.unvote(reviewId, voterId));
+    if (isHelpful) {
+      if (await this.votes.vote(reviewId, voterId)) {
+        await this.notifier.markedHelpful(reviewId, review.authorId);
+      }
+    } else if (await this.votes.unvote(reviewId, voterId)) {
+      await this.notifier.unmarkedHelpful(reviewId, review.authorId);
+    }
   }
 }

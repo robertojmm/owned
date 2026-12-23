@@ -316,6 +316,43 @@ export const en: Translations = {
     readingCount_one: '{{count}} is reading it',
     readingCount_other: '{{count}} are reading it',
   },
+  notifications: {
+    title: 'Notifications',
+    bellUnread_one: 'Notifications: {{count}} unread',
+    bellUnread_other: 'Notifications: {{count}} unread',
+    unread: 'Unread',
+    loading: 'Loading the notifications…',
+    empty:
+      'No notifications. Here you will see who starts following you, who found your reviews helpful and when you reach your goal.',
+    problem: {
+      title: 'The notifications could not be loaded',
+      hint: 'Check the connection and try again.',
+    },
+    kinds: {
+      follow: '{{name}} follows you.',
+      followPrivate: 'A reader with a private profile follows you.',
+      helpful_one: '{{count}} reader found your review of {{title}} helpful.',
+      helpful_other: '{{count}} readers found your review of {{title}} helpful.',
+      goal: 'You reached your {{year}} reading goal!',
+      reviewRemoved: 'An admin took down your review of {{title}}.',
+      reports_one: 'There is {{count}} new report to review.',
+      reports_other: 'There are {{count}} new reports to review.',
+    },
+    push: {
+      title: 'Notifications on this device',
+      hints: {
+        off: 'Get your notifications even with the app closed. It is turned on for this device only.',
+        on: 'This device gets your notifications even with the app closed.',
+        blocked:
+          'The browser blocks notifications from Owned?. You can allow them in the site settings.',
+        needsInstall:
+          'On iPhone and iPad, notifications only arrive with Owned? on the home screen: tap Share, then “Add to Home Screen”.',
+      },
+      turnOn: 'Turn on notifications',
+      turnOff: 'Turn off notifications',
+      failed: 'It could not be changed. Try again with a connection.',
+    },
+  },
   goal: {
     title: '{{year}} goal',
     invite_zero: 'Set yourself a goal of books for {{year}}?',

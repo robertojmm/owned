@@ -22,9 +22,11 @@ export const CRON_SECRET = 'a-secret-only-for-the-cron';
 export async function startTestApp({
   jobs = new FakeJobQueue(),
   configure = configureApp,
+  overrides = [],
 }: {
   jobs?: JobQueue;
   configure?: (app: NestApplication) => void;
+  overrides?: [token: unknown, value: unknown][];
 } = {}) {
   const db = new Kysely<Database>({
     dialect: new PGliteDialect({ pglite: await PGlite.create() }),
@@ -32,7 +34,7 @@ export async function startTestApp({
   });
   const metadataProvider = new FakeMetadataProvider();
   const coverImages = new FakeCoverImages();
-  const module = await Test.createTestingModule({
+  const builder = Test.createTestingModule({
     imports: [
       AppModule.forRoot({
         environment: 'prod',
@@ -52,8 +54,13 @@ export async function startTestApp({
     .overrideProvider(CoverImages)
     .useValue(coverImages)
     .overrideProvider(JobQueue)
-    .useValue(jobs)
-    .compile();
+    .useValue(jobs);
+
+  for (const [token, value] of overrides) {
+    builder.overrideProvider(token as never).useValue(value);
+  }
+
+  const module = await builder.compile();
 
   const app = module.createNestApplication<NestApplication>({ bodyParser: false, logger: false });
   configure(app);

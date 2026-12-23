@@ -14,6 +14,7 @@ import { Logo } from '../components/logo';
 import { PageLayout } from '../components/page-layout';
 import { DemoSourceCard } from '../demo/components/demo-source-card';
 import { useCounts } from '../navigation/use-counts';
+import { NotificationBell } from '../notifications/components/notification-bell';
 import { useInstall } from '../pwa/install';
 import { GoalCard } from '../reading/components/goal-card';
 import { ReadingNow } from '../reading/components/reading-now';
@@ -58,9 +59,14 @@ function Dashboard({ userId }: { userId: string }) {
     <div className="flex flex-col gap-[22px]">
       <header className="flex h-11 items-center justify-between lg:hidden">
         <Logo className="text-[22px]" />
-        {counts.owned !== undefined && (
-          <span className="text-[13px] text-muted">{t('home.count', { count: counts.owned })}</span>
-        )}
+        <div className="flex items-center gap-2">
+          {counts.owned !== undefined && (
+            <span className="text-[13px] text-muted">
+              {t('home.count', { count: counts.owned })}
+            </span>
+          )}
+          <NotificationBell />
+        </div>
       </header>
       <h1 className="mt-2 font-display font-medium text-[36px] leading-[1.08] tracking-[-0.02em] lg:mt-0 lg:text-[44px]">
         {t('home.question')}

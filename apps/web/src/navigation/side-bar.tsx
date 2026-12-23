@@ -7,6 +7,7 @@ import { CountPill } from '../components/count-pill';
 import { Icon, type IconName } from '../components/icon';
 import { Logo } from '../components/logo';
 import { LANGUAGES } from '../i18n';
+import { useCanBeNotified, useUnreadNotifications } from '../notifications/api';
 import { ReaderAvatar } from '../profile/components/avatar';
 import { type Section, sectionOf } from './sections';
 import { useCounts } from './use-counts';
@@ -48,6 +49,8 @@ export function SideBar() {
   const number = (count: number | undefined) =>
     count !== undefined && <span className="text-muted text-sm tabular-nums">{count}</span>;
   const username = nameOf(session?.user);
+  const canBeNotified = useCanBeNotified();
+  const unread = useUnreadNotifications().data?.count;
 
   return (
     <aside className="fixed inset-y-0 left-0 z-20 hidden w-64 flex-col gap-6 overflow-y-auto border-line border-r bg-[#15161b] px-4 py-6 lg:flex">
@@ -86,6 +89,17 @@ export function SideBar() {
         <SideLink to="/readers" icon="user" section="readers" current={current}>
           {t('menu.readers')}
         </SideLink>
+        {canBeNotified && (
+          <SideLink
+            to="/notifications"
+            icon="bell"
+            section="notifications"
+            current={current}
+            trailing={unread ? <CountPill count={unread} /> : undefined}
+          >
+            {t('notifications.title')}
+          </SideLink>
+        )}
         <SideLink to="/scan?mode=many" icon="stack" section="many" current={current}>
           {t('menu.addMany')}
         </SideLink>

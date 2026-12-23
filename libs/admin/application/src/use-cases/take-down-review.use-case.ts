@@ -1,4 +1,5 @@
 import { UseCase } from '@owned/domain-driven-design-application';
+import type { Notifier } from '@owned/notifications-application';
 
 import { ModeratedReviewNotFoundException } from '../exceptions/review-not-found.exception';
 import type { AdminLog } from '../ports/admin-log';
@@ -15,6 +16,7 @@ export class TakeDownReviewUseCase extends UseCase<TakeDownReviewInput, void> {
   constructor(
     private readonly reviews: ModeratedReviews,
     private readonly log: AdminLog,
+    private readonly notifier: Notifier,
   ) {
     super();
   }
@@ -33,6 +35,7 @@ export class TakeDownReviewUseCase extends UseCase<TakeDownReviewInput, void> {
     }
 
     await this.reviews.remove(userId, bookId);
+    await this.notifier.reviewTakenDown(userId, bookId);
     const why = cleanReason(reason);
     await this.log.record({
       adminId,

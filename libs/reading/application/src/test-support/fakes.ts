@@ -97,7 +97,7 @@ export class InMemoryReviewReports extends ReviewReports {
     return this.reviews.get(reviewId);
   }
 
-  async save(report: ReviewReport): Promise<void> {
+  async save(report: ReviewReport): Promise<boolean> {
     if (
       !this.reports.some(
         ({ reviewId, reporterId }) =>
@@ -105,7 +105,11 @@ export class InMemoryReviewReports extends ReviewReports {
       )
     ) {
       this.reports.push(report);
+
+      return true;
     }
+
+    return false;
   }
 }
 
@@ -117,12 +121,16 @@ export class InMemoryReviewVotes extends ReviewVotes {
     return this.reviews.get(reviewId);
   }
 
-  async vote(reviewId: string, voterId: string): Promise<void> {
-    this.votes.add(`${reviewId}>${voterId}`);
+  async vote(reviewId: string, voterId: string): Promise<boolean> {
+    const key = `${reviewId}>${voterId}`;
+    const isNew = !this.votes.has(key);
+    this.votes.add(key);
+
+    return isNew;
   }
 
-  async unvote(reviewId: string, voterId: string): Promise<void> {
-    this.votes.delete(`${reviewId}>${voterId}`);
+  async unvote(reviewId: string, voterId: string): Promise<boolean> {
+    return this.votes.delete(`${reviewId}>${voterId}`);
   }
 }
 

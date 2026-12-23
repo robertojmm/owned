@@ -4,6 +4,7 @@ import type { Database } from '@owned/database';
 import { Clock, UnitOfWork } from '@owned/domain-driven-design-application';
 import { JobQueue } from '@owned/job-queue';
 import { KyselyUnitOfWork, KyselyUnitOfWorkModule } from '@owned/kysely-unit-of-work';
+import { Notifier } from '@owned/notifications-application';
 import {
   BookReadersReader,
   ChangeReaderProfileUseCase,
@@ -167,8 +168,9 @@ import { KyselyYearInReviewReader } from './persistence/kysely-year-in-review-re
     },
     {
       provide: ReportReviewUseCase,
-      useFactory: (reports: ReviewReports) => new ReportReviewUseCase(reports),
-      inject: [ReviewReports],
+      useFactory: (reports: ReviewReports, notifier: Notifier) =>
+        new ReportReviewUseCase(reports, notifier),
+      inject: [ReviewReports, Notifier],
     },
     {
       provide: ReviewVotes,
@@ -177,8 +179,9 @@ import { KyselyYearInReviewReader } from './persistence/kysely-year-in-review-re
     },
     {
       provide: MarkReviewHelpfulUseCase,
-      useFactory: (votes: ReviewVotes) => new MarkReviewHelpfulUseCase(votes),
-      inject: [ReviewVotes],
+      useFactory: (votes: ReviewVotes, notifier: Notifier) =>
+        new MarkReviewHelpfulUseCase(votes, notifier),
+      inject: [ReviewVotes, Notifier],
     },
     {
       provide: BookReadersReader,

@@ -27,6 +27,7 @@ import { AUTH, type Auth } from '@owned/auth';
 import type { Database } from '@owned/database';
 import { Clock } from '@owned/domain-driven-design-application';
 import { KyselyUnitOfWork, KyselyUnitOfWorkModule } from '@owned/kysely-unit-of-work';
+import { Notifier } from '@owned/notifications-application';
 import { EntryJournal, ReadingJournal, SyncJournalModule } from '@owned/sync-journal';
 import { SystemClockModule } from '@owned/system-clock';
 
@@ -135,9 +136,9 @@ const withCatalog = (UseCase: new (catalog: CatalogCuration, log: AdminLog) => u
     withReaders(RemoveReaderUseCase),
     {
       provide: TakeDownReviewUseCase,
-      useFactory: (reviews: ModeratedReviews, log: AdminLog) =>
-        new TakeDownReviewUseCase(reviews, log),
-      inject: [ModeratedReviews, AdminLog],
+      useFactory: (reviews: ModeratedReviews, log: AdminLog, notifier: Notifier) =>
+        new TakeDownReviewUseCase(reviews, log, notifier),
+      inject: [ModeratedReviews, AdminLog, Notifier],
     },
   ],
 })

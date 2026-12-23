@@ -21,19 +21,23 @@ export class KyselyReviewVotes extends ReviewVotes {
     return row && { authorId: row.userId };
   }
 
-  async vote(reviewId: string, voterId: string): Promise<void> {
-    await this.uow.db
+  async vote(reviewId: string, voterId: string): Promise<boolean> {
+    const { numInsertedOrUpdatedRows } = await this.uow.db
       .insertInto('reviewVote')
       .values({ reviewId, voterId })
       .onConflict(conflict => conflict.doNothing())
-      .execute();
+      .executeTakeFirst();
+
+    return Number(numInsertedOrUpdatedRows ?? 0) > 0;
   }
 
-  async unvote(reviewId: string, voterId: string): Promise<void> {
-    await this.uow.db
+  async unvote(reviewId: string, voterId: string): Promise<boolean> {
+    const { numDeletedRows } = await this.uow.db
       .deleteFrom('reviewVote')
       .where('reviewId', '=', reviewId)
       .where('voterId', '=', voterId)
-      .execute();
+      .executeTakeFirst();
+
+    return Number(numDeletedRows) > 0;
   }
 }

@@ -18,6 +18,7 @@
     "@owned/domain-driven-design-domain": "workspace:*",
     "@owned/job-queue": "workspace:*",
     "@owned/kysely-unit-of-work": "workspace:*",
+    "@owned/notifications-application": "workspace:*",
     "@owned/reading-application": "workspace:*",
     "@owned/reading-domain": "workspace:*",
     "@owned/schema": "workspace:*",
