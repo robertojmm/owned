@@ -9,6 +9,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
+    "@nestjs/common": "catalog:",
+    "@nestjs/swagger": "catalog:",
     "@owned/admin-application": "workspace:*",
     "@owned/auth": "workspace:*",
     "@owned/database": "workspace:*",
@@ -16,9 +18,8 @@
     "@owned/kysely-unit-of-work": "workspace:*",
     "@owned/schema": "workspace:*",
     "@owned/schema-validation-pipe": "workspace:*",
+    "@owned/sync-journal": "workspace:*",
     "@owned/system-clock": "workspace:*",
-    "@nestjs/common": "catalog:",
-    "@nestjs/swagger": "catalog:",
     "@sinclair/typebox": "catalog:",
     "kysely": "catalog:"
   },

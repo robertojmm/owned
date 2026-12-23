@@ -4,6 +4,7 @@ interface SegmentedProps<Value extends string> {
   value: Value;
   isStretched?: boolean;
   isCompact?: boolean;
+  isStretchedOnDesktop?: boolean;
   isOverCamera?: boolean;
   onChange: (value: Value) => void;
 }
@@ -14,15 +15,20 @@ export function Segmented<Value extends string>({
   value,
   isStretched = false,
   isCompact = false,
+  isStretchedOnDesktop = false,
   isOverCamera = false,
   onChange,
 }: SegmentedProps<Value>) {
   return (
     <fieldset
       aria-label={label}
-      className={`gap-0 rounded-full p-1 ${isStretched ? 'grid auto-cols-fr grid-flow-col' : 'inline-flex'} ${
-        isOverCamera ? 'bg-black/55' : 'bg-raised'
-      }`}
+      className={`gap-0 rounded-full p-1 ${
+        isStretched
+          ? 'grid auto-cols-fr grid-flow-col'
+          : isStretchedOnDesktop
+            ? 'inline-flex w-max lg:grid lg:w-full lg:auto-cols-fr lg:grid-flow-col'
+            : 'inline-flex'
+      } ${isOverCamera ? 'bg-black/55' : 'bg-raised'}`}
     >
       {options.map(option => {
         const isCurrent = option.value === value;

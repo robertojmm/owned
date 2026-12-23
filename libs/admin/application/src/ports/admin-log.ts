@@ -5,6 +5,9 @@ export const ADMIN_ACTIONS = [
   'remove-reader',
   'remove-review',
   'dismiss-reports',
+  'correct-book',
+  'correct-edition',
+  'merge-books',
 ] as const;
 
 export type AdminActionName = (typeof ADMIN_ACTIONS)[number];

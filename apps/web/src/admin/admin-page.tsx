@@ -5,12 +5,13 @@ import { isAdmin, useSession } from '../auth/auth-client';
 import { withNextPath } from '../auth/next-path';
 import { PageLayout } from '../components/page-layout';
 import { Segmented } from '../components/segmented';
+import { CatalogPanel } from './components/catalog-panel';
 import { OverviewPanel } from './components/overview-panel';
 import { ReadersPanel } from './components/readers-panel';
 import { ReportsPanel } from './components/reports-panel';
 import { ReviewsPanel } from './components/reviews-panel';
 
-const TABS = ['overview', 'reports', 'readers', 'reviews'] as const;
+const TABS = ['overview', 'reports', 'readers', 'reviews', 'catalog'] as const;
 
 type Tab = (typeof TABS)[number];
 
@@ -38,11 +39,10 @@ export default function AdminPage() {
         {t('admin.title')}
       </h1>
       <p className="mt-1 text-muted text-sm leading-relaxed">{t('admin.privacy')}</p>
-      <div className="mt-5 mb-5">
+      <div className="-mx-5 mt-5 mb-5 overflow-x-auto px-5 lg:mx-0 lg:overflow-visible lg:px-0">
         <Segmented
           label={t('admin.sections')}
-          isStretched
-          isCompact
+          isStretchedOnDesktop
           value={tab}
           options={TABS.map(value => ({ value, label: t(`admin.tabs.${value}`) }))}
           onChange={value =>
@@ -57,6 +57,8 @@ export default function AdminPage() {
           <ReportsPanel />
         ) : tab === 'readers' ? (
           <ReadersPanel />
+        ) : tab === 'catalog' ? (
+          <CatalogPanel />
         ) : (
           <ReviewsPanel />
         ))}

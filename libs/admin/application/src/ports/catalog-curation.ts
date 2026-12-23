@@ -1,0 +1,59 @@
+import type { Page, PageRequest } from './admin-reports';
+
+export interface CatalogBookRow {
+  bookId: string;
+  title: string;
+  authors: string[];
+  isFromOpenLibrary: boolean;
+  editionCount: number;
+  ownerCount: number;
+  wisherCount: number;
+  readerCount: number;
+}
+
+export interface CatalogEditionRow {
+  isbn: string;
+  title: string;
+  subtitle: string | null;
+  publisher: string | null;
+  publishedYear: number | null;
+  language: string | null;
+  coverUrl: string | null;
+  ownerCount: number;
+}
+
+export interface CatalogBookDetail extends CatalogBookRow {
+  editions: CatalogEditionRow[];
+}
+
+export interface CuratedEdition {
+  isbn: string;
+  bookTitle: string;
+}
+
+export interface BookCorrection {
+  title: string;
+  authors: string[];
+}
+
+export interface EditionCorrection {
+  title: string;
+  subtitle: string | null;
+  publisher: string | null;
+  publishedYear: number | null;
+  language: string | null;
+}
+
+export interface MergeOutcome {
+  editionCount: number;
+  readerCount: number;
+}
+
+export abstract class CatalogCuration {
+  abstract search(search: string, page: PageRequest): Promise<Page<CatalogBookRow>>;
+  abstract find(bookId: string): Promise<CatalogBookDetail | undefined>;
+  abstract findEdition(isbn: string): Promise<CuratedEdition | undefined>;
+  abstract correctBook(bookId: string, correction: BookCorrection): Promise<void>;
+  abstract correctEdition(isbn: string, correction: EditionCorrection): Promise<void>;
+  abstract merge(keptBookId: string, goneBookId: string): Promise<MergeOutcome>;
+}

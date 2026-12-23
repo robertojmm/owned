@@ -11,6 +11,15 @@ import type {
   ReviewRow,
   WeekCount,
 } from '../ports/admin-reports';
+import type {
+  BookCorrection,
+  CatalogBookDetail,
+  CatalogBookRow,
+  CatalogCuration,
+  CuratedEdition,
+  EditionCorrection,
+  MergeOutcome,
+} from '../ports/catalog-curation';
 import type { ManagedReader, ManagedReaders } from '../ports/managed-readers';
 import type { ModeratedReview, ModeratedReviews } from '../ports/moderated-reviews';
 
@@ -150,5 +159,75 @@ export class StubAdminReports implements AdminReports {
   async reviews(page: PageRequest): Promise<Page<ReviewRow>> {
     this.lastPage = page;
     return { rows: this.reviewRows, total: this.reviewRows.length };
+  }
+}
+
+export class InMemoryCatalogCuration implements CatalogCuration {
+  readonly books = new Map<string, CatalogBookDetail>();
+  readonly merges: [string, string][] = [];
+
+  add(bookId: string, title: string, editions: string[] = []): void {
+    this.books.set(bookId, {
+      bookId,
+      title,
+      authors: ['Someone'],
+      isFromOpenLibrary: true,
+      editionCount: editions.length,
+      ownerCount: 0,
+      wisherCount: 0,
+      readerCount: 0,
+      editions: editions.map(isbn => ({
+        isbn,
+        title,
+        subtitle: null,
+        publisher: null,
+        publishedYear: null,
+        language: null,
+        coverUrl: null,
+        ownerCount: 0,
+      })),
+    });
+  }
+
+  async search(): Promise<Page<CatalogBookRow>> {
+    const rows = [...this.books.values()];
+    return { rows, total: rows.length };
+  }
+
+  async find(bookId: string): Promise<CatalogBookDetail | undefined> {
+    return this.books.get(bookId);
+  }
+
+  async findEdition(isbn: string): Promise<CuratedEdition | undefined> {
+    const book = [...this.books.values()].find(({ editions }) =>
+      editions.some(edition => edition.isbn === isbn),
+    );
+    return book && { isbn, bookTitle: book.title };
+  }
+
+  async correctBook(bookId: string, correction: BookCorrection): Promise<void> {
+    const book = this.books.get(bookId);
+    if (book) {
+      this.books.set(bookId, { ...book, ...correction });
+    }
+  }
+
+  async correctEdition(isbn: string, correction: EditionCorrection): Promise<void> {
+    for (const book of this.books.values()) {
+      book.editions = book.editions.map(edition =>
+        edition.isbn === isbn ? { ...edition, ...correction } : edition,
+      );
+    }
+  }
+
+  async merge(keptBookId: string, goneBookId: string): Promise<MergeOutcome> {
+    const kept = this.books.get(keptBookId);
+    const gone = this.books.get(goneBookId);
+    this.merges.push([keptBookId, goneBookId]);
+    if (kept && gone) {
+      kept.editions.push(...gone.editions);
+      this.books.delete(goneBookId);
+    }
+    return { editionCount: gone?.editions.length ?? 0, readerCount: 0 };
   }
 }

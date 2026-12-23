@@ -4,16 +4,22 @@ import {
   AdminLog,
   AdminReports,
   BanReaderUseCase,
+  CatalogCuration,
   CloseReaderSessionsUseCase,
+  CorrectBookUseCase,
+  CorrectEditionUseCase,
   CountPendingReportsQuery,
   DismissReportsUseCase,
+  GetCatalogBookQuery,
   GetOverviewQuery,
   ListReadersQuery,
   ListReportedReviewsQuery,
   ListReviewsQuery,
   ManagedReaders,
+  MergeBooksUseCase,
   ModeratedReviews,
   RemoveReaderUseCase,
+  SearchCatalogQuery,
   TakeDownReviewUseCase,
   UnbanReaderUseCase,
 } from '@owned/admin-application';
@@ -21,12 +27,15 @@ import { AUTH, type Auth } from '@owned/auth';
 import type { Database } from '@owned/database';
 import { Clock } from '@owned/domain-driven-design-application';
 import { KyselyUnitOfWork, KyselyUnitOfWorkModule } from '@owned/kysely-unit-of-work';
+import { EntryJournal, ReadingJournal, SyncJournalModule } from '@owned/sync-journal';
 import { SystemClockModule } from '@owned/system-clock';
 
 import { BetterAuthManagedReaders } from './adapters/better-auth-managed-readers';
 import { AdminController } from './http/admin.controller';
+import { AdminCatalogController } from './http/admin-catalog.controller';
 import { KyselyAdminLog } from './persistence/kysely-admin-log';
 import { KyselyAdminReports } from './persistence/kysely-admin-reports';
+import { KyselyCatalogCuration } from './persistence/kysely-catalog-curation';
 import { KyselyModeratedReviews } from './persistence/kysely-moderated-reviews';
 
 const withReaders = (UseCase: new (readers: ManagedReaders, log: AdminLog) => unknown) => ({
@@ -35,9 +44,15 @@ const withReaders = (UseCase: new (readers: ManagedReaders, log: AdminLog) => un
   inject: [ManagedReaders, AdminLog],
 });
 
+const withCatalog = (UseCase: new (catalog: CatalogCuration, log: AdminLog) => unknown) => ({
+  provide: UseCase,
+  useFactory: (catalog: CatalogCuration, log: AdminLog) => new UseCase(catalog, log),
+  inject: [CatalogCuration, AdminLog],
+});
+
 @Module({
-  imports: [KyselyUnitOfWorkModule, SystemClockModule],
-  controllers: [AdminController],
+  imports: [KyselyUnitOfWorkModule, SystemClockModule, SyncJournalModule],
+  controllers: [AdminController, AdminCatalogController],
   providers: [
     {
       provide: AdminLog,
@@ -92,6 +107,28 @@ const withReaders = (UseCase: new (readers: ManagedReaders, log: AdminLog) => un
       useFactory: (reports: AdminReports) => new ListReviewsQuery(reports),
       inject: [AdminReports],
     },
+    {
+      provide: CatalogCuration,
+      useFactory: (
+        uow: KyselyUnitOfWork<Database>,
+        entries: EntryJournal,
+        readings: ReadingJournal,
+      ) => new KyselyCatalogCuration(uow, entries, readings),
+      inject: [KyselyUnitOfWork, EntryJournal, ReadingJournal],
+    },
+    {
+      provide: SearchCatalogQuery,
+      useFactory: (catalog: CatalogCuration) => new SearchCatalogQuery(catalog),
+      inject: [CatalogCuration],
+    },
+    {
+      provide: GetCatalogBookQuery,
+      useFactory: (catalog: CatalogCuration) => new GetCatalogBookQuery(catalog),
+      inject: [CatalogCuration],
+    },
+    withCatalog(CorrectBookUseCase),
+    withCatalog(CorrectEditionUseCase),
+    withCatalog(MergeBooksUseCase),
     withReaders(BanReaderUseCase),
     withReaders(UnbanReaderUseCase),
     withReaders(CloseReaderSessionsUseCase),

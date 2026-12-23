@@ -10,6 +10,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
+    "@owned/catalog-domain": "workspace:*",
     "@owned/domain-driven-design-application": "workspace:*",
     "@owned/domain-driven-design-domain": "workspace:*"
   },

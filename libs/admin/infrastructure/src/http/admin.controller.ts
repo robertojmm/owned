@@ -45,6 +45,7 @@ import { AdminGuard, AuthGuard, CurrentUser, type SessionUser } from '@owned/aut
 import type { UnknownAny } from '@owned/custom-types';
 import { SchemaValidationPipe } from '@owned/schema-validation-pipe';
 
+import { actorOf } from './actor-of';
 import {
   OverviewResponseSchema,
   type PageRequestQuery,
@@ -66,10 +67,6 @@ import {
   ReviewParamsSchema,
   ReviewsResponseSchema,
 } from './admin.schemas';
-
-function actorOf(user: SessionUser) {
-  return { adminId: user.id, adminName: user.displayUsername ?? user.username ?? user.name };
-}
 
 @ApiTags('admin v1')
 @Controller('v1/admin')

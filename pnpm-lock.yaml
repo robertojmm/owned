@@ -541,6 +541,9 @@ importers:
 
   libs/admin/application:
     dependencies:
+      '@owned/catalog-domain':
+        specifier: workspace:*
+        version: link:../../catalog/domain
       '@owned/domain-driven-design-application':
         specifier: workspace:*
         version: link:../../domain-driven-design/application
@@ -590,6 +593,9 @@ importers:
       '@owned/schema-validation-pipe':
         specifier: workspace:*
         version: link:../../schema-validation-pipe
+      '@owned/sync-journal':
+        specifier: workspace:*
+        version: link:../../sync/journal
       '@owned/system-clock':
         specifier: workspace:*
         version: link:../../system-clock

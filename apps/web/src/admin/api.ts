@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { ApiError, getJson, post, remove } from '../api/client';
+import { ApiError, getJson, post, postJson, putJson, remove } from '../api/client';
 
 export type AdminActionName =
   | 'ban'
@@ -8,7 +8,10 @@ export type AdminActionName =
   | 'close-sessions'
   | 'remove-reader'
   | 'remove-review'
-  | 'dismiss-reports';
+  | 'dismiss-reports'
+  | 'correct-book'
+  | 'correct-edition'
+  | 'merge-books';
 
 export interface AdminAction {
   id: string;
@@ -132,6 +135,95 @@ export function useDismissReports() {
 
   return useMutation({
     mutationFn: (reviewId: string) => remove(`admin/reports/${reviewId}`),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ADMIN_KEY }),
+  });
+}
+
+export interface CatalogBook {
+  bookId: string;
+  title: string;
+  authors: string[];
+  isFromOpenLibrary: boolean;
+  editionCount: number;
+  ownerCount: number;
+  wisherCount: number;
+  readerCount: number;
+}
+
+export interface CatalogEdition {
+  isbn: string;
+  title: string;
+  subtitle?: string;
+  publisher?: string;
+  publishedYear?: number;
+  language?: string;
+  coverUrl?: string;
+  ownerCount: number;
+}
+
+export interface CatalogBookDetail extends CatalogBook {
+  editions: CatalogEdition[];
+}
+
+export interface EditionCorrection {
+  title: string;
+  subtitle?: string;
+  publisher?: string;
+  publishedYear?: number;
+  language?: string;
+}
+
+export function useCatalog(search: string, page: number) {
+  const query = new URLSearchParams({ page: String(page) });
+
+  if (search) {
+    query.set('q', search);
+  }
+
+  return useQuery({
+    queryKey: [...ADMIN_KEY, 'catalog', search, page],
+    queryFn: ({ signal }) => getJson<PageOf<CatalogBook>>(`admin/catalog?${query}`, signal),
+    placeholderData: keepPreviousData,
+    retry: false,
+  });
+}
+
+export function useCatalogBook(bookId: string) {
+  return useQuery({
+    queryKey: [...ADMIN_KEY, 'catalog', 'book', bookId],
+    queryFn: ({ signal }) => getJson<CatalogBookDetail>(`admin/catalog/${bookId}`, signal),
+    retry: false,
+  });
+}
+
+export function useCorrectBook(bookId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (correction: { title: string; authors: string[] }) =>
+      putJson(`admin/catalog/${bookId}`, correction),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ADMIN_KEY }),
+  });
+}
+
+export function useCorrectEdition(isbn: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (correction: EditionCorrection) =>
+      putJson(`admin/editions/${encodeURIComponent(isbn)}`, correction),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ADMIN_KEY }),
+  });
+}
+
+export function useMergeBooks(keptBookId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (goneBookId: string) =>
+      postJson<{ editionCount: number; readerCount: number }>(`admin/catalog/${keptBookId}/merge`, {
+        goneBookId,
+      }),
     onSettled: () => queryClient.invalidateQueries({ queryKey: ADMIN_KEY }),
   });
 }

@@ -1,5 +1,6 @@
 import type { AdminActionName } from '../ports/admin-log';
 import type { Figures, ReportedReviewRow, ReviewRow, WeekCount } from '../ports/admin-reports';
+import type { CatalogBookRow, CatalogEditionRow } from '../ports/catalog-curation';
 
 export interface AdminActionView {
   id: string;
@@ -44,4 +45,22 @@ export interface PageView<Item> {
   total: number;
   page: number;
   pageSize: number;
+}
+
+export type CatalogBookView = CatalogBookRow;
+
+export interface CatalogEditionView
+  extends Omit<
+    CatalogEditionRow,
+    'subtitle' | 'publisher' | 'publishedYear' | 'language' | 'coverUrl'
+  > {
+  subtitle?: string;
+  publisher?: string;
+  publishedYear?: number;
+  language?: string;
+  coverUrl?: string;
+}
+
+export interface CatalogBookDetailView extends CatalogBookRow {
+  editions: CatalogEditionView[];
 }
