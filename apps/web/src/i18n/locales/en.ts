@@ -351,6 +351,8 @@ export const en: Translations = {
       turnOn: 'Turn on notifications',
       turnOff: 'Turn off notifications',
       failures: {
+        permission:
+          'The browser did not answer when asked for permission to notify. Allow notifications in the site settings and try again.',
         worker:
           'The app has not finished getting ready on this device. Close it fully, open it again and try once more.',
         subscribe:

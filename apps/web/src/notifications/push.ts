@@ -1,5 +1,5 @@
 import { getJson, putJson, remove } from '../api/client';
-import { pushStep } from './push-step';
+import { PUSH_PERMISSION_TIMEOUT_MS, pushStep } from './push-step';
 
 export type PushState = 'unsupported' | 'needsInstall' | 'off' | 'on' | 'blocked';
 
@@ -40,7 +40,7 @@ export async function pushKey(): Promise<string | undefined> {
 }
 
 export async function turnPushOn(publicKey: string, locale: 'es' | 'en'): Promise<PushState> {
-  if ((await Notification.requestPermission()) !== 'granted') {
+  if ((await askPermission()) !== 'granted') {
     return Notification.permission === 'denied' ? 'blocked' : 'off';
   }
 
@@ -61,6 +61,23 @@ export async function turnPushOn(publicKey: string, locale: 'es' | 'en'): Promis
   );
 
   return 'on';
+}
+
+function askPermission(): Promise<NotificationPermission> {
+  if (Notification.permission !== 'default') {
+    return Promise.resolve(Notification.permission);
+  }
+
+  return pushStep(
+    'permission',
+    () =>
+      new Promise<NotificationPermission>((resolve, reject) => {
+        const answer = Notification.requestPermission(resolve);
+
+        answer?.then(resolve, reject);
+      }),
+    PUSH_PERMISSION_TIMEOUT_MS,
+  );
 }
 
 export async function turnPushOff(): Promise<PushState> {

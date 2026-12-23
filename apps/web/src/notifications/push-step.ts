@@ -1,4 +1,6 @@
-export type PushStep = 'worker' | 'subscribe' | 'server';
+export type PushStep = 'permission' | 'worker' | 'subscribe' | 'server';
+
+export const PUSH_PERMISSION_TIMEOUT_MS = 60_000;
 
 export const PUSH_STEP_TIMEOUT_MS = 15_000;
 

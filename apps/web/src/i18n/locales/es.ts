@@ -349,6 +349,8 @@ export const es = {
       turnOn: 'Activar avisos',
       turnOff: 'Desactivar avisos',
       failures: {
+        permission:
+          'El navegador no ha contestado al pedir permiso para los avisos. Permítelos en los ajustes del sitio e inténtalo de nuevo.',
         worker:
           'La app no ha terminado de prepararse en este dispositivo. Ciérrala del todo, vuelve a abrirla e inténtalo de nuevo.',
         subscribe:
