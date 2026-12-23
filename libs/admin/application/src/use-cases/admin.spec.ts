@@ -6,6 +6,7 @@ import { DomainException } from '@owned/domain-driven-design-domain';
 
 import { GetOverviewQuery } from '../queries/get-overview.query';
 import { ListReadersQuery } from '../queries/list-readers.query';
+import { ListReportedReviewsQuery } from '../queries/list-reported-reviews.query';
 import {
   FixedClock,
   InMemoryAdminLog,
@@ -15,6 +16,7 @@ import {
 } from '../test-support/fakes';
 import { BanReaderUseCase } from './ban-reader.use-case';
 import { CloseReaderSessionsUseCase } from './close-reader-sessions.use-case';
+import { DismissReportsUseCase } from './dismiss-reports.use-case';
 import { RemoveReaderUseCase } from './remove-reader.use-case';
 import { TakeDownReviewUseCase } from './take-down-review.use-case';
 import { UnbanReaderUseCase } from './unban-reader.use-case';
@@ -128,5 +130,57 @@ describe('admin panel', () => {
     assert.deepEqual(reports.lastPage, { offset: 25, limit: 25 });
     assert.equal(page.items[0]?.isAdmin, true);
     assert.equal(page.items[0]?.lastActiveAt, undefined);
+  });
+
+  it('dismisses the pending reports of a review once, and logs it', async () => {
+    const reviews = new InMemoryModeratedReviews();
+    reviews.reported.set('r1', { username: 'marta', bookTitle: 'Dune' });
+    const dismiss = new DismissReportsUseCase(reviews, log, new FixedClock());
+
+    await dismiss.execute({ ...actor, reviewId: 'r1' });
+    await assert.rejects(dismiss.execute({ ...actor, reviewId: 'r1' }), NotFoundException);
+
+    assert.deepEqual(reviews.dismissed, [{ reviewId: 'r1', at: new Date('2026-12-22T10:00:00Z') }]);
+    assert.deepEqual(
+      log.entries.map(({ action, targetName, detail }) => ({ action, targetName, detail })),
+      [{ action: 'dismiss-reports', targetName: 'marta', detail: 'Dune' }],
+    );
+  });
+
+  it('lists reported reviews with every report, as dates', async () => {
+    const reports = new StubAdminReports();
+    reports.reportedRows = [
+      {
+        reviewId: 'r1',
+        userId: 'u1',
+        username: 'marta',
+        isBanned: false,
+        bookId: 'b1',
+        bookTitle: 'Dune',
+        text: 'Spoilers!',
+        hasSpoilers: false,
+        writtenAt: new Date('2026-12-01T00:00:00Z'),
+        reports: [
+          {
+            reporterName: 'lucas',
+            reason: 'spoilers',
+            detail: null,
+            reportedAt: new Date('2026-12-02T00:00:00Z'),
+          },
+        ],
+      },
+    ];
+
+    const page = await new ListReportedReviewsQuery(reports).execute({});
+
+    assert.deepEqual(page.items[0]?.reports, [
+      {
+        reporterName: 'lucas',
+        reason: 'spoilers',
+        detail: undefined,
+        reportedAt: '2026-12-02T00:00:00.000Z',
+      },
+    ]);
+    assert.equal(page.items[0]?.writtenAt, '2026-12-01T00:00:00.000Z');
   });
 });

@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
 
+import { usePendingReports } from '../admin/api';
 import { isAdmin, nameOf, useSession } from '../auth/auth-client';
 import { CountPill } from '../components/count-pill';
 import { Icon, type IconName } from '../components/icon';
@@ -43,6 +44,7 @@ export function SideBar() {
   const { data: session } = useSession();
   const counts = useCounts();
   const current = sectionOf(pathname, search);
+  const pendingReports = usePendingReports(Boolean(session && isAdmin(session.user))).data?.count;
   const number = (count: number | undefined) =>
     count !== undefined && <span className="text-muted text-sm tabular-nums">{count}</span>;
   const username = nameOf(session?.user);
@@ -97,7 +99,13 @@ export function SideBar() {
           {t('menu.pending')}
         </SideLink>
         {session && isAdmin(session.user) && (
-          <SideLink to="/admin" icon="shield" section="admin" current={current}>
+          <SideLink
+            to="/admin"
+            icon="shield"
+            section="admin"
+            current={current}
+            trailing={pendingReports ? <CountPill count={pendingReports} /> : undefined}
+          >
             {t('menu.admin')}
           </SideLink>
         )}

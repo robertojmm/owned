@@ -1,5 +1,5 @@
 import type { AdminActionName } from '../ports/admin-log';
-import type { Figures, ReviewRow, WeekCount } from '../ports/admin-reports';
+import type { Figures, ReportedReviewRow, ReviewRow, WeekCount } from '../ports/admin-reports';
 
 export interface AdminActionView {
   id: string;
@@ -32,6 +32,11 @@ export interface ReaderView {
 
 export interface ReviewView extends Omit<ReviewRow, 'writtenAt'> {
   writtenAt: string;
+}
+
+export interface ReportedReviewView extends Omit<ReportedReviewRow, 'writtenAt' | 'reports'> {
+  writtenAt: string;
+  reports: { reporterName: string; reason: string; detail?: string; reportedAt: string }[];
 }
 
 export interface PageView<Item> {

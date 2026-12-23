@@ -2,6 +2,7 @@ import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate } from 'react-router';
 
+import { usePendingReports } from '../admin/api';
 import { isAdmin, nameOf, signOut, useSession } from '../auth/auth-client';
 import { withNextPath } from '../auth/next-path';
 import { CountPill } from '../components/count-pill';
@@ -25,6 +26,8 @@ export default function MorePage() {
   const counts = useCounts();
   const isOnline = useIsOnline();
   const [isWarned, setIsWarned] = useState(false);
+  const pendingReports = usePendingReports(Boolean(session.data && isAdmin(session.data.user))).data
+    ?.count;
   const unsentCount = useSyncStatus(session.data?.user.id ?? '').unsent.length;
 
   if (!session.isPending && !session.data) {
@@ -90,7 +93,11 @@ export default function MorePage() {
             {t('more.account')}
           </Row>
           {user && isAdmin(user) && (
-            <Row to="/admin" icon="shield">
+            <Row
+              to="/admin"
+              icon="shield"
+              trailing={pendingReports ? <CountPill count={pendingReports} /> : undefined}
+            >
               {t('more.admin')}
             </Row>
           )}

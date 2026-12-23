@@ -10,6 +10,7 @@ import {
   type ReaderBooks,
 } from '../ports/public-profile-reader';
 import { ReaderProfileRepository } from '../ports/reader-profile.repository';
+import { type ReportableReview, type ReviewReport, ReviewReports } from '../ports/review-reports';
 import {
   type YearCount,
   YearInReviewReader,
@@ -82,5 +83,25 @@ export class RecordedEditionDetailsRequests extends EditionDetailsRequests {
 
   async request(isbns: readonly string[]): Promise<void> {
     this.requested.push([...isbns]);
+  }
+}
+
+export class InMemoryReviewReports extends ReviewReports {
+  readonly reviews = new Map<string, ReportableReview>();
+  readonly reports: ReviewReport[] = [];
+
+  async findReportable(reviewId: string): Promise<ReportableReview | undefined> {
+    return this.reviews.get(reviewId);
+  }
+
+  async save(report: ReviewReport): Promise<void> {
+    if (
+      !this.reports.some(
+        ({ reviewId, reporterId }) =>
+          reviewId === report.reviewId && reporterId === report.reporterId,
+      )
+    ) {
+      this.reports.push(report);
+    }
   }
 }

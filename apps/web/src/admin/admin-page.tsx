@@ -7,9 +7,10 @@ import { PageLayout } from '../components/page-layout';
 import { Segmented } from '../components/segmented';
 import { OverviewPanel } from './components/overview-panel';
 import { ReadersPanel } from './components/readers-panel';
+import { ReportsPanel } from './components/reports-panel';
 import { ReviewsPanel } from './components/reviews-panel';
 
-const TABS = ['overview', 'readers', 'reviews'] as const;
+const TABS = ['overview', 'reports', 'readers', 'reviews'] as const;
 
 type Tab = (typeof TABS)[number];
 
@@ -41,6 +42,7 @@ export default function AdminPage() {
         <Segmented
           label={t('admin.sections')}
           isStretched
+          isCompact
           value={tab}
           options={TABS.map(value => ({ value, label: t(`admin.tabs.${value}`) }))}
           onChange={value =>
@@ -51,6 +53,8 @@ export default function AdminPage() {
       {session.data &&
         (tab === 'overview' ? (
           <OverviewPanel />
+        ) : tab === 'reports' ? (
+          <ReportsPanel />
         ) : tab === 'readers' ? (
           <ReadersPanel />
         ) : (

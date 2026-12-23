@@ -20,6 +20,7 @@ export interface BookReaders {
 }
 
 export interface BookReview {
+  id: string;
   author: Nullish<ReaderSummary>;
   rating: Nullish<number>;
   text: string;

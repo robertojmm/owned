@@ -327,6 +327,21 @@ export const en: Translations = {
     anonymous: 'A reader',
     spoilerHidden: 'This review gives away the plot.',
     show: 'Show',
+    report: {
+      open: 'Report',
+      why: 'What is wrong with this review?',
+      reasons: {
+        spoilers: 'It gives away the plot without warning',
+        offensive: 'It is offensive',
+        spam: 'It is spam or advertising',
+        other: 'Something else',
+      },
+      detail: 'Tell us more (optional)',
+      privacy: 'Only the admins will see it. Its author will not know who reported it.',
+      send: 'Send report',
+      sent: 'Thanks. An admin will look at it.',
+      failed: 'It could not be sent. Try again with a connection.',
+    },
   },
   pendingBooks: {
     title: 'Books to complete',
@@ -609,7 +624,7 @@ export const en: Translations = {
     privacy:
       'Here you see figures and public reviews, never the books each reader keeps in their collection, their readings or their wishes.',
     sections: 'Admin sections',
-    tabs: { overview: 'Overview', readers: 'Readers', reviews: 'Reviews' },
+    tabs: { overview: 'Overview', reports: 'Reports', readers: 'Readers', reviews: 'Reviews' },
     loading: 'Loading…',
     loadFailed: 'Could not load. Check your connection and try again.',
     reason: 'Reason (optional)',
@@ -627,6 +642,7 @@ export const en: Translations = {
       pending: 'Books to complete',
       publicProfiles: 'Public profiles',
       reviews: 'Reviews',
+      reports: 'Pending reports',
       banned_one: '{{count}} reader banned.',
       banned_other: '{{count}} readers banned.',
     },
@@ -644,6 +660,7 @@ export const en: Translations = {
       'close-sessions': '{{admin}} signed {{target}} out',
       'remove-reader': '{{admin}} deleted the account of {{target}}',
       'remove-review': '{{admin}} took down a review by {{target}}',
+      'dismiss-reports': '{{admin}} dismissed the reports on a review by {{target}}',
     },
     readers: {
       search: 'Search readers',
@@ -679,6 +696,12 @@ export const en: Translations = {
       unbanned: 'Unbanned. They can sign in again.',
       signedOut: 'Signed out. They will have to sign in again.',
       removed: 'Account deleted.',
+    },
+    reports: {
+      none: 'No pending reports.',
+      count_one: '{{count}} report',
+      count_other: '{{count}} reports',
+      dismiss: 'Dismiss reports',
     },
     reviews: {
       none: 'No reviews yet.',

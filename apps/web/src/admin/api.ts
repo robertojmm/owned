@@ -7,7 +7,8 @@ export type AdminActionName =
   | 'unban'
   | 'close-sessions'
   | 'remove-reader'
-  | 'remove-review';
+  | 'remove-review'
+  | 'dismiss-reports';
 
 export interface AdminAction {
   id: string;
@@ -28,6 +29,7 @@ export interface Overview {
   pendingBookCount: number;
   publicProfileCount: number;
   reviewCount: number;
+  pendingReportCount: number;
   signUps: { weekStart: string; count: number }[];
   latestActions: AdminAction[];
 }
@@ -56,6 +58,11 @@ export interface AdminReview {
   text: string;
   hasSpoilers: boolean;
   writtenAt: string;
+}
+
+export interface ReportedReview extends AdminReview {
+  reviewId: string;
+  reports: { reporterName: string; reason: string; detail?: string; reportedAt: string }[];
 }
 
 export interface PageOf<Item> {
@@ -98,6 +105,34 @@ export function useReviews(page: number) {
     queryFn: ({ signal }) => getJson<PageOf<AdminReview>>(`admin/reviews?page=${page}`, signal),
     placeholderData: keepPreviousData,
     retry: false,
+  });
+}
+
+export function useReportedReviews(page: number) {
+  return useQuery({
+    queryKey: [...ADMIN_KEY, 'reports', page],
+    queryFn: ({ signal }) => getJson<PageOf<ReportedReview>>(`admin/reports?page=${page}`, signal),
+    placeholderData: keepPreviousData,
+    retry: false,
+  });
+}
+
+export function usePendingReports(isAdmin: boolean) {
+  return useQuery({
+    queryKey: [...ADMIN_KEY, 'reports', 'pending'],
+    queryFn: ({ signal }) => getJson<{ count: number }>('admin/reports/pending', signal),
+    enabled: isAdmin,
+    staleTime: 60_000,
+    retry: false,
+  });
+}
+
+export function useDismissReports() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (reviewId: string) => remove(`admin/reports/${reviewId}`),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ADMIN_KEY }),
   });
 }
 

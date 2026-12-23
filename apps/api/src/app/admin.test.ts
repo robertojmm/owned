@@ -158,6 +158,71 @@ describe('Admin panel API', () => {
     assert.equal((await call('GET', 'admin/reviews', admin)).body.total, 0);
   });
 
+  test('gathers the reports of a review, to dismiss them or take the review down', async () => {
+    const { body: book } = await call('POST', 'catalog/books', admin, {
+      title: 'Dunas',
+      authors: ['Frank'],
+    });
+    await call('POST', 'collection/owned-books', reader, { bookId: book.id });
+    await call('PUT', `reading/books/${book.id}/readings/${randomUUID()}`, reader, {
+      isFinished: true,
+    });
+    await call('PUT', `reading/books/${book.id}/review`, reader, {
+      text: 'Al final muere el padre',
+      hasSpoilers: false,
+    });
+    const lucas = await signUp(url, 'lucas');
+    const ines = await signUp(url, 'ines');
+    const { body: listed } = await call('GET', `reading/books/${book.id}/reviews`, lucas);
+    const reviewId = listed.reviews[0].id;
+    const report = (cookie: string, body: object) =>
+      call('POST', `reading/reviews/${reviewId}/reports`, cookie, body);
+
+    assert.equal(
+      (await report(lucas, { reason: 'spoilers', detail: 'Destripa el final' })).status,
+      204,
+    );
+    assert.equal((await report(lucas, { reason: 'spam' })).status, 204);
+    assert.equal((await report(reader, { reason: 'spam' })).status, 422);
+    assert.equal((await report(lucas, { reason: 'boring' })).status, 400);
+    assert.equal(
+      (await call('POST', `reading/reviews/${randomUUID()}/reports`, lucas, { reason: 'spam' }))
+        .status,
+      404,
+    );
+
+    assert.deepEqual((await call('GET', 'admin/reports/pending', admin)).body, { count: 1 });
+    const { body: reported } = await call('GET', 'admin/reports', admin);
+    assert.equal(reported.total, 1);
+    assert.equal(reported.items[0].bookTitle, 'Dunas');
+    assert.deepEqual(
+      reported.items[0].reports.map(({ reporterName, reason, detail }: UnknownAny) => ({
+        reporterName,
+        reason,
+        detail,
+      })),
+      [{ reporterName: 'lucas', reason: 'spoilers', detail: 'Destripa el final' }],
+    );
+
+    assert.equal((await call('DELETE', `admin/reports/${reviewId}`, admin)).status, 204);
+    assert.equal((await call('DELETE', `admin/reports/${reviewId}`, admin)).status, 404);
+    await report(lucas, { reason: 'spoilers' });
+    assert.deepEqual((await call('GET', 'admin/reports/pending', admin)).body, { count: 0 });
+
+    await report(ines, { reason: 'offensive' });
+    assert.equal((await call('GET', 'admin/overview', admin)).body.pendingReportCount, 1);
+    const martaId = await idOf('marta');
+    assert.equal(
+      (await call('DELETE', `admin/reviews/${martaId}/${book.id}`, admin, {})).status,
+      204,
+    );
+    assert.deepEqual((await call('GET', 'admin/reports/pending', admin)).body, { count: 0 });
+    assert.equal(
+      (await call('GET', 'admin/overview', admin)).body.latestActions[1].action,
+      'dismiss-reports',
+    );
+  });
+
   test('deletes a reader only when their username is typed', async () => {
     const martaId = await idOf('marta');
     const path = `admin/readers/${martaId}`;
@@ -165,7 +230,7 @@ describe('Admin panel API', () => {
     assert.equal((await call('DELETE', path, admin, { username: 'mar' })).status, 422);
     assert.equal((await call('DELETE', path, admin, { username: 'Marta' })).status, 204);
     assert.equal(await sessionsOf(martaId), 0);
-    assert.equal((await call('GET', 'admin/overview', admin)).body.readerCount, 2);
+    assert.equal((await call('GET', 'admin/overview', admin)).body.readerCount, 4);
     assert.equal((await call('DELETE', path, admin, { username: 'marta' })).status, 404);
   });
 });

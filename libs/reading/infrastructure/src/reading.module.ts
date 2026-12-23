@@ -24,6 +24,8 @@ import {
   RemoveRatingUseCase,
   RemoveReadingUseCase,
   RemoveReviewUseCase,
+  ReportReviewUseCase,
+  ReviewReports,
   ReviewRepository,
   SaveReadingUseCase,
   WriteReviewUseCase,
@@ -36,6 +38,7 @@ import { JobEditionDetailsRequests } from './adapters/job-edition-details-reques
 import { PublicProfileController } from './http/public-profile.controller';
 import { ReaderProfileController } from './http/reader-profile.controller';
 import { ReadingController } from './http/reading.controller';
+import { ReviewReportsController } from './http/review-reports.controller';
 import { KyselyBookReadersReader } from './persistence/kysely-book-readers-reader';
 import { KyselyOwnedBooks } from './persistence/kysely-owned-books';
 import { KyselyPublicProfileReader } from './persistence/kysely-public-profile-reader';
@@ -43,11 +46,17 @@ import { KyselyReaderProfileRepository } from './persistence/kysely-reader-profi
 import { KyselyReadingRepository } from './persistence/kysely-reading.repository';
 import { KyselyReadingStatsReader } from './persistence/kysely-reading-stats-reader';
 import { KyselyReviewRepository } from './persistence/kysely-review.repository';
+import { KyselyReviewReports } from './persistence/kysely-review-reports';
 import { KyselyYearInReviewReader } from './persistence/kysely-year-in-review-reader';
 
 @Module({
   imports: [KyselyUnitOfWorkModule, SyncJournalModule, SystemClockModule],
-  controllers: [ReadingController, ReaderProfileController, PublicProfileController],
+  controllers: [
+    ReadingController,
+    ReaderProfileController,
+    PublicProfileController,
+    ReviewReportsController,
+  ],
   providers: [
     {
       provide: ReadingRepository,
@@ -120,6 +129,16 @@ import { KyselyYearInReviewReader } from './persistence/kysely-year-in-review-re
       provide: ReviewRepository,
       useFactory: (uow: KyselyUnitOfWork<Database>) => new KyselyReviewRepository(uow),
       inject: [KyselyUnitOfWork],
+    },
+    {
+      provide: ReviewReports,
+      useFactory: (uow: KyselyUnitOfWork<Database>) => new KyselyReviewReports(uow),
+      inject: [KyselyUnitOfWork],
+    },
+    {
+      provide: ReportReviewUseCase,
+      useFactory: (reports: ReviewReports) => new ReportReviewUseCase(reports),
+      inject: [ReviewReports],
     },
     {
       provide: BookReadersReader,

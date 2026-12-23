@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 
 import type { ReadingChange } from '@owned/sync-protocol';
 
-import { ApiError, getJson, putJson, remove } from '../api/client';
+import { ApiError, getJson, post, putJson, remove } from '../api/client';
 import { useKeptShelves } from '../collection/api';
 import { addChanges } from '../device';
 import { useDeviceChanges } from '../sync/use-sync-status';
@@ -57,6 +57,17 @@ export function useBookReviews(userId: string, bookId: string) {
     queryKey: reviewsKey(userId, bookId),
     queryFn: ({ signal }) => getJson<BookReviews>(`reading/books/${bookId}/reviews`, signal),
     retry: false,
+  });
+}
+
+export const REPORT_REASONS = ['spoilers', 'offensive', 'spam', 'other'] as const;
+
+export type ReportReason = (typeof REPORT_REASONS)[number];
+
+export function useReportReview(reviewId: string) {
+  return useMutation({
+    mutationFn: (report: { reason: ReportReason; detail?: string }) =>
+      post(`reading/reviews/${reviewId}/reports`, report),
   });
 }
 

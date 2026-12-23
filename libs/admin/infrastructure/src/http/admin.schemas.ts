@@ -12,6 +12,8 @@ const WHEN = Type.String({ description: 'An ISO date' });
 
 export const ReaderParamsSchema = Schema.create(Type => Type.Object({ userId: UUID }));
 
+export const ReportedReviewParamsSchema = Schema.create(Type => Type.Object({ reviewId: UUID }));
+
 export const ReviewParamsSchema = Schema.create(Type =>
   Type.Object({ userId: UUID, bookId: UUID }),
 );
@@ -67,6 +69,7 @@ export const OverviewResponseSchema = Schema.create(Type =>
     pendingBookCount: COUNT,
     publicProfileCount: COUNT,
     reviewCount: COUNT,
+    pendingReportCount: COUNT,
     signUps: Type.Array(
       Type.Object({ weekStart: Type.String({ examples: ['2026-12-21'] }), count: COUNT }),
     ),
@@ -117,7 +120,34 @@ export const ReviewsResponseSchema = Schema.create(() =>
   ),
 );
 
+export const ReportedReviewsResponseSchema = Schema.create(() =>
+  pageOf(
+    Type.Object({
+      reviewId: Type.String(),
+      userId: Type.String(),
+      username: Type.String(),
+      isBanned: Type.Boolean(),
+      bookId: Type.String(),
+      bookTitle: Type.String(),
+      text: Type.String(),
+      hasSpoilers: Type.Boolean(),
+      writtenAt: WHEN,
+      reports: Type.Array(
+        Type.Object({
+          reporterName: Type.String(),
+          reason: Type.String({ examples: ['spoilers', 'offensive', 'spam', 'other'] }),
+          detail: Type.Optional(Type.String()),
+          reportedAt: WHEN,
+        }),
+      ),
+    }),
+  ),
+);
+
+export const PendingReportsResponseSchema = Schema.create(Type => Type.Object({ count: COUNT }));
+
 export type ReaderParams = GetSchema<typeof ReaderParamsSchema>;
+export type ReportedReviewParams = GetSchema<typeof ReportedReviewParamsSchema>;
 export type ReviewParams = GetSchema<typeof ReviewParamsSchema>;
 export type ReadersRequest = GetSchema<typeof ReadersRequestSchema>;
 export type PageRequestQuery = GetSchema<typeof PageRequestSchema>;

@@ -3,6 +3,7 @@ interface SegmentedProps<Value extends string> {
   options: readonly { value: Value; label: string; name?: string; lang?: string }[];
   value: Value;
   isStretched?: boolean;
+  isCompact?: boolean;
   isOverCamera?: boolean;
   onChange: (value: Value) => void;
 }
@@ -12,6 +13,7 @@ export function Segmented<Value extends string>({
   options,
   value,
   isStretched = false,
+  isCompact = false,
   isOverCamera = false,
   onChange,
 }: SegmentedProps<Value>) {
@@ -32,7 +34,7 @@ export function Segmented<Value extends string>({
             lang={option.lang}
             aria-label={option.name}
             aria-pressed={isCurrent}
-            className={`h-9 cursor-pointer rounded-full px-4 text-sm ${
+            className={`h-9 cursor-pointer rounded-full text-sm ${isCompact ? 'px-2' : 'px-4'} ${
               isCurrent ? 'bg-ink font-semibold text-surface-deep' : 'font-medium text-ink'
             }`}
             onClick={() => onChange(option.value)}

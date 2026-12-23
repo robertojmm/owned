@@ -17,6 +17,12 @@ export function OverviewPanel() {
 
   const figures = overview.data;
   const tiles = [
+    {
+      label: t('admin.figures.reports'),
+      value: figures.pendingReportCount,
+      isAlert: figures.pendingReportCount > 0,
+      isWide: true,
+    },
     { label: t('admin.figures.readers'), value: figures.readerCount },
     { label: t('admin.figures.activeWeek'), value: figures.activeLastWeek },
     { label: t('admin.figures.activeMonth'), value: figures.activeLastMonth },
@@ -31,11 +37,13 @@ export function OverviewPanel() {
 
   return (
     <div className="flex flex-col gap-4">
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {tiles.map(({ label, value }) => (
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        {tiles.map(({ label, value, isAlert = false, isWide = false }) => (
           <li
             key={label}
-            className="flex flex-col gap-1 rounded-[18px] border border-line bg-surface p-4"
+            className={`flex flex-col gap-1 rounded-[18px] border bg-surface p-4 ${
+              isAlert ? 'border-wanted/50 text-wanted' : 'border-line'
+            } ${isWide ? 'col-span-2 sm:col-span-1' : ''}`}
           >
             <span className="font-display font-semibold text-[28px] tabular-nums leading-none">
               {value.toLocaleString(i18n.resolvedLanguage)}

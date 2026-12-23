@@ -26,13 +26,17 @@ import {
 import {
   BanReaderUseCase,
   CloseReaderSessionsUseCase,
+  CountPendingReportsQuery,
+  DismissReportsUseCase,
   GetOverviewQuery,
   ListReadersQuery,
+  ListReportedReviewsQuery,
   ListReviewsQuery,
   type OverviewView,
   type PageView,
   type ReaderView,
   RemoveReaderUseCase,
+  type ReportedReviewView,
   type ReviewView,
   TakeDownReviewUseCase,
   UnbanReaderUseCase,
@@ -45,6 +49,7 @@ import {
   OverviewResponseSchema,
   type PageRequestQuery,
   PageRequestSchema,
+  PendingReportsResponseSchema,
   type ReaderParams,
   ReaderParamsSchema,
   type ReadersRequest,
@@ -54,6 +59,9 @@ import {
   ReasonRequestSchema,
   type RemoveReaderRequest,
   RemoveReaderRequestSchema,
+  type ReportedReviewParams,
+  ReportedReviewParamsSchema,
+  ReportedReviewsResponseSchema,
   type ReviewParams,
   ReviewParamsSchema,
   ReviewsResponseSchema,
@@ -78,7 +86,42 @@ export class AdminController {
     private readonly closeReaderSessions: CloseReaderSessionsUseCase,
     @Inject(RemoveReaderUseCase) private readonly removeReader: RemoveReaderUseCase,
     @Inject(TakeDownReviewUseCase) private readonly takeDownReview: TakeDownReviewUseCase,
+    @Inject(ListReportedReviewsQuery)
+    private readonly listReportedReviews: ListReportedReviewsQuery,
+    @Inject(CountPendingReportsQuery)
+    private readonly countPendingReports: CountPendingReportsQuery,
+    @Inject(DismissReportsUseCase) private readonly dismissReports: DismissReportsUseCase,
   ) {}
+
+  @Get('reports')
+  @Header('Cache-Control', 'no-store')
+  @ApiOperation({ summary: 'Reviews with pending reports, the latest reported first' })
+  @ApiOkResponse({ schema: ReportedReviewsResponseSchema.getSchema() as UnknownAny })
+  reports(
+    @Query(new SchemaValidationPipe(PageRequestSchema)) { page }: PageRequestQuery,
+  ): Promise<PageView<ReportedReviewView>> {
+    return this.listReportedReviews.execute({ page: page ? Number(page) : 1 });
+  }
+
+  @Get('reports/pending')
+  @Header('Cache-Control', 'no-store')
+  @ApiOperation({ summary: 'How many reviews wait for an admin to look at their reports' })
+  @ApiOkResponse({ schema: PendingReportsResponseSchema.getSchema() as UnknownAny })
+  pendingReports(): Promise<{ count: number }> {
+    return this.countPendingReports.execute();
+  }
+
+  @Delete('reports/:reviewId')
+  @HttpCode(204)
+  @ApiOperation({ summary: 'Keeps a reported review and closes its pending reports' })
+  @ApiNoContentResponse()
+  @ApiNotFoundResponse({ description: 'The review has no pending reports' })
+  dismiss(
+    @CurrentUser() user: SessionUser,
+    @Param(new SchemaValidationPipe(ReportedReviewParamsSchema)) { reviewId }: ReportedReviewParams,
+  ): Promise<void> {
+    return this.dismissReports.execute({ ...actorOf(user), reviewId });
+  }
 
   @Get('overview')
   @Header('Cache-Control', 'no-store')

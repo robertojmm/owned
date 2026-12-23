@@ -5,8 +5,11 @@ import {
   AdminReports,
   BanReaderUseCase,
   CloseReaderSessionsUseCase,
+  CountPendingReportsQuery,
+  DismissReportsUseCase,
   GetOverviewQuery,
   ListReadersQuery,
+  ListReportedReviewsQuery,
   ListReviewsQuery,
   ManagedReaders,
   ModeratedReviews,
@@ -67,6 +70,22 @@ const withReaders = (UseCase: new (readers: ManagedReaders, log: AdminLog) => un
       provide: ListReadersQuery,
       useFactory: (reports: AdminReports) => new ListReadersQuery(reports),
       inject: [AdminReports],
+    },
+    {
+      provide: ListReportedReviewsQuery,
+      useFactory: (reports: AdminReports) => new ListReportedReviewsQuery(reports),
+      inject: [AdminReports],
+    },
+    {
+      provide: CountPendingReportsQuery,
+      useFactory: (reports: AdminReports) => new CountPendingReportsQuery(reports),
+      inject: [AdminReports],
+    },
+    {
+      provide: DismissReportsUseCase,
+      useFactory: (reviews: ModeratedReviews, log: AdminLog, clock: Clock) =>
+        new DismissReportsUseCase(reviews, log, clock),
+      inject: [ModeratedReviews, AdminLog, Clock],
     },
     {
       provide: ListReviewsQuery,

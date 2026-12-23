@@ -13,6 +13,7 @@ export interface Figures {
   pendingBookCount: number;
   publicProfileCount: number;
   reviewCount: number;
+  pendingReportCount: number;
 }
 
 export interface ReaderRow {
@@ -41,6 +42,18 @@ export interface ReviewRow {
   writtenAt: Date;
 }
 
+export interface ReportRow {
+  reporterName: string;
+  reason: string;
+  detail: string | null;
+  reportedAt: Date;
+}
+
+export interface ReportedReviewRow extends ReviewRow {
+  reviewId: string;
+  reports: ReportRow[];
+}
+
 export interface Page<Row> {
   rows: Row[];
   total: number;
@@ -56,4 +69,6 @@ export abstract class AdminReports {
   abstract signUpsByWeek(since: Date): Promise<WeekCount[]>;
   abstract readers(search: string, page: PageRequest): Promise<Page<ReaderRow>>;
   abstract reviews(page: PageRequest): Promise<Page<ReviewRow>>;
+  abstract reportedReviews(page: PageRequest): Promise<Page<ReportedReviewRow>>;
+  abstract pendingReportCount(): Promise<number>;
 }

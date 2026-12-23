@@ -118,6 +118,7 @@ export class KyselyBookReadersReader extends BookReadersReader {
         'readerProfile.avatarStyle',
         'readerProfile.avatarSeed',
         'rating.stars',
+        'review.id',
         'review.text',
         'review.hasSpoilers',
         'review.updatedAt',
@@ -131,6 +132,7 @@ export class KyselyBookReadersReader extends BookReadersReader {
       .execute();
 
     return rows.map(row => ({
+      id: row.id,
       author: row.avatarStyle && row.username ? toSummary(row) : undefined,
       rating: row.stars ?? undefined,
       text: row.text,

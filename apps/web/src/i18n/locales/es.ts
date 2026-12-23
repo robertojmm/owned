@@ -325,6 +325,21 @@ export const es = {
     anonymous: 'Un lector',
     spoilerHidden: 'Esta reseña cuenta detalles de la trama.',
     show: 'Mostrar',
+    report: {
+      open: 'Denunciar',
+      why: '¿Qué le pasa a esta reseña?',
+      reasons: {
+        spoilers: 'Cuenta la trama sin avisar',
+        offensive: 'Es ofensiva',
+        spam: 'Es spam o publicidad',
+        other: 'Otra cosa',
+      },
+      detail: 'Cuéntanos más (opcional)',
+      privacy: 'Solo la verán los administradores. Su autor no sabrá quién la denunció.',
+      send: 'Enviar denuncia',
+      sent: 'Gracias. Un administrador la revisará.',
+      failed: 'No se ha podido enviar. Inténtalo de nuevo con conexión.',
+    },
   },
   pendingBooks: {
     title: 'Libros por completar',
@@ -609,7 +624,7 @@ export const es = {
     privacy:
       'Aquí ves cifras y reseñas públicas, nunca los libros que guarda cada lector en su colección, sus lecturas o sus deseos.',
     sections: 'Secciones de administración',
-    tabs: { overview: 'Resumen', readers: 'Lectores', reviews: 'Reseñas' },
+    tabs: { overview: 'Resumen', reports: 'Denuncias', readers: 'Lectores', reviews: 'Reseñas' },
     loading: 'Cargando…',
     loadFailed: 'No se ha podido cargar. Comprueba la conexión e inténtalo de nuevo.',
     reason: 'Motivo (opcional)',
@@ -627,6 +642,7 @@ export const es = {
       pending: 'Libros por completar',
       publicProfiles: 'Perfiles públicos',
       reviews: 'Reseñas',
+      reports: 'Denuncias pendientes',
       banned_one: '{{count}} lector bloqueado.',
       banned_other: '{{count}} lectores bloqueados.',
     },
@@ -644,6 +660,7 @@ export const es = {
       'close-sessions': '{{admin}} cerró las sesiones de {{target}}',
       'remove-reader': '{{admin}} borró la cuenta de {{target}}',
       'remove-review': '{{admin}} retiró una reseña de {{target}}',
+      'dismiss-reports': '{{admin}} descartó las denuncias a una reseña de {{target}}',
     },
     readers: {
       search: 'Buscar lectores',
@@ -679,6 +696,12 @@ export const es = {
       unbanned: 'Desbloqueado. Ya puede volver a entrar.',
       signedOut: 'Sesiones cerradas. Tendrá que volver a entrar.',
       removed: 'Cuenta borrada.',
+    },
+    reports: {
+      none: 'No hay denuncias pendientes.',
+      count_one: '{{count}} denuncia',
+      count_other: '{{count}} denuncias',
+      dismiss: 'Descartar denuncias',
     },
     reviews: {
       none: 'Aún no hay reseñas.',

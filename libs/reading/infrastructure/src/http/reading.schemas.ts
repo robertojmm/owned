@@ -1,5 +1,6 @@
 import { Type } from '@sinclair/typebox';
 
+import { MAX_REPORT_DETAIL_LENGTH, REPORT_REASONS } from '@owned/reading-application';
 import {
   AVATAR_SEED_PATTERN,
   AVATAR_STYLES,
@@ -125,6 +126,7 @@ export const BookReviewsResponseSchema = Schema.create(Type =>
       reviews: Type.Array(
         Type.Object(
           {
+            id: Type.String({ description: 'Names the review, never its author' }),
             author: Type.Optional(
               Type.Object(READER, {
                 additionalProperties: false,
@@ -145,6 +147,20 @@ export const BookReviewsResponseSchema = Schema.create(Type =>
   ),
 );
 
+export const ReviewReportParamsSchema = Schema.create(Type => Type.Object({ reviewId: UUID }));
+
+export const ReviewReportRequestSchema = Schema.create(Type =>
+  Type.Object(
+    {
+      reason: Type.Union(REPORT_REASONS.map(reason => Type.Literal(reason))),
+      detail: Type.Optional(Type.String({ maxLength: MAX_REPORT_DETAIL_LENGTH })),
+    },
+    { additionalProperties: false },
+  ),
+);
+
+export type ReviewReportParams = GetSchema<typeof ReviewReportParamsSchema>;
+export type ReviewReportRequest = GetSchema<typeof ReviewReportRequestSchema>;
 export type ReviewRequest = GetSchema<typeof ReviewRequestSchema>;
 export type BookParams = GetSchema<typeof BookParamsSchema>;
 export type ReadingParams = GetSchema<typeof ReadingParamsSchema>;

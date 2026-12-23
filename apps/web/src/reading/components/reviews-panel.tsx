@@ -11,6 +11,7 @@ import { Avatar } from '../../profile/components/avatar';
 import { profilePath } from '../../profile/profile-path';
 import { useBookReviews, useChangeReview, useReadings } from '../api';
 import type { BookReview, Review } from '../types';
+import { ReportReview } from './report-review';
 import { ReviewText } from './review-text';
 
 export function ReviewsPanel({ userId, bookId }: { userId: string; bookId: string }) {
@@ -40,11 +41,8 @@ export function ReviewsPanel({ userId, bookId }: { userId: string; bookId: strin
       {canWrite && <OwnReview userId={userId} bookId={bookId} review={data.own} />}
       {data.reviews.length > 0 ? (
         <ul className="flex flex-col">
-          {data.reviews.map((review, index) => (
-            <ReviewRow
-              key={`${review.author?.username ?? index}-${review.writtenAt}`}
-              review={review}
-            />
+          {data.reviews.map(review => (
+            <ReviewRow key={review.id} review={review} canReport={canReview} />
           ))}
         </ul>
       ) : (
@@ -190,7 +188,7 @@ function ReviewForm({ review, isSaving, hasFailed, onSave, onCancel }: ReviewFor
   );
 }
 
-function ReviewRow({ review }: { review: BookReview }) {
+function ReviewRow({ review, canReport }: { review: BookReview; canReport: boolean }) {
   const { t, i18n } = useTranslation();
   const { author, rating, writtenAt } = review;
   const name = author?.name ?? t('reviews.anonymous');
@@ -220,6 +218,7 @@ function ReviewRow({ review }: { review: BookReview }) {
         {rating && <Stars rating={rating} />}
       </div>
       <ReviewText review={review} />
+      {canReport && <ReportReview reviewId={review.id} />}
     </li>
   );
 }

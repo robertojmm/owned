@@ -7,6 +7,7 @@ import type {
   Page,
   PageRequest,
   ReaderRow,
+  ReportedReviewRow,
   ReviewRow,
   WeekCount,
 } from '../ports/admin-reports';
@@ -59,6 +60,17 @@ export class InMemoryManagedReaders implements ManagedReaders {
 
 export class InMemoryModeratedReviews implements ModeratedReviews {
   readonly reviews = new Map<string, ModeratedReview>();
+  readonly reported = new Map<string, ModeratedReview>();
+  readonly dismissed: { reviewId: string; at: Date }[] = [];
+
+  async findReported(reviewId: string): Promise<ModeratedReview | undefined> {
+    return this.reported.get(reviewId);
+  }
+
+  async dismissReports(reviewId: string, at: Date): Promise<void> {
+    this.reported.delete(reviewId);
+    this.dismissed.push({ reviewId, at });
+  }
 
   add(userId: string, bookId: string, review: ModeratedReview): void {
     this.reviews.set(`${userId}/${bookId}`, review);
@@ -100,6 +112,7 @@ export class StubAdminReports implements AdminReports {
     pendingBookCount: 1,
     publicProfileCount: 2,
     reviewCount: 4,
+    pendingReportCount: 2,
   };
   weeks: WeekCount[] = [];
   readerRows: ReaderRow[] = [];
@@ -121,6 +134,17 @@ export class StubAdminReports implements AdminReports {
     this.lastSearch = search;
     this.lastPage = page;
     return { rows: this.readerRows, total: this.readerRows.length };
+  }
+
+  reportedRows: ReportedReviewRow[] = [];
+
+  async reportedReviews(page: PageRequest): Promise<Page<ReportedReviewRow>> {
+    this.lastPage = page;
+    return { rows: this.reportedRows, total: this.reportedRows.length };
+  }
+
+  async pendingReportCount(): Promise<number> {
+    return this.figuresGiven.pendingReportCount;
   }
 
   async reviews(page: PageRequest): Promise<Page<ReviewRow>> {

@@ -44,6 +44,7 @@ export interface BookReaders {
 }
 
 export interface BookReview extends Review {
+  id: string;
   author?: ReaderSummary;
   rating?: number;
   writtenAt: string;
