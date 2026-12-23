@@ -7,16 +7,44 @@
 
 <h1 align="center">Owned?</h1>
 
-<p align="center">Know whether you already own a book before buying it again, live at <a href="https://owned-library.vercel.app">owned-library.vercel.app</a></p>
+<p align="center">Scan a book at the bookshop and know at once whether you already own it, even with no signal.</p>
+
+<p align="center">
+  <a href="https://github.com/robertojmm/owned/actions/workflows/ci.yml"><img src="https://github.com/robertojmm/owned/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license" /></a>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/React-149ECA?logo=react&logoColor=white" alt="React" />
+  <img src="https://img.shields.io/badge/NestJS-E0234E?logo=nestjs&logoColor=white" alt="NestJS" />
+  <img src="https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL" />
+  <img src="https://img.shields.io/badge/Redis-FF4438?logo=redis&logoColor=white" alt="Redis" />
+  <img src="https://img.shields.io/badge/PWA-5A0FC8?logo=pwa&logoColor=white" alt="PWA" />
+  <img src="https://img.shields.io/badge/Vercel-000000?logo=vercel&logoColor=white" alt="Vercel" />
+</p>
+
+<p align="center"><a href="https://owned-library.vercel.app"><b>Try the demo</b></a>: no sign-up, a library of thirty books ready to touch</p>
+
+<table align="center">
+  <tr>
+    <td><img src="apps/web/public/landing/en/home.webp" alt="The home screen, with the book being read and the latest added" width="200" /></td>
+    <td><img src="apps/web/public/landing/en/check.webp" alt="A scanned book that is already in the collection" width="200" /></td>
+    <td><img src="apps/web/public/landing/en/collection.webp" alt="The collection, with the covers of the books" width="200" /></td>
+    <td><img src="apps/web/public/landing/en/year.webp" alt="The year in review" width="200" /></td>
+  </tr>
+</table>
 
 ## Contents
 
+- [Highlights](#highlights)
+- [Design decisions](#design-decisions)
+- [Privacy and security](#privacy-and-security)
 - [Features](#features)
 - [Stack](#stack)
   - [API](#api)
   - [Looking up books](#looking-up-books)
   - [Completing books in the background](#completing-books-in-the-background)
-  - [Synchronisation](#synchronisation)
   - [Merging duplicates](#merging-duplicates)
   - [Demo accounts](#demo-accounts)
   - [Web](#web)
@@ -30,27 +58,45 @@
 - [Versioning](#versioning)
 - [Deployment (Vercel)](#deployment-vercel)
 
+## Highlights
+
+- **Offline first, on several devices.** The collection, wishes and readings live on the device, and every change works offline. Changes are stamped with a [hybrid logical clock](libs/sync/protocol/src/services/hybrid-clock.ts) and [merged field by field](libs/sync/protocol/src/entries/merge-entries.ts), and [property-based tests](libs/sync/protocol/src/convergence.spec.ts) check that any number of devices, in any order, with lost answers and slow clocks, end up with the same data.
+- **A rule shared by client and server.** The [synchronisation protocol](libs/sync/protocol/src) is a library with no framework, used both by the [web](apps/web/src/device/synchroniser.ts) and by the [API](libs/sync/server/src), so the app gives the same answers with or without a connection.
+- **Hexagonal architecture with bounded contexts.** Catalog, collection, reading and account each have a domain with no framework, use cases that only know ports, and adapters for Kysely and NestJS. Use cases that change several things run in a [unit of work](libs/kysely-unit-of-work/src/kysely-unit-of-work.ts).
+- **Respectful of a free API.** Calls to Open Library go through a chain of decorators: a [cache of the books not found](libs/catalog/infrastructure/src/decorators/not-found-cache.metadata-provider-decorator.ts), a [circuit breaker](libs/catalog/infrastructure/src/decorators/circuit-breaker.metadata-provider-decorator.ts) and a [rate limit](libs/catalog/infrastructure/src/decorators/rate-limit.metadata-provider-decorator.ts) of one request per second shared by every serverless function.
+- **Background jobs behind a port**, with [BullMQ](libs/job-queue/src/adapters/bullmq-job-queue.ts) on a Redis of your own and [Vercel Queues](libs/job-queue/src/adapters/vercel-job-queue.ts) in production. [The same tests](libs/job-queue/src/job-queue.spec.ts) run against both.
+- **Admin tools that keep data whole.** [Merging two duplicate books](libs/admin/infrastructure/src/persistence/kysely-catalog-curation.ts) moves editions, collections, wishes, readings, ratings and reviews in one transaction, and tells every device of each reader involved.
+- **Tested against a real Postgres.** Nearly 700 tests, with [PGlite](https://pglite.dev) running an actual Postgres in memory, so no Docker is needed. End-to-end tests with Playwright, on two devices that lose their connection, live in the `e2e-tests` branch.
+
+## Design decisions
+
+- **Last writer wins, field by field, instead of a CRDT.** An entry is a few registers (whether it is kept, its book, its label), and a reading is one value. Comparing hybrid clocks is enough for that, keeps the protocol small enough to test exhaustively, and gives the result people expect: the latest decision wins, even from a phone with a slow clock.
+- **Operations are idempotent.** Each change has its own id, and the server remembers those it has applied, so a lost answer can be retried safely.
+- **Books and editions apart.** What you own is a book; its edition is optional and can be chosen later. An entry points to its edition through a composite foreign key `(isbn, book_id)`, so the database itself guarantees that an edition belongs to its book.
+- **No email.** Accounts only need a username and a password. Whoever forgets the password signs in with a recovery code, of which only a fingerprint is kept.
+- **Serverless, with no server of its own.** Web, API and jobs run on Vercel, with Neon and Upstash. Anything shared among functions, such as rate limits, lives in Redis, and jobs are retried and caught up by a daily cron.
+- **The shared catalog is never overwritten.** Books found in Open Library are inserted, never updated, so a correction made by an admin stays.
+
+## Privacy and security
+
+- Profiles are private by default. A shared wish list shows only the wishes, never the collection or the readings, and its link can be changed or stopped at any time.
+- Admins see figures, public reviews and reports, never what each reader keeps in their collection, readings or wishes. Every action they take is logged.
+- Reports of a review never tell its author who sent them.
+- Readers can export their data, in JSON or CSV, and delete their account with everything in it.
+- Requests to Open Library carry details of books only, never anything about readers.
+- Sensitive data is [redacted from the logs](apps/api/src/app/log-redaction.ts), and the endpoints open to anybody, such as recovery, public profiles, shared lists and demos, are rate limited.
+
 ## Features
 
-- **Scan a barcode** with the camera, or search by title, author or ISBN, and the app tells whether you own the book, own another edition of it, or want it.
-- **Books and editions.** What you own is a book, such as *It*. Its edition is optional: it can be added by its title alone, and choosing or scanning the edition later completes it instead of counting it twice.
-- **About each book**: its synopsis, preferably in your language, and the pages, format and series of the edition, from Open Library. They are asked for the first time someone opens the book, and kept for a month.
-- **Collection and wish list**, which can be filtered and sorted. A wish is for any edition or for a given one, and goes away once you own a book that fulfils it.
-- **A wish list to share.** Its owner can share it with a link, which shows their wishes and the edition wanted to anyone who has it, without an account and without the collection or the readings. The link can be changed or stopped at any time, and stops working at once.
-- **Books added by hand**, for those that nobody knows. Only their reader sees them, while those added by an admin are for everybody.
-- **Many books at once**, scanning one after another or pasting their ISBNs, up to 300 at a time. Those the catalog knows are added straight away, and the rest are completed in the background.
-- **Books saved with just their ISBN** when their details cannot be looked up. They are completed in the background.
-- **Readings and ratings.** Each owned book keeps when it was read, as many times as it is read again, with optional dates. Once read, it can be rated from 1 to 5 stars. Everybody sees the average and how many have read it.
-- **Covers**, served by Owned? itself and kept on the device, so they show without a connection too.
-- **Public profiles.** Each reader has a drawn picture, and can make their profile public at `u/username`, with what they read and their reviews. Only readers with a public profile are named among those who read a book, and a profile tells how alike two readers rate.
-- **Reviews** of the books read, which other readers can report without the author knowing who did.
-- **The year in review**: the books read month by month, the favourites, the author of the year and the pages, counting only the editions known. It can be shared as an image.
-- **Accounts** with username and password. No email is asked for: a recovery code, of which only a fingerprint is kept, lets in whoever forgets the password. Readers can change their password, export their data in JSON or CSV, and delete their account with everything in it.
-- **A landing page**, with a demo account full of books to try it without signing up.
-- **An admin panel** with the figures of Owned?, readers to ban or delete, reviews and reports to deal with, the common catalog to correct and its duplicates to merge, and a log of every action. It never shows what each reader keeps in their collection, readings or wishes.
-- **Installable**, on phones and computers. It opens without a connection, and tells when there is a new version.
-- **Works without coverage.** The collection and the wish list are kept on the device (IndexedDB, with Dexie), so both lists, the scanner and the search among your books work without a connection, with the same rules as the server. Adding, removing, marking as read and rating work too: the changes are kept on the device, sent once the connection is back, and merged with those of your other devices.
-- **Spanish and English**, picked from the browser and changeable at any time.
+- **Do I own it?** Scan a barcode, or search by title, author or ISBN, to know whether you own the book, another edition of it, or want it.
+- **Collection and wish list**, filtered and sorted. A wish is for any edition or a given one, and goes away once fulfilled. The wish list can be shared by a link, with no account needed to open it.
+- **Adding books**: one by one, up to 300 at a time by scanning or pasting ISBNs, or by hand when nobody knows them. Books saved with just their ISBN are completed in the background.
+- **About each book**: covers, synopsis in your language when there is one, pages, format and series, from Open Library.
+- **Readings and ratings**, with optional dates and as many rereads as wanted, a review once read, and a year in review that can be shared as an image.
+- **Readers**: a drawn picture, an optional public profile at `u/username`, and how alike two readers rate.
+- **Accounts** with a recovery code, password change, export and deletion. A demo account lets anyone try it without signing up.
+- **An admin panel** with figures, readers to ban or delete, reviews and reports to deal with, and the common catalog to correct and clean of duplicates.
+- **Installable** on phones and computers, it opens without a connection, and comes in Spanish and English.
 
 ## Stack
 
@@ -88,10 +134,6 @@ A book saved with just its ISBN is completed by a job, without its reader coming
 - Once a day, a cron asks again for every book still pending, which also covers any lost job.
 - Up to 300 ISBNs can be sent at once. Those the catalog already knows are added straight away, and the rest are left to these jobs, which start without waiting.
 - The same queue looks up the page count of the editions finished in a year, the first time someone opens that year in review.
-
-### Synchronisation
-
-Each device keeps its own copy of the lists and readings, and sends its changes as operations stamped with a hybrid logical clock. The server keeps a log of the state of every entry and reading of each reader, merges what each device sends field by field, the latest change winning, and tells the others what changed since they last asked. Changes made on the server, such as an admin merging two books, are written to the same log, so devices follow them too.
 
 ### Merging duplicates
 
