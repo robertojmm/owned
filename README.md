@@ -9,6 +9,27 @@
 
 <p align="center">Know whether you already own a book before buying it again, live at <a href="https://owned-library.vercel.app">owned-library.vercel.app</a></p>
 
+## Contents
+
+- [Features](#features)
+- [Stack](#stack)
+  - [API](#api)
+  - [Looking up books](#looking-up-books)
+  - [Completing books in the background](#completing-books-in-the-background)
+  - [Synchronisation](#synchronisation)
+  - [Merging duplicates](#merging-duplicates)
+  - [Demo accounts](#demo-accounts)
+  - [Web](#web)
+  - [Tooling](#tooling)
+- [Running it](#running-it)
+  - [Checks](#checks)
+- [Admin account](#admin-account)
+- [API documentation (Swagger)](#api-documentation-swagger)
+- [Database (Postgres)](#database-postgres)
+- [Redis](#redis)
+- [Versioning](#versioning)
+- [Deployment (Vercel)](#deployment-vercel)
+
 ## Features
 
 - **Scan a barcode** with the camera, or search by title, author or ISBN, and the app tells whether you own the book, own another edition of it, or want it.
@@ -19,15 +40,17 @@
 - **Books added by hand**, for those that nobody knows. Only their reader sees them, while those added by an admin are for everybody.
 - **Many books at once**, scanning one after another or pasting their ISBNs, up to 300 at a time. Those the catalog knows are added straight away, and the rest are completed in the background.
 - **Books saved with just their ISBN** when their details cannot be looked up. They are completed in the background.
-- **Readings and ratings.** Each owned book keeps when it was read, as many times as it is read again, with optional dates. Once read, it can be rated from 1 to 5 stars. Everybody sees the average and how many have read it, without names.
-- **Accounts** with username and password, and an admin role. No email is asked for.
+- **Readings and ratings.** Each owned book keeps when it was read, as many times as it is read again, with optional dates. Once read, it can be rated from 1 to 5 stars. Everybody sees the average and how many have read it.
+- **Covers**, served by Owned? itself and kept on the device, so they show without a connection too.
+- **Public profiles.** Each reader has a drawn picture, and can make their profile public at `u/username`, with what they read and their reviews. Only readers with a public profile are named among those who read a book, and a profile tells how alike two readers rate.
+- **Reviews** of the books read, which other readers can report without the author knowing who did.
+- **The year in review**: the books read month by month, the favourites, the author of the year and the pages, counting only the editions known. It can be shared as an image.
+- **Accounts** with username and password. No email is asked for: a recovery code, of which only a fingerprint is kept, lets in whoever forgets the password. Readers can change their password, export their data in JSON or CSV, and delete their account with everything in it.
+- **A landing page**, with a demo account full of books to try it without signing up.
+- **An admin panel** with the figures of Owned?, readers to ban or delete, reviews and reports to deal with, the common catalog to correct and its duplicates to merge, and a log of every action. It never shows what each reader keeps in their collection, readings or wishes.
 - **Installable**, on phones and computers. It opens without a connection, and tells when there is a new version.
 - **Works without coverage.** The collection and the wish list are kept on the device (IndexedDB, with Dexie), so both lists, the scanner and the search among your books work without a connection, with the same rules as the server. Adding, removing, marking as read and rating work too: the changes are kept on the device, sent once the connection is back, and merged with those of your other devices.
 - **Spanish and English**, picked from the browser and changeable at any time.
-
-### What comes next
-
-Ideas are listed in [TODO.md](TODO.md).
 
 ## Stack
 
@@ -36,10 +59,11 @@ A pnpm monorepo in TypeScript, with two apps (`apps/api`, `apps/web`) and the li
 ### API
 
 - **[NestJS](https://nestjs.com)** on Node.js, documented with Swagger. Requests and responses are described with **[TypeBox](https://github.com/sinclairzx81/typebox)** schemas, which validate requests and give their types.
-- **Hexagonal architecture**, with a context for the `catalog`, shared by everybody, another for the `collection` of each reader and another for their `reading`. Each one is split into three libraries:
+- **Hexagonal architecture**, with a context for the `catalog`, shared by everybody, another for the `collection` of each reader, another for their `reading` and another for their `account`. Each one is split into three libraries:
   - `domain`: entities, value objects and rules, with no framework at all.
   - `application`: use cases and queries, which only know ports such as the repository.
   - `infrastructure`: the adapters, such as the Kysely repositories, the HTTP controllers and the Nest module.
+- The `admin` context has no domain of its own: its use cases act on the other contexts through ports.
 - **Unit of work** around the use cases that change several things, so that either all of them are saved or none is.
 - **[PostgreSQL](https://www.postgresql.org)** through **[Kysely](https://kysely.dev)**, a type-safe query builder, with migrations that run on startup. Tests use **[PGlite](https://pglite.dev)**, an actual Postgres that lives in memory.
 - **[Better Auth](https://www.better-auth.com)** for accounts and sessions.
@@ -64,6 +88,18 @@ A book saved with just its ISBN is completed by a job, without its reader coming
 - Once a day, a cron asks again for every book still pending, which also covers any lost job.
 - Up to 300 ISBNs can be sent at once. Those the catalog already knows are added straight away, and the rest are left to these jobs, which start without waiting.
 - The same queue looks up the page count of the editions finished in a year, the first time someone opens that year in review.
+
+### Synchronisation
+
+Each device keeps its own copy of the lists and readings, and sends its changes as operations stamped with a hybrid logical clock. The server keeps a log of the state of every entry and reading of each reader, merges what each device sends field by field, the latest change winning, and tells the others what changed since they last asked. Changes made on the server, such as an admin merging two books, are written to the same log, so devices follow them too.
+
+### Merging duplicates
+
+An admin can merge two books of the common catalog that are the same. In one transaction, editions, sources, collections, wishes, readings, ratings and reviews move to the book that stays:
+
+- Owning one of them wins over wishing for the other.
+- Readings are joined, and the most recent rating stays.
+- When a reader reviewed both, the review of the book that stays is kept.
 
 ### Demo accounts
 
