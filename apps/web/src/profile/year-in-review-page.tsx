@@ -10,6 +10,7 @@ import { BackButton } from '../components/back-button';
 import { Notice } from '../components/notice';
 import { PageLayout } from '../components/page-layout';
 import { Stars } from '../components/stars';
+import { GoalBar } from '../reading/components/goal-card';
 import { useYearInReview } from './api';
 import { Avatar } from './components/avatar';
 import { drawYearCard } from './draw-year-card';
@@ -86,6 +87,15 @@ function Details({ review }: { review: YearInReview }) {
         </h1>
       </div>
       <Years review={review} />
+      {review.goal && (
+        <section aria-label={t('goal.title', { year })} className={PANEL}>
+          <h2 className={TITLE}>{t('goal.title', { year })}</h2>
+          <GoalBar year={year} goal={review.goal} />
+          {review.goal.finishedCount > readCount && (
+            <p className="text-[13px] text-muted leading-relaxed">{t('goal.undated')}</p>
+          )}
+        </section>
+      )}
       {readCount === 0 ? (
         <p className={`${PANEL} text-muted`}>{t('year.none', { year })}</p>
       ) : (

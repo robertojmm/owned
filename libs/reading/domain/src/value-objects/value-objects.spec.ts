@@ -6,10 +6,12 @@ import { UserId } from '@owned/shared-kernel';
 import { InvalidAvatarException } from '../exceptions/invalid-avatar.exception';
 import { InvalidRatingException } from '../exceptions/invalid-rating.exception';
 import { InvalidReadingDatesException } from '../exceptions/invalid-reading-dates.exception';
+import { InvalidReadingGoalException } from '../exceptions/invalid-reading-goal.exception';
 import { InvalidReviewException } from '../exceptions/invalid-review.exception';
 import { AVATAR_STYLES, Avatar } from './avatar.value-object';
 import { Rating } from './rating.value-object';
 import { ReadingDate } from './reading-date.value-object';
+import { ReadingGoal } from './reading-goal.value-object';
 import { MAX_REVIEW_LENGTH, Review } from './review.value-object';
 
 test('a rating goes from one to five whole stars', () => {
@@ -18,6 +20,15 @@ test('a rating goes from one to five whole stars', () => {
   }
   for (const value of [0, 6, -1, 3.5, Number.NaN]) {
     assert.throws(() => Rating.fromNumber(value), InvalidRatingException);
+  }
+});
+
+test('a reading goal is from one to 365 books', () => {
+  for (const target of [1, 24, 365]) {
+    assert.equal(ReadingGoal.fromNumber(target).toPrimitives(), target);
+  }
+  for (const target of [0, 366, -3, 2.5, Number.NaN]) {
+    assert.throws(() => ReadingGoal.fromNumber(target), InvalidReadingGoalException);
   }
 });
 

@@ -6,6 +6,7 @@ export interface ReadingTables {
   review: ReviewTuple;
   reviewReport: ReviewReportTuple;
   reviewVote: ReviewVoteTuple;
+  readingGoal: ReadingGoalTuple;
 }
 
 export interface ReadingTuple {
@@ -51,4 +52,11 @@ export interface ReviewVoteTuple {
   reviewId: string;
   voterId: string;
   createdAt: Generated<Date>;
+}
+
+export interface ReadingGoalTuple {
+  userId: string;
+  year: number;
+  target: number;
+  updatedAt: Generated<Date>;
 }

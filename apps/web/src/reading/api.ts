@@ -10,7 +10,7 @@ import { useDeviceChanges } from '../sync/use-sync-status';
 import { applyReadingChanges } from './apply-reading-changes';
 import { readingsQuery } from './readings-query';
 import { toNewReadingChange } from './to-new-reading-change';
-import type { BookReaders, BookReviews, ReadingStats, Review } from './types';
+import type { BookReaders, BookReviews, ReadingGoal, ReadingStats, Review } from './types';
 
 export function useReadings(userId: string, isEnabled = true) {
   const { data, isError, isFetching, refetch } = useQuery({
@@ -31,6 +31,32 @@ export function useChangeReading(userId: string) {
   return useMutation({
     mutationFn: async (change: ReadingChange) =>
       addChanges(userId, [toNewReadingChange(change, books ?? [], shelves, new Date())]),
+  });
+}
+
+const goalKey = (userId: string, year: number) => ['reading', userId, 'goal', year];
+
+export function useReadingGoal(userId: string, year: number, isEnabled = true) {
+  return useQuery({
+    queryKey: goalKey(userId, year),
+    queryFn: ({ signal }) => getJson<ReadingGoal>(`reading/goals/${year}`, signal),
+    retry: false,
+    enabled: isEnabled,
+  });
+}
+
+export function useSetReadingGoal(userId: string, year: number) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (target: number | undefined) =>
+      target === undefined
+        ? remove(`reading/goals/${year}`)
+        : putJson(`reading/goals/${year}`, { target }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: goalKey(userId, year) });
+      queryClient.invalidateQueries({ queryKey: ['public-profile'] });
+    },
   });
 }
 

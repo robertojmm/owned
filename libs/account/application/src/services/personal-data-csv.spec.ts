@@ -25,6 +25,8 @@ const DATA: PersonalDataView = {
   account: { username: 'ana', name: 'Ana', memberSince: '2026-01-01T00:00:00.000Z' },
   profile: null,
   sharesWishList: false,
+  goals: [],
+  following: [],
   owned: [
     { ...entry(DUNE, '9788497596671'), editionTitle: 'Dune, "la saga"' },
     entry(MESSIAH, '9788466356961'),

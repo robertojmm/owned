@@ -1,6 +1,6 @@
 import type { AvatarStyle } from '@owned/reading-domain';
 
-import type { Review } from '../reading/types';
+import type { GoalProgress, Review } from '../reading/types';
 
 export interface Avatar {
   style: AvatarStyle;
@@ -47,6 +47,7 @@ export interface PublicProfile {
   reading: ProfileBook[];
   read: ProfileBook[];
   affinity?: Affinity;
+  goal?: GoalProgress & { year: number };
 }
 
 export interface YearBook {
@@ -81,4 +82,5 @@ export interface YearInReview {
   fastest?: YearTimedBook;
   longest?: YearTimedBook;
   books: (YearBook & { finishedOn?: string; rating?: number })[];
+  goal?: GoalProgress;
 }

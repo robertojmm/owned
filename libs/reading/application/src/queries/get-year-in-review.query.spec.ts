@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 
-import { ReaderProfile } from '@owned/reading-domain';
+import { ReaderProfile, ReadingGoal } from '@owned/reading-domain';
 import { UserId } from '@owned/shared-kernel';
 
 import { ReaderNotFoundException } from '../exceptions/reader-not-found.exception';
@@ -9,6 +9,7 @@ import type { YearReadingRecord } from '../ports/year-in-review-reader';
 import {
   InMemoryPublicProfileReader,
   InMemoryReaderProfiles,
+  InMemoryReadingGoals,
   InMemoryYearInReviewReader,
   RecordedEditionDetailsRequests,
 } from '../test-support/fakes';
@@ -36,6 +37,7 @@ let readers: InMemoryPublicProfileReader;
 let profiles: InMemoryReaderProfiles;
 let years: InMemoryYearInReviewReader;
 let editionDetails: RecordedEditionDetailsRequests;
+let goals: InMemoryReadingGoals;
 let query: GetYearInReviewQuery;
 
 beforeEach(() => {
@@ -43,7 +45,8 @@ beforeEach(() => {
   profiles = new InMemoryReaderProfiles();
   years = new InMemoryYearInReviewReader();
   editionDetails = new RecordedEditionDetailsRequests();
-  query = new GetYearInReviewQuery(readers, profiles, years, editionDetails);
+  goals = new InMemoryReadingGoals();
+  query = new GetYearInReviewQuery(readers, profiles, years, editionDetails, goals);
   readers.readers.push({
     userId: owner,
     username: 'anareads',
@@ -114,4 +117,24 @@ test('asks for nothing when every page count is known', async () => {
   await query.execute({ viewerId: owner.toPrimitives(), username: 'anareads', year: 2025 });
 
   assert.deepEqual(editionDetails.requested, []);
+});
+
+test('tells how the goal of the year went, rereads and undated readings included', async () => {
+  await profiles.save(ReaderProfile.byDefault(owner).shown());
+  goals.goals.set(`${owner.toPrimitives()}:2026`, ReadingGoal.fromNumber(12));
+  goals.finished.set(`${owner.toPrimitives()}:2026`, 14);
+
+  const review = await query.execute({
+    viewerId: owner.toPrimitives(),
+    username: 'anareads',
+    year: 2026,
+  });
+  const before = await query.execute({
+    viewerId: owner.toPrimitives(),
+    username: 'anareads',
+    year: 2025,
+  });
+
+  assert.deepEqual(review.goal, { target: 12, finishedCount: 14 });
+  assert.equal(before.goal, undefined);
 });

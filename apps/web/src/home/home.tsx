@@ -15,6 +15,7 @@ import { PageLayout } from '../components/page-layout';
 import { DemoSourceCard } from '../demo/components/demo-source-card';
 import { useCounts } from '../navigation/use-counts';
 import { useInstall } from '../pwa/install';
+import { GoalCard } from '../reading/components/goal-card';
 import { ReadingNow } from '../reading/components/reading-now';
 import { HomeActivity } from '../social/components/home-activity';
 import { Landing } from './landing';
@@ -102,6 +103,7 @@ function Dashboard({ userId }: { userId: string }) {
         </Link>
       ) : null}
       <ReadingNow userId={userId} />
+      <GoalCard userId={userId} />
       <RecentBooks userId={userId} />
       <HomeActivity />
       <DemoSourceCard />

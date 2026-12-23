@@ -234,6 +234,7 @@ describe('Account API', () => {
       hasSpoilers: false,
     });
     await ok('POST', 'catalog/books', cookie, { title: 'My diary', authors: ['Me'] });
+    await ok('PUT', `reading/goals/${new Date().getUTCFullYear()}`, cookie, { target: 12 });
 
     const response = await call('GET', 'account/export', cookie);
     assert.equal(response.status, 200);
@@ -260,6 +261,8 @@ describe('Account API', () => {
     );
     assert.equal(data.ratings[0].stars, 5);
     assert.equal(data.reviews[0].text, 'Sand, "spice"');
+    assert.deepEqual(data.goals, [{ year: new Date().getUTCFullYear(), target: 12 }]);
+    assert.deepEqual(data.following, []);
     assert.equal(JSON.stringify(data).includes('password'), false);
 
     const csv = await call('GET', 'account/export?format=csv', cookie);

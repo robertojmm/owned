@@ -4,7 +4,9 @@ import { reviewYear } from '@owned/reading-domain';
 import type { EditionDetailsRequests } from '../ports/edition-details-requests';
 import type { PublicProfileReader } from '../ports/public-profile-reader';
 import type { ReaderProfileRepository } from '../ports/reader-profile.repository';
+import type { ReadingGoals } from '../ports/reading-goals';
 import type { YearInReviewReader, YearReadingRecord } from '../ports/year-in-review-reader';
+import { findGoalProgress } from '../services/goal-progress';
 import { findVisibleReader } from '../services/visible-reader';
 import type { YearBookView, YearInReviewView } from '../views/year-in-review-view';
 
@@ -20,6 +22,7 @@ export class GetYearInReviewQuery extends Query<GetYearInReviewInput, YearInRevi
     private readonly profiles: ReaderProfileRepository,
     private readonly years: YearInReviewReader,
     private readonly editionDetails: EditionDetailsRequests,
+    private readonly goals: ReadingGoals,
   ) {
     super();
   }
@@ -31,11 +34,12 @@ export class GetYearInReviewQuery extends Query<GetYearInReviewInput, YearInRevi
       username,
       viewerId,
     );
-    const [records, counts, addedCount, undatedCount] = await Promise.all([
+    const [records, counts, addedCount, undatedCount, goal] = await Promise.all([
       this.years.findReadings(reader.userId, year),
       this.years.countByYear(reader.userId),
       this.years.countAdded(reader.userId, year),
       isOwn ? this.years.countUndated(reader.userId) : Promise.resolve(0),
+      findGoalProgress(this.goals, reader.userId, year),
     ]);
     const toLookUp = [...new Set(records.flatMap(({ isbnToLookUp }) => isbnToLookUp ?? []))];
 
@@ -78,6 +82,7 @@ export class GetYearInReviewQuery extends Query<GetYearInReviewInput, YearInRevi
         finishedOn: isOwn ? finishedOn : undefined,
         rating,
       })),
+      ...(goal && { goal }),
     };
   }
 }

@@ -93,7 +93,7 @@
 - **Collection and wish list**, filtered and sorted. A wish is for any edition or a given one, and goes away once fulfilled. The wish list can be shared by a link, with no account needed to open it.
 - **Adding books**: one by one, up to 300 at a time by scanning or pasting ISBNs, or by hand when nobody knows them. Books saved with just their ISBN are completed in the background.
 - **About each book**: covers, synopsis in your language when there is one, pages, format and series, from Open Library.
-- **Readings and ratings**, with optional dates and as many rereads as wanted, a review once read, and a year in review that can be shared as an image.
+- **Readings and ratings**, with optional dates and as many rereads as wanted, a review once read, a yearly reading goal with its pace, and a year in review that can be shared as an image.
 - **Readers**: a drawn picture, an optional public profile at `u/username`, and how alike two readers rate.
 - **Social**: follow public readers and see what they start, finish, rate and review; discover readers who rate like you and the books they loved; mark the reviews that helped you.
 - **Accounts** with a recovery code, password change, export and deletion. A demo account lets anyone try it without signing up.

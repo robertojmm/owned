@@ -57,3 +57,14 @@ export interface BookReviews {
   ownHelpfulCount: number;
   reviews: BookReview[];
 }
+
+export interface GoalProgress {
+  target: number;
+  finishedCount: number;
+}
+
+export interface ReadingGoal {
+  year: number;
+  target?: number;
+  finishedCount: number;
+}

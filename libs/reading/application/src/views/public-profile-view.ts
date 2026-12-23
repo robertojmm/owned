@@ -2,6 +2,7 @@ import type { Nullish } from '@owned/custom-types';
 import type { AvatarPrimitives } from '@owned/reading-domain';
 
 import type { ProfileBook, RatedBook } from '../ports/public-profile-reader';
+import type { GoalProgressView } from './reading-goal-view';
 
 export interface SharedRatingView extends RatedBook {
   theirs: number;
@@ -27,4 +28,5 @@ export interface PublicProfileView {
   reading: ProfileBook[];
   read: ProfileBook[];
   affinity: Nullish<AffinityView>;
+  goal?: GoalProgressView & { year: number };
 }

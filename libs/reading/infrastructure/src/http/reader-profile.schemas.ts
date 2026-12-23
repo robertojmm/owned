@@ -38,6 +38,11 @@ export const YearInReviewParamsSchema = Schema.create(Type =>
   }),
 );
 
+const GOAL_PROGRESS = {
+  target: Type.Integer({ description: 'Books to finish in the year' }),
+  finishedCount: Type.Integer({ description: 'Readings finished in the year, rereads included' }),
+};
+
 const BOOK = Type.Object(
   {
     bookId: Type.String(),
@@ -82,6 +87,12 @@ export const PublicProfileResponseSchema = Schema.create(Type =>
             additionalProperties: false,
             description: 'How much the ratings agree; only for others, with three books in common',
           },
+        ),
+      ),
+      goal: Type.Optional(
+        Type.Object(
+          { year: Type.Integer(), ...GOAL_PROGRESS },
+          { additionalProperties: false, description: 'The reading goal of this year, if any' },
         ),
       ),
     },
@@ -157,6 +168,12 @@ export const YearInReviewResponseSchema = Schema.create(Type =>
           { additionalProperties: false },
         ),
         { description: 'In the order they were finished; private ones only for their owner' },
+      ),
+      goal: Type.Optional(
+        Type.Object(GOAL_PROGRESS, {
+          additionalProperties: false,
+          description: 'The reading goal of the year, if any',
+        }),
       ),
     },
     { additionalProperties: false },

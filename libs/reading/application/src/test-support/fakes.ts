@@ -1,5 +1,6 @@
 import type { Nullish } from '@owned/custom-types';
-import type { ReaderProfile, SharedRating } from '@owned/reading-domain';
+import { Clock } from '@owned/domain-driven-design-application';
+import type { ReaderProfile, ReadingGoal, SharedRating } from '@owned/reading-domain';
 import type { UserId } from '@owned/shared-kernel';
 
 import { EditionDetailsRequests } from '../ports/edition-details-requests';
@@ -10,6 +11,7 @@ import {
   type ReaderBooks,
 } from '../ports/public-profile-reader';
 import { ReaderProfileRepository } from '../ports/reader-profile.repository';
+import { ReadingGoals } from '../ports/reading-goals';
 import { type ReportableReview, type ReviewReport, ReviewReports } from '../ports/review-reports';
 import { ReviewVotes, type VotableReview } from '../ports/review-votes';
 import {
@@ -121,5 +123,36 @@ export class InMemoryReviewVotes extends ReviewVotes {
 
   async unvote(reviewId: string, voterId: string): Promise<void> {
     this.votes.delete(`${reviewId}>${voterId}`);
+  }
+}
+
+export class InMemoryReadingGoals extends ReadingGoals {
+  readonly goals = new Map<string, ReadingGoal>();
+  readonly finished = new Map<string, number>();
+
+  async find(userId: UserId, year: number): Promise<ReadingGoal | undefined> {
+    return this.goals.get(`${userId.toPrimitives()}:${year}`);
+  }
+
+  async save(userId: UserId, year: number, goal: ReadingGoal): Promise<void> {
+    this.goals.set(`${userId.toPrimitives()}:${year}`, goal);
+  }
+
+  async remove(userId: UserId, year: number): Promise<void> {
+    this.goals.delete(`${userId.toPrimitives()}:${year}`);
+  }
+
+  async countFinished(userId: UserId, year: number): Promise<number> {
+    return this.finished.get(`${userId.toPrimitives()}:${year}`) ?? 0;
+  }
+}
+
+export class FixedClock extends Clock {
+  constructor(public time = new Date('2026-12-23T10:00:00Z')) {
+    super();
+  }
+
+  now(): Date {
+    return this.time;
   }
 }

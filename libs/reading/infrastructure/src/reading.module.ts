@@ -12,6 +12,7 @@ import {
   GetBookReviewsQuery,
   GetPublicProfileQuery,
   GetReaderProfileQuery,
+  GetReadingGoalQuery,
   GetReadingStatsQuery,
   GetYearInReviewQuery,
   ListReadingsQuery,
@@ -20,6 +21,7 @@ import {
   PublicProfileReader,
   RateBookUseCase,
   ReaderProfileRepository,
+  ReadingGoals,
   ReadingRepository,
   ReadingStatsReader,
   RemoveRatingUseCase,
@@ -30,6 +32,7 @@ import {
   ReviewRepository,
   ReviewVotes,
   SaveReadingUseCase,
+  SetReadingGoalUseCase,
   WriteReviewUseCase,
   YearInReviewReader,
 } from '@owned/reading-application';
@@ -40,12 +43,14 @@ import { JobEditionDetailsRequests } from './adapters/job-edition-details-reques
 import { PublicProfileController } from './http/public-profile.controller';
 import { ReaderProfileController } from './http/reader-profile.controller';
 import { ReadingController } from './http/reading.controller';
+import { ReadingGoalsController } from './http/reading-goals.controller';
 import { ReviewReportsController } from './http/review-reports.controller';
 import { KyselyBookReadersReader } from './persistence/kysely-book-readers-reader';
 import { KyselyOwnedBooks } from './persistence/kysely-owned-books';
 import { KyselyPublicProfileReader } from './persistence/kysely-public-profile-reader';
 import { KyselyReaderProfileRepository } from './persistence/kysely-reader-profile.repository';
 import { KyselyReadingRepository } from './persistence/kysely-reading.repository';
+import { KyselyReadingGoals } from './persistence/kysely-reading-goals';
 import { KyselyReadingStatsReader } from './persistence/kysely-reading-stats-reader';
 import { KyselyReviewRepository } from './persistence/kysely-review.repository';
 import { KyselyReviewReports } from './persistence/kysely-review-reports';
@@ -59,6 +64,7 @@ import { KyselyYearInReviewReader } from './persistence/kysely-year-in-review-re
     ReaderProfileController,
     PublicProfileController,
     ReviewReportsController,
+    ReadingGoalsController,
   ],
   providers: [
     {
@@ -99,9 +105,28 @@ import { KyselyYearInReviewReader } from './persistence/kysely-year-in-review-re
     },
     {
       provide: GetPublicProfileQuery,
-      useFactory: (readers: PublicProfileReader, profiles: ReaderProfileRepository) =>
-        new GetPublicProfileQuery(readers, profiles),
-      inject: [PublicProfileReader, ReaderProfileRepository],
+      useFactory: (
+        readers: PublicProfileReader,
+        profiles: ReaderProfileRepository,
+        goals: ReadingGoals,
+        clock: Clock,
+      ) => new GetPublicProfileQuery(readers, profiles, goals, clock),
+      inject: [PublicProfileReader, ReaderProfileRepository, ReadingGoals, Clock],
+    },
+    {
+      provide: ReadingGoals,
+      useFactory: (uow: KyselyUnitOfWork<Database>) => new KyselyReadingGoals(uow),
+      inject: [KyselyUnitOfWork],
+    },
+    {
+      provide: GetReadingGoalQuery,
+      useFactory: (goals: ReadingGoals) => new GetReadingGoalQuery(goals),
+      inject: [ReadingGoals],
+    },
+    {
+      provide: SetReadingGoalUseCase,
+      useFactory: (goals: ReadingGoals, clock: Clock) => new SetReadingGoalUseCase(goals, clock),
+      inject: [ReadingGoals, Clock],
     },
     {
       provide: YearInReviewReader,
@@ -120,12 +145,14 @@ import { KyselyYearInReviewReader } from './persistence/kysely-year-in-review-re
         profiles: ReaderProfileRepository,
         years: YearInReviewReader,
         editionDetails: EditionDetailsRequests,
-      ) => new GetYearInReviewQuery(readers, profiles, years, editionDetails),
+        goals: ReadingGoals,
+      ) => new GetYearInReviewQuery(readers, profiles, years, editionDetails, goals),
       inject: [
         PublicProfileReader,
         ReaderProfileRepository,
         YearInReviewReader,
         EditionDetailsRequests,
+        ReadingGoals,
       ],
     },
     {

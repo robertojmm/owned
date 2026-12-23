@@ -28,52 +28,77 @@ export class KyselyPersonalDataReader extends PersonalDataReader {
       return undefined;
     }
 
-    const [profile, share, owned, wanted, readings, ratings, reviews] = await Promise.all([
-      db
-        .selectFrom('readerProfile')
-        .select(['avatarStyle', 'avatarSeed', 'isPublic'])
-        .where('userId', '=', id)
-        .executeTakeFirst(),
-      db.selectFrom('wishListShare').select('userId').where('userId', '=', id).executeTakeFirst(),
-      this.entries('ownedBook', id),
-      this.entries('wantedBook', id),
-      db
-        .selectFrom('reading')
-        .innerJoin('book', 'book.id', 'reading.bookId')
-        .select([
-          'reading.bookId',
-          'book.title',
-          'book.authors',
-          'reading.isFinished',
-          sql<string | null>`reading.started_on::text`.as('startedOn'),
-          sql<string | null>`reading.finished_on::text`.as('finishedOn'),
-        ])
-        .where('reading.userId', '=', id)
-        .orderBy('reading.createdAt')
-        .execute(),
-      db
-        .selectFrom('rating')
-        .innerJoin('book', 'book.id', 'rating.bookId')
-        .select(['rating.bookId', 'book.title', 'book.authors', 'rating.stars', 'rating.createdAt'])
-        .where('rating.userId', '=', id)
-        .orderBy('rating.createdAt')
-        .execute(),
-      db
-        .selectFrom('review')
-        .innerJoin('book', 'book.id', 'review.bookId')
-        .select([
-          'review.bookId',
-          'book.title',
-          'book.authors',
-          'review.text',
-          'review.hasSpoilers',
-          'review.createdAt',
-          'review.updatedAt',
-        ])
-        .where('review.userId', '=', id)
-        .orderBy('review.createdAt')
-        .execute(),
-    ]);
+    const [profile, share, owned, wanted, readings, ratings, reviews, goals, following] =
+      await Promise.all([
+        db
+          .selectFrom('readerProfile')
+          .select(['avatarStyle', 'avatarSeed', 'isPublic'])
+          .where('userId', '=', id)
+          .executeTakeFirst(),
+        db.selectFrom('wishListShare').select('userId').where('userId', '=', id).executeTakeFirst(),
+        this.entries('ownedBook', id),
+        this.entries('wantedBook', id),
+        db
+          .selectFrom('reading')
+          .innerJoin('book', 'book.id', 'reading.bookId')
+          .select([
+            'reading.bookId',
+            'book.title',
+            'book.authors',
+            'reading.isFinished',
+            sql<string | null>`reading.started_on::text`.as('startedOn'),
+            sql<string | null>`reading.finished_on::text`.as('finishedOn'),
+          ])
+          .where('reading.userId', '=', id)
+          .orderBy('reading.createdAt')
+          .execute(),
+        db
+          .selectFrom('rating')
+          .innerJoin('book', 'book.id', 'rating.bookId')
+          .select([
+            'rating.bookId',
+            'book.title',
+            'book.authors',
+            'rating.stars',
+            'rating.createdAt',
+          ])
+          .where('rating.userId', '=', id)
+          .orderBy('rating.createdAt')
+          .execute(),
+        db
+          .selectFrom('review')
+          .innerJoin('book', 'book.id', 'review.bookId')
+          .select([
+            'review.bookId',
+            'book.title',
+            'book.authors',
+            'review.text',
+            'review.hasSpoilers',
+            'review.createdAt',
+            'review.updatedAt',
+          ])
+          .where('review.userId', '=', id)
+          .orderBy('review.createdAt')
+          .execute(),
+        db
+          .selectFrom('readingGoal')
+          .select(['year', 'target'])
+          .where('userId', '=', id)
+          .orderBy('year')
+          .execute(),
+        db
+          .selectFrom('follow')
+          .innerJoin('user', 'user.id', 'follow.followedId')
+          .select([
+            sql<string>`coalesce("user".display_username, "user".username, "user".name)`.as(
+              'username',
+            ),
+            'follow.createdAt',
+          ])
+          .where('follow.followerId', '=', id)
+          .orderBy('follow.createdAt')
+          .execute(),
+      ]);
 
     return {
       account: {
@@ -88,6 +113,8 @@ export class KyselyPersonalDataReader extends PersonalDataReader {
       readings,
       ratings: ratings.map(({ createdAt, ...rating }) => ({ ...rating, ratedAt: createdAt })),
       reviews: reviews.map(({ createdAt, ...review }) => ({ ...review, writtenAt: createdAt })),
+      goals,
+      following: following.map(({ username, createdAt }) => ({ username, followedAt: createdAt })),
     };
   }
 

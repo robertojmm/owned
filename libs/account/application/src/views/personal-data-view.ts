@@ -46,6 +46,8 @@ export interface PersonalDataView {
   readings: ReadingView[];
   ratings: RatingView[];
   reviews: ReviewView[];
+  goals: { year: number; target: number }[];
+  following: { username: string; followedAt: string }[];
 }
 
 export function toPersonalDataView(data: PersonalData, exportedAt: Date): PersonalDataView {
@@ -84,6 +86,11 @@ export function toPersonalDataView(data: PersonalData, exportedAt: Date): Person
       hasSpoilers: review.hasSpoilers,
       writtenAt: review.writtenAt.toISOString(),
       updatedAt: review.updatedAt.toISOString(),
+    })),
+    goals: data.goals.map(({ year, target }) => ({ year, target })),
+    following: data.following.map(({ username, followedAt }) => ({
+      username,
+      followedAt: followedAt.toISOString(),
     })),
   };
 }

@@ -37,6 +37,16 @@ export interface ReviewData extends BookData {
   updatedAt: Date;
 }
 
+export interface ReadingGoalData {
+  year: number;
+  target: number;
+}
+
+export interface FollowData {
+  username: string;
+  followedAt: Date;
+}
+
 export interface PersonalData {
   account: { username: string; name: string; memberSince: Date };
   profile: Nullish<{ avatarStyle: string; avatarSeed: string; isPublic: boolean }>;
@@ -46,6 +56,8 @@ export interface PersonalData {
   readings: ReadingData[];
   ratings: RatingData[];
   reviews: ReviewData[];
+  goals: ReadingGoalData[];
+  following: FollowData[];
 }
 
 export abstract class PersonalDataReader {

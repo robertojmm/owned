@@ -1,8 +1,10 @@
-import { Query } from '@owned/domain-driven-design-application';
+import { type Clock, Query } from '@owned/domain-driven-design-application';
 import { type Affinity, affinityBetween } from '@owned/reading-domain';
 
 import type { PublicProfileReader, RatedBook } from '../ports/public-profile-reader';
 import type { ReaderProfileRepository } from '../ports/reader-profile.repository';
+import type { ReadingGoals } from '../ports/reading-goals';
+import { findGoalProgress } from '../services/goal-progress';
 import { findVisibleReader } from '../services/visible-reader';
 import type { AffinityView, PublicProfileView } from '../views/public-profile-view';
 
@@ -15,6 +17,8 @@ export class GetPublicProfileQuery extends Query<GetPublicProfileInput, PublicPr
   constructor(
     private readonly readers: PublicProfileReader,
     private readonly profiles: ReaderProfileRepository,
+    private readonly goals: ReadingGoals,
+    private readonly clock: Clock,
   ) {
     super();
   }
@@ -26,6 +30,8 @@ export class GetPublicProfileQuery extends Query<GetPublicProfileInput, PublicPr
       username,
       viewerId,
     );
+    const year = this.clock.now().getUTCFullYear();
+    const goal = await findGoalProgress(this.goals, reader.userId, year);
 
     return {
       username: reader.username,
@@ -40,6 +46,7 @@ export class GetPublicProfileQuery extends Query<GetPublicProfileInput, PublicPr
         : toAffinityView(
             affinityBetween(await this.readers.findSharedRatings(reader.userId, viewer)),
           ),
+      ...(goal && { goal: { year, ...goal } }),
     };
   }
 }

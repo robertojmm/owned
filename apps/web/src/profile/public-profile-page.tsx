@@ -10,6 +10,7 @@ import { BackButton } from '../components/back-button';
 import { Notice } from '../components/notice';
 import { PageLayout } from '../components/page-layout';
 import { Stars } from '../components/stars';
+import { GoalBar } from '../reading/components/goal-card';
 import { ReviewText } from '../reading/components/review-text';
 import { FollowPanel } from '../social/components/follow-panel';
 import { usePublicProfile } from './api';
@@ -109,6 +110,7 @@ function Details({ profile }: { profile: PublicProfile }) {
         <Figure count={ownedCount} label={t('readers.owned')} />
         <Figure count={readCount} label={t('readers.read')} />
       </ul>
+      {profile.goal && <GoalPanel goal={profile.goal} />}
       <YearLink username={profile.username} isOwn={isOwn} />
       {affinity && <AffinityPanel affinity={affinity} />}
       {reading.length > 0 && (
@@ -231,5 +233,21 @@ function SharedRatings({ title, ratings }: { title: string; ratings: SharedRatin
         ))}
       </ul>
     </div>
+  );
+}
+
+function GoalPanel({ goal }: { goal: NonNullable<PublicProfile['goal']> }) {
+  const { t } = useTranslation();
+
+  return (
+    <section
+      aria-label={t('goal.title', { year: goal.year })}
+      className="flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-4"
+    >
+      <h2 className="font-display font-medium text-[20px]">
+        {t('goal.title', { year: goal.year })}
+      </h2>
+      <GoalBar year={goal.year} goal={goal} />
+    </section>
   );
 }

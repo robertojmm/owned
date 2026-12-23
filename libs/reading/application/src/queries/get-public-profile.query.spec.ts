@@ -1,11 +1,16 @@
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 
-import { Avatar, ReaderProfile } from '@owned/reading-domain';
+import { Avatar, ReaderProfile, ReadingGoal } from '@owned/reading-domain';
 import { UserId } from '@owned/shared-kernel';
 
 import { ReaderNotFoundException } from '../exceptions/reader-not-found.exception';
-import { InMemoryPublicProfileReader, InMemoryReaderProfiles } from '../test-support/fakes';
+import {
+  FixedClock,
+  InMemoryPublicProfileReader,
+  InMemoryReaderProfiles,
+  InMemoryReadingGoals,
+} from '../test-support/fakes';
 import { GetPublicProfileQuery } from './get-public-profile.query';
 
 const owner = UserId.generate();
@@ -29,12 +34,14 @@ const books = {
 
 let readers: InMemoryPublicProfileReader;
 let profiles: InMemoryReaderProfiles;
+let goals: InMemoryReadingGoals;
 let query: GetPublicProfileQuery;
 
 beforeEach(() => {
   readers = new InMemoryPublicProfileReader();
   profiles = new InMemoryReaderProfiles();
-  query = new GetPublicProfileQuery(readers, profiles);
+  goals = new InMemoryReadingGoals();
+  query = new GetPublicProfileQuery(readers, profiles, goals, new FixedClock());
   readers.readers.push({ userId: owner, username: 'anareads', name: 'AnaReads', memberSince });
   readers.books.set(owner.toPrimitives(), books);
 });
@@ -109,4 +116,15 @@ test('tells another reader how much their ratings agree, from three books in com
     (await query.execute({ viewerId: owner.toPrimitives(), username: 'anareads' })).affinity,
     undefined,
   );
+});
+
+test('shows the goal of this year, with how many books are finished', async () => {
+  await profiles.save(ReaderProfile.byDefault(owner).shown());
+  goals.goals.set(`${owner.toPrimitives()}:2026`, ReadingGoal.fromNumber(24));
+  goals.finished.set(`${owner.toPrimitives()}:2026`, 9);
+  goals.goals.set(`${owner.toPrimitives()}:2027`, ReadingGoal.fromNumber(30));
+
+  const profile = await query.execute({ viewerId: viewer, username: 'anareads' });
+
+  assert.deepEqual(profile.goal, { year: 2026, target: 24, finishedCount: 9 });
 });

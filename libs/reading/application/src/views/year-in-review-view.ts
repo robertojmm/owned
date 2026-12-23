@@ -1,5 +1,7 @@
 import type { AvatarPrimitives } from '@owned/reading-domain';
 
+import type { GoalProgressView } from './reading-goal-view';
+
 export interface YearBookView {
   bookId: string;
   title: string;
@@ -37,4 +39,5 @@ export interface YearInReviewView {
   fastest?: YearTimedBookView;
   longest?: YearTimedBookView;
   books: YearFinishedBookView[];
+  goal?: GoalProgressView;
 }
