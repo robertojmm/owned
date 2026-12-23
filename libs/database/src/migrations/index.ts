@@ -17,6 +17,7 @@ import * as reviews from './014_reviews';
 import * as recoveryCodes from './015_recovery_codes';
 import * as adminActions from './016_admin_actions';
 import * as reviewReports from './017_review_reports';
+import * as processedOperationsAge from './018_processed_operations_age';
 
 /** Listed here, rather than read from the disk, because Vercel only deploys the files we import. */
 export const MIGRATIONS: Record<string, Migration> = {
@@ -37,4 +38,5 @@ export const MIGRATIONS: Record<string, Migration> = {
   '015_recovery_codes': recoveryCodes,
   '016_admin_actions': adminActions,
   '017_review_reports': reviewReports,
+  '018_processed_operations_age': processedOperationsAge,
 };

@@ -25,6 +25,7 @@ import { SyncController } from './http/sync.controller';
 import { PullEntriesQuery } from './queries/pull-entries.query';
 import { EntryOperations } from './services/entry-operations';
 import { ReadingOperations } from './services/reading-operations';
+import { ForgetOldOperationsUseCase } from './use-cases/forget-old-operations.use-case';
 import { PushOperationsUseCase } from './use-cases/push-operations.use-case';
 
 @Module({
@@ -87,6 +88,13 @@ import { PushOperationsUseCase } from './use-cases/push-operations.use-case';
       useFactory: (log: SyncLog<EntryState | ReadingState>) => new PullEntriesQuery(log),
       inject: [SyncLog],
     },
+    {
+      provide: ForgetOldOperationsUseCase,
+      useFactory: (uow: KyselyUnitOfWork<Database>, clock: Clock) =>
+        new ForgetOldOperationsUseCase(uow, clock),
+      inject: [KyselyUnitOfWork, Clock],
+    },
   ],
+  exports: [ForgetOldOperationsUseCase],
 })
 export class SyncModule {}

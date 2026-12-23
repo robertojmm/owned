@@ -12,6 +12,7 @@ import { ApiExcludeController } from '@nestjs/swagger';
 
 import { CloseExpiredDemosUseCase } from '@owned/account-application';
 import { RequeuePendingBooksUseCase } from '@owned/collection-application';
+import { ForgetOldOperationsUseCase } from '@owned/sync-server';
 
 import { APP_CONFIG, AppConfig } from './app.config';
 
@@ -25,6 +26,8 @@ export class CronController {
     private readonly requeuePendingBooks: RequeuePendingBooksUseCase,
     @Inject(CloseExpiredDemosUseCase)
     private readonly closeExpiredDemos: CloseExpiredDemosUseCase,
+    @Inject(ForgetOldOperationsUseCase)
+    private readonly forgetOldOperations: ForgetOldOperationsUseCase,
   ) {}
 
   @Get('daily')
@@ -38,6 +41,7 @@ export class CronController {
 
     await this.requeuePendingBooks.execute();
     await this.closeExpiredDemos.execute();
+    await this.forgetOldOperations.execute();
   }
 }
 

@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { after, before, describe, test } from 'node:test';
+import { sql } from 'kysely';
 
 import type { UnknownAny } from '@owned/custom-types';
 
-import { signUp, startTestApp } from './test-support/test-app.js';
+import { CRON_SECRET, signUp, startTestApp } from './test-support/test-app.js';
 
 const ISBN = '9788466356961';
 const OTHER_ISBN = '9788497596671';
@@ -125,6 +126,45 @@ describe('Synchronisation', () => {
       const operations = [{ id, hlc, bookId, ...change }];
       assert.equal((await call('sync/push', { operations })).status, 400);
     }
+  });
+
+  test('forgets once a day the changes applied more than a month ago, without letting them undo what came later', async () => {
+    const old = operation({ isbn: OTHER_ISBN });
+    const recent = operation({
+      type: 'remove',
+      isbn: OTHER_ISBN,
+      hlc: `${String(Date.now() + 1000).padStart(15, '0')}-00000-${DEVICE}`,
+    });
+    await call('sync/push', { operations: [old] });
+    await call('sync/push', { operations: [recent] });
+    await started.db
+      .updateTable('processedOperation')
+      .set({ processedAt: sql`now() - interval '31 days'` })
+      .where('operationId', '=', old.id)
+      .execute();
+
+    const cron = await fetch(`${started.url}/api/v1/cron/daily`, {
+      headers: { authorization: `Bearer ${CRON_SECRET}` },
+    });
+    assert.equal(cron.status, 204);
+
+    const left = await started.db
+      .selectFrom('processedOperation')
+      .select('operationId')
+      .where('operationId', 'in', [old.id, recent.id])
+      .execute();
+    assert.deepEqual(
+      left.map(({ operationId }) => operationId),
+      [recent.id],
+    );
+
+    const again = await call('sync/push', { operations: [old] });
+    assert.equal(again.status, 200);
+    assert.equal(again.body.results[0].status, 'superseded');
+    assert.deepEqual(
+      (await kept()).entries.find(([key]: [string]) => key === `owned:isbn:${OTHER_ISBN}`),
+      [`owned:isbn:${OTHER_ISBN}`, false],
+    );
   });
 
   test('needs a session, and changes that can be understood', async () => {
