@@ -350,6 +350,8 @@ export const en: Translations = {
       },
       turnOn: 'Turn on notifications',
       turnOff: 'Turn off notifications',
+      samsung:
+        'In Samsung Internet, notifications may not appear with the app installed. If that happens, uninstall it and install it from Chrome.',
       test: {
         button: 'Try a notification',
         title: 'Owned?',

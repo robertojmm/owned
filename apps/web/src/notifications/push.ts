@@ -14,6 +14,10 @@ function isStandalone(): boolean {
   );
 }
 
+export function isInstalledInSamsungInternet(): boolean {
+  return /SamsungBrowser/.test(navigator.userAgent) && isStandalone();
+}
+
 function isSupported(): boolean {
   return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 }

@@ -348,6 +348,8 @@ export const es = {
       },
       turnOn: 'Activar avisos',
       turnOff: 'Desactivar avisos',
+      samsung:
+        'En Samsung Internet, los avisos pueden no aparecer con la app instalada. Si te pasa, desinstálala e instálala desde Chrome.',
       test: {
         button: 'Probar aviso',
         title: 'Owned?',

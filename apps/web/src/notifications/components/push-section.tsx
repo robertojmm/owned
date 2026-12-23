@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { SMALL_MAIN_BUTTON, SMALL_OTHER_BUTTON } from '../../components/button-styles';
 import { Icon } from '../../components/icon';
 import {
+  isInstalledInSamsungInternet,
   type PushState,
   pushKey,
   pushState,
@@ -113,6 +114,9 @@ export function PushSection({ isOnline }: { isOnline: boolean }) {
             {t('notifications.push.turnOff')}
           </button>
         </div>
+      )}
+      {(state === 'off' || state === 'on') && isInstalledInSamsungInternet() && (
+        <p className="text-muted text-sm leading-relaxed">{t('notifications.push.samsung')}</p>
       )}
       {state === 'on' && hasTested && (
         <p role="status" className="text-muted text-sm leading-relaxed">

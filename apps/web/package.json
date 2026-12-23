@@ -1,7 +1,7 @@
 {
   "name": "@owned/web",
   "private": true,
-  "version": "0.44.2",
+  "version": "0.44.3",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
