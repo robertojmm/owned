@@ -245,7 +245,7 @@ The tests of BullMQ are skipped unless `TEST_REDIS_URL` has the url of a Redis.
 
 ## Versioning
 
-Before every push, raise the minor version with `pnpm version:minor`. It updates every `package.json`, and the web shows it.
+Before every push, raise the minor version with `pnpm version:minor`, or the patch version with `pnpm version:patch` for a fix. It updates every `package.json`, and the web shows it.
 
 ## Deployment (Vercel)
 

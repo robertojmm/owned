@@ -9,7 +9,7 @@ export interface SendPushInput {
   notificationId: string;
 }
 
-export class SendPushUseCase extends UseCase<SendPushInput, void> {
+export class SendPushUseCase extends UseCase<SendPushInput, number> {
   constructor(
     private readonly inbox: NotificationInbox,
     private readonly subscriptions: PushSubscriptions,
@@ -18,14 +18,16 @@ export class SendPushUseCase extends UseCase<SendPushInput, void> {
     super();
   }
 
-  async execute({ notificationId }: SendPushInput): Promise<void> {
+  async execute({ notificationId }: SendPushInput): Promise<number> {
     const item = await this.inbox.find(notificationId);
 
     if (!item || item.isRead) {
-      return;
+      return 0;
     }
 
-    for (const subscription of await this.subscriptions.findFor(item.userId)) {
+    const subscriptions = await this.subscriptions.findFor(item.userId);
+
+    for (const subscription of subscriptions) {
       const outcome = await this.sender.send(
         subscription,
         describeNotice(item, subscription.locale),
@@ -35,5 +37,7 @@ export class SendPushUseCase extends UseCase<SendPushInput, void> {
         await this.subscriptions.forget(subscription.endpoint);
       }
     }
+
+    return subscriptions.length;
   }
 }

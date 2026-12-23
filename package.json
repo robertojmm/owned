@@ -1,7 +1,7 @@
 {
   "name": "owned",
   "private": true,
-  "version": "0.44.0",
+  "version": "0.44.1",
   "license": "MIT",
   "packageManager": "pnpm@10.34.6",
   "engines": {
@@ -18,7 +18,8 @@
     "format": "biome format --write .",
     "check": "biome check .",
     "typecheck": "pnpm -r --if-present typecheck",
-    "version:minor": "node scripts/version-minor.mjs"
+    "version:minor": "node scripts/version.mjs minor",
+    "version:patch": "node scripts/version.mjs patch"
   },
   "devDependencies": {
     "@biomejs/biome": "catalog:",

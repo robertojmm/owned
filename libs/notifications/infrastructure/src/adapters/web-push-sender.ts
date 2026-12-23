@@ -22,6 +22,10 @@ export class WebPushSender extends PushSender {
 
   constructor(private readonly vapid?: VapidConfig) {
     super();
+
+    if (!vapid) {
+      this.logger.warn('Push notifications are off: the VAPID keys are missing');
+    }
   }
 
   get publicKey(): string | undefined {
@@ -33,8 +37,10 @@ export class WebPushSender extends PushSender {
       return 'sent';
     }
 
+    const service = new URL(subscription.endpoint).host;
+
     try {
-      await webPush.sendNotification(
+      const { statusCode } = await webPush.sendNotification(
         {
           endpoint: subscription.endpoint,
           keys: { p256dh: subscription.p256dh, auth: subscription.auth },
@@ -43,15 +49,24 @@ export class WebPushSender extends PushSender {
         { vapidDetails: this.vapid, TTL: TIME_TO_LIVE_IN_SECONDS, urgency: 'normal' },
       );
 
+      this.logger.log({ message: 'Push sent', service, statusCode });
+
       return 'sent';
     } catch (error) {
       const statusCode = (error as { statusCode?: number }).statusCode;
 
       if (statusCode && GONE.has(statusCode)) {
+        this.logger.log({ message: 'Push subscription gone', service, statusCode });
+
         return 'gone';
       }
 
-      this.logger.warn({ message: 'Push not delivered', statusCode, error: String(error) });
+      this.logger.warn({
+        message: 'Push not delivered',
+        service,
+        statusCode,
+        error: String(error),
+      });
 
       return 'failed';
     }
