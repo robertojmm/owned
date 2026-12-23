@@ -1,7 +1,7 @@
 import { type TSchema, Type } from '@sinclair/typebox';
 
 import { ISBN, LABEL, UUID } from '@owned/collection-infrastructure';
-import { DAY, STARS } from '@owned/reading-infrastructure';
+import { DAY, PROGRESS, STARS } from '@owned/reading-infrastructure';
 import { type GetSchema, Schema } from '@owned/schema';
 
 import { MAX_OPERATIONS_AT_ONCE } from '../use-cases/push-operations.use-case';
@@ -17,6 +17,7 @@ const DATES = {
   isFinished: Type.Boolean(),
   startedOn: Type.Optional(DAY),
   finishedOn: Type.Optional(DAY),
+  ...PROGRESS,
 };
 
 const OPERATION = Type.Union([

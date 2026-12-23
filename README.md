@@ -85,7 +85,7 @@
 - Profiles are private by default. A shared wish list shows only the wishes, never the collection or the readings, and its link can be changed or stopped at any time.
 - Admins see figures, public reviews and reports, never what each reader keeps in their collection, readings or wishes. Every action they take is logged.
 - Reports of a review never tell its author who sent them, and its author sees how many found it helpful, not who.
-- Following is only possible for public profiles. Their news shows when something was noted, never the dates of a reading.
+- Following is only possible for public profiles. Their news shows when something was noted, never the dates of a reading, and how much of a book is read as a percentage, never the page.
 - Notifications never name a reader whose profile is private, and a review found helpful tells how many, not who. Push messages go through the push service of each browser, and signing out stops them on that device.
 - Readers can export their data, in JSON or CSV, and delete their account with everything in it.
 - Requests to Open Library carry details of books only, never anything about readers.
@@ -97,9 +97,9 @@
 - **Collection and wish list**, filtered and sorted. A wish is for any edition or a given one, and goes away once fulfilled. The wish list can be shared by a link, with no account needed to open it.
 - **Adding books**: one by one, up to 300 at a time by scanning or pasting ISBNs, or by hand when nobody knows them. Books saved with just their ISBN are completed in the background.
 - **About each book**: covers, synopsis in your language when there is one, pages, format and series, from Open Library.
-- **Readings and ratings**, with optional dates and as many rereads as wanted, a review once read, a yearly reading goal with its pace, and a year in review that can be shared as an image.
+- **Readings and ratings**, with optional dates and as many rereads as wanted, the page you are on, a review once read, a yearly reading goal with its pace, and a year in review that can be shared as an image.
 - **Readers**: a drawn picture, an optional public profile at `u/username`, and how alike two readers rate.
-- **Social**: follow public readers and see what they start, finish, rate and review; discover readers who rate like you and the books they loved; mark the reviews that helped you.
+- **Social**: follow public readers and see what they start, how far they have read, what they finish, rate and review; discover readers who rate like you and the books they loved; mark the reviews that helped you.
 - **Notifications**: a bell with new followers, reviews found helpful, goals reached, reviews taken down and, for admins, new reports. They can also arrive as push notifications on phones and computers.
 - **Accounts** with a recovery code, password change, export and deletion. A demo account lets anyone try it without signing up.
 - **An admin panel** with figures, readers to ban or delete, reviews and reports to deal with, and the common catalog to correct and clean of duplicates.
@@ -155,6 +155,7 @@ An admin can merge two books of the common catalog that are the same. In one tra
 - **Following** needs a public profile and no approval. Followers see what is started, finished, rated and reviewed, dated by when it was noted. The home page also shows the latest of public readers not followed yet.
 - **Readers alike** have a public profile, at least three books rated in common and an affinity of 70 % or more. Recommendations are the books they and the readers followed rated four or five stars, among those the reader neither owns nor wants.
 - **Reviews** are sorted by how many found them helpful, then by date.
+- **Progress** is the page a reader is on, out of the pages of the book. They come from the edition when Open Library knows them, and can always be changed. It travels inside the reading, so it also works offline, and it goes away once the reading is finished. Followers only see the percentage.
 - **A yearly goal** counts every reading finished in the year, rereads included; those with no date count on the day they were marked. Home shows its pace, and a public profile shows it to others.
 
 ### Notifications

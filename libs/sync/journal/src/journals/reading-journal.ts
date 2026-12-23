@@ -103,6 +103,8 @@ export class ReadingJournal {
         'isFinished',
         sql<string | null>`started_on::text`.as('startedOn'),
         sql<string | null>`finished_on::text`.as('finishedOn'),
+        'page',
+        'pages',
       ])
       .where('userId', '=', userId)
       .where('bookId', '=', bookId)

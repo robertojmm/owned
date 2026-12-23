@@ -47,6 +47,11 @@ export class KyselyActivityReader extends ActivityReader {
         sql<Date | null>`max(reading.updated_at) filter (where reading.is_finished)`.as(
           'finishedAt',
         ),
+        sql<
+          number | null
+        >`max(floor(reading.page * 100.0 / reading.pages)::int) filter (where not reading.is_finished)`.as(
+          'percent',
+        ),
         LAST_CHANGE.as('at'),
         selectFrom('ownedBook')
           .leftJoin('edition', join =>
@@ -117,6 +122,7 @@ export class KyselyActivityReader extends ActivityReader {
           ...(row.coverUrl && { coverUrl: row.coverUrl }),
         },
         status: isReading ? 'reading' : 'finished',
+        ...(isReading && row.percent !== null && { percent: row.percent }),
         ...(!isReading && row.stars && { rating: row.stars }),
         ...(!isReading &&
           row.reviewText && {

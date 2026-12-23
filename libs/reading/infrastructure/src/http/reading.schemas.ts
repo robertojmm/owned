@@ -4,6 +4,7 @@ import { MAX_REPORT_DETAIL_LENGTH, REPORT_REASONS } from '@owned/reading-applica
 import {
   AVATAR_SEED_PATTERN,
   AVATAR_STYLES,
+  MAX_BOOK_PAGES,
   MAX_RATING,
   MAX_REVIEW_LENGTH,
   MIN_RATING,
@@ -15,6 +16,18 @@ const UUID = Type.String({
 });
 export const DAY = Type.String({ pattern: '^\\d{4}-\\d{2}-\\d{2}$', examples: ['2026-12-19'] });
 export const STARS = Type.Integer({ minimum: MIN_RATING, maximum: MAX_RATING });
+export const PROGRESS = {
+  page: Type.Optional(
+    Type.Integer({ minimum: 0, maximum: MAX_BOOK_PAGES, description: 'The page it goes by' }),
+  ),
+  pages: Type.Optional(
+    Type.Integer({
+      minimum: 1,
+      maximum: MAX_BOOK_PAGES,
+      description: 'How many pages the book has',
+    }),
+  ),
+};
 export const REVIEW = Type.Object(
   {
     text: Type.String({ minLength: 1, maxLength: MAX_REVIEW_LENGTH * 2 }),
@@ -44,8 +57,13 @@ export const ReadingRequestSchema = Schema.create(Type =>
       isFinished: Type.Boolean(),
       startedOn: Type.Optional(DAY),
       finishedOn: Type.Optional(DAY),
+      ...PROGRESS,
     },
-    { additionalProperties: false, description: 'Any date may be left out when not known' },
+    {
+      additionalProperties: false,
+      description:
+        'Any date may be left out when not known. Page and pages go together, only while in progress',
+    },
   ),
 );
 
@@ -65,6 +83,7 @@ const HISTORY = Type.Object(
           isFinished: Type.Boolean(),
           startedOn: Type.Optional(DAY),
           finishedOn: Type.Optional(DAY),
+          ...PROGRESS,
         },
         { additionalProperties: false },
       ),

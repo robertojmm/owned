@@ -38,6 +38,13 @@ const ACTIVITY = Type.Object(
     reader: READER,
     book: BOOK,
     status: Type.Union([Type.Literal('reading'), Type.Literal('finished')]),
+    percent: Type.Optional(
+      Type.Integer({
+        minimum: 0,
+        maximum: 100,
+        description: 'How much of it is read, while reading',
+      }),
+    ),
     rating: Type.Optional(Type.Integer({ minimum: MIN_RATING, maximum: MAX_RATING })),
     review: Type.Optional(
       Type.Object(

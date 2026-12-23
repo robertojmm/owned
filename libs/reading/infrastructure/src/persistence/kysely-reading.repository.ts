@@ -60,16 +60,30 @@ export class KyselyReadingRepository extends ReadingRepository {
         )
         .execute();
 
-      for (const { id, isFinished, startedOn = null, finishedOn = null } of finishedFirst) {
+      for (const {
+        id,
+        isFinished,
+        startedOn = null,
+        finishedOn = null,
+        page = null,
+        pages = null,
+      } of finishedFirst) {
         await this.uow.db
           .insertInto('reading')
-          .values({ ...owner, id, isFinished, startedOn, finishedOn })
+          .values({ ...owner, id, isFinished, startedOn, finishedOn, page, pages })
           .onConflict(conflict =>
             conflict
               .columns(['userId', 'bookId', 'id'])
-              .doUpdateSet({ isFinished, startedOn, finishedOn, updatedAt: sql`now()` })
+              .doUpdateSet({
+                isFinished,
+                startedOn,
+                finishedOn,
+                page,
+                pages,
+                updatedAt: sql`now()`,
+              })
               .where(
-                sql<boolean>`(reading.is_finished, reading.started_on, reading.finished_on) is distinct from (excluded.is_finished, excluded.started_on, excluded.finished_on)`,
+                sql<boolean>`(reading.is_finished, reading.started_on, reading.finished_on, reading.page, reading.pages) is distinct from (excluded.is_finished, excluded.started_on, excluded.finished_on, excluded.page, excluded.pages)`,
               ),
           )
           .execute();
@@ -127,6 +141,8 @@ export class KyselyReadingRepository extends ReadingRepository {
         'isFinished',
         sql<string | null>`started_on::text`.as('startedOn'),
         sql<string | null>`finished_on::text`.as('finishedOn'),
+        'page',
+        'pages',
       ])
       .where('userId', '=', userId.toPrimitives())
       .where('bookId', 'in', bookIds)
@@ -149,12 +165,14 @@ export class KyselyReadingRepository extends ReadingRepository {
         BookId.fromString(id),
         readings
           .filter(({ bookId }) => bookId === id)
-          .map(({ id, isFinished, startedOn, finishedOn }) =>
+          .map(({ id, isFinished, startedOn, finishedOn, page, pages }) =>
             Reading.fromPrimitives({
               id,
               isFinished,
               startedOn: startedOn ?? undefined,
               finishedOn: finishedOn ?? undefined,
+              page: page ?? undefined,
+              pages: pages ?? undefined,
             }),
           ),
         rating === undefined ? undefined : Rating.fromNumber(rating),

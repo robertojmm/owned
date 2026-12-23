@@ -7,7 +7,10 @@ export function toDay(date: Date): string {
   return `${date.getFullYear()}-${month}-${day}`;
 }
 
-export function finishOn(reading: ReadingPrimitives, today: string): ReadingPrimitives {
+export function finishOn(
+  { page: _page, pages: _pages, ...reading }: ReadingPrimitives,
+  today: string,
+): ReadingPrimitives {
   const { startedOn } = reading;
 
   return {

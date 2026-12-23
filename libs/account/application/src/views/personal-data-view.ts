@@ -22,6 +22,8 @@ export interface ReadingView extends BookView {
   isFinished: boolean;
   startedOn: string | null;
   finishedOn: string | null;
+  page?: number;
+  pages?: number;
 }
 
 export interface RatingView extends BookView {
@@ -70,6 +72,8 @@ export function toPersonalDataView(data: PersonalData, exportedAt: Date): Person
       isFinished: reading.isFinished,
       startedOn: reading.startedOn ?? null,
       finishedOn: reading.finishedOn ?? null,
+      ...(typeof reading.page === 'number' &&
+        typeof reading.pages === 'number' && { page: reading.page, pages: reading.pages }),
     })),
     ratings: data.ratings.map(rating => ({
       bookId: rating.bookId,

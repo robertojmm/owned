@@ -15,9 +15,11 @@ import {
 import { Icon } from '../../components/icon';
 import { useChangeReading, useReadings } from '../api';
 import { finishOn, formatDay, formatDays, toDay } from '../days';
+import { progressOf } from '../progress';
 import type { BookReadings } from '../types';
 import { RatingField } from './rating-field';
 import { ReadingForm } from './reading-form';
+import { ReadingProgress } from './reading-progress';
 
 interface ReadingPanelProps {
   userId: string;
@@ -38,10 +40,15 @@ export function ReadingPanel({ userId, bookId }: ReadingPanelProps) {
     return null;
   }
 
+  const isbn = shelves.owned
+    .find(book => book.bookId === bookId)
+    ?.entries.find(entry => entry.isbn)?.isbn;
+
   return (
     <Panel
       key={bookId}
       userId={userId}
+      isbn={isbn}
       book={
         readings.data.find(book => book.bookId === bookId) ?? {
           bookId,
@@ -53,7 +60,7 @@ export function ReadingPanel({ userId, bookId }: ReadingPanelProps) {
   );
 }
 
-function Panel({ userId, book }: { userId: string; book: BookReadings }) {
+function Panel({ userId, book, isbn }: { userId: string; book: BookReadings; isbn?: string }) {
   const { t } = useTranslation();
   const [draft, setDraft] = useState<Draft>();
   const change = useChangeReading(userId);
@@ -111,31 +118,44 @@ function Panel({ userId, book }: { userId: string; book: BookReadings }) {
           onCancel={() => setDraft(undefined)}
         />
       ) : (
-        <div className="flex flex-wrap gap-2.5">
-          {current ? (
-            <button
-              type="button"
-              className={`flex-1 ${SMALL_MAIN_BUTTON}`}
-              onClick={() => open('finish', finishOn(current, today))}
-            >
-              {t('reading.finish')}
-            </button>
-          ) : (
-            <button
-              type="button"
-              className={`flex-1 whitespace-nowrap ${finished.length ? SMALL_OTHER_BUTTON : SMALL_MAIN_BUTTON}`}
-              onClick={() => add('start', { isFinished: false, startedOn: today })}
-            >
-              {t(finished.length ? 'reading.startAgain' : 'reading.start')}
-            </button>
+        <div className="flex flex-col gap-3.5">
+          {current && (
+            <ReadingProgress
+              userId={userId}
+              bookId={bookId}
+              reading={current}
+              isbn={isbn}
+              onFinish={() => open('finish', finishOn(current, today))}
+            />
           )}
-          <button
-            type="button"
-            className={`flex-1 whitespace-nowrap ${SMALL_OTHER_BUTTON}`}
-            onClick={() => add('alreadyRead', { isFinished: true })}
-          >
-            {t(readings.length ? 'reading.addPast' : 'reading.alreadyRead')}
-          </button>
+          <div className="flex flex-wrap gap-2.5">
+            {current ? (
+              !progressOf(current)?.isAtTheEnd && (
+                <button
+                  type="button"
+                  className={`flex-1 ${SMALL_MAIN_BUTTON}`}
+                  onClick={() => open('finish', finishOn(current, today))}
+                >
+                  {t('reading.finish')}
+                </button>
+              )
+            ) : (
+              <button
+                type="button"
+                className={`flex-1 whitespace-nowrap ${finished.length ? SMALL_OTHER_BUTTON : SMALL_MAIN_BUTTON}`}
+                onClick={() => add('start', { isFinished: false, startedOn: today })}
+              >
+                {t(finished.length ? 'reading.startAgain' : 'reading.start')}
+              </button>
+            )}
+            <button
+              type="button"
+              className={`flex-1 whitespace-nowrap ${SMALL_OTHER_BUTTON}`}
+              onClick={() => add('alreadyRead', { isFinished: true })}
+            >
+              {t(readings.length ? 'reading.addPast' : 'reading.alreadyRead')}
+            </button>
+          </div>
         </div>
       )}
 

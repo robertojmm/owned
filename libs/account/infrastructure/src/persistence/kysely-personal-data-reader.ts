@@ -48,6 +48,8 @@ export class KyselyPersonalDataReader extends PersonalDataReader {
             'reading.isFinished',
             sql<string | null>`reading.started_on::text`.as('startedOn'),
             sql<string | null>`reading.finished_on::text`.as('finishedOn'),
+            'reading.page',
+            'reading.pages',
           ])
           .where('reading.userId', '=', id)
           .orderBy('reading.createdAt')

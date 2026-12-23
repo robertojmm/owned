@@ -10,7 +10,7 @@ import type { Activity } from '../types';
 
 export function ActivityCard({ activity, now }: { activity: Activity; now: Date }) {
   const { t, i18n } = useTranslation();
-  const { reader, book, status, rating, review, at } = activity;
+  const { reader, book, status, percent, rating, review, at } = activity;
   const profilePath = `/u/${reader.username}`;
   const bookPath = `/books/by-id/${book.id}`;
 
@@ -24,7 +24,11 @@ export function ActivityCard({ activity, now }: { activity: Activity; now: Date 
           <Link to={profilePath} className="font-semibold hover:text-accent">
             {reader.name}
           </Link>{' '}
-          <span className="text-muted">{t(`social.activity.${status}`)}</span>
+          <span className="text-muted">
+            {percent === undefined
+              ? t(`social.activity.${status}`)
+              : t('social.activity.progress', { percent })}
+          </span>
         </p>
         <time dateTime={at} className="shrink-0 text-[13px] text-muted">
           {timeAgo(at, now, i18n.resolvedLanguage)}
@@ -49,6 +53,21 @@ export function ActivityCard({ activity, now }: { activity: Activity; now: Date 
           </Link>
           {book.authors.length > 0 && (
             <span className="text-muted text-sm">{book.authors.join(', ')}</span>
+          )}
+          {percent !== undefined && (
+            <div
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={percent}
+              aria-label={t('reading.progress.label')}
+              className="mt-1.5 h-1.5 w-32 overflow-hidden rounded-full bg-raised"
+            >
+              <div
+                className="h-full rounded-full bg-other"
+                style={{ width: `${Math.max(percent, percent > 0 ? 3 : 0)}%` }}
+              />
+            </div>
           )}
           {rating && <Stars rating={rating} />}
           {review && (

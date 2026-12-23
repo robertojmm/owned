@@ -126,6 +126,24 @@ describe('Synchronisation', () => {
       const operations = [{ id, hlc, bookId, ...change }];
       assert.equal((await call('sync/push', { operations })).status, 400);
     }
+
+    const rereading = { id: randomUUID(), isFinished: false, page: 50, pages: 200 };
+    const { cursor: beforeProgress } = (await call(`sync/pull?since=${cursor}`)).body;
+    assert.equal(
+      (await push({ id: randomUUID(), type: 'save-reading', reading: rereading })).status,
+      'accepted',
+    );
+    assert.deepEqual(
+      (await call(`sync/pull?since=${beforeProgress}`)).body.readings.map(
+        ({ value }: { value: unknown }) => value,
+      ),
+      [{ isFinished: false, page: 50, pages: 200 }],
+    );
+    assert.equal(
+      (await push({ id: randomUUID(), type: 'save-reading', reading: { ...rereading, page: 201 } }))
+        .status,
+      'rejected',
+    );
   });
 
   test('forgets once a day the changes applied more than a month ago, without letting them undo what came later', async () => {

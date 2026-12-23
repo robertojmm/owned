@@ -38,6 +38,20 @@ export function useEditionInformation(isbn: string, language: string) {
   });
 }
 
+export function useEditionPages(isbn: string | undefined, language: string) {
+  return useQuery({
+    ...ASK_ONCE,
+    queryKey: ['edition', isbn, 'information', language],
+    queryFn: ({ signal }) =>
+      getJson<EditionInformation>(
+        `catalog/editions/${isbn}/information?${new URLSearchParams({ language })}`,
+        signal,
+      ),
+    enabled: isbn !== undefined,
+    select: information => information.pageCount,
+  });
+}
+
 export function addBook(book: NewBook): Promise<{ id: string }> {
   return postJson('catalog/books', book);
 }

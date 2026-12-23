@@ -2,6 +2,8 @@ export interface ReadingDates {
   isFinished: boolean;
   startedOn?: string;
   finishedOn?: string;
+  page?: number;
+  pages?: number;
 }
 
 export interface ReadingState {
@@ -27,14 +29,19 @@ export function toReadingDates({
   isFinished,
   startedOn,
   finishedOn,
+  page,
+  pages,
 }: {
   isFinished: boolean;
   startedOn?: string | null;
   finishedOn?: string | null;
+  page?: number | null;
+  pages?: number | null;
 }): ReadingDates {
   return {
     isFinished,
     ...(startedOn && { startedOn }),
     ...(finishedOn && { finishedOn }),
+    ...(typeof page === 'number' && typeof pages === 'number' && { page, pages }),
   };
 }

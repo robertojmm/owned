@@ -13,6 +13,7 @@ export interface ActivityItem {
   reader: ReaderCard;
   book: ActivityBook;
   status: 'reading' | 'finished';
+  percent?: number;
   rating?: number;
   review?: { text: string; hasSpoilers: boolean };
   at: Date;

@@ -302,7 +302,23 @@ export const en: Translations = {
       five: 'A must-read',
     },
     privacy:
-      'Your rating and status count towards the totals of the book, without your name. If your profile is public, they are also shown with your name.',
+      'Your rating and status count towards the totals of the book, without your name. If your profile is public, they are also shown with your name, and your followers see how much you have read.',
+    progress: {
+      label: 'Reading progress',
+      at: 'Page {{page}} of {{pages}} · {{percent}}%',
+      add: 'I am on page…',
+      update: 'Update page',
+      page: 'I am on page',
+      of: 'of',
+      pages: 'pages',
+      hint: 'If your profile is public, your followers will only see the percentage.',
+      knownHint:
+        'We filled in the pages of your edition. Change them if your book has a different count.',
+      wrong: 'The page has to be between 0 and the number of pages.',
+      cancel: 'Cancel',
+      atTheEnd: 'You reached the last page. Have you finished it?',
+      finished: 'Yes, I finished it',
+    },
     namedRead: 'They have read it',
     namedReading: 'They are reading it',
     otherReaders_one: 'and {{count}} more reader with a public profile',
@@ -698,6 +714,7 @@ export const en: Translations = {
     following: 'following',
     activity: {
       reading: 'started reading',
+      progress: 'is {{percent}}% through',
       finished: 'finished',
     },
     empty: {

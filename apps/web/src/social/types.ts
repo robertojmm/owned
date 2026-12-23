@@ -28,6 +28,7 @@ export interface Activity {
   reader: ReaderCard;
   book: { id: string; title: string; authors: string[]; coverUrl?: string };
   status: 'reading' | 'finished';
+  percent?: number;
   rating?: number;
   review?: Review;
   at: string;

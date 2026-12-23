@@ -16,6 +16,8 @@ export interface ReadingTuple {
   isFinished: boolean;
   startedOn: string | null;
   finishedOn: string | null;
+  page: number | null;
+  pages: number | null;
   createdAt: Generated<Date>;
   updatedAt: Generated<Date>;
 }

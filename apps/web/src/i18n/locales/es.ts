@@ -300,7 +300,22 @@ export const es = {
       five: 'Imprescindible',
     },
     privacy:
-      'Tu nota y tu estado cuentan en los totales del libro, sin tu nombre. Si tu perfil es público, también se ven con tu nombre.',
+      'Tu nota y tu estado cuentan en los totales del libro, sin tu nombre. Si tu perfil es público, también se ven con tu nombre, y quien te sigue ve qué porcentaje llevas.',
+    progress: {
+      label: 'Progreso de la lectura',
+      at: 'Página {{page}} de {{pages}} · {{percent}} %',
+      add: 'Voy por la página…',
+      update: 'Actualizar página',
+      page: 'Voy por la página',
+      of: 'de',
+      pages: 'páginas',
+      hint: 'Si tu perfil es público, quien te sigue verá solo el porcentaje.',
+      knownHint: 'Hemos puesto las páginas de tu edición. Cámbialas si tu libro tiene otras.',
+      wrong: 'La página tiene que estar entre 0 y el total de páginas.',
+      cancel: 'Cancelar',
+      atTheEnd: 'Has llegado a la última página. ¿Lo has terminado?',
+      finished: 'Sí, lo he terminado',
+    },
     namedRead: 'Lo han leído',
     namedReading: 'Lo están leyendo',
     otherReaders_one: 'y {{count}} lector más con perfil público',
@@ -698,6 +713,7 @@ export const es = {
     following: 'siguiendo',
     activity: {
       reading: 'ha empezado a leer',
+      progress: 'va por el {{percent}} % de',
       finished: 'ha terminado',
     },
     empty: {

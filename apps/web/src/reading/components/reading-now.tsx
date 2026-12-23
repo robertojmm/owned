@@ -8,7 +8,9 @@ import type { ShelfBook } from '../../collection/types';
 import { SMALL_OTHER_BUTTON } from '../../components/button-styles';
 import { useChangeReading, useReadings } from '../api';
 import { finishOn, toDay } from '../days';
+import { progressOf } from '../progress';
 import type { BookReadings } from '../types';
+import { ReadingProgress } from './reading-progress';
 
 const SHOWN_BOOKS = 3;
 
@@ -63,9 +65,10 @@ function Row({
   const path = shelfPath(book);
   const state = { edition: { title, coverUrl: book.coverUrl } };
 
-  const finish = () => {
-    const current = reading.readings.find(({ isFinished }) => !isFinished);
+  const current = reading.readings.find(({ isFinished }) => !isFinished);
+  const isbn = book.entries.find(entry => entry.isbn)?.isbn;
 
+  const finish = () => {
     if (current) {
       change.mutate(
         {
@@ -96,14 +99,27 @@ function Row({
         {book.authors.length > 0 && (
           <span className="truncate text-[13px] text-muted">{book.authors.join(', ')}</span>
         )}
-        <button
-          type="button"
-          disabled={change.isPending}
-          className={`mt-1.5 self-start ${SMALL_OTHER_BUTTON}`}
-          onClick={finish}
-        >
-          {t('reading.finish')}
-        </button>
+        {current && (
+          <div className="mt-1.5">
+            <ReadingProgress
+              userId={userId}
+              bookId={reading.bookId}
+              reading={current}
+              isbn={isbn}
+              onFinish={finish}
+            />
+          </div>
+        )}
+        {!(current && progressOf(current)?.isAtTheEnd) && (
+          <button
+            type="button"
+            disabled={change.isPending}
+            className={`mt-1 self-start ${SMALL_OTHER_BUTTON}`}
+            onClick={finish}
+          >
+            {t('reading.finish')}
+          </button>
+        )}
         {change.isError && (
           <span role="alert" className="text-accent text-[13px]">
             {t('collection.changeFailed')}

@@ -157,6 +157,38 @@ describe('Following readers and their activity', () => {
     assert.deepEqual((await followed(sara)).items, []);
   });
 
+  test('tells how much of a book the followed readers have read', async () => {
+    const dune = ids[1];
+    const histories = await ok('GET', 'reading/books', marta);
+    const id = histories.find(({ bookId }: { bookId: string }) => bookId === dune).readings[0].id;
+    const path = `reading/books/${dune}/readings/${id}`;
+
+    const saved = await ok('PUT', path, marta, { isFinished: false, page: 133, pages: 400 });
+    assert.deepEqual(
+      { page: saved.readings[0].page, pages: saved.readings[0].pages },
+      { page: 133, pages: 400 },
+    );
+    const [item] = (await followed(ana)).items;
+    assert.deepEqual(
+      { title: item.book.title, percent: item.percent },
+      { title: 'Dune', percent: 33 },
+    );
+
+    assert.equal(
+      (await call('PUT', path, marta, { isFinished: false, page: 401, pages: 400 })).status,
+      422,
+    );
+    assert.equal((await call('PUT', path, marta, { isFinished: false, page: 10 })).status, 422);
+    assert.equal(
+      (await call('PUT', path, marta, { isFinished: true, page: 10, pages: 400 })).status,
+      422,
+    );
+    assert.equal(
+      (await call('PUT', path, marta, { isFinished: false, page: 0, pages: 0 })).status,
+      400,
+    );
+  });
+
   test('keeps what a reader did when nothing changed, and leaves out old or hidden things', async () => {
     const [messiah] = ids;
     const before = (await followed(ana)).items.find(({ book }) => book.id === messiah)?.at;

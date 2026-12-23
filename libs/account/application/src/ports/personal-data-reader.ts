@@ -23,6 +23,8 @@ export interface ReadingData extends BookData {
   isFinished: boolean;
   startedOn: string | null;
   finishedOn: string | null;
+  page?: number | null;
+  pages?: number | null;
 }
 
 export interface RatingData extends BookData {
