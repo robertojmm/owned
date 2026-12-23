@@ -5,6 +5,7 @@ export interface ReadingTables {
   rating: RatingTuple;
   review: ReviewTuple;
   reviewReport: ReviewReportTuple;
+  reviewVote: ReviewVoteTuple;
 }
 
 export interface ReadingTuple {
@@ -15,6 +16,7 @@ export interface ReadingTuple {
   startedOn: string | null;
   finishedOn: string | null;
   createdAt: Generated<Date>;
+  updatedAt: Generated<Date>;
 }
 
 export interface RatingTuple {
@@ -22,6 +24,7 @@ export interface RatingTuple {
   bookId: string;
   stars: number;
   createdAt: Generated<Date>;
+  updatedAt: Generated<Date>;
 }
 
 export interface ReviewTuple {
@@ -42,4 +45,10 @@ export interface ReviewReportTuple {
   detail: string | null;
   createdAt: Generated<Date>;
   dismissedAt: Date | null;
+}
+
+export interface ReviewVoteTuple {
+  reviewId: string;
+  voterId: string;
+  createdAt: Generated<Date>;
 }

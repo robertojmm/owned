@@ -26,10 +26,13 @@ export interface BookReview {
   text: string;
   hasSpoilers: boolean;
   writtenAt: Date;
+  helpfulCount: number;
+  isHelpful: boolean;
 }
 
 export abstract class BookReadersReader {
   abstract isVisible(bookId: BookId, viewerId: UserId): Promise<boolean>;
   abstract findReaders(bookId: BookId, viewerId: UserId, limit: number): Promise<BookReaders>;
   abstract findReviews(bookId: BookId, viewerId: UserId, limit: number): Promise<BookReview[]>;
+  abstract countHelpful(bookId: BookId, authorId: UserId): Promise<number>;
 }

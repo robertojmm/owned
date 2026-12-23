@@ -31,6 +31,8 @@
       "@owned/reading-application": ["libs/reading/application/src/index.ts"],
       "@owned/reading-domain": ["libs/reading/domain/src/index.ts"],
       "@owned/reading-infrastructure": ["libs/reading/infrastructure/src/index.ts"],
+      "@owned/social-application": ["libs/social/application/src/index.ts"],
+      "@owned/social-infrastructure": ["libs/social/infrastructure/src/index.ts"],
       "@owned/sync-journal": ["libs/sync/journal/src/index.ts"],
       "@owned/sync-server": ["libs/sync/server/src/index.ts"],
       "@owned/sync-protocol": ["libs/sync/protocol/src/index.ts"],

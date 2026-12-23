@@ -67,6 +67,9 @@ export default function MorePage() {
         </Link>
 
         <nav aria-label={t('more.title')} className={GROUP}>
+          <Row to="/readers" icon="user">
+            {t('menu.readers')}
+          </Row>
           <Row to="/books/new" icon="pen">
             {t('more.addByHand')}
           </Row>

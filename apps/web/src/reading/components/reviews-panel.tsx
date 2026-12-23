@@ -6,10 +6,11 @@ import { MAX_REVIEW_LENGTH } from '@owned/reading-domain';
 
 import { isDemo, useSession } from '../../auth/auth-client';
 import { SMALL_MAIN_BUTTON, SMALL_OTHER_BUTTON } from '../../components/button-styles';
+import { Icon } from '../../components/icon';
 import { Stars } from '../../components/stars';
 import { Avatar } from '../../profile/components/avatar';
 import { profilePath } from '../../profile/profile-path';
-import { useBookReviews, useChangeReview, useReadings } from '../api';
+import { useBookReviews, useChangeReview, useMarkHelpful, useReadings } from '../api';
 import type { BookReview, Review } from '../types';
 import { ReportReview } from './report-review';
 import { ReviewText } from './review-text';
@@ -38,11 +39,24 @@ export function ReviewsPanel({ userId, bookId }: { userId: string; bookId: strin
       className="flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-4"
     >
       <h2 className="font-display font-medium text-[22px]">{t('reviews.title')}</h2>
-      {canWrite && <OwnReview userId={userId} bookId={bookId} review={data.own} />}
+      {canWrite && (
+        <OwnReview
+          userId={userId}
+          bookId={bookId}
+          review={data.own}
+          helpfulCount={data.ownHelpfulCount}
+        />
+      )}
       {data.reviews.length > 0 ? (
         <ul className="flex flex-col">
           {data.reviews.map(review => (
-            <ReviewRow key={review.id} review={review} canReport={canReview} />
+            <ReviewRow
+              key={review.id}
+              userId={userId}
+              bookId={bookId}
+              review={review}
+              canReport={canReview}
+            />
           ))}
         </ul>
       ) : (
@@ -56,10 +70,12 @@ function OwnReview({
   userId,
   bookId,
   review,
+  helpfulCount,
 }: {
   userId: string;
   bookId: string;
   review?: Review;
+  helpfulCount: number;
 }) {
   const { t } = useTranslation();
   const change = useChangeReview(userId, bookId);
@@ -97,6 +113,11 @@ function OwnReview({
       <p className="font-semibold text-sm">{t('reviews.yours')}</p>
       <p className="whitespace-pre-line break-words text-[15px] leading-relaxed">{review.text}</p>
       {review.hasSpoilers && <p className="text-[13px] text-muted">{t('reviews.markedSpoiler')}</p>}
+      {helpfulCount > 0 && (
+        <p className="text-[13px] text-muted">
+          {t('reviews.helpful.own', { count: helpfulCount })}
+        </p>
+      )}
       <div className="flex flex-wrap gap-2">
         <button type="button" className={SMALL_OTHER_BUTTON} onClick={() => setIsEditing(true)}>
           {t('reviews.edit')}
@@ -188,7 +209,14 @@ function ReviewForm({ review, isSaving, hasFailed, onSave, onCancel }: ReviewFor
   );
 }
 
-function ReviewRow({ review, canReport }: { review: BookReview; canReport: boolean }) {
+interface ReviewRowProps {
+  userId: string;
+  bookId: string;
+  review: BookReview;
+  canReport: boolean;
+}
+
+function ReviewRow({ userId, bookId, review, canReport }: ReviewRowProps) {
   const { t, i18n } = useTranslation();
   const { author, rating, writtenAt } = review;
   const name = author?.name ?? t('reviews.anonymous');
@@ -218,7 +246,42 @@ function ReviewRow({ review, canReport }: { review: BookReview; canReport: boole
         {rating && <Stars rating={rating} />}
       </div>
       <ReviewText review={review} />
-      {canReport && <ReportReview reviewId={review.id} />}
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+        {canReport ? (
+          <HelpfulButton userId={userId} bookId={bookId} review={review} />
+        ) : (
+          review.helpfulCount > 0 && (
+            <span className="text-[13px] text-muted">
+              {t('reviews.helpful.count', { count: review.helpfulCount })}
+            </span>
+          )
+        )}
+        {canReport && <ReportReview reviewId={review.id} />}
+      </div>
     </li>
+  );
+}
+
+function HelpfulButton({ userId, bookId, review }: Omit<ReviewRowProps, 'canReport'>) {
+  const { t } = useTranslation();
+  const mark = useMarkHelpful(userId, bookId, review.id);
+  const { isHelpful, helpfulCount } = review;
+
+  return (
+    <button
+      type="button"
+      aria-pressed={isHelpful}
+      disabled={mark.isPending}
+      onClick={() => mark.mutate(!isHelpful)}
+      className={`inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-[13px] ${
+        isHelpful
+          ? 'border-accent/60 bg-accent/10 text-accent'
+          : 'border-line text-muted hover:text-ink'
+      }`}
+    >
+      <Icon name="check" className="size-3.5" strokeWidth={2.4} />
+      {t('reviews.helpful.mark')}
+      {helpfulCount > 0 && <span className="tabular-nums">· {helpfulCount}</span>}
+    </button>
   );
 }

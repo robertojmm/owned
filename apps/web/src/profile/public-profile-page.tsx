@@ -11,6 +11,7 @@ import { Notice } from '../components/notice';
 import { PageLayout } from '../components/page-layout';
 import { Stars } from '../components/stars';
 import { ReviewText } from '../reading/components/review-text';
+import { FollowPanel } from '../social/components/follow-panel';
 import { usePublicProfile } from './api';
 import { Avatar } from './components/avatar';
 import { YearLink } from './components/year-link';
@@ -103,6 +104,7 @@ function Details({ profile }: { profile: PublicProfile }) {
           </p>
         </div>
       </div>
+      <FollowPanel username={profile.username} />
       <ul className="grid grid-cols-2 gap-3">
         <Figure count={ownedCount} label={t('readers.owned')} />
         <Figure count={readCount} label={t('readers.read')} />

@@ -15,6 +15,7 @@ const MorePage = lazy(() => import('./more/more-page'));
 const NewBookPage = lazy(() => import('./books/new-book-page'));
 const PendingPage = lazy(() => import('./collection/pending-page'));
 const ProfilePage = lazy(() => import('./profile/profile-page'));
+const ReadersPage = lazy(() => import('./social/readers-page'));
 const RecoverPage = lazy(() => import('./account/recover-page'));
 const RecoveryCodePage = lazy(() => import('./account/recovery-code-page'));
 const PublicProfilePage = lazy(() => import('./profile/public-profile-page'));
@@ -44,6 +45,7 @@ export function App() {
         <Route path="/account/recovery-code" element={<RecoveryCodePage />} />
         <Route path="/more" element={<MorePage />} />
         <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/readers" element={<ReadersPage />} />
         <Route path="/recover" element={<RecoverPage />} />
         <Route path="/scan" element={<ScanPage />} />
         <Route path="/sign-in" element={<SignIn />} />

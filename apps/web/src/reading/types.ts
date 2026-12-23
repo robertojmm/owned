@@ -48,9 +48,12 @@ export interface BookReview extends Review {
   author?: ReaderSummary;
   rating?: number;
   writtenAt: string;
+  helpfulCount: number;
+  isHelpful: boolean;
 }
 
 export interface BookReviews {
   own?: Review;
+  ownHelpfulCount: number;
   reviews: BookReview[];
 }

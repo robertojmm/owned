@@ -8,6 +8,7 @@ export const en: Translations = {
   },
   menu: {
     sections: 'Sections',
+    readers: 'Readers',
     scan: 'Scan',
     home: 'Home',
     owned: 'Collection',
@@ -332,6 +333,13 @@ export const en: Translations = {
     anonymous: 'A reader',
     spoilerHidden: 'This review gives away the plot.',
     show: 'Show',
+    helpful: {
+      mark: 'Helpful',
+      count_one: '{{count}} reader found it helpful',
+      count_other: '{{count}} readers found it helpful',
+      own_one: '{{count}} reader found your review helpful.',
+      own_other: '{{count}} readers found your review helpful.',
+    },
     report: {
       open: 'Report',
       why: 'What is wrong with this review?',
@@ -416,7 +424,7 @@ export const en: Translations = {
       totals:
         'If your profile is private, others only see the totals of each book: how many are reading it and its average rating, never your name. Nobody sees your dates.',
       profile:
-        'Your profile is only seen by other readers with an account if you make it public: your picture, your name, what you read, your ratings and how many books you finish each month. Never your wishes nor the dates of each reading.',
+        'Your profile is only seen by other readers with an account if you make it public: your picture, your name, what you read, your ratings and how many books you finish each month. Never your wishes nor the dates of each reading. What you start and finish, your ratings and your reviews also show in the news of other readers, with when you wrote them down.',
       sharing:
         'Your wish list is only seen by whoever has its link, if you choose to share it. You can change the link or stop sharing it whenever you want.',
       network:
@@ -460,7 +468,7 @@ export const en: Translations = {
       panel: 'Your public profile',
       hidden: 'Your profile is private',
       hiddenHint:
-        'If you make it public, anyone with an Owned? account can see your picture, your name, what you are reading, the books you have read with your rating and the summary of each year. Never your wishes, the rest of your collection nor the dates of each reading.',
+        'If you make it public, anyone with an Owned? account can see your picture, your name, what you are reading, the books you have read with your rating and the summary of each year. Never your wishes, the rest of your collection nor the dates of each reading. What you start and finish, your ratings and your reviews will show in the news of other readers, with when you wrote them down.',
       shown: 'Your profile is public',
       shownHint:
         'Anyone with an Owned? account who reaches this link can see it. Make it private whenever you want.',
@@ -568,6 +576,67 @@ export const en: Translations = {
       author: 'Author of the year: {{name}}',
       favorite: 'My favourite: {{title}}',
       footer: 'Owned? · owned-library.vercel.app',
+    },
+  },
+  social: {
+    page: 'Readers',
+    tabs: { news: 'News', discover: 'Discover' },
+    hints: {
+      news: 'What the readers you follow start, finish, rate and review.',
+      discover: 'Readers who rate like you, and books they loved.',
+    },
+    discover: {
+      similar: 'Readers alike',
+      similarHint: 'With a public profile, at least 3 books rated in common and close ratings.',
+      similarNone: 'No readers alike yet. Rate more of the books you have read and they will show.',
+      affinity_one: '{{percent}}% alike · {{count}} book in common',
+      affinity_other: '{{percent}}% alike · {{count}} books in common',
+      recommended: 'You may like',
+      recommendedHint:
+        'Books with 4 or 5 stars from those you follow and readers alike, which you neither own nor want.',
+      recommendedNone: 'No recommendations yet. Follow readers or rate more books.',
+      ratedBy_one: 'Loved by {{names}} and {{count}} more · {{average}} on average',
+      ratedBy_other: 'Loved by {{names}} and {{count}} more · {{average}} on average',
+      ratedBy_zero: 'Loved by {{names}} · {{average}} on average',
+      want: 'Add to wishes',
+      wanted: 'It is in your wishes',
+    },
+    loading: 'Looking for news…',
+    more: 'See more',
+    follow: 'Follow',
+    unfollow: 'Following',
+    followReader: 'Follow {{username}}',
+    unfollowReader: 'Stop following {{username}}',
+    followFailed: 'It could not be changed. Check the connection and try again.',
+    followers_one: 'follower',
+    followers_other: 'followers',
+    following: 'following',
+    activity: {
+      reading: 'started reading',
+      finished: 'finished',
+    },
+    empty: {
+      title: 'No news yet',
+      hint: 'Follow readers from their profile and you will see here what they read. You can find them in «Movement in Owned?», on the home page, or among those who read a book.',
+    },
+    problem: {
+      title: 'We could not bring the news',
+      hint: 'They need a connection. Try again in a moment.',
+    },
+    home: {
+      followed: 'News from those you follow',
+      seeAll: 'See all',
+      movement: 'Movement in Owned?',
+      movementHint: 'The latest of other readers with a public profile.',
+    },
+    mine: {
+      title: 'Readers',
+      following: 'You follow',
+      followers: 'Your followers',
+      followingNone: 'You do not follow anybody yet.',
+      followersNone: 'Nobody follows you yet.',
+      hidden_one: 'And {{count}} reader with a private profile.',
+      hidden_other: 'And {{count}} readers with a private profile.',
     },
   },
   sharing: {

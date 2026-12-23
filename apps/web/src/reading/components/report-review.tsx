@@ -23,7 +23,7 @@ export function ReportReview({ reviewId }: { reviewId: string }) {
     return (
       <button
         type="button"
-        className="cursor-pointer self-start text-[13px] text-muted underline-offset-4 hover:text-ink hover:underline"
+        className="min-h-8 cursor-pointer text-[13px] text-muted underline-offset-4 hover:text-ink hover:underline"
         onClick={() => setIsOpen(true)}
       >
         {t('reviews.report.open')}
@@ -37,7 +37,10 @@ export function ReportReview({ reviewId }: { reviewId: string }) {
   };
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-2.5 rounded-[14px] bg-raised p-3.5">
+    <form
+      onSubmit={submit}
+      className="flex basis-full flex-col gap-2.5 rounded-[14px] bg-raised p-3.5"
+    >
       <fieldset className="flex flex-col gap-1">
         <legend className="mb-1.5 font-semibold text-sm">{t('reviews.report.why')}</legend>
         {REPORT_REASONS.map(value => (

@@ -6,6 +6,7 @@ export const es = {
   },
   menu: {
     sections: 'Secciones',
+    readers: 'Lectores',
     scan: 'Escanear',
     home: 'Inicio',
     owned: 'Colección',
@@ -330,6 +331,13 @@ export const es = {
     anonymous: 'Un lector',
     spoilerHidden: 'Esta reseña cuenta detalles de la trama.',
     show: 'Mostrar',
+    helpful: {
+      mark: 'Me ha servido',
+      count_one: 'A {{count}} lector le ha servido',
+      count_other: 'A {{count}} lectores les ha servido',
+      own_one: 'A {{count}} lector le ha servido tu reseña.',
+      own_other: 'A {{count}} lectores les ha servido tu reseña.',
+    },
     report: {
       open: 'Denunciar',
       why: '¿Qué le pasa a esta reseña?',
@@ -415,7 +423,7 @@ export const es = {
       totals:
         'Si tu perfil es privado, los demás solo ven totales de cada libro: cuántos lo leen y su nota media, nunca tu nombre. Tus fechas no las ve nadie.',
       profile:
-        'Tu perfil solo lo ven otros lectores con cuenta si lo haces público: tu foto, tu nombre, qué lees, tus notas y cuántos libros terminas cada mes. Nunca tus deseos ni las fechas de cada lectura.',
+        'Tu perfil solo lo ven otros lectores con cuenta si lo haces público: tu foto, tu nombre, qué lees, tus notas y cuántos libros terminas cada mes. Nunca tus deseos ni las fechas de cada lectura. Lo que empiezas y terminas, tus notas y tus reseñas salen además en las novedades de otros lectores, con cuándo lo apuntaste.',
       sharing:
         'Tu lista de deseos solo la ve quien tenga su enlace, si decides compartirla. Puedes cambiarlo o dejar de compartirla cuando quieras.',
       network:
@@ -459,7 +467,7 @@ export const es = {
       panel: 'Tu perfil público',
       hidden: 'Tu perfil es privado',
       hiddenHint:
-        'Si lo haces público, quien tenga cuenta en Owned? podrá ver tu foto, tu nombre, qué estás leyendo, los libros que has leído con tu nota y el resumen de cada año. Nunca tus deseos, el resto de tu colección ni las fechas de cada lectura.',
+        'Si lo haces público, quien tenga cuenta en Owned? podrá ver tu foto, tu nombre, qué estás leyendo, los libros que has leído con tu nota y el resumen de cada año. Nunca tus deseos, el resto de tu colección ni las fechas de cada lectura. Lo que empieces y termines, tus notas y tus reseñas saldrán en las novedades de otros lectores, con cuándo lo apuntaste.',
       shown: 'Tu perfil es público',
       shownHint:
         'Lo ve quien tenga cuenta en Owned? y llegue a este enlace. Hazlo privado cuando quieras.',
@@ -568,6 +576,67 @@ export const es = {
       author: 'Autor del año: {{name}}',
       favorite: 'Mi favorito: {{title}}',
       footer: 'Owned? · owned-library.vercel.app',
+    },
+  },
+  social: {
+    page: 'Lectores',
+    tabs: { news: 'Novedades', discover: 'Descubrir' },
+    hints: {
+      news: 'Lo que empiezan, terminan, puntúan y reseñan los lectores que sigues.',
+      discover: 'Lectores que puntúan como tú y libros que les han encantado.',
+    },
+    discover: {
+      similar: 'Lectores afines',
+      similarHint: 'Con perfil público, al menos 3 libros puntuados en común y notas parecidas.',
+      similarNone: 'Aún no hay lectores afines. Puntúa más libros que hayas leído y aparecerán.',
+      affinity_one: '{{percent}} % de afinidad · {{count}} libro en común',
+      affinity_other: '{{percent}} % de afinidad · {{count}} libros en común',
+      recommended: 'Te pueden gustar',
+      recommendedHint:
+        'Libros con 4 o 5 estrellas de quien sigues y de tus lectores afines, que no tienes ni deseas.',
+      recommendedNone: 'Aún no hay recomendaciones. Sigue a lectores o puntúa más libros.',
+      ratedBy_one: 'Les encantó a {{names}} y {{count}} más · {{average}} de media',
+      ratedBy_other: 'Les encantó a {{names}} y {{count}} más · {{average}} de media',
+      ratedBy_zero: 'Les encantó a {{names}} · {{average}} de media',
+      want: 'Añadir a deseos',
+      wanted: 'Está en tus deseos',
+    },
+    loading: 'Buscando novedades…',
+    more: 'Ver más',
+    follow: 'Seguir',
+    unfollow: 'Siguiendo',
+    followReader: 'Seguir a {{username}}',
+    unfollowReader: 'Dejar de seguir a {{username}}',
+    followFailed: 'No se ha podido cambiar. Comprueba la conexión y vuelve a probar.',
+    followers_one: 'seguidor',
+    followers_other: 'seguidores',
+    following: 'siguiendo',
+    activity: {
+      reading: 'ha empezado a leer',
+      finished: 'ha terminado',
+    },
+    empty: {
+      title: 'Todavía no hay novedades',
+      hint: 'Sigue a lectores desde su perfil y aquí verás lo que leen. Puedes encontrarlos en «Movimiento en Owned?», en el inicio, o entre quienes han leído un libro.',
+    },
+    problem: {
+      title: 'No hemos podido traer las novedades',
+      hint: 'Necesitan conexión. Vuelve a probar en un momento.',
+    },
+    home: {
+      followed: 'Novedades de quien sigues',
+      seeAll: 'Ver todas',
+      movement: 'Movimiento en Owned?',
+      movementHint: 'Lo último de otros lectores con el perfil público.',
+    },
+    mine: {
+      title: 'Lectores',
+      following: 'Sigues a',
+      followers: 'Te siguen',
+      followingNone: 'Todavía no sigues a nadie.',
+      followersNone: 'Todavía no te sigue nadie.',
+      hidden_one: 'Y {{count}} lector con el perfil privado.',
+      hidden_other: 'Y {{count}} lectores con el perfil privado.',
     },
   },
   sharing: {

@@ -28,8 +28,11 @@ export class GetBookReviewsQuery extends Query<GetBookReviewsInput, BookReviewsV
       throw new NotFoundException('Book', input.bookId);
     }
 
+    const own = toReviewView(await this.reviews.find(viewerId, bookId));
+
     return {
-      own: toReviewView(await this.reviews.find(viewerId, bookId)),
+      own,
+      ownHelpfulCount: own ? await this.readers.countHelpful(bookId, viewerId) : 0,
       reviews: await this.readers.findReviews(bookId, viewerId, SHOWN_REVIEWS),
     };
   }

@@ -15,6 +15,7 @@ import {
   GetReadingStatsQuery,
   GetYearInReviewQuery,
   ListReadingsQuery,
+  MarkReviewHelpfulUseCase,
   OwnedBooks,
   PublicProfileReader,
   RateBookUseCase,
@@ -27,6 +28,7 @@ import {
   ReportReviewUseCase,
   ReviewReports,
   ReviewRepository,
+  ReviewVotes,
   SaveReadingUseCase,
   WriteReviewUseCase,
   YearInReviewReader,
@@ -47,6 +49,7 @@ import { KyselyReadingRepository } from './persistence/kysely-reading.repository
 import { KyselyReadingStatsReader } from './persistence/kysely-reading-stats-reader';
 import { KyselyReviewRepository } from './persistence/kysely-review.repository';
 import { KyselyReviewReports } from './persistence/kysely-review-reports';
+import { KyselyReviewVotes } from './persistence/kysely-review-votes';
 import { KyselyYearInReviewReader } from './persistence/kysely-year-in-review-reader';
 
 @Module({
@@ -139,6 +142,16 @@ import { KyselyYearInReviewReader } from './persistence/kysely-year-in-review-re
       provide: ReportReviewUseCase,
       useFactory: (reports: ReviewReports) => new ReportReviewUseCase(reports),
       inject: [ReviewReports],
+    },
+    {
+      provide: ReviewVotes,
+      useFactory: (uow: KyselyUnitOfWork<Database>) => new KyselyReviewVotes(uow),
+      inject: [KyselyUnitOfWork],
+    },
+    {
+      provide: MarkReviewHelpfulUseCase,
+      useFactory: (votes: ReviewVotes) => new MarkReviewHelpfulUseCase(votes),
+      inject: [ReviewVotes],
     },
     {
       provide: BookReadersReader,

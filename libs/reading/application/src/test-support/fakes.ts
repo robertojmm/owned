@@ -11,6 +11,7 @@ import {
 } from '../ports/public-profile-reader';
 import { ReaderProfileRepository } from '../ports/reader-profile.repository';
 import { type ReportableReview, type ReviewReport, ReviewReports } from '../ports/review-reports';
+import { ReviewVotes, type VotableReview } from '../ports/review-votes';
 import {
   type YearCount,
   YearInReviewReader,
@@ -103,5 +104,22 @@ export class InMemoryReviewReports extends ReviewReports {
     ) {
       this.reports.push(report);
     }
+  }
+}
+
+export class InMemoryReviewVotes extends ReviewVotes {
+  readonly reviews = new Map<string, VotableReview>();
+  readonly votes = new Set<string>();
+
+  async findVotable(reviewId: string): Promise<VotableReview | undefined> {
+    return this.reviews.get(reviewId);
+  }
+
+  async vote(reviewId: string, voterId: string): Promise<void> {
+    this.votes.add(`${reviewId}>${voterId}`);
+  }
+
+  async unvote(reviewId: string, voterId: string): Promise<void> {
+    this.votes.delete(`${reviewId}>${voterId}`);
   }
 }

@@ -19,6 +19,8 @@ interface ReaderRow {
   avatarSeed: string | null;
 }
 
+const HELPFUL_COUNT = sql<number>`(select count(*)::int from review_vote where review_vote.review_id = review.id)`;
+
 export class KyselyBookReadersReader extends BookReadersReader {
   constructor(private readonly uow: KyselyUnitOfWork<Database>) {
     super();
@@ -112,7 +114,7 @@ export class KyselyBookReadersReader extends BookReadersReader {
           .onRef('rating.userId', '=', 'review.userId')
           .onRef('rating.bookId', '=', 'review.bookId'),
       )
-      .select([
+      .select(({ exists, selectFrom }) => [
         'user.username',
         'user.displayUsername',
         'readerProfile.avatarStyle',
@@ -122,11 +124,19 @@ export class KyselyBookReadersReader extends BookReadersReader {
         'review.text',
         'review.hasSpoilers',
         'review.updatedAt',
+        HELPFUL_COUNT.as('helpfulCount'),
+        exists(
+          selectFrom('reviewVote')
+            .select('reviewVote.reviewId')
+            .whereRef('reviewVote.reviewId', '=', 'review.id')
+            .where('reviewVote.voterId', '=', viewerId.toPrimitives()),
+        ).as('isHelpful'),
       ])
       .where('review.bookId', '=', bookId.toPrimitives())
       .where('book.ownerId', 'is', null)
       .where('review.userId', '!=', viewerId.toPrimitives())
       .where(({ or, eb }) => or([eb('user.banned', 'is', null), eb('user.banned', '=', false)]))
+      .orderBy(HELPFUL_COUNT, 'desc')
       .orderBy('review.updatedAt', 'desc')
       .limit(limit)
       .execute();
@@ -138,7 +148,21 @@ export class KyselyBookReadersReader extends BookReadersReader {
       text: row.text,
       hasSpoilers: row.hasSpoilers,
       writtenAt: row.updatedAt,
+      helpfulCount: row.helpfulCount,
+      isHelpful: Boolean(row.isHelpful),
     }));
+  }
+
+  async countHelpful(bookId: BookId, authorId: UserId): Promise<number> {
+    const row = await this.uow.db
+      .selectFrom('review')
+      .innerJoin('reviewVote', 'reviewVote.reviewId', 'review.id')
+      .select(sql<number>`count(*)::int`.as('count'))
+      .where('review.bookId', '=', bookId.toPrimitives())
+      .where('review.userId', '=', authorId.toPrimitives())
+      .executeTakeFirst();
+
+    return row?.count ?? 0;
   }
 }
 

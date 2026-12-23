@@ -24,6 +24,8 @@ test('lights the tab of More for what it holds', () => {
   assert.equal(tabOf('many'), 'more');
   assert.equal(tabOf('pending'), 'more');
   assert.equal(tabOf('admin'), 'more');
+  assert.equal(sectionOf('/readers', ''), 'readers');
+  assert.equal(tabOf('readers'), 'more');
   assert.equal(tabOf('owned'), 'owned');
   assert.equal(tabOf(undefined), undefined);
 });

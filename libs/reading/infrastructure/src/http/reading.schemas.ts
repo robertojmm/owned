@@ -123,6 +123,7 @@ export const BookReviewsResponseSchema = Schema.create(Type =>
   Type.Object(
     {
       own: Type.Optional(REVIEW),
+      ownHelpfulCount: Type.Integer({ description: 'How many found the own review helpful' }),
       reviews: Type.Array(
         Type.Object(
           {
@@ -137,10 +138,12 @@ export const BookReviewsResponseSchema = Schema.create(Type =>
             text: Type.String(),
             hasSpoilers: Type.Boolean(),
             writtenAt: Type.String({ description: 'When it was last changed, as an ISO date' }),
+            helpfulCount: Type.Integer({ description: 'How many readers found it helpful' }),
+            isHelpful: Type.Boolean({ description: 'Whether the reader asking found it helpful' }),
           },
           { additionalProperties: false },
         ),
-        { description: 'Those of other readers, the newest first' },
+        { description: 'Those of other readers, the most helpful and then the newest first' },
       ),
     },
     { additionalProperties: false },

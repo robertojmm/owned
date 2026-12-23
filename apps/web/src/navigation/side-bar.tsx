@@ -83,6 +83,9 @@ export function SideBar() {
         >
           {t('shelf.wanted')}
         </SideLink>
+        <SideLink to="/readers" icon="user" section="readers" current={current}>
+          {t('menu.readers')}
+        </SideLink>
         <SideLink to="/scan?mode=many" icon="stack" section="many" current={current}>
           {t('menu.addMany')}
         </SideLink>

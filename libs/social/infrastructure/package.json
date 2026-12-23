@@ -1,0 +1,33 @@
+{
+  "name": "@owned/social-infrastructure",
+  "private": true,
+  "version": "0.1.0",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@nestjs/common": "catalog:",
+    "@nestjs/swagger": "catalog:",
+    "@owned/auth": "workspace:*",
+    "@owned/database": "workspace:*",
+    "@owned/domain-driven-design-application": "workspace:*",
+    "@owned/kysely-unit-of-work": "workspace:*",
+    "@owned/reading-domain": "workspace:*",
+    "@owned/schema": "workspace:*",
+    "@owned/schema-validation-pipe": "workspace:*",
+    "@owned/shared-kernel": "workspace:*",
+    "@owned/social-application": "workspace:*",
+    "@owned/system-clock": "workspace:*",
+    "@sinclair/typebox": "catalog:",
+    "kysely": "catalog:"
+  },
+  "devDependencies": {
+    "@owned/custom-types": "workspace:*",
+    "@types/node": "catalog:",
+    "tsx": "catalog:",
+    "typescript": "catalog:"
+  }
+}

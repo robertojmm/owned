@@ -12,6 +12,7 @@ import { PageLayout } from '../components/page-layout';
 import { useReadings } from '../reading/api';
 import { RatingSummary } from '../reading/components/rating-summary';
 import { toDay } from '../reading/days';
+import { FollowsPanel } from '../social/components/follows-panel';
 import { AvatarPicker } from './components/avatar-picker';
 import { PublicProfilePanel } from './components/public-profile-panel';
 import { YearLink } from './components/year-link';
@@ -60,6 +61,7 @@ export default function ProfilePage() {
           {user.username && !isDemo(user) && (
             <PublicProfilePanel userId={user.id} username={user.username} name={username} />
           )}
+          {!isDemo(user) && <FollowsPanel />}
           {user.username && <YearLink username={user.username} isOwn />}
           <Stats userId={user.id} />
         </div>

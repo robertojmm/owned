@@ -81,7 +81,8 @@
 
 - Profiles are private by default. A shared wish list shows only the wishes, never the collection or the readings, and its link can be changed or stopped at any time.
 - Admins see figures, public reviews and reports, never what each reader keeps in their collection, readings or wishes. Every action they take is logged.
-- Reports of a review never tell its author who sent them.
+- Reports of a review never tell its author who sent them, and its author sees how many found it helpful, not who.
+- Following is only possible for public profiles. Their news shows when something was noted, never the dates of a reading.
 - Readers can export their data, in JSON or CSV, and delete their account with everything in it.
 - Requests to Open Library carry details of books only, never anything about readers.
 - Sensitive data is [redacted from the logs](apps/api/src/app/log-redaction.ts), and the endpoints open to anybody, such as recovery, public profiles, shared lists and demos, are rate limited.
@@ -94,6 +95,7 @@
 - **About each book**: covers, synopsis in your language when there is one, pages, format and series, from Open Library.
 - **Readings and ratings**, with optional dates and as many rereads as wanted, a review once read, and a year in review that can be shared as an image.
 - **Readers**: a drawn picture, an optional public profile at `u/username`, and how alike two readers rate.
+- **Social**: follow public readers and see what they start, finish, rate and review; discover readers who rate like you and the books they loved; mark the reviews that helped you.
 - **Accounts** with a recovery code, password change, export and deletion. A demo account lets anyone try it without signing up.
 - **An admin panel** with figures, readers to ban or delete, reviews and reports to deal with, and the common catalog to correct and clean of duplicates.
 - **Installable** on phones and computers, it opens without a connection, and comes in Spanish and English.
@@ -109,7 +111,7 @@ A pnpm monorepo in TypeScript, with two apps (`apps/api`, `apps/web`) and the li
   - `domain`: entities, value objects and rules, with no framework at all.
   - `application`: use cases and queries, which only know ports such as the repository.
   - `infrastructure`: the adapters, such as the Kysely repositories, the HTTP controllers and the Nest module.
-- The `admin` context has no domain of its own: its use cases act on the other contexts through ports.
+- The `admin` and `social` contexts have no domain of their own: their use cases act on the other contexts through ports.
 - **Unit of work** around the use cases that change several things, so that either all of them are saved or none is.
 - **[PostgreSQL](https://www.postgresql.org)** through **[Kysely](https://kysely.dev)**, a type-safe query builder, with migrations that run on startup. Tests use **[PGlite](https://pglite.dev)**, an actual Postgres that lives in memory.
 - **[Better Auth](https://www.better-auth.com)** for accounts and sessions.

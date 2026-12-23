@@ -71,6 +71,41 @@ export function useReportReview(reviewId: string) {
   });
 }
 
+export function useMarkHelpful(userId: string, bookId: string, reviewId: string) {
+  const queryClient = useQueryClient();
+  const key = reviewsKey(userId, bookId);
+
+  return useMutation({
+    mutationFn: (isHelpful: boolean) => {
+      const path = `reading/reviews/${reviewId}/helpful`;
+
+      return isHelpful ? putJson(path, {}) : remove(path);
+    },
+    onMutate: async isHelpful => {
+      await queryClient.cancelQueries({ queryKey: key });
+      const previous = queryClient.getQueryData<BookReviews>(key);
+
+      if (previous) {
+        queryClient.setQueryData<BookReviews>(key, {
+          ...previous,
+          reviews: previous.reviews.map(review =>
+            review.id === reviewId && review.isHelpful !== isHelpful
+              ? {
+                  ...review,
+                  isHelpful,
+                  helpfulCount: review.helpfulCount + (isHelpful ? 1 : -1),
+                }
+              : review,
+          ),
+        });
+      }
+
+      return { previous };
+    },
+    onError: (_, __, context) => queryClient.setQueryData(key, context?.previous),
+  });
+}
+
 export function useChangeReview(userId: string, bookId: string) {
   const queryClient = useQueryClient();
 

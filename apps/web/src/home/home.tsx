@@ -16,6 +16,7 @@ import { DemoSourceCard } from '../demo/components/demo-source-card';
 import { useCounts } from '../navigation/use-counts';
 import { useInstall } from '../pwa/install';
 import { ReadingNow } from '../reading/components/reading-now';
+import { HomeActivity } from '../social/components/home-activity';
 import { Landing } from './landing';
 import { Welcome } from './welcome';
 
@@ -102,6 +103,7 @@ function Dashboard({ userId }: { userId: string }) {
       ) : null}
       <ReadingNow userId={userId} />
       <RecentBooks userId={userId} />
+      <HomeActivity />
       <DemoSourceCard />
     </div>
   );

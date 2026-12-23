@@ -7,6 +7,7 @@ export type ReviewView = ReviewPrimitives;
 
 export interface BookReviewsView {
   own: Nullish<ReviewView>;
+  ownHelpfulCount: number;
   reviews: BookReview[];
 }
 

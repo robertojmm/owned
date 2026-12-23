@@ -6,6 +6,7 @@ export type Section =
   | 'many'
   | 'manual'
   | 'pending'
+  | 'readers'
   | 'admin';
 
 export function sectionOf(pathname: string, search: string): Section | undefined {
@@ -21,6 +22,9 @@ export function sectionOf(pathname: string, search: string): Section | undefined
   if (pathname === '/admin') {
     return 'admin';
   }
+  if (pathname === '/readers') {
+    return 'readers';
+  }
   if (pathname === '/pending') {
     return 'pending';
   }
@@ -34,7 +38,13 @@ export function sectionOf(pathname: string, search: string): Section | undefined
 export function tabOf(
   section: Section | undefined,
 ): 'home' | 'owned' | 'wanted' | 'more' | undefined {
-  if (section === 'many' || section === 'manual' || section === 'pending' || section === 'admin') {
+  if (
+    section === 'many' ||
+    section === 'manual' ||
+    section === 'pending' ||
+    section === 'readers' ||
+    section === 'admin'
+  ) {
     return 'more';
   }
 

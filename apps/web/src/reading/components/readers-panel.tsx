@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 import { Stars } from '../../components/stars';
 import { Avatar } from '../../profile/components/avatar';
 import { profilePath } from '../../profile/profile-path';
+import { FollowReaderButton } from '../../social/components/follow-reader-button';
 import { useBookReaders, useReadingStats } from '../api';
 import type { BookReader } from '../types';
 import { RatingSummary } from './rating-summary';
@@ -69,15 +70,16 @@ function Readers({
       <h3 className="font-semibold text-sm">{title}</h3>
       <ul className="flex flex-col">
         {readers.map(reader => (
-          <li key={reader.username}>
+          <li key={reader.username} className="flex min-h-11 items-center gap-3">
             <Link
               to={profilePath(reader.username)}
-              className="flex min-h-11 items-center gap-2.5 hover:text-accent"
+              className="flex min-w-0 flex-1 items-center gap-2.5 hover:text-accent"
             >
               <Avatar avatar={reader.avatar} name={reader.name} className="size-8 text-sm" />
               <span className="min-w-0 flex-1 truncate">{reader.name}</span>
               {reader.rating && <Stars rating={reader.rating} />}
             </Link>
+            <FollowReaderButton username={reader.username} />
           </li>
         ))}
       </ul>

@@ -67,7 +67,10 @@ export class KyselyReadingRepository extends ReadingRepository {
           .onConflict(conflict =>
             conflict
               .columns(['userId', 'bookId', 'id'])
-              .doUpdateSet({ isFinished, startedOn, finishedOn }),
+              .doUpdateSet({ isFinished, startedOn, finishedOn, updatedAt: sql`now()` })
+              .where(
+                sql<boolean>`(reading.is_finished, reading.started_on, reading.finished_on) is distinct from (excluded.is_finished, excluded.started_on, excluded.finished_on)`,
+              ),
           )
           .execute();
       }
@@ -102,7 +105,12 @@ export class KyselyReadingRepository extends ReadingRepository {
     await this.uow.db
       .insertInto('rating')
       .values({ ...owner, stars })
-      .onConflict(conflict => conflict.columns(['userId', 'bookId']).doUpdateSet({ stars }))
+      .onConflict(conflict =>
+        conflict
+          .columns(['userId', 'bookId'])
+          .doUpdateSet({ stars, updatedAt: sql`now()` })
+          .where(sql<boolean>`rating.stars is distinct from excluded.stars`),
+      )
       .execute();
   }
 
