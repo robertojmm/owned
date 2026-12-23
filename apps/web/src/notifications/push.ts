@@ -1,5 +1,5 @@
 import { getJson, putJson, remove } from '../api/client';
-import { PUSH_PERMISSION_TIMEOUT_MS, pushStep } from './push-step';
+import { PUSH_PERMISSION_TIMEOUT_MS, PushStepError, pushStep } from './push-step';
 
 export type PushState = 'unsupported' | 'needsInstall' | 'off' | 'on' | 'blocked';
 
@@ -40,11 +40,13 @@ export async function pushKey(): Promise<string | undefined> {
 }
 
 export async function turnPushOn(publicKey: string, locale: 'es' | 'en'): Promise<PushState> {
-  if ((await askPermission()) !== 'granted') {
-    return Notification.permission === 'denied' ? 'blocked' : 'off';
+  const registration = await pushStep('worker', () => navigator.serviceWorker.ready);
+  const permission = await askPermission(registration);
+
+  if (permission === 'denied') {
+    return 'blocked';
   }
 
-  const registration = await pushStep('worker', () => navigator.serviceWorker.ready);
   const subscription = await pushStep(
     'subscribe',
     async () =>
@@ -53,7 +55,18 @@ export async function turnPushOn(publicKey: string, locale: 'es' | 'en'): Promis
         userVisibleOnly: true,
         applicationServerKey: fromBase64Url(publicKey),
       })),
-  );
+    permission === 'granted' ? undefined : PUSH_PERMISSION_TIMEOUT_MS,
+  ).catch(async (error: unknown) => {
+    if (error instanceof PushStepError && error.reason === 'NotAllowedError') {
+      return undefined;
+    }
+    throw error;
+  });
+
+  if (!subscription) {
+    return Notification.permission === 'denied' ? 'blocked' : 'off';
+  }
+
   const { endpoint, keys } = subscription.toJSON();
 
   await pushStep('server', () =>
@@ -63,9 +76,19 @@ export async function turnPushOn(publicKey: string, locale: 'es' | 'en'): Promis
   return 'on';
 }
 
-function askPermission(): Promise<NotificationPermission> {
+async function askPermission(
+  registration: ServiceWorkerRegistration,
+): Promise<NotificationPermission> {
   if (Notification.permission !== 'default') {
-    return Promise.resolve(Notification.permission);
+    return Notification.permission;
+  }
+
+  const known = await registration.pushManager
+    .permissionState({ userVisibleOnly: true })
+    .catch(() => 'prompt' as const);
+
+  if (known !== 'prompt') {
+    return known;
   }
 
   return pushStep(
@@ -76,8 +99,7 @@ function askPermission(): Promise<NotificationPermission> {
 
         answer?.then(resolve, reject);
       }),
-    PUSH_PERMISSION_TIMEOUT_MS,
-  );
+  ).catch(() => 'default' as const);
 }
 
 export async function turnPushOff(): Promise<PushState> {
