@@ -348,7 +348,13 @@ export const es = {
       },
       turnOn: 'Activar avisos',
       turnOff: 'Desactivar avisos',
-      failed: 'No se ha podido cambiar. Inténtalo de nuevo con conexión.',
+      failures: {
+        worker:
+          'La app no ha terminado de prepararse en este dispositivo. Ciérrala del todo, vuelve a abrirla e inténtalo de nuevo.',
+        subscribe:
+          'El servicio de avisos del navegador no responde. Revisa en los ajustes del navegador que este sitio pueda enviar notificaciones y que el ahorro de batería no lo limite.',
+        server: 'No se ha podido guardar en Owned?. Inténtalo de nuevo con conexión.',
+      },
     },
   },
   goal: {

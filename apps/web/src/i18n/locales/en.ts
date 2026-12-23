@@ -350,7 +350,13 @@ export const en: Translations = {
       },
       turnOn: 'Turn on notifications',
       turnOff: 'Turn off notifications',
-      failed: 'It could not be changed. Try again with a connection.',
+      failures: {
+        worker:
+          'The app has not finished getting ready on this device. Close it fully, open it again and try once more.',
+        subscribe:
+          'The notification service of the browser does not answer. Check in the browser settings that this site may send notifications, and that battery saving does not limit it.',
+        server: 'It could not be saved in Owned?. Try again with a connection.',
+      },
     },
   },
   goal: {

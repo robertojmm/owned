@@ -1,4 +1,5 @@
 import { getJson, putJson, remove } from '../api/client';
+import { pushStep } from './push-step';
 
 export type PushState = 'unsupported' | 'needsInstall' | 'off' | 'on' | 'blocked';
 
@@ -43,26 +44,33 @@ export async function turnPushOn(publicKey: string, locale: 'es' | 'en'): Promis
     return Notification.permission === 'denied' ? 'blocked' : 'off';
   }
 
-  const registration = await navigator.serviceWorker.ready;
-  const subscription =
-    (await registration.pushManager.getSubscription()) ??
-    (await registration.pushManager.subscribe({
-      userVisibleOnly: true,
-      applicationServerKey: fromBase64Url(publicKey),
-    }));
+  const registration = await pushStep('worker', () => navigator.serviceWorker.ready);
+  const subscription = await pushStep(
+    'subscribe',
+    async () =>
+      (await registration.pushManager.getSubscription()) ??
+      (await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: fromBase64Url(publicKey),
+      })),
+  );
   const { endpoint, keys } = subscription.toJSON();
 
-  await putJson('notifications/push/subscriptions', { endpoint, keys, locale });
+  await pushStep('server', () =>
+    putJson('notifications/push/subscriptions', { endpoint, keys, locale }),
+  );
 
   return 'on';
 }
 
 export async function turnPushOff(): Promise<PushState> {
-  const subscription = await currentSubscription();
+  const subscription = await pushStep('worker', currentSubscription);
 
   if (subscription) {
-    await remove('notifications/push/subscriptions', { endpoint: subscription.endpoint });
-    await subscription.unsubscribe();
+    await pushStep('server', () =>
+      remove('notifications/push/subscriptions', { endpoint: subscription.endpoint }),
+    );
+    await pushStep('subscribe', () => subscription.unsubscribe());
   }
 
   return 'off';

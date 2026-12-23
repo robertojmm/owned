@@ -4,13 +4,14 @@ import { useTranslation } from 'react-i18next';
 import { SMALL_MAIN_BUTTON, SMALL_OTHER_BUTTON } from '../../components/button-styles';
 import { Icon } from '../../components/icon';
 import { type PushState, pushKey, pushState, turnPushOff, turnPushOn } from '../push';
+import { PushStepError } from '../push-step';
 
 export function PushSection({ isOnline }: { isOnline: boolean }) {
   const { t, i18n } = useTranslation();
   const [state, setState] = useState<PushState>();
   const [publicKey, setPublicKey] = useState<string>();
   const [isBusy, setIsBusy] = useState(false);
-  const [hasFailed, setHasFailed] = useState(false);
+  const [failure, setFailure] = useState<PushStepError>();
 
   useEffect(() => {
     let isCurrent = true;
@@ -33,7 +34,7 @@ export function PushSection({ isOnline }: { isOnline: boolean }) {
 
   const change = async (turnOn: boolean) => {
     setIsBusy(true);
-    setHasFailed(false);
+    setFailure(undefined);
 
     try {
       setState(
@@ -41,8 +42,9 @@ export function PushSection({ isOnline }: { isOnline: boolean }) {
           ? await turnPushOn(publicKey, i18n.resolvedLanguage === 'en' ? 'en' : 'es')
           : await turnPushOff(),
       );
-    } catch {
-      setHasFailed(true);
+    } catch (error) {
+      console.error(error);
+      setFailure(error instanceof PushStepError ? error : new PushStepError('server', 'unknown'));
     } finally {
       setIsBusy(false);
     }
@@ -80,9 +82,10 @@ export function PushSection({ isOnline }: { isOnline: boolean }) {
           {t('notifications.push.turnOff')}
         </button>
       )}
-      {hasFailed && (
-        <p role="alert" className="text-accent text-sm">
-          {t('notifications.push.failed')}
+      {failure && (
+        <p role="alert" className="text-accent text-sm leading-relaxed">
+          {t(`notifications.push.failures.${failure.step}`)}{' '}
+          <span className="text-muted">({failure.reason})</span>
         </p>
       )}
     </section>
