@@ -3,7 +3,14 @@ import { useTranslation } from 'react-i18next';
 
 import { SMALL_MAIN_BUTTON, SMALL_OTHER_BUTTON } from '../../components/button-styles';
 import { Icon } from '../../components/icon';
-import { type PushState, pushKey, pushState, turnPushOff, turnPushOn } from '../push';
+import {
+  type PushState,
+  pushKey,
+  pushState,
+  showTestNotice,
+  turnPushOff,
+  turnPushOn,
+} from '../push';
 import { PushStepError } from '../push-step';
 
 export function PushSection({ isOnline }: { isOnline: boolean }) {
@@ -12,6 +19,7 @@ export function PushSection({ isOnline }: { isOnline: boolean }) {
   const [publicKey, setPublicKey] = useState<string>();
   const [isBusy, setIsBusy] = useState(false);
   const [failure, setFailure] = useState<PushStepError>();
+  const [hasTested, setHasTested] = useState(false);
 
   useEffect(() => {
     let isCurrent = true;
@@ -50,6 +58,20 @@ export function PushSection({ isOnline }: { isOnline: boolean }) {
     }
   };
 
+  const test = async () => {
+    setFailure(undefined);
+
+    try {
+      await showTestNotice(t('notifications.push.test.title'), t('notifications.push.test.body'));
+      setHasTested(true);
+    } catch (error) {
+      console.error(error);
+      setFailure(
+        error instanceof PushStepError ? error : new PushStepError('subscribe', 'unknown'),
+      );
+    }
+  };
+
   return (
     <section
       aria-label={t('notifications.push.title')}
@@ -73,14 +95,29 @@ export function PushSection({ isOnline }: { isOnline: boolean }) {
         </button>
       )}
       {state === 'on' && (
-        <button
-          type="button"
-          disabled={isBusy || !isOnline}
-          onClick={() => change(false)}
-          className={`self-start ${SMALL_OTHER_BUTTON} px-5`}
-        >
-          {t('notifications.push.turnOff')}
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            disabled={isBusy}
+            onClick={test}
+            className={`${SMALL_OTHER_BUTTON} px-5`}
+          >
+            {t('notifications.push.test.button')}
+          </button>
+          <button
+            type="button"
+            disabled={isBusy || !isOnline}
+            onClick={() => change(false)}
+            className={`${SMALL_OTHER_BUTTON} px-5`}
+          >
+            {t('notifications.push.turnOff')}
+          </button>
+        </div>
+      )}
+      {state === 'on' && hasTested && (
+        <p role="status" className="text-muted text-sm leading-relaxed">
+          {t('notifications.push.test.hint')}
+        </p>
       )}
       {failure && (
         <p role="alert" className="text-accent text-sm leading-relaxed">

@@ -102,6 +102,19 @@ async function askPermission(
   ).catch(() => 'default' as const);
 }
 
+export async function showTestNotice(title: string, body: string): Promise<void> {
+  const registration = await pushStep('worker', () => navigator.serviceWorker.ready);
+
+  await pushStep('subscribe', () =>
+    registration.showNotification(title, {
+      body,
+      tag: 'test',
+      icon: '/icons/app-icon-192.png',
+      data: { url: '/account' },
+    }),
+  );
+}
+
 export async function turnPushOff(): Promise<PushState> {
   const subscription = await pushStep('worker', currentSubscription);
 

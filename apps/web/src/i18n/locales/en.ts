@@ -350,6 +350,12 @@ export const en: Translations = {
       },
       turnOn: 'Turn on notifications',
       turnOff: 'Turn off notifications',
+      test: {
+        button: 'Try a notification',
+        title: 'Owned?',
+        body: 'This is how notifications will reach you on this device.',
+        hint: 'If it did not appear, check in the phone settings the notifications of the browser and of this site.',
+      },
       failures: {
         permission:
           'The browser did not answer when asked for permission to notify. Allow notifications in the site settings and try again.',

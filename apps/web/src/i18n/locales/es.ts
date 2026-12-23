@@ -348,6 +348,12 @@ export const es = {
       },
       turnOn: 'Activar avisos',
       turnOff: 'Desactivar avisos',
+      test: {
+        button: 'Probar aviso',
+        title: 'Owned?',
+        body: 'Así te llegarán los avisos en este dispositivo.',
+        hint: 'Si no ha aparecido, revisa en los ajustes del móvil las notificaciones del navegador y las de este sitio.',
+      },
       failures: {
         permission:
           'El navegador no ha contestado al pedir permiso para los avisos. Permítelos en los ajustes del sitio e inténtalo de nuevo.',
