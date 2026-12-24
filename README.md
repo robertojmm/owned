@@ -28,10 +28,16 @@
 
 <table align="center">
   <tr>
-    <td><img src="apps/web/public/landing/en/home.webp" alt="The home screen, with the book being read and the latest added" width="200" /></td>
-    <td><img src="apps/web/public/landing/en/check.webp" alt="A scanned book that is already in the collection" width="200" /></td>
-    <td><img src="apps/web/public/landing/en/collection.webp" alt="The collection, with the covers of the books" width="200" /></td>
-    <td><img src="apps/web/public/landing/en/year.webp" alt="The year in review" width="200" /></td>
+    <td><img src="screenshots/desktop/en/collection.png" alt="The collection on a computer, with the covers of the books" width="420" /></td>
+    <td><img src="screenshots/desktop/en/reader.png" alt="Another reader's profile on a computer, with how alike the two of you read" width="420" /></td>
+  </tr>
+</table>
+
+<table align="center">
+  <tr>
+    <td><img src="apps/web/public/landing/en/home.webp" alt="The home screen on a phone, with the book being read and the latest added" width="200" /></td>
+    <td><img src="apps/web/public/landing/en/check.webp" alt="A scanned book that is already in the collection, on a phone" width="200" /></td>
+    <td><img src="apps/web/public/landing/en/year.webp" alt="The year in review on a phone" width="200" /></td>
   </tr>
 </table>
 
