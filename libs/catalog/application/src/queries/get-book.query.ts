@@ -30,6 +30,7 @@ export class GetBookQuery extends Query<GetBookInput, BookView> {
     return toBookView(book, {
       isManual: manual !== undefined,
       isEditable: canEdit({ userId, canShare }, manual),
+      isCommon: !manual?.ownerId,
     });
   }
 }

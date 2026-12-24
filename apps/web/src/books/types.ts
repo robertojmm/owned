@@ -18,6 +18,7 @@ export interface Book {
   authors: string[];
   isManual: boolean;
   isEditable: boolean;
+  isCommon: boolean;
 }
 
 export type BookFormat = 'hardcover' | 'paperback' | 'pocket' | 'ebook' | 'audiobook';

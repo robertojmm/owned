@@ -45,6 +45,16 @@ const TEXTS: Record<PushLocale, Texts> = {
       count === 1
         ? 'Hay 1 denuncia nueva por revisar.'
         : `Hay ${count} denuncias nuevas por revisar.`,
+    suggestions: ({ count }) =>
+      count === 1
+        ? 'Hay 1 sugerencia nueva por revisar.'
+        : `Hay ${count} sugerencias nuevas por revisar.`,
+    'suggestion-accepted': ({ book }) =>
+      `Han aceptado tu sugerencia sobre ${book?.title ?? 'un libro'}.`,
+    'suggestion-edited': ({ book }) =>
+      `Han aceptado, con cambios, tu sugerencia sobre ${book?.title ?? 'un libro'}.`,
+    'suggestion-rejected': ({ book }) =>
+      `Han rechazado tu sugerencia sobre ${book?.title ?? 'un libro'}.`,
   },
   en: {
     follow: ({ actor }) =>
@@ -62,6 +72,16 @@ const TEXTS: Record<PushLocale, Texts> = {
       count === 1
         ? 'There is 1 new report to review.'
         : `There are ${count} new reports to review.`,
+    suggestions: ({ count }) =>
+      count === 1
+        ? 'There is 1 new suggestion to review.'
+        : `There are ${count} new suggestions to review.`,
+    'suggestion-accepted': ({ book }) =>
+      `Your suggestion about ${book?.title ?? 'a book'} was accepted.`,
+    'suggestion-edited': ({ book }) =>
+      `Your suggestion about ${book?.title ?? 'a book'} was accepted with changes.`,
+    'suggestion-rejected': ({ book }) =>
+      `Your suggestion about ${book?.title ?? 'a book'} was turned down.`,
   },
 };
 
@@ -71,9 +91,14 @@ export function noticePath(item: InboxItem): string {
       return '/profile';
     case 'reports':
       return '/admin?tab=reports';
+    case 'suggestions':
+      return '/review';
     case 'review-removed':
       return '/legal#moderation';
     case 'helpful':
+    case 'suggestion-accepted':
+    case 'suggestion-edited':
+    case 'suggestion-rejected':
       return item.book ? `/books/by-id/${item.book.id}` : '/notifications';
     default:
       return '/';

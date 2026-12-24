@@ -19,6 +19,7 @@ export class FixedClock extends Clock {
 export class InMemoryInbox extends NotificationInbox {
   readonly items: (InboxItem & { key: string })[] = [];
   adminIds: string[] = [];
+  curatorIds: string[] = [];
   private nextId = 1;
 
   constructor(private readonly clock: Clock) {
@@ -99,6 +100,10 @@ export class InMemoryInbox extends NotificationInbox {
 
   async findAdminIds(): Promise<string[]> {
     return this.adminIds;
+  }
+
+  async findCuratorIds(): Promise<string[]> {
+    return this.curatorIds;
   }
 
   private findGroup({ userId, kind, key }: Pick<Notice, 'userId' | 'kind' | 'key'>) {

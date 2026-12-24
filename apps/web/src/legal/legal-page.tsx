@@ -66,6 +66,7 @@ export default function LegalPage() {
             items={[
               t('legal.data.account'),
               t('legal.data.library'),
+              t('legal.data.suggestions'),
               t('legal.data.push'),
               t('legal.data.security'),
               t('legal.data.logs'),
@@ -81,6 +82,7 @@ export default function LegalPage() {
               t('legal.retention.demo'),
               t('legal.retention.ip'),
               t('legal.retention.notices'),
+              t('legal.retention.suggestions'),
               t('legal.retention.sync'),
               t('legal.retention.reports'),
               t('legal.retention.device'),
@@ -127,6 +129,7 @@ export default function LegalPage() {
           <Text>{t('legal.terms.age')}</Text>
           <Text>{t('legal.terms.account')}</Text>
           <Text>{t('legal.terms.reviews')}</Text>
+          <Text>{t('legal.terms.suggestions')}</Text>
           <Text>{t('legal.terms.bans')}</Text>
         </Section>
 

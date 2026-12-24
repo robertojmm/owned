@@ -1,27 +1,37 @@
 import { Module } from '@nestjs/common';
 
 import {
+  AcceptSuggestionUseCase,
   AdminLog,
   AdminReports,
   BanReaderUseCase,
   CatalogCuration,
+  CatalogSuggestions,
   CloseReaderSessionsUseCase,
   CorrectBookUseCase,
   CorrectEditionUseCase,
   CountPendingReportsQuery,
+  CountPendingSuggestionsQuery,
   DismissReportsUseCase,
+  ForgetResolvedSuggestionsUseCase,
   GetCatalogBookQuery,
   GetOverviewQuery,
+  ListMySuggestionsQuery,
   ListReadersQuery,
   ListReportedReviewsQuery,
   ListReviewsQuery,
+  ListSuggestionsQuery,
   ManagedReaders,
   MergeBooksUseCase,
   ModeratedReviews,
+  RejectSuggestionUseCase,
   RemoveReaderUseCase,
   SearchCatalogQuery,
+  SetReviewerUseCase,
+  SuggestChangeUseCase,
   TakeDownReviewUseCase,
   UnbanReaderUseCase,
+  WithdrawSuggestionUseCase,
 } from '@owned/admin-application';
 import { AUTH, type Auth } from '@owned/auth';
 import type { Database } from '@owned/database';
@@ -34,9 +44,11 @@ import { SystemClockModule } from '@owned/system-clock';
 import { BetterAuthManagedReaders } from './adapters/better-auth-managed-readers';
 import { AdminController } from './http/admin.controller';
 import { AdminCatalogController } from './http/admin-catalog.controller';
+import { CurationController } from './http/curation.controller';
 import { KyselyAdminLog } from './persistence/kysely-admin-log';
 import { KyselyAdminReports } from './persistence/kysely-admin-reports';
 import { KyselyCatalogCuration } from './persistence/kysely-catalog-curation';
+import { KyselyCatalogSuggestions } from './persistence/kysely-catalog-suggestions';
 import { KyselyModeratedReviews } from './persistence/kysely-moderated-reviews';
 
 const withReaders = (UseCase: new (readers: ManagedReaders, log: AdminLog) => unknown) => ({
@@ -53,7 +65,7 @@ const withCatalog = (UseCase: new (catalog: CatalogCuration, log: AdminLog) => u
 
 @Module({
   imports: [KyselyUnitOfWorkModule, SystemClockModule, SyncJournalModule],
-  controllers: [AdminController, AdminCatalogController],
+  controllers: [AdminController, AdminCatalogController, CurationController],
   providers: [
     {
       provide: AdminLog,
@@ -132,8 +144,69 @@ const withCatalog = (UseCase: new (catalog: CatalogCuration, log: AdminLog) => u
     withCatalog(MergeBooksUseCase),
     withReaders(BanReaderUseCase),
     withReaders(UnbanReaderUseCase),
+    withReaders(SetReviewerUseCase),
     withReaders(CloseReaderSessionsUseCase),
     withReaders(RemoveReaderUseCase),
+    {
+      provide: CatalogSuggestions,
+      useFactory: (uow: KyselyUnitOfWork<Database>) => new KyselyCatalogSuggestions(uow),
+      inject: [KyselyUnitOfWork],
+    },
+    {
+      provide: SuggestChangeUseCase,
+      useFactory: (suggestions: CatalogSuggestions, catalog: CatalogCuration, notifier: Notifier) =>
+        new SuggestChangeUseCase(suggestions, catalog, notifier),
+      inject: [CatalogSuggestions, CatalogCuration, Notifier],
+    },
+    {
+      provide: WithdrawSuggestionUseCase,
+      useFactory: (suggestions: CatalogSuggestions) => new WithdrawSuggestionUseCase(suggestions),
+      inject: [CatalogSuggestions],
+    },
+    {
+      provide: ListMySuggestionsQuery,
+      useFactory: (suggestions: CatalogSuggestions) => new ListMySuggestionsQuery(suggestions),
+      inject: [CatalogSuggestions],
+    },
+    {
+      provide: ListSuggestionsQuery,
+      useFactory: (suggestions: CatalogSuggestions, catalog: CatalogCuration) =>
+        new ListSuggestionsQuery(suggestions, catalog),
+      inject: [CatalogSuggestions, CatalogCuration],
+    },
+    {
+      provide: CountPendingSuggestionsQuery,
+      useFactory: (suggestions: CatalogSuggestions) =>
+        new CountPendingSuggestionsQuery(suggestions),
+      inject: [CatalogSuggestions],
+    },
+    {
+      provide: AcceptSuggestionUseCase,
+      useFactory: (
+        suggestions: CatalogSuggestions,
+        catalog: CatalogCuration,
+        log: AdminLog,
+        notifier: Notifier,
+        clock: Clock,
+      ) => new AcceptSuggestionUseCase(suggestions, catalog, log, notifier, clock),
+      inject: [CatalogSuggestions, CatalogCuration, AdminLog, Notifier, Clock],
+    },
+    {
+      provide: RejectSuggestionUseCase,
+      useFactory: (
+        suggestions: CatalogSuggestions,
+        log: AdminLog,
+        notifier: Notifier,
+        clock: Clock,
+      ) => new RejectSuggestionUseCase(suggestions, log, notifier, clock),
+      inject: [CatalogSuggestions, AdminLog, Notifier, Clock],
+    },
+    {
+      provide: ForgetResolvedSuggestionsUseCase,
+      useFactory: (suggestions: CatalogSuggestions, clock: Clock) =>
+        new ForgetResolvedSuggestionsUseCase(suggestions, clock),
+      inject: [CatalogSuggestions, Clock],
+    },
     {
       provide: TakeDownReviewUseCase,
       useFactory: (reviews: ModeratedReviews, log: AdminLog, notifier: Notifier) =>
@@ -141,5 +214,6 @@ const withCatalog = (UseCase: new (catalog: CatalogCuration, log: AdminLog) => u
       inject: [ModeratedReviews, AdminLog, Notifier],
     },
   ],
+  exports: [ForgetResolvedSuggestionsUseCase],
 })
 export class AdminModule {}

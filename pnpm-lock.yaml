@@ -206,6 +206,9 @@ importers:
       '@owned/account-infrastructure':
         specifier: workspace:*
         version: link:../../libs/account/infrastructure
+      '@owned/admin-application':
+        specifier: workspace:*
+        version: link:../../libs/admin/application
       '@owned/admin-infrastructure':
         specifier: workspace:*
         version: link:../../libs/admin/infrastructure

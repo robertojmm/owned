@@ -8,6 +8,7 @@ import {
   Inject,
   Param,
   Post,
+  Put,
   Query,
   UseGuards,
 } from '@nestjs/common';
@@ -38,6 +39,7 @@ import {
   RemoveReaderUseCase,
   type ReportedReviewView,
   type ReviewView,
+  SetReviewerUseCase,
   TakeDownReviewUseCase,
   UnbanReaderUseCase,
 } from '@owned/admin-application';
@@ -81,6 +83,7 @@ export class AdminController {
     @Inject(ListReviewsQuery) private readonly listReviews: ListReviewsQuery,
     @Inject(BanReaderUseCase) private readonly banReader: BanReaderUseCase,
     @Inject(UnbanReaderUseCase) private readonly unbanReader: UnbanReaderUseCase,
+    @Inject(SetReviewerUseCase) private readonly setReviewer: SetReviewerUseCase,
     @Inject(CloseReaderSessionsUseCase)
     private readonly closeReaderSessions: CloseReaderSessionsUseCase,
     @Inject(RemoveReaderUseCase) private readonly removeReader: RemoveReaderUseCase,
@@ -165,6 +168,32 @@ export class AdminController {
     @Param(new SchemaValidationPipe(ReaderParamsSchema)) { userId }: ReaderParams,
   ): Promise<void> {
     return this.unbanReader.execute({ ...actorOf(user), userId });
+  }
+
+  @Put('readers/:userId/reviewer')
+  @HttpCode(204)
+  @ApiOperation({ summary: 'Makes a reader a reviewer of the catalog' })
+  @ApiNoContentResponse()
+  @ApiNotFoundResponse()
+  @ApiConflictResponse({ description: 'Administrators are managed elsewhere' })
+  @ApiUnprocessableEntityResponse({ description: 'A demo cannot be a reviewer' })
+  makeReviewer(
+    @CurrentUser() user: SessionUser,
+    @Param(new SchemaValidationPipe(ReaderParamsSchema)) { userId }: ReaderParams,
+  ): Promise<void> {
+    return this.setReviewer.execute({ ...actorOf(user), userId, isReviewer: true });
+  }
+
+  @Delete('readers/:userId/reviewer')
+  @HttpCode(204)
+  @ApiOperation({ summary: 'Takes the reviewer role back and signs them out' })
+  @ApiNoContentResponse()
+  @ApiNotFoundResponse()
+  unmakeReviewer(
+    @CurrentUser() user: SessionUser,
+    @Param(new SchemaValidationPipe(ReaderParamsSchema)) { userId }: ReaderParams,
+  ): Promise<void> {
+    return this.setReviewer.execute({ ...actorOf(user), userId, isReviewer: false });
   }
 
   @Delete('readers/:userId/sessions')

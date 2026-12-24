@@ -27,6 +27,7 @@ const DATA: PersonalDataView = {
   sharesWishList: false,
   goals: [],
   following: [],
+  suggestions: [],
   owned: [
     { ...entry(DUNE, '9788497596671'), editionTitle: 'Dune, "la saga"' },
     entry(MESSIAH, '9788466356961'),

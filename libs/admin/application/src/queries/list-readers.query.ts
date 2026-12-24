@@ -25,6 +25,7 @@ export class ListReadersQuery extends Query<ListReadersInput, PageView<ReaderVie
       items: rows.map(({ role, banReason, createdAt, lastActiveAt, ...row }) => ({
         ...row,
         isAdmin: role.split(',').includes('admin'),
+        isReviewer: role.split(',').includes('reviewer'),
         banReason: banReason ?? undefined,
         createdAt: createdAt.toISOString(),
         lastActiveAt: lastActiveAt?.toISOString(),

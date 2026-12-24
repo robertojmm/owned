@@ -12,6 +12,10 @@ const ICONS: Record<AppNotification['kind'], IconName> = {
   goal: 'books',
   'review-removed': 'shield',
   reports: 'shield',
+  suggestions: 'review',
+  'suggestion-accepted': 'check',
+  'suggestion-edited': 'check',
+  'suggestion-rejected': 'close',
 };
 
 export function notificationPath(notification: AppNotification): string {
@@ -20,6 +24,8 @@ export function notificationPath(notification: AppNotification): string {
       return notification.actor ? `/u/${notification.actor.username}` : '/profile';
     case 'reports':
       return '/admin?tab=reports';
+    case 'suggestions':
+      return '/review';
     case 'goal':
       return '/';
     case 'review-removed':
@@ -47,6 +53,10 @@ export function NotificationRow({
     goal: t('notifications.kinds.goal', { year }),
     'review-removed': t('notifications.kinds.reviewRemoved', { title }),
     reports: t('notifications.kinds.reports', { count }),
+    suggestions: t('notifications.kinds.suggestions', { count }),
+    'suggestion-accepted': t('notifications.kinds.suggestionAccepted', { title }),
+    'suggestion-edited': t('notifications.kinds.suggestionEdited', { title }),
+    'suggestion-rejected': t('notifications.kinds.suggestionRejected', { title }),
   }[kind];
 
   return (
@@ -80,6 +90,11 @@ export function NotificationRow({
               )}
               <span className="text-accent text-sm">{t('notifications.removed.appeal')}</span>
             </>
+          )}
+          {kind === 'suggestion-rejected' && explanation && (
+            <span className="text-muted text-sm leading-snug">
+              {t('notifications.removed.explanation', { explanation })}
+            </span>
           )}
           <span className="text-[13px] text-muted">{timeAgo(at, now, i18n.resolvedLanguage)}</span>
         </span>

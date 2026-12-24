@@ -18,6 +18,7 @@ export const en: Translations = {
     addByHand: 'Add by hand',
     pending: 'To complete',
     admin: 'Admin',
+    review: 'Review',
   },
   home: {
     count_one: '{{count}} book',
@@ -365,6 +366,11 @@ export const en: Translations = {
       reviewRemoved: 'An admin took down your review of {{title}}.',
       reports_one: 'There is {{count}} new report to review.',
       reports_other: 'There are {{count}} new reports to review.',
+      suggestions_one: 'There is {{count}} suggestion to review.',
+      suggestions_other: 'There are {{count}} suggestions to review.',
+      suggestionAccepted: 'We applied your suggestion about {{title}}. Thank you!',
+      suggestionEdited: 'We applied your suggestion about {{title}}, with some tweaks. Thank you!',
+      suggestionRejected: 'We did not apply your suggestion about {{title}}.',
     },
     removed: {
       rule: 'Reason: {{rule}}.',
@@ -533,7 +539,7 @@ export const en: Translations = {
       'Owned? is open source, under the AGPL-3.0 licence. You can see how it is made, from the offline synchronisation to this very page.',
     sourceTitle: 'Where the books come from',
     source:
-      'Details and covers come from Open Library, an open catalogue that anyone can improve. If a book is missing, you can add it by hand.',
+      'Details and covers come from Open Library, an open catalog that anyone can improve. If a book is missing, you can add it by hand.',
     privacyTitle: 'What we keep about you',
     privacyShort:
       'We do not ask for your email, there are no analytics or ads, and your data is yours: download or delete it whenever you like.',
@@ -824,9 +830,11 @@ export const en: Translations = {
         'Your account: your username and a hash of your password and of your recovery code, so you can sign in and get it back. We need it to give you the service you ask for when you sign up (article 6.1.b of the GDPR).',
       library:
         'Your library: your collection, your wishes, your readings and their progress, your ratings, your reviews, your yearly goal, who you follow and your profile. It is the service itself, for the same reason (6.1.b).',
+      suggestions:
+        'Your suggested changes to the catalog: what you propose, your comment and the answer. Reviewers see them, with your username, to decide whether to apply them. They are part of the service you ask for when you send them (6.1.b).',
       push: 'Notifications on your devices: if you turn them on, the address your browser gives us to send them and your language. They rest on your consent (6.1.a), which you take back by turning them off.',
       security:
-        'Security: a hash of your IP for 24 hours at most to stop bots, the reports on reviews and a log of what each admin does. They rest on our legitimate interest in protecting the service and its readers (6.1.f).',
+        'Security: a hash of your IP for 24 hours at most to stop bots, the reports on reviews and a log of what each admin and reviewer does. They rest on our legitimate interest in protecting the service and its readers (6.1.f).',
       logs: 'Technical logs: our hosting provider records details of each request, such as the time, the path and the result, to find faults, and keeps them for a short time. Also legitimate interest (6.1.f).',
       none: 'We do not ask for your email or payment details, we build no advertising profiles and we neither sell nor give your data to anyone.',
     },
@@ -837,6 +845,8 @@ export const en: Translations = {
       demo: 'Demo accounts, 24 hours.',
       ip: 'The hash of your IP, 24 hours at most.',
       notices: 'Notifications, 90 days.',
+      suggestions:
+        'Your suggestions, until they are reviewed or you withdraw them; once answered, 90 days.',
       sync: 'Changes already synced, 30 days, so they are not applied twice.',
       reports:
         'Reports, while the review exists; the moderation log, while it is needed to handle appeals.',
@@ -844,7 +854,7 @@ export const en: Translations = {
     },
     processors: {
       title: 'Who else handles them',
-      vercel: 'Vercel hosts the web app and the server.',
+      vercel: 'Vercel hosts the web app and the server, which runs in Frankfurt (Germany).',
       neon: 'Neon keeps the database in Frankfurt (Germany).',
       upstash: 'Upstash keeps temporary data: the counters against bots and the task queue.',
       push: 'If you turn notifications on, the service of your browser (Google, Apple, Mozilla or Microsoft) delivers them. They are encrypted: it cannot read them.',
@@ -880,6 +890,8 @@ export const en: Translations = {
         'You are responsible for what you publish and for keeping your password and recovery code: without them we cannot give you the account back.',
       reviews:
         'Your reviews are still yours. By publishing them you let us show them on Owned? until you delete them.',
+      suggestions:
+        'If you suggest a change to the catalog and we accept it, it becomes part of the common catalog that every reader sees.',
       bans: 'We may suspend the account of anyone who breaks these rules seriously or repeatedly.',
     },
     reviews: {
@@ -921,6 +933,7 @@ export const en: Translations = {
     legal: 'Privacy and terms',
     account: 'Account',
     admin: 'Admin',
+    review: 'Review',
   },
   admin: {
     title: 'Admin',
@@ -973,6 +986,10 @@ export const en: Translations = {
       'correct-book': '{{admin}} corrected “{{target}}”',
       'correct-edition': '{{admin}} corrected an edition of “{{target}}”',
       'merge-books': '{{admin}} merged a duplicate into “{{target}}”',
+      'make-reviewer': '{{admin}} made {{target}} a reviewer',
+      'unmake-reviewer': '{{admin}} took the reviewer role from {{target}}',
+      'accept-suggestion': '{{admin}} accepted a suggestion about “{{target}}”',
+      'reject-suggestion': '{{admin}} turned down a suggestion about “{{target}}”',
     },
     readers: {
       search: 'Search readers',
@@ -980,6 +997,12 @@ export const en: Translations = {
       count_one: '{{count}} reader',
       count_other: '{{count}} readers',
       admin: 'Admin',
+      reviewer: 'Reviewer',
+      makeReviewer: 'Make reviewer',
+      unmakeReviewer: 'Remove reviewer',
+      reviewerMade: 'Now a reviewer. They will see it next time they sign in, or in a few minutes.',
+      reviewerRemoved: 'No longer a reviewer. We signed them out.',
+      demoNotReviewer: 'A demo account cannot be a reviewer.',
       isBanned: 'Banned',
       public: 'Public profile',
       joined: 'Joined {{date}}',
@@ -1078,6 +1101,66 @@ export const en: Translations = {
       gone: 'It no longer exists. Reload the list.',
       offline: 'No connection. Try again when you are back online.',
       unexpected: 'Something went wrong. Try again.',
+    },
+  },
+  curation: {
+    title: 'Review',
+    sections: 'Review sections',
+    tabs: { suggestions: 'Suggestions', catalog: 'Catalog' },
+    theBook: 'The book',
+    theEdition: 'This edition',
+    empty: '(empty)',
+    parts: { book: 'Book', edition: 'Edition' },
+    fields: {
+      title: 'Title',
+      authors: 'Authors',
+      subtitle: 'Subtitle',
+      publisher: 'Publisher',
+      publishedYear: 'Year',
+      language: 'Language',
+    },
+    suggest: {
+      open: 'Suggest a change',
+      title: 'Suggest a change',
+      what: 'Fix whatever is wrong. A reviewer will see it and, if they accept it, it changes for everybody.',
+      whatEdition:
+        'Fix whatever is wrong with the book or this edition. A reviewer will see it and, if they accept it, it changes for everybody.',
+      comment: 'Comment (optional)',
+      commentHint: 'For example, where the information comes from',
+      replaces: 'It will replace the suggestion you have waiting.',
+      send: 'Send suggestion',
+      sent: 'Sent. We will let you know once it is reviewed.',
+      pending: 'Your suggestion is waiting for review',
+      withdraw: 'Withdraw it',
+    },
+    review: {
+      what: 'Changes readers propose for the common catalog. Accept one and it changes for everybody.',
+      none: 'No suggestions waiting.',
+      count_one: '{{count}} suggestion waiting',
+      count_other: '{{count}} suggestions waiting',
+      by: 'by {{name}}',
+      stale: 'Someone changed this information after it was sent. Check the current values.',
+      accept: 'Accept',
+      edit: 'Edit and accept',
+      editWhat:
+        'Adjust the values before applying them. We will tell the reader it was applied with tweaks.',
+      acceptEdited: 'Apply',
+      reject: 'Turn down',
+      reason: 'Reason for the reader (optional)',
+      reasonHint: 'We send it with the notice. It also stays in the log.',
+      rejectConfirm: 'Turn the suggestion down',
+      accepted: 'Applied the suggestion about “{{title}}”.',
+      rejected: 'Turned down the suggestion about “{{title}}”.',
+    },
+    problems: {
+      nothing: 'You have not changed anything.',
+      tooMany: 'You have too many suggestions waiting. Wait until some are reviewed.',
+      tooFast: 'You sent many in a row. Try again later.',
+      gone: 'This book is no longer in the common catalog.',
+      offline: 'You are offline. Try again once you are back online.',
+      unexpected: 'Something went wrong. Try again.',
+      answered: 'Another reviewer already answered it, or the reader withdrew it.',
+      invalid: 'Check the values: the title and authors cannot be empty.',
     },
   },
   collection: {

@@ -16,6 +16,7 @@ export const es = {
     addByHand: 'Añadir a mano',
     pending: 'Por completar',
     admin: 'Administración',
+    review: 'Revisión',
   },
   home: {
     count_one: '{{count}} libro',
@@ -359,6 +360,12 @@ export const es = {
       reviewRemoved: 'Un administrador retiró tu reseña de {{title}}.',
       reports_one: 'Hay {{count}} denuncia nueva por revisar.',
       reports_other: 'Hay {{count}} denuncias nuevas por revisar.',
+      suggestions_one: 'Hay {{count}} sugerencia por revisar.',
+      suggestions_other: 'Hay {{count}} sugerencias por revisar.',
+      suggestionAccepted: 'Hemos aplicado tu sugerencia sobre {{title}}. ¡Gracias!',
+      suggestionEdited:
+        'Hemos aplicado tu sugerencia sobre {{title}}, con algún retoque. ¡Gracias!',
+      suggestionRejected: 'No hemos aplicado tu sugerencia sobre {{title}}.',
     },
     removed: {
       rule: 'Motivo: {{rule}}.',
@@ -820,9 +827,11 @@ export const es = {
         'Tu cuenta: tu nombre de usuario y un hash de tu contraseña y de tu código de recuperación, para que entres y puedas recuperarla. Lo necesitamos para darte el servicio que pides al registrarte (artículo 6.1.b del RGPD).',
       library:
         'Tu biblioteca: tu colección, tus deseos, tus lecturas y su progreso, tus notas, tus reseñas, tu reto anual, a quién sigues y tu perfil. Es el propio servicio, por la misma razón (6.1.b).',
+      suggestions:
+        'Tus sugerencias de cambios al catálogo: lo que propones, tu comentario y la respuesta. Las ven los revisores, con tu nombre de usuario, para decidir si las aplican. Son parte del servicio que pides al enviarlas (6.1.b).',
       push: 'Los avisos en tus dispositivos: si los activas, la dirección que te da tu navegador para enviártelos y tu idioma. Se basan en tu consentimiento (6.1.a), que retiras al apagarlos.',
       security:
-        'La seguridad: un hash de tu IP durante 24 horas como mucho para frenar a los bots, las denuncias de reseñas y un registro de lo que hace cada administrador. Se basan en nuestro interés legítimo en proteger el servicio y a sus lectores (6.1.f).',
+        'La seguridad: un hash de tu IP durante 24 horas como mucho para frenar a los bots, las denuncias de reseñas y un registro de lo que hace cada administrador y revisor. Se basan en nuestro interés legítimo en proteger el servicio y a sus lectores (6.1.f).',
       logs: 'Los registros técnicos: nuestro proveedor de alojamiento anota datos de cada petición, como la hora, la ruta y el resultado, para detectar fallos, y los guarda poco tiempo. También por interés legítimo (6.1.f).',
       none: 'No te pedimos el correo ni datos de pago, no hacemos perfiles para publicidad y no vendemos ni cedemos tus datos a nadie.',
     },
@@ -833,6 +842,7 @@ export const es = {
       demo: 'Las cuentas de prueba, 24 horas.',
       ip: 'El hash de tu IP, 24 horas como mucho.',
       notices: 'Los avisos, 90 días.',
+      suggestions: 'Tus sugerencias, hasta que las revisen o las retires; ya respondidas, 90 días.',
       sync: 'Los cambios ya sincronizados, 30 días, para no aplicarlos dos veces.',
       reports:
         'Las denuncias, mientras exista la reseña; el registro de moderación, mientras haga falta para atender reclamaciones.',
@@ -841,7 +851,7 @@ export const es = {
     },
     processors: {
       title: 'Quién más los trata',
-      vercel: 'Vercel aloja la web y el servidor.',
+      vercel: 'Vercel aloja la web y el servidor, que funciona en Fráncfort (Alemania).',
       neon: 'Neon guarda la base de datos en Fráncfort (Alemania).',
       upstash: 'Upstash guarda datos temporales: los contadores contra bots y la cola de tareas.',
       push: 'Si activas los avisos, el servicio de tu navegador (Google, Apple, Mozilla o Microsoft) los entrega. Van cifrados: no puede leerlos.',
@@ -877,6 +887,8 @@ export const es = {
         'Eres responsable de lo que publicas y de guardar tu contraseña y tu código de recuperación: sin ellos no podemos devolverte la cuenta.',
       reviews:
         'Tus reseñas siguen siendo tuyas. Al publicarlas nos permites mostrarlas en Owned? hasta que las borres.',
+      suggestions:
+        'Si sugieres un cambio al catálogo y lo aceptamos, pasa a formar parte del catálogo común, que ven todos los lectores.',
       bans: 'Podemos suspender la cuenta de quien incumpla estas normas de forma grave o repetida.',
     },
     reviews: {
@@ -918,6 +930,7 @@ export const es = {
     legal: 'Privacidad y condiciones',
     account: 'Cuenta',
     admin: 'Administración',
+    review: 'Revisión',
   },
   admin: {
     title: 'Administración',
@@ -970,6 +983,10 @@ export const es = {
       'correct-book': '{{admin}} corrigió «{{target}}»',
       'correct-edition': '{{admin}} corrigió una edición de «{{target}}»',
       'merge-books': '{{admin}} fusionó un duplicado en «{{target}}»',
+      'make-reviewer': '{{admin}} hizo revisor a {{target}}',
+      'unmake-reviewer': '{{admin}} quitó el rol de revisor a {{target}}',
+      'accept-suggestion': '{{admin}} aceptó una sugerencia sobre «{{target}}»',
+      'reject-suggestion': '{{admin}} rechazó una sugerencia sobre «{{target}}»',
     },
     readers: {
       search: 'Buscar lectores',
@@ -977,6 +994,12 @@ export const es = {
       count_one: '{{count}} lector',
       count_other: '{{count}} lectores',
       admin: 'Admin',
+      reviewer: 'Revisor',
+      makeReviewer: 'Hacer revisor',
+      unmakeReviewer: 'Quitar revisor',
+      reviewerMade: 'Ahora es revisor. Lo verá la próxima vez que entre, o en unos minutos.',
+      reviewerRemoved: 'Ya no es revisor. Hemos cerrado sus sesiones.',
+      demoNotReviewer: 'Una cuenta de demostración no puede ser revisora.',
       isBanned: 'Bloqueado',
       public: 'Perfil público',
       joined: 'Se unió el {{date}}',
@@ -1075,6 +1098,67 @@ export const es = {
       gone: 'Ya no existe. Recarga la lista.',
       offline: 'Sin conexión. Inténtalo cuando vuelvas a tenerla.',
       unexpected: 'Algo ha fallado. Inténtalo de nuevo.',
+    },
+  },
+  curation: {
+    title: 'Revisión',
+    sections: 'Secciones de revisión',
+    tabs: { suggestions: 'Sugerencias', catalog: 'Catálogo' },
+    theBook: 'El libro',
+    theEdition: 'Esta edición',
+    empty: '(vacío)',
+    parts: { book: 'Libro', edition: 'Edición' },
+    fields: {
+      title: 'Título',
+      authors: 'Autores',
+      subtitle: 'Subtítulo',
+      publisher: 'Editorial',
+      publishedYear: 'Año',
+      language: 'Idioma',
+    },
+    suggest: {
+      open: 'Sugerir un cambio',
+      title: 'Sugerir un cambio',
+      what: 'Corrige lo que esté mal. Lo verá un revisor y, si lo acepta, cambiará para todos.',
+      whatEdition:
+        'Corrige lo que esté mal del libro o de esta edición. Lo verá un revisor y, si lo acepta, cambiará para todos.',
+      comment: 'Comentario (opcional)',
+      commentHint: 'Por ejemplo, de dónde sale el dato',
+      replaces: 'Sustituirá a la sugerencia que tienes pendiente.',
+      send: 'Enviar sugerencia',
+      sent: 'Enviada. Te avisaremos cuando la revisen.',
+      pending: 'Tu sugerencia está pendiente de revisión',
+      withdraw: 'Retirarla',
+    },
+    review: {
+      what: 'Cambios que proponen los lectores para el catálogo común. Al aceptar uno, cambia para todos.',
+      none: 'No hay sugerencias pendientes.',
+      count_one: '{{count}} sugerencia pendiente',
+      count_other: '{{count}} sugerencias pendientes',
+      by: 'de {{name}}',
+      stale:
+        'Alguien ha cambiado estos datos después de que se enviara. Revisa los valores actuales.',
+      accept: 'Aceptar',
+      edit: 'Editar y aceptar',
+      editWhat:
+        'Ajusta los valores antes de aplicarlos. Al lector le diremos que se aplicó con retoques.',
+      acceptEdited: 'Aplicar',
+      reject: 'Rechazar',
+      reason: 'Motivo para el lector (opcional)',
+      reasonHint: 'Se lo enviamos en el aviso. Queda también en el registro.',
+      rejectConfirm: 'Rechazar la sugerencia',
+      accepted: 'Aplicada la sugerencia sobre «{{title}}».',
+      rejected: 'Rechazada la sugerencia sobre «{{title}}».',
+    },
+    problems: {
+      nothing: 'No has cambiado nada.',
+      tooMany: 'Tienes demasiadas sugerencias pendientes. Espera a que revisen alguna.',
+      tooFast: 'Has enviado muchas seguidas. Inténtalo más tarde.',
+      gone: 'Este libro ya no está en el catálogo común.',
+      offline: 'Sin conexión. Inténtalo cuando vuelvas a tenerla.',
+      unexpected: 'Algo ha fallado. Inténtalo de nuevo.',
+      answered: 'Otro revisor ya la ha respondido o el lector la ha retirado.',
+      invalid: 'Revisa los datos: el título y los autores no pueden quedar vacíos.',
     },
   },
   collection: {

@@ -106,6 +106,11 @@ function ReaderCard({ reader }: { reader: AdminReader }) {
                 {t('admin.readers.admin')}
               </span>
             )}
+            {reader.isReviewer && (
+              <span className={`${BADGE} border-accent/40 text-accent`}>
+                {t('admin.readers.reviewer')}
+              </span>
+            )}
             {reader.isBanned && (
               <span className={`${BADGE} border-wanted/40 text-wanted`}>
                 {t('admin.readers.isBanned')}
@@ -196,6 +201,24 @@ function ReaderCard({ reader }: { reader: AdminReader }) {
           </button>
           <button
             type="button"
+            className={SMALL_OTHER_BUTTON}
+            disabled={action.isPending}
+            onClick={() =>
+              reader.isReviewer
+                ? run(
+                    { kind: 'unmake-reviewer', userId: reader.userId },
+                    t('admin.readers.reviewerRemoved'),
+                  )
+                : run(
+                    { kind: 'make-reviewer', userId: reader.userId },
+                    t('admin.readers.reviewerMade'),
+                  )
+            }
+          >
+            {t(reader.isReviewer ? 'admin.readers.unmakeReviewer' : 'admin.readers.makeReviewer')}
+          </button>
+          <button
+            type="button"
             className={`${SMALL_OTHER_BUTTON} border-wanted/50 text-wanted`}
             onClick={() => setMode('remove')}
           >
@@ -243,7 +266,9 @@ function ReaderCard({ reader }: { reader: AdminReader }) {
 
       {action.isError && mode !== 'closed' && (
         <p role="alert" className={ALERT}>
-          {t(`admin.problems.${adminProblemOf(action.error)}`)}
+          {action.variables?.kind === 'make-reviewer' && adminProblemOf(action.error) === 'mismatch'
+            ? t('admin.readers.demoNotReviewer')
+            : t(`admin.problems.${adminProblemOf(action.error)}`)}
         </p>
       )}
     </li>

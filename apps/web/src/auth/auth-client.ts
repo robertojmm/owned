@@ -44,6 +44,14 @@ export function isAdmin(user: object): boolean {
   return 'role' in user && user.role === 'admin';
 }
 
+export function canCurate(user: object): boolean {
+  return (
+    'role' in user &&
+    typeof user.role === 'string' &&
+    user.role.split(',').some(role => role === 'admin' || role === 'reviewer')
+  );
+}
+
 export function isDemo(user?: object): boolean {
   return Boolean(user && 'role' in user && user.role === 'demo');
 }

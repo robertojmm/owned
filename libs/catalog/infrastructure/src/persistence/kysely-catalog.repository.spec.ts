@@ -92,6 +92,7 @@ describe('KyselyCatalogRepository', () => {
         authors: ['Frank Herbert', 'Uno, "otro" y {más}'],
         isManual: false,
         isEditable: false,
+        isCommon: true,
       },
     });
   });

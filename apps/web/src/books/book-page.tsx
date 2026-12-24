@@ -8,6 +8,7 @@ import { findOnShelves } from '../collection/check-shelves';
 import { OwnershipPanel } from '../collection/components/ownership-panel';
 import { BackButton } from '../components/back-button';
 import { PageLayout } from '../components/page-layout';
+import { SuggestChange } from '../curation/components/suggest-change';
 import { ReadersPanel } from '../reading/components/readers-panel';
 import { ReadingPanel } from '../reading/components/reading-panel';
 import { ReviewsPanel } from '../reading/components/reviews-panel';
@@ -78,6 +79,7 @@ export default function BookPage() {
               <ReadersPanel userId={session.data.user.id} bookId={book.data.id} />
               <ReviewsPanel userId={session.data.user.id} bookId={book.data.id} />
               <EditBookLink book={book.data} />
+              <SuggestChange book={book.data} />
               {!book.data.isManual && (
                 <EditionPicker userId={session.data.user.id} bookId={book.data.id} />
               )}

@@ -1,4 +1,4 @@
-import { Notifier, type Takedown } from './notifier';
+import { Notifier, type SuggestionAnswer, type Takedown } from './notifier';
 
 export class RecordingNotifier extends Notifier {
   readonly notices: string[] = [];
@@ -25,5 +25,13 @@ export class RecordingNotifier extends Notifier {
 
   async reviewReported(): Promise<void> {
     this.notices.push('reported');
+  }
+
+  async suggestionMade(): Promise<void> {
+    this.notices.push('suggested');
+  }
+
+  async suggestionAnswered({ authorId, outcome }: SuggestionAnswer): Promise<void> {
+    this.notices.push(`suggestion ${outcome}>${authorId}`);
   }
 }

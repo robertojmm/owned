@@ -202,6 +202,7 @@ describe('Books added by hand and pending books', () => {
     const kept = await call('POST', 'collection/wanted-books', reader, { bookId: id });
 
     assert.equal((await call('GET', path, reader)).body.isEditable, false);
+    assert.equal((await call('GET', path, reader)).body.isCommon, true);
     assert.equal((await call('GET', path, admin)).body.isEditable, true);
     assert.equal((await call('DELETE', path, reader)).status, 404);
     assert.equal((await call('DELETE', path, admin)).status, 409);

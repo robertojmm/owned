@@ -21,6 +21,7 @@ export interface ReaderView {
   username: string;
   name: string;
   isAdmin: boolean;
+  isReviewer: boolean;
   isBanned: boolean;
   banReason?: string;
   createdAt: string;

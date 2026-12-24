@@ -10,14 +10,15 @@ const demo = accessControl.newRole({
   ...reader.statements,
 });
 
-const manager = accessControl.newRole({
+const reviewer = accessControl.newRole({
   ...reader.statements,
+  catalog: ['curate'],
 });
 
 const admin = accessControl.newRole({
-  ...manager.statements,
+  ...reader.statements,
   ...adminAc.statements,
-  catalog: ['share'],
+  catalog: ['share', 'curate'],
 });
 
-export const roles = { reader, demo, manager, admin };
+export const roles = { reader, demo, reviewer, admin };

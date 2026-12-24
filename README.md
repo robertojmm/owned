@@ -84,12 +84,12 @@
 - **Books and editions apart.** What you own is a book; its edition is optional and can be chosen later. An entry points to its edition through a composite foreign key `(isbn, book_id)`, so the database itself guarantees that an edition belongs to its book.
 - **No email.** Accounts only need a username and a password. Whoever forgets the password signs in with a recovery code, of which only a fingerprint is kept.
 - **Serverless, with no server of its own.** Web, API and jobs run on Vercel, with Neon and Upstash. Anything shared among functions, such as rate limits, lives in Redis, and jobs are retried and caught up by a daily cron.
-- **The shared catalog is never overwritten.** Books found in Open Library are inserted, never updated, so a correction made by an admin stays.
+- **The shared catalog is never overwritten.** Books found in Open Library are inserted, never updated, so a correction made by an admin or a reviewer stays.
 
 ## Privacy and security
 
 - Profiles are private by default. A shared wish list shows only the wishes, never the collection or the readings, and its link can be changed or stopped at any time.
-- Admins see figures, public reviews and reports, never what each reader keeps in their collection, readings or wishes. Every action they take is logged.
+- Admins see figures, public reviews and reports, never what each reader keeps in their collection, readings or wishes. Reviewers see only the common catalog and the suggestions sent to it. Every action either takes is logged.
 - Reports of a review never tell its author who sent them, and its author sees how many found it helpful, not who.
 - A review taken down tells its author which of the published rules it broke, with the admin's explanation if there is one, and how to appeal.
 - The app has a [privacy and terms page](apps/web/src/legal/legal-page.tsx) at `/legal`, linked from the sign-up form, the landing page, About and More. It sets out who is responsible, what is kept, why and for how long, who else handles it, and the rules for reviews. Owned? only uses the cookies needed for the session, and no analytics, so it needs no cookie banner.
@@ -108,9 +108,10 @@
 - **Readings and ratings**, with optional dates and as many rereads as wanted, the page you are on, a review once read, a yearly reading goal with its pace, and a year in review that can be shared as an image.
 - **Readers**: a drawn picture, an optional public profile at `u/username`, and how alike two readers rate.
 - **Social**: follow public readers and see what they start, how far they have read, what they finish, rate and review; discover readers who rate like you and the books they loved; mark the reviews that helped you.
-- **Notifications**: a bell with new followers, reviews found helpful, goals reached, reviews taken down and, for admins, new reports. They can also arrive as push notifications on phones and computers.
+- **Notifications**: a bell with new followers, reviews found helpful, goals reached, reviews taken down, answers to suggestions and, for admins and reviewers, new reports or suggestions. They can also arrive as push notifications on phones and computers.
 - **Accounts** with a recovery code, password change, export and deletion. A demo account lets anyone try it without signing up.
-- **An admin panel** with figures, readers to ban or delete, reviews and reports to deal with, and the common catalog to correct and clean of duplicates.
+- **An admin panel** with figures, readers to ban, delete or make reviewers, reviews and reports to deal with, and the common catalog to correct and clean of duplicates.
+- **Suggested changes**: any reader can suggest a correction to a book or edition of the common catalog. Reviewers, chosen by an admin, accept it as it came, adjust it first or turn it down, and can correct the catalog and merge duplicates themselves.
 - **Sounds**: the scanner tells by ear whether you own the book, another edition or wish for it, and with every sound on, adding a book, finishing it, reaching the goal and new notifications sound too. Each device chooses all, only the scanner or none.
 - **Installable** on phones and computers, it opens without a connection, and comes in Spanish and English.
 
@@ -158,6 +159,13 @@ An admin can merge two books of the common catalog that are the same. In one tra
 - Owning one of them wins over wishing for the other.
 - Readings are joined, and the most recent rating stays.
 - When a reader reviewed both, the review of the book that stays is kept.
+
+### Suggestions and reviewers
+
+- The role `reviewer` grants the `curate` permission on the catalog, which admins also have. An admin gives or takes it from the readers panel; taking it closes the reviewer's sessions.
+- A suggestion keeps only the fields that would change, with what they said when it was sent, so the reviewer is warned if someone changed them since. Each reader has one open suggestion per book or edition, up to 20 at once; a new one replaces the old.
+- Accepting applies the change through the same corrections as the catalog tools, and the author is told whether it was applied, applied with changes or turned down, with the reason if there is one. Admins and reviewers are told how many are waiting.
+- Answered suggestions are forgotten by the daily cron after 90 days.
 
 ### Readers and goals
 

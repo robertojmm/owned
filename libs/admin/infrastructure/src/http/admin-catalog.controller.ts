@@ -33,7 +33,7 @@ import {
   type PageView,
   SearchCatalogQuery,
 } from '@owned/admin-application';
-import { AdminGuard, AuthGuard, CurrentUser, type SessionUser } from '@owned/auth';
+import { AuthGuard, CuratorGuard, CurrentUser, type SessionUser } from '@owned/auth';
 import type { UnknownAny } from '@owned/custom-types';
 import { SchemaValidationPipe } from '@owned/schema-validation-pipe';
 
@@ -58,8 +58,8 @@ import {
 
 @ApiTags('admin v1')
 @Controller('v1/admin')
-@UseGuards(AuthGuard, AdminGuard)
-@ApiForbiddenResponse({ description: 'Only for administrators' })
+@UseGuards(AuthGuard, CuratorGuard)
+@ApiForbiddenResponse({ description: 'Only for reviewers and administrators' })
 export class AdminCatalogController {
   constructor(
     @Inject(SearchCatalogQuery) private readonly searchCatalog: SearchCatalogQuery,

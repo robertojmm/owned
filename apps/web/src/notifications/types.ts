@@ -1,7 +1,16 @@
 import type { ReviewRule } from '../legal/legal';
 import type { Avatar } from '../profile/types';
 
-export type NotificationKind = 'follow' | 'helpful' | 'goal' | 'review-removed' | 'reports';
+export type NotificationKind =
+  | 'follow'
+  | 'helpful'
+  | 'goal'
+  | 'review-removed'
+  | 'reports'
+  | 'suggestions'
+  | 'suggestion-accepted'
+  | 'suggestion-edited'
+  | 'suggestion-rejected';
 
 export interface AppNotification {
   id: string;

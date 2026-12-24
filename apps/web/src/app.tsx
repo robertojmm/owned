@@ -10,6 +10,7 @@ const LegalPage = lazy(() => import('./legal/legal-page'));
 const AccountPage = lazy(() => import('./account/account-page'));
 const NotificationsPage = lazy(() => import('./notifications/notifications-page'));
 const AdminPage = lazy(() => import('./admin/admin-page'));
+const ReviewPage = lazy(() => import('./curation/review-page'));
 const BookPage = lazy(() => import('./books/book-page'));
 const EditBookPage = lazy(() => import('./books/edit-book-page'));
 const EditionPage = lazy(() => import('./books/edition-page'));
@@ -45,6 +46,7 @@ export function App() {
         <Route path="/legal" element={<LegalPage />} />
         <Route path="/account" element={<AccountPage />} />
         <Route path="/admin" element={<AdminPage />} />
+        <Route path="/review" element={<ReviewPage />} />
         <Route path="/account/recovery-code" element={<RecoveryCodePage />} />
         <Route path="/more" element={<MorePage />} />
         <Route path="/notifications" element={<NotificationsPage />} />

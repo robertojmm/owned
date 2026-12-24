@@ -20,6 +20,12 @@ import type {
   EditionCorrection,
   MergeOutcome,
 } from '../ports/catalog-curation';
+import type {
+  CatalogSuggestions,
+  NewSuggestion,
+  Resolution,
+  StoredSuggestion,
+} from '../ports/catalog-suggestions';
 import type { ManagedReader, ManagedReaders } from '../ports/managed-readers';
 import type { ModeratedReview, ModeratedReviews } from '../ports/moderated-reviews';
 
@@ -56,6 +62,13 @@ export class InMemoryManagedReaders implements ManagedReaders {
 
   async unban(userId: string): Promise<void> {
     this.banned.delete(userId);
+  }
+
+  async setRole(userId: string, role: string): Promise<void> {
+    const reader = this.readers.get(userId);
+    if (reader) {
+      reader.role = role;
+    }
   }
 
   async closeSessions(userId: string): Promise<void> {
@@ -229,5 +242,94 @@ export class InMemoryCatalogCuration implements CatalogCuration {
       this.books.delete(goneBookId);
     }
     return { editionCount: gone?.editions.length ?? 0, readerCount: 0 };
+  }
+}
+
+export class InMemoryCatalogSuggestions implements CatalogSuggestions {
+  readonly stored: (StoredSuggestion & { resolution?: Resolution })[] = [];
+  private nextId = 1;
+
+  constructor(private readonly clock: Clock = new FixedClock()) {}
+
+  async save(suggestion: NewSuggestion): Promise<string> {
+    const found = this.pendingFor(suggestion.userId, suggestion.bookId, suggestion.isbn);
+    const id = found?.id ?? `s${this.nextId++}`;
+
+    if (found) {
+      this.stored.splice(this.stored.indexOf(found), 1);
+    }
+    this.stored.push({
+      ...suggestion,
+      id,
+      username: suggestion.userId,
+      bookTitle: suggestion.bookId,
+      createdAt: this.clock.now(),
+    });
+
+    return id;
+  }
+
+  async findPending(id: string): Promise<StoredSuggestion | undefined> {
+    return this.stored.find(suggestion => suggestion.id === id && !suggestion.resolution);
+  }
+
+  async pendingOf(userId: string, bookId: string): Promise<StoredSuggestion[]> {
+    return this.stored.filter(
+      suggestion =>
+        suggestion.userId === userId && suggestion.bookId === bookId && !suggestion.resolution,
+    );
+  }
+
+  async countPendingBy(userId: string): Promise<number> {
+    return this.stored.filter(({ userId: id, resolution }) => id === userId && !resolution).length;
+  }
+
+  async hasPending(userId: string, bookId: string, isbn?: string): Promise<boolean> {
+    return this.pendingFor(userId, bookId, isbn) !== undefined;
+  }
+
+  async pending({ offset, limit }: PageRequest): Promise<Page<StoredSuggestion>> {
+    const rows = this.stored.filter(({ resolution }) => !resolution);
+
+    return { rows: rows.slice(offset, offset + limit), total: rows.length };
+  }
+
+  async countPending(): Promise<number> {
+    return this.stored.filter(({ resolution }) => !resolution).length;
+  }
+
+  async resolve(id: string, resolution: Resolution): Promise<void> {
+    const found = this.stored.find(suggestion => suggestion.id === id);
+    if (found) {
+      found.resolution = resolution;
+    }
+  }
+
+  async withdraw(id: string, userId: string): Promise<boolean> {
+    const found = this.stored.find(
+      suggestion => suggestion.id === id && suggestion.userId === userId && !suggestion.resolution,
+    );
+    if (found) {
+      this.stored.splice(this.stored.indexOf(found), 1);
+    }
+    return found !== undefined;
+  }
+
+  async forgetResolvedBefore(date: Date): Promise<number> {
+    const old = this.stored.filter(({ resolution }) => resolution && resolution.at < date);
+    for (const suggestion of old) {
+      this.stored.splice(this.stored.indexOf(suggestion), 1);
+    }
+    return old.length;
+  }
+
+  private pendingFor(userId: string, bookId: string, isbn?: string) {
+    return this.stored.find(
+      suggestion =>
+        suggestion.userId === userId &&
+        suggestion.bookId === bookId &&
+        suggestion.isbn === isbn &&
+        !suggestion.resolution,
+    );
   }
 }

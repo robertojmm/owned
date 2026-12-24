@@ -3,6 +3,7 @@ export * from './admin-action.db-table';
 export * from './book.db-table';
 export * from './book-source.db-table';
 export * from './catalog-information.db-table';
+export * from './catalog-suggestion.db-table';
 export * from './edition.db-table';
 export * from './follow.db-table';
 export * from './notification.db-table';

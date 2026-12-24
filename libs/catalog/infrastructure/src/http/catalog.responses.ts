@@ -23,6 +23,9 @@ const BOOK = Type.Object(
     ...BOOK_DETAILS,
     isManual: Type.Boolean({ description: 'Added by hand' }),
     isEditable: Type.Boolean({ description: 'Whether the user can correct or remove it' }),
+    isCommon: Type.Boolean({
+      description: 'In the common catalog, so readers can suggest changes',
+    }),
   },
   { additionalProperties: false },
 );

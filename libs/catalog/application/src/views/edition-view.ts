@@ -1,7 +1,7 @@
 import type { Nullish } from '@owned/custom-types';
 
 import type { CatalogEntry } from '../ports/catalog.repository';
-import { type BookView, toBookView } from './book-view';
+import { type BookView, type ManualFlags, toBookView } from './book-view';
 
 export interface EditionView {
   isbn: string;
@@ -14,10 +14,7 @@ export interface EditionView {
   book: BookView;
 }
 
-export function toEditionView(
-  { book, edition }: CatalogEntry,
-  manual?: { isManual: boolean; isEditable: boolean },
-): EditionView {
+export function toEditionView({ book, edition }: CatalogEntry, manual?: ManualFlags): EditionView {
   return {
     isbn: edition.isbn.toPrimitives(),
     title: edition.title,

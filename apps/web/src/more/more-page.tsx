@@ -3,11 +3,12 @@ import { useTranslation } from 'react-i18next';
 import { Link, Navigate } from 'react-router';
 
 import { usePendingReports } from '../admin/api';
-import { isAdmin, nameOf, signOut, useSession } from '../auth/auth-client';
+import { canCurate, isAdmin, nameOf, signOut, useSession } from '../auth/auth-client';
 import { withNextPath } from '../auth/next-path';
 import { CountPill } from '../components/count-pill';
 import { Icon, type IconName } from '../components/icon';
 import { PageLayout } from '../components/page-layout';
+import { usePendingSuggestions } from '../curation/api';
 import { LanguagePicker } from '../i18n/language-picker';
 import { useCounts } from '../navigation/use-counts';
 import { useCanBeNotified, useUnreadNotifications } from '../notifications/api';
@@ -31,6 +32,9 @@ export default function MorePage() {
   const [isWarned, setIsWarned] = useState(false);
   const pendingReports = usePendingReports(Boolean(session.data && isAdmin(session.data.user))).data
     ?.count;
+  const pendingSuggestions = usePendingSuggestions(
+    Boolean(session.data && canCurate(session.data.user)),
+  ).data?.count;
   const unsentCount = useSyncStatus(session.data?.user.id ?? '').unsent.length;
 
   if (!session.isPending && !session.data) {
@@ -114,6 +118,15 @@ export default function MorePage() {
               trailing={pendingReports ? <CountPill count={pendingReports} /> : undefined}
             >
               {t('more.admin')}
+            </Row>
+          )}
+          {user && canCurate(user) && (
+            <Row
+              to="/review"
+              icon="review"
+              trailing={pendingSuggestions ? <CountPill count={pendingSuggestions} /> : undefined}
+            >
+              {t('more.review')}
             </Row>
           )}
           <Row to="/about" icon="info">

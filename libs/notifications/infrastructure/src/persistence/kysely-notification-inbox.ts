@@ -122,6 +122,19 @@ export class KyselyNotificationInbox extends NotificationInbox {
     return rows.map(({ id }) => id);
   }
 
+  async findCuratorIds(): Promise<string[]> {
+    const rows = await this.uow.db
+      .selectFrom('user')
+      .select('id')
+      .where(
+        sql<boolean>`string_to_array(coalesce("user".role, ''), ',') && array['admin', 'reviewer']`,
+      )
+      .where(({ or, eb }) => or([eb('banned', 'is', null), eb('banned', '=', false)]))
+      .execute();
+
+    return rows.map(({ id }) => id);
+  }
+
   private select() {
     return this.uow.db
       .selectFrom('notification')

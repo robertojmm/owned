@@ -11,6 +11,7 @@ import {
 import { ApiExcludeController } from '@nestjs/swagger';
 
 import { CloseExpiredDemosUseCase } from '@owned/account-application';
+import { ForgetResolvedSuggestionsUseCase } from '@owned/admin-application';
 import { RequeuePendingBooksUseCase } from '@owned/collection-application';
 import { TendNotificationsUseCase } from '@owned/notifications-application';
 import { ForgetOldOperationsUseCase } from '@owned/sync-server';
@@ -31,6 +32,8 @@ export class CronController {
     private readonly forgetOldOperations: ForgetOldOperationsUseCase,
     @Inject(TendNotificationsUseCase)
     private readonly tendNotifications: TendNotificationsUseCase,
+    @Inject(ForgetResolvedSuggestionsUseCase)
+    private readonly forgetResolvedSuggestions: ForgetResolvedSuggestionsUseCase,
   ) {}
 
   @Get('daily')
@@ -46,6 +49,7 @@ export class CronController {
     await this.closeExpiredDemos.execute();
     await this.forgetOldOperations.execute();
     await this.tendNotifications.execute();
+    await this.forgetResolvedSuggestions.execute();
   }
 }
 

@@ -2,10 +2,11 @@ import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
 
 import { usePendingReports } from '../admin/api';
-import { isAdmin, nameOf, useSession } from '../auth/auth-client';
+import { canCurate, isAdmin, nameOf, useSession } from '../auth/auth-client';
 import { CountPill } from '../components/count-pill';
 import { Icon, type IconName } from '../components/icon';
 import { Logo } from '../components/logo';
+import { usePendingSuggestions } from '../curation/api';
 import { LANGUAGES } from '../i18n';
 import { useCanBeNotified, useUnreadNotifications } from '../notifications/api';
 import { ReaderAvatar } from '../profile/components/avatar';
@@ -46,6 +47,8 @@ export function SideBar() {
   const counts = useCounts();
   const current = sectionOf(pathname, search);
   const pendingReports = usePendingReports(Boolean(session && isAdmin(session.user))).data?.count;
+  const pendingSuggestions = usePendingSuggestions(Boolean(session && canCurate(session.user))).data
+    ?.count;
   const number = (count: number | undefined) =>
     count !== undefined && <span className="text-muted text-sm tabular-nums">{count}</span>;
   const username = nameOf(session?.user);
@@ -124,6 +127,17 @@ export function SideBar() {
             trailing={pendingReports ? <CountPill count={pendingReports} /> : undefined}
           >
             {t('menu.admin')}
+          </SideLink>
+        )}
+        {session && canCurate(session.user) && (
+          <SideLink
+            to="/review"
+            icon="review"
+            section="review"
+            current={current}
+            trailing={pendingSuggestions ? <CountPill count={pendingSuggestions} /> : undefined}
+          >
+            {t('menu.review')}
           </SideLink>
         )}
       </nav>

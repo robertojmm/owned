@@ -6,11 +6,22 @@ export interface BookView {
   authors: readonly string[];
   isManual: boolean;
   isEditable: boolean;
+  isCommon: boolean;
+}
+
+export interface ManualFlags {
+  isManual: boolean;
+  isEditable: boolean;
+  isCommon: boolean;
 }
 
 export function toBookView(
   { id, title, authors }: Book,
-  { isManual, isEditable } = { isManual: false, isEditable: false },
+  { isManual, isEditable, isCommon }: ManualFlags = {
+    isManual: false,
+    isEditable: false,
+    isCommon: true,
+  },
 ): BookView {
-  return { id: id.toPrimitives(), title, authors, isManual, isEditable };
+  return { id: id.toPrimitives(), title, authors, isManual, isEditable, isCommon };
 }

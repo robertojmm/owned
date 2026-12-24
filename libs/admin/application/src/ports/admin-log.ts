@@ -8,6 +8,10 @@ export const ADMIN_ACTIONS = [
   'correct-book',
   'correct-edition',
   'merge-books',
+  'make-reviewer',
+  'unmake-reviewer',
+  'accept-suggestion',
+  'reject-suggestion',
 ] as const;
 
 export type AdminActionName = (typeof ADMIN_ACTIONS)[number];

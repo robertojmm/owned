@@ -8,6 +8,7 @@ import { findOnShelves } from '../collection/check-shelves';
 import { OwnershipPanel } from '../collection/components/ownership-panel';
 import { BackButton } from '../components/back-button';
 import { PageLayout } from '../components/page-layout';
+import { SuggestChange } from '../curation/components/suggest-change';
 import { useIsOnline } from '../pwa/use-is-online';
 import { ReadersPanel } from '../reading/components/readers-panel';
 import { ReadingPanel } from '../reading/components/reading-panel';
@@ -90,6 +91,7 @@ export default function EditionPage() {
               <ReadersPanel userId={session.data.user.id} bookId={data.book.id} />
               <ReviewsPanel userId={session.data.user.id} bookId={data.book.id} />
               <EditBookLink book={data.book} />
+              <SuggestChange book={data.book} edition={data} />
               {!data.book.isManual && (
                 <OtherEditions
                   userId={session.data.user.id}

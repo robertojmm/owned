@@ -81,6 +81,7 @@ describe('A book added by hand', () => {
       authors: ['Ana Pérez'],
       isManual: true,
       isEditable: true,
+      isCommon: false,
     });
   });
 

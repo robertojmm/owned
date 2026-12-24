@@ -3,7 +3,7 @@ import { defaultStatements } from 'better-auth/plugins/organization/access';
 
 export const statement = {
   ...defaultStatements,
-  catalog: ['share'],
+  catalog: ['share', 'curate'],
   project: ['create', 'share', 'update', 'delete'],
 } as const;
 

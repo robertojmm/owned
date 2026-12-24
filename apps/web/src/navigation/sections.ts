@@ -8,7 +8,8 @@ export type Section =
   | 'pending'
   | 'readers'
   | 'notifications'
-  | 'admin';
+  | 'admin'
+  | 'review';
 
 export function sectionOf(pathname: string, search: string): Section | undefined {
   if (pathname === '/scan') {
@@ -20,8 +21,8 @@ export function sectionOf(pathname: string, search: string): Section | undefined
   if (pathname === '/profile' || pathname === '/about' || pathname === '/account') {
     return 'more';
   }
-  if (pathname === '/admin') {
-    return 'admin';
+  if (pathname === '/admin' || pathname === '/review') {
+    return pathname === '/admin' ? 'admin' : 'review';
   }
   if (pathname === '/readers') {
     return 'readers';
@@ -48,7 +49,8 @@ export function tabOf(
     section === 'pending' ||
     section === 'readers' ||
     section === 'notifications' ||
-    section === 'admin'
+    section === 'admin' ||
+    section === 'review'
   ) {
     return 'more';
   }

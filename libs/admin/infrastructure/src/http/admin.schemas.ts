@@ -4,11 +4,11 @@ import { ADMIN_ACTIONS } from '@owned/admin-application';
 import { REVIEW_RULES } from '@owned/notifications-application';
 import { type GetSchema, Schema } from '@owned/schema';
 
-const UUID = Type.String({
+export const UUID = Type.String({
   pattern: '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
 });
-const PAGE = Type.String({ pattern: '^[1-9][0-9]{0,4}$', examples: ['1'] });
-const REASON = Type.String({ maxLength: 500 });
+export const PAGE = Type.String({ pattern: '^[1-9][0-9]{0,4}$', examples: ['1'] });
+export const REASON = Type.String({ maxLength: 500 });
 const WHEN = Type.String({ description: 'An ISO date' });
 
 export const ReaderParamsSchema = Schema.create(Type => Type.Object({ userId: UUID }));
@@ -107,6 +107,9 @@ export const ReadersResponseSchema = Schema.create(() =>
       username: Type.String(),
       name: Type.String(),
       isAdmin: Type.Boolean(),
+      isReviewer: Type.Boolean({
+        description: 'Whether they can correct the catalog and handle suggestions',
+      }),
       isBanned: Type.Boolean(),
       banReason: Type.Optional(Type.String()),
       createdAt: WHEN,
@@ -177,25 +180,25 @@ export const CatalogSearchRequestSchema = Schema.create(Type =>
   ),
 );
 
-export const CorrectBookRequestSchema = Schema.create(Type =>
-  Type.Object(
-    { title: TEXT(300), authors: Type.Array(TEXT(200), { minItems: 1, maxItems: 20 }) },
-    { additionalProperties: false },
-  ),
+export const BOOK_FIELDS = Type.Object(
+  { title: TEXT(300), authors: Type.Array(TEXT(200), { minItems: 1, maxItems: 20 }) },
+  { additionalProperties: false },
 );
 
-export const CorrectEditionRequestSchema = Schema.create(Type =>
-  Type.Object(
-    {
-      title: TEXT(300),
-      subtitle: OPTIONAL_TEXT(300),
-      publisher: OPTIONAL_TEXT(200),
-      publishedYear: Type.Optional(Type.Integer({ minimum: 1000, maximum: 2100 })),
-      language: Type.Optional(Type.String({ pattern: '^([A-Za-z]{2,3})?$', examples: ['es'] })),
-    },
-    { additionalProperties: false },
-  ),
+export const EDITION_FIELDS = Type.Object(
+  {
+    title: TEXT(300),
+    subtitle: OPTIONAL_TEXT(300),
+    publisher: OPTIONAL_TEXT(200),
+    publishedYear: Type.Optional(Type.Integer({ minimum: 1000, maximum: 2100 })),
+    language: Type.Optional(Type.String({ pattern: '^([A-Za-z]{2,3})?$', examples: ['es'] })),
+  },
+  { additionalProperties: false },
 );
+
+export const CorrectBookRequestSchema = Schema.create(() => BOOK_FIELDS);
+
+export const CorrectEditionRequestSchema = Schema.create(() => EDITION_FIELDS);
 
 export const MergeBooksRequestSchema = Schema.create(Type =>
   Type.Object(

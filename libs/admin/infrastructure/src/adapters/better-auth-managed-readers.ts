@@ -48,6 +48,12 @@ export class BetterAuthManagedReaders extends ManagedReaders {
     });
   }
 
+  async setRole(userId: string, role: string): Promise<void> {
+    const context = await this.auth.$context;
+
+    await context.internalAdapter.updateUser(userId, { role });
+  }
+
   async closeSessions(userId: string): Promise<void> {
     const context = await this.auth.$context;
 

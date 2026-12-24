@@ -49,6 +49,18 @@ export interface FollowData {
   followedAt: Date;
 }
 
+export interface SuggestionData {
+  bookId: string;
+  title: string;
+  isbn: string | null;
+  changes: object;
+  comment: string | null;
+  outcome: string | null;
+  reason: string | null;
+  suggestedAt: Date;
+  resolvedAt: Date | null;
+}
+
 export interface PersonalData {
   account: { username: string; name: string; memberSince: Date };
   profile: Nullish<{ avatarStyle: string; avatarSeed: string; isPublic: boolean }>;
@@ -60,6 +72,7 @@ export interface PersonalData {
   reviews: ReviewData[];
   goals: ReadingGoalData[];
   following: FollowData[];
+  suggestions: SuggestionData[];
 }
 
 export abstract class PersonalDataReader {

@@ -12,7 +12,11 @@ export type AdminActionName =
   | 'dismiss-reports'
   | 'correct-book'
   | 'correct-edition'
-  | 'merge-books';
+  | 'merge-books'
+  | 'make-reviewer'
+  | 'unmake-reviewer'
+  | 'accept-suggestion'
+  | 'reject-suggestion';
 
 export interface AdminAction {
   id: string;
@@ -43,6 +47,7 @@ export interface AdminReader {
   username: string;
   name: string;
   isAdmin: boolean;
+  isReviewer: boolean;
   isBanned: boolean;
   banReason?: string;
   createdAt: string;
@@ -233,6 +238,8 @@ export type ReaderAction =
   | { kind: 'ban'; userId: string; reason?: string }
   | { kind: 'unban'; userId: string }
   | { kind: 'close-sessions'; userId: string }
+  | { kind: 'make-reviewer'; userId: string }
+  | { kind: 'unmake-reviewer'; userId: string }
   | { kind: 'remove'; userId: string; username: string; reason?: string };
 
 function runReaderAction(action: ReaderAction): Promise<void> {
@@ -245,6 +252,10 @@ function runReaderAction(action: ReaderAction): Promise<void> {
       return remove(`${path}/ban`);
     case 'close-sessions':
       return remove(`${path}/sessions`);
+    case 'make-reviewer':
+      return putJson(`${path}/reviewer`, {});
+    case 'unmake-reviewer':
+      return remove(`${path}/reviewer`);
     case 'remove':
       return remove(path, { username: action.username, reason: action.reason || undefined });
   }

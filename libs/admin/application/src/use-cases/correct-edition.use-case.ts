@@ -1,10 +1,9 @@
-import { cleanText } from '@owned/catalog-domain';
 import { UseCase } from '@owned/domain-driven-design-application';
 
 import { CatalogEditionNotFoundException } from '../exceptions/catalog-edition-not-found.exception';
-import { InvalidCorrectionException } from '../exceptions/invalid-correction.exception';
 import type { AdminLog } from '../ports/admin-log';
 import type { CatalogCuration } from '../ports/catalog-curation';
+import { toEditionCorrection } from '../services/corrections';
 import type { Actor } from '../services/manageable-reader';
 
 export interface CorrectEditionInput extends Actor {
@@ -25,25 +24,14 @@ export class CorrectEditionUseCase extends UseCase<CorrectEditionInput, void> {
   }
 
   async execute({ adminId, adminName, isbn, ...input }: CorrectEditionInput): Promise<void> {
-    const title = cleanText(input.title);
-
-    if (!title) {
-      throw new InvalidCorrectionException();
-    }
-
+    const correction = toEditionCorrection(input);
     const edition = await this.catalog.findEdition(isbn);
 
     if (!edition) {
       throw new CatalogEditionNotFoundException(isbn);
     }
 
-    await this.catalog.correctEdition(isbn, {
-      title,
-      subtitle: cleanText(input.subtitle) ?? null,
-      publisher: cleanText(input.publisher) ?? null,
-      publishedYear: input.publishedYear ?? null,
-      language: cleanText(input.language)?.toLowerCase() ?? null,
-    });
+    await this.catalog.correctEdition(isbn, correction);
     await this.log.record({
       adminId,
       adminName,

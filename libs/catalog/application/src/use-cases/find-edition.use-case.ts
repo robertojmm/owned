@@ -36,6 +36,7 @@ export class FindEditionUseCase extends UseCase<FindEditionInput, EditionView> {
       return toEditionView(known, {
         isManual: manual !== undefined,
         isEditable: canEdit({ userId, canShare }, manual),
+        isCommon: !manual?.ownerId,
       });
     }
 

@@ -19,6 +19,7 @@ import { BanReaderUseCase } from './ban-reader.use-case';
 import { CloseReaderSessionsUseCase } from './close-reader-sessions.use-case';
 import { DismissReportsUseCase } from './dismiss-reports.use-case';
 import { RemoveReaderUseCase } from './remove-reader.use-case';
+import { SetReviewerUseCase } from './set-reviewer.use-case';
 import { TakeDownReviewUseCase } from './take-down-review.use-case';
 import { UnbanReaderUseCase } from './unban-reader.use-case';
 
@@ -60,6 +61,33 @@ describe('admin panel', () => {
       NotFoundException,
     );
     assert.equal(log.entries.length, 0);
+  });
+
+  it('makes a reader a reviewer and back, signing them out when it is taken back', async () => {
+    const setReviewer = new SetReviewerUseCase(readers, log);
+    readers.add({ userId: 'd3', username: 'demo', role: 'demo' });
+
+    await setReviewer.execute({ ...actor, userId: 'u1', isReviewer: true });
+    await setReviewer.execute({ ...actor, userId: 'u1', isReviewer: true });
+    assert.equal(readers.readers.get('u1')?.role, 'reviewer');
+    assert.deepEqual(readers.closed, []);
+
+    await setReviewer.execute({ ...actor, userId: 'u1', isReviewer: false });
+    assert.equal(readers.readers.get('u1')?.role, 'reader');
+    assert.deepEqual(readers.closed, ['u1']);
+    assert.deepEqual(
+      log.entries.map(({ action }) => action),
+      ['make-reviewer', 'unmake-reviewer'],
+    );
+
+    await assert.rejects(
+      setReviewer.execute({ ...actor, userId: 'a2', isReviewer: true }),
+      ConflictException,
+    );
+    await assert.rejects(
+      setReviewer.execute({ ...actor, userId: 'd3', isReviewer: true }),
+      DomainException,
+    );
   });
 
   it('removes a reader only when their username is typed', async () => {

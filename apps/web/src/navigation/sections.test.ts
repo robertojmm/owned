@@ -13,6 +13,7 @@ test('tells the section of each page', () => {
   assert.equal(sectionOf('/about', ''), 'more');
   assert.equal(sectionOf('/pending', ''), 'pending');
   assert.equal(sectionOf('/admin', '?tab=readers'), 'admin');
+  assert.equal(sectionOf('/review', '?tab=catalog'), 'review');
   assert.equal(sectionOf('/books/new', '?isbn=1'), 'manual');
   assert.equal(sectionOf('/scan', '?mode=many'), 'many');
   assert.equal(sectionOf('/scan', ''), undefined);
@@ -24,6 +25,7 @@ test('lights the tab of More for what it holds', () => {
   assert.equal(tabOf('many'), 'more');
   assert.equal(tabOf('pending'), 'more');
   assert.equal(tabOf('admin'), 'more');
+  assert.equal(tabOf('review'), 'more');
   assert.equal(sectionOf('/readers', ''), 'readers');
   assert.equal(tabOf('readers'), 'more');
   assert.equal(sectionOf('/notifications', ''), 'notifications');

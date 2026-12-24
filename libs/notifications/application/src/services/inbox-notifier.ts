@@ -1,6 +1,6 @@
 import type { Notice, NotificationInbox } from '../ports/notification-inbox';
 import type { PushRequests } from '../ports/push-requests';
-import { Notifier, type Takedown } from './notifier';
+import { Notifier, type SuggestionAnswer, type Takedown } from './notifier';
 
 export class InboxNotifier extends Notifier {
   constructor(
@@ -41,6 +41,28 @@ export class InboxNotifier extends Notifier {
     for (const adminId of await this.inbox.findAdminIds()) {
       await this.send({ userId: adminId, kind: 'reports', key: 'reports' });
     }
+  }
+
+  async suggestionMade(): Promise<void> {
+    for (const curatorId of await this.inbox.findCuratorIds()) {
+      await this.send({ userId: curatorId, kind: 'suggestions', key: 'suggestions' });
+    }
+  }
+
+  suggestionAnswered({
+    authorId,
+    bookId,
+    suggestionId,
+    outcome,
+    reason,
+  }: SuggestionAnswer): Promise<void> {
+    return this.send({
+      userId: authorId,
+      kind: `suggestion-${outcome}`,
+      key: suggestionId,
+      bookId,
+      ...(reason && { explanation: reason }),
+    });
   }
 
   async goalReached(userId: string, year: number, withPush: boolean): Promise<void> {

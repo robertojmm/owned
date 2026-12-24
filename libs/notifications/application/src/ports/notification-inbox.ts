@@ -2,7 +2,16 @@ import type { AvatarPrimitives } from '@owned/reading-domain';
 
 import type { ReviewRule } from '../value-objects/review-rule';
 
-export type NoticeKind = 'follow' | 'helpful' | 'goal' | 'review-removed' | 'reports';
+export type NoticeKind =
+  | 'follow'
+  | 'helpful'
+  | 'goal'
+  | 'review-removed'
+  | 'reports'
+  | 'suggestions'
+  | 'suggestion-accepted'
+  | 'suggestion-edited'
+  | 'suggestion-rejected';
 
 export interface Notice {
   userId: string;
@@ -45,4 +54,5 @@ export abstract class NotificationInbox {
   abstract markAllRead(userId: string): Promise<void>;
   abstract forgetBefore(date: Date): Promise<number>;
   abstract findAdminIds(): Promise<string[]>;
+  abstract findCuratorIds(): Promise<string[]>;
 }
