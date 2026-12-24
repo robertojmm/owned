@@ -1,7 +1,7 @@
 {
   "name": "owned",
   "private": true,
-  "version": "0.47.2",
+  "version": "0.47.3",
   "license": "AGPL-3.0-only",
   "packageManager": "pnpm@10.34.6",
   "engines": {

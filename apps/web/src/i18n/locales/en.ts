@@ -535,6 +535,8 @@ export const en: Translations = {
     source:
       'Details and covers come from Open Library, an open catalogue that anyone can improve. If a book is missing, you can add it by hand.',
     privacyTitle: 'What we keep about you',
+    privacyShort:
+      'We do not ask for your email, there are no analytics or ads, and your data is yours: download or delete it whenever you like.',
     privacy: {
       account:
         'Your username and a hash of your password and of your recovery code, never the password or the code themselves. We do not ask for your email.',

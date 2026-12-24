@@ -8,7 +8,6 @@ import { GithubMark, REPOSITORY_URL } from '../components/github-mark';
 import { Icon, type IconName } from '../components/icon';
 import { Logo } from '../components/logo';
 import { PageLayout } from '../components/page-layout';
-import { PRIVACY_SUMMARY } from '../legal/legal';
 
 const FEATURES = [
   { icon: 'scan', text: 'check' },
@@ -75,11 +74,7 @@ export default function AboutPage() {
         </Panel>
 
         <Panel title={t('about.privacyTitle')}>
-          <ul className="flex list-disc flex-col gap-2.5 pl-5 text-[15px] leading-snug marker:text-muted">
-            {PRIVACY_SUMMARY.map(text => (
-              <li key={text}>{t(`about.privacy.${text}`)}</li>
-            ))}
-          </ul>
+          <p className="text-[15px] leading-relaxed">{t('about.privacyShort')}</p>
           <Link
             to="/legal"
             className="inline-flex min-h-11 items-center self-start text-accent text-sm underline underline-offset-4"

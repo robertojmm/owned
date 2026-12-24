@@ -530,6 +530,8 @@ export const es = {
     source:
       'Los datos y las portadas vienen de Open Library, un catálogo abierto que cualquiera puede mejorar. Si falta un libro, puedes añadirlo a mano.',
     privacyTitle: 'Qué guardamos de ti',
+    privacyShort:
+      'No te pedimos el correo, no hay analítica ni publicidad y tus datos son tuyos: puedes descargarlos o borrarlos cuando quieras.',
     privacy: {
       account:
         'Tu nombre de usuario y un hash de tu contraseña y de tu código de recuperación, nunca ni la contraseña ni el código. No te pedimos el correo.',
