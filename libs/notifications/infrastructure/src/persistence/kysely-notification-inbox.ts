@@ -7,6 +7,7 @@ import {
   type Notice,
   type NoticeKind,
   NotificationInbox,
+  type ReviewRule,
 } from '@owned/notifications-application';
 import { Avatar } from '@owned/reading-domain';
 import { UserId } from '@owned/shared-kernel';
@@ -27,11 +28,15 @@ export class KyselyNotificationInbox extends NotificationInbox {
         reviewId: notice.reviewId ?? null,
         bookId: notice.bookId ?? null,
         year: notice.year ?? null,
+        rule: notice.rule ?? null,
+        explanation: notice.explanation ?? null,
       })
       .onConflict(conflict =>
         conflict.columns(['userId', 'kind', 'groupKey']).doUpdateSet({
           count: sql`case when notification.read_at is null then notification.count + 1 else 1 end`,
           readAt: null,
+          rule: sql`excluded.rule`,
+          explanation: sql`excluded.explanation`,
           updatedAt: sql`now()`,
         }),
       )
@@ -136,6 +141,8 @@ export class KyselyNotificationInbox extends NotificationInbox {
         'notification.updatedAt',
         'notification.readAt',
         'notification.year',
+        'notification.rule',
+        'notification.explanation',
         'notification.actorId',
         'actor.username',
         'actor.displayUsername',
@@ -158,6 +165,8 @@ interface ItemRow {
   updatedAt: Date;
   readAt: Date | null;
   year: number | null;
+  rule: string | null;
+  explanation: string | null;
   actorId: string | null;
   username?: string | null;
   displayUsername?: string | null;
@@ -189,5 +198,7 @@ function toItem(row: ItemRow): InboxItem {
       }),
     ...(row.bookId && row.bookTitle && { book: { id: row.bookId, title: row.bookTitle } }),
     ...(row.year !== null && { year: row.year }),
+    ...(row.rule && { rule: row.rule as ReviewRule }),
+    ...(row.explanation && { explanation: row.explanation }),
   };
 }

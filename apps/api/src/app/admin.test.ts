@@ -153,8 +153,13 @@ describe('Admin panel API', () => {
     const martaId = await idOf('marta');
 
     const path = `admin/reviews/${martaId}/${book.id}`;
-    assert.equal((await call('DELETE', path, admin, { reason: 'Insults' })).status, 204);
-    assert.equal((await call('DELETE', path, admin, {})).status, 404);
+    assert.equal((await call('DELETE', path, admin, { reason: 'Insults' })).status, 400);
+    assert.equal((await call('DELETE', path, admin, { rule: 'rude' })).status, 400);
+    assert.equal(
+      (await call('DELETE', path, admin, { rule: 'offensive', reason: 'Insults' })).status,
+      204,
+    );
+    assert.equal((await call('DELETE', path, admin, { rule: 'offensive' })).status, 404);
     assert.equal((await call('GET', 'admin/reviews', admin)).body.total, 0);
   });
 
@@ -213,7 +218,8 @@ describe('Admin panel API', () => {
     assert.equal((await call('GET', 'admin/overview', admin)).body.pendingReportCount, 1);
     const martaId = await idOf('marta');
     assert.equal(
-      (await call('DELETE', `admin/reviews/${martaId}/${book.id}`, admin, {})).status,
+      (await call('DELETE', `admin/reviews/${martaId}/${book.id}`, admin, { rule: 'spoilers' }))
+        .status,
       204,
     );
     assert.deepEqual((await call('GET', 'admin/reports/pending', admin)).body, { count: 0 });

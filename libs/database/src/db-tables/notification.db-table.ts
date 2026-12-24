@@ -14,6 +14,8 @@ export interface NotificationTuple {
   reviewId: string | null;
   bookId: string | null;
   year: number | null;
+  rule: string | null;
+  explanation: string | null;
   count: Generated<number>;
   readAt: Date | null;
   createdAt: Generated<Date>;

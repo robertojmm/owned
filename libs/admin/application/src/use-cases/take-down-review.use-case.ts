@@ -1,5 +1,5 @@
 import { UseCase } from '@owned/domain-driven-design-application';
-import type { Notifier } from '@owned/notifications-application';
+import type { Notifier, ReviewRule } from '@owned/notifications-application';
 
 import { ModeratedReviewNotFoundException } from '../exceptions/review-not-found.exception';
 import type { AdminLog } from '../ports/admin-log';
@@ -9,6 +9,7 @@ import { type Actor, cleanReason } from '../services/manageable-reader';
 export interface TakeDownReviewInput extends Actor {
   userId: string;
   bookId: string;
+  rule: ReviewRule;
   reason?: string | null;
 }
 
@@ -26,6 +27,7 @@ export class TakeDownReviewUseCase extends UseCase<TakeDownReviewInput, void> {
     adminName,
     userId,
     bookId,
+    rule,
     reason,
   }: TakeDownReviewInput): Promise<void> {
     const review = await this.reviews.find(userId, bookId);
@@ -35,14 +37,20 @@ export class TakeDownReviewUseCase extends UseCase<TakeDownReviewInput, void> {
     }
 
     await this.reviews.remove(userId, bookId);
-    await this.notifier.reviewTakenDown(userId, bookId);
     const why = cleanReason(reason);
+    await this.notifier.reviewTakenDown({
+      authorId: userId,
+      bookId,
+      rule,
+      ...(why && { explanation: why }),
+    });
+    const what = `${review.bookTitle} (${rule})`;
     await this.log.record({
       adminId,
       adminName,
       action: 'remove-review',
       targetName: review.username,
-      detail: why ? `${review.bookTitle}: ${why}` : review.bookTitle,
+      detail: why ? `${what}: ${why}` : what,
     });
   }
 }

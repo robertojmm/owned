@@ -85,6 +85,8 @@
 - Profiles are private by default. A shared wish list shows only the wishes, never the collection or the readings, and its link can be changed or stopped at any time.
 - Admins see figures, public reviews and reports, never what each reader keeps in their collection, readings or wishes. Every action they take is logged.
 - Reports of a review never tell its author who sent them, and its author sees how many found it helpful, not who.
+- A review taken down tells its author which of the published rules it broke, with the admin's explanation if there is one, and how to appeal.
+- The app has a [privacy and terms page](apps/web/src/legal/legal-page.tsx) at `/legal`, linked from the sign-up form, the landing page, About and More. It sets out who is responsible, what is kept, why and for how long, who else handles it, and the rules for reviews. Owned? only uses the cookies needed for the session, and no analytics, so it needs no cookie banner.
 - Following is only possible for public profiles. Their news shows when something was noted, never the dates of a reading, and how much of a book is read as a percentage, never the page.
 - Notifications never name a reader whose profile is private, and a review found helpful tells how many, not who. Push messages go through the push service of each browser, and signing out stops them on that device.
 - Readers can export their data, in JSON or CSV, and delete their account with everything in it.

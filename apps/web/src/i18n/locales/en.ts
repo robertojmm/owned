@@ -366,6 +366,11 @@ export const en: Translations = {
       reports_one: 'There is {{count}} new report to review.',
       reports_other: 'There are {{count}} new reports to review.',
     },
+    removed: {
+      rule: 'Reason: {{rule}}.',
+      explanation: '“{{explanation}}”',
+      appeal: 'If you disagree, see how to appeal',
+    },
     push: {
       title: 'Notifications on this device',
       hints: {
@@ -799,6 +804,110 @@ export const en: Translations = {
     madeWith: 'Made with Owned?, to know which books you already have.',
     whatIsOwned: 'What is Owned?',
   },
+  legal: {
+    title: 'Privacy and terms',
+    updated: 'Last updated: {{date}}',
+    intro:
+      'Owned? is a personal project, free and without ads. Here we tell you what data we handle, what for and what rights you have, and the rules for using it.',
+    summaryTitle: 'In short',
+    controller: {
+      title: 'Who is responsible',
+      who: '{{name}}, who builds and runs Owned? as an individual, is the controller of your data.',
+      contact:
+        'Write to the address below with any question about your data, to use your rights, to appeal a review taken down or to report illegal content, in Spanish or English.',
+    },
+    data: {
+      title: 'What data we handle, what for and why',
+      account:
+        'Your account: your username and a hash of your password and of your recovery code, so you can sign in and get it back. We need it to give you the service you ask for when you sign up (article 6.1.b of the GDPR).',
+      library:
+        'Your library: your collection, your wishes, your readings and their progress, your ratings, your reviews, your yearly goal, who you follow and your profile. It is the service itself, for the same reason (6.1.b).',
+      push: 'Notifications on your devices: if you turn them on, the address your browser gives us to send them and your language. They rest on your consent (6.1.a), which you take back by turning them off.',
+      security:
+        'Security: a hash of your IP for 24 hours at most to stop bots, the reports on reviews and a log of what each admin does. They rest on our legitimate interest in protecting the service and its readers (6.1.f).',
+      logs: 'Technical logs: our hosting provider records details of each request, such as the time, the path and the result, to find faults, and keeps them for a short time. Also legitimate interest (6.1.f).',
+      none: 'We do not ask for your email or payment details, we build no advertising profiles and we neither sell nor give your data to anyone.',
+    },
+    retention: {
+      title: 'How long we keep them',
+      account:
+        'Your account and your library, until you delete the account. Deleting it deletes all it holds, your reviews too.',
+      demo: 'Demo accounts, 24 hours.',
+      ip: 'The hash of your IP, 24 hours at most.',
+      notices: 'Notifications, 90 days.',
+      sync: 'Changes already synced, 30 days, so they are not applied twice.',
+      reports:
+        'Reports, while the review exists; the moderation log, while it is needed to handle appeals.',
+      device: 'What your device keeps stays on it until you clear the site data in your browser.',
+    },
+    processors: {
+      title: 'Who else handles them',
+      vercel: 'Vercel hosts the web app and the server.',
+      neon: 'Neon keeps the database in Frankfurt (Germany).',
+      upstash: 'Upstash keeps temporary data: the counters against bots and the task queue.',
+      push: 'If you turn notifications on, the service of your browser (Google, Apple, Mozilla or Microsoft) delivers them. They are encrypted: it cannot read them.',
+      openLibrary:
+        'To look books up, our server asks Open Library with the ISBN or the text you search for, never with your IP or your account.',
+      transfers:
+        'Vercel and Upstash are companies in the United States and may handle data outside the European Union. They do so with the safeguards the GDPR requires: the EU-US Data Privacy Framework or the standard contractual clauses of the European Commission.',
+    },
+    cookies: {
+      title: 'Cookies and data on your device',
+      session:
+        'We only use the cookies needed to keep you signed in, which expire after 7 days without visiting. Without them you could not sign in, so no consent is needed.',
+      device:
+        'Your device keeps your library to use it offline, the covers, your language, the sounds you chose and your username for next time. Only what syncs with your account leaves it.',
+      none: 'We use no analytics, advertising or third-party cookies. Even the fonts are served by Owned?.',
+    },
+    rights: {
+      title: 'Your rights',
+      list: 'You can ask to access your data, correct it, delete it, take it with you, restrict its use or object to it, and take back your consent at any time.',
+      yourself:
+        'You can do much of it yourself in More › Account: download all your data, change your profile or delete your account. For the rest, write to {{email}}: we answer within a month.',
+      authority:
+        'If you think we do not handle your data well, you can complain to the Spanish Data Protection Agency (AEPD).',
+      security:
+        'Passwords are kept as hashes, everything travels encrypted and we do not keep where you sign in from or with which device.',
+    },
+    terms: {
+      title: 'Terms of use',
+      service:
+        'Owned? is free and offered as is, without warranties. We look after it, but it may fail, change or close. If it closes, we will give notice in time for you to download your data.',
+      age: 'You must be at least 14 years old to create an account.',
+      account:
+        'You are responsible for what you publish and for keeping your password and recovery code: without them we cannot give you the account back.',
+      reviews:
+        'Your reviews are still yours. By publishing them you let us show them on Owned? until you delete them.',
+      bans: 'We may suspend the account of anyone who breaks these rules seriously or repeatedly.',
+    },
+    reviews: {
+      title: 'Rules for reviews',
+      intro: 'We take down a review when it:',
+    },
+    rules: {
+      spoilers: 'Tells the plot without marking it as a spoiler',
+      offensive: 'Insults, harasses or stirs up hatred',
+      spam: 'Is advertising or spam',
+      'off-topic': 'Is not about the book',
+      'personal-data': "Shares someone else's personal data",
+      illegal: 'Has illegal content or breaks copyright',
+    },
+    moderation: {
+      title: 'Reports and appeals',
+      reports:
+        'Any reader can report a review. An admin looks at it and decides whether to take it down: nothing is taken down automatically.',
+      notice:
+        'If we take down your review, we tell you in Owned? which rule it breaks and, when needed, why.',
+      appeal:
+        'If you disagree, write to {{email}} within six months telling us why. We will look at it again and answer you.',
+      illegal:
+        'To report illegal content, use the «Report» button on the review or write to that same address.',
+    },
+    changes: {
+      title: 'Changes',
+      text: 'If we change this page, you will see it here with the date of the last update. If the change matters, we will tell you in the app.',
+    },
+  },
   more: {
     title: 'More',
     profile: 'See profile',
@@ -807,6 +916,7 @@ export const en: Translations = {
     addByHand: 'Add a book by hand',
     install: 'Install the app',
     about: 'About Owned?',
+    legal: 'Privacy and terms',
     account: 'Account',
     admin: 'Admin',
   },
@@ -956,6 +1066,9 @@ export const en: Translations = {
       takeDownWhat:
         'The review will disappear for everybody. Its author keeps the book and the rating.',
       takeDownConfirm: 'Take the review down',
+      rule: 'Which rule it breaks',
+      explanation: 'Explanation for the author (optional)',
+      explanationHint: 'We send it along with the reason. It is kept in the log too.',
     },
     problems: {
       untouchable: 'Administrators are not managed from the panel.',
@@ -1190,6 +1303,8 @@ export const en: Translations = {
     passwordHint: 'At least 8 characters.',
     privacyNote:
       'We only keep your username and a hash of your password, never the password itself. We use a cookie to keep you signed in and, to stop bots, a hash of your IP for 24 hours.',
+    legalLink:
+      'By creating an account you accept the terms of use. You will find them, with the privacy policy, in',
     errors: {
       usernameTaken: 'That username is already taken.',
       invalidUsername: 'The username must have 3 to 20 letters, digits or underscores.',

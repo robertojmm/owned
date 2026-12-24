@@ -1,3 +1,4 @@
+import { REVIEW_RULES } from '@owned/notifications-application';
 import { type GetSchema, Schema } from '@owned/schema';
 
 export const NotificationsResponseSchema = Schema.create(Type =>
@@ -40,6 +41,15 @@ export const NotificationsResponseSchema = Schema.create(Type =>
               ),
             ),
             year: Type.Optional(Type.Integer()),
+            rule: Type.Optional(
+              Type.Union(
+                REVIEW_RULES.map(rule => Type.Literal(rule)),
+                { description: 'The rule a review taken down broke' },
+              ),
+            ),
+            explanation: Type.Optional(
+              Type.String({ description: 'What the admin told the author of a review taken down' }),
+            ),
           },
           { additionalProperties: false },
         ),

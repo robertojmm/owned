@@ -1,11 +1,31 @@
 import type { InboxItem } from '../ports/notification-inbox';
 import type { PushMessage } from '../ports/push-sender';
 import type { PushLocale } from '../ports/push-subscriptions';
+import type { ReviewRule } from '../value-objects/review-rule';
 
 const TITLE = 'Owned?';
 
 type Texts = {
   [Kind in InboxItem['kind']]: (item: InboxItem) => string;
+};
+
+const RULES: Record<PushLocale, Record<ReviewRule, string>> = {
+  es: {
+    spoilers: 'cuenta la trama sin marcarla como spoiler',
+    offensive: 'insulta, acosa o incita al odio',
+    spam: 'es publicidad o spam',
+    'off-topic': 'no habla del libro',
+    'personal-data': 'publica datos personales de otra persona',
+    illegal: 'tiene contenido ilegal',
+  },
+  en: {
+    spoilers: 'it tells the plot without marking it as a spoiler',
+    offensive: 'it insults, harasses or stirs up hatred',
+    spam: 'it is advertising or spam',
+    'off-topic': 'it is not about the book',
+    'personal-data': "it shares someone else's personal data",
+    illegal: 'it has illegal content',
+  },
 };
 
 const TEXTS: Record<PushLocale, Texts> = {
@@ -17,8 +37,10 @@ const TEXTS: Record<PushLocale, Texts> = {
         ? `A 1 lector le ha servido tu reseña de ${book?.title ?? 'un libro'}.`
         : `A ${count} lectores les ha servido tu reseña de ${book?.title ?? 'un libro'}.`,
     goal: ({ year }) => `¡Has cumplido tu reto de ${year}!`,
-    'review-removed': ({ book }) =>
-      `Un administrador retiró tu reseña de ${book?.title ?? 'un libro'}.`,
+    'review-removed': ({ book, rule }) =>
+      rule
+        ? `Un administrador retiró tu reseña de ${book?.title ?? 'un libro'} porque ${RULES.es[rule]}.`
+        : `Un administrador retiró tu reseña de ${book?.title ?? 'un libro'}.`,
     reports: ({ count }) =>
       count === 1
         ? 'Hay 1 denuncia nueva por revisar.'
@@ -32,7 +54,10 @@ const TEXTS: Record<PushLocale, Texts> = {
         ? `1 reader found your review of ${book?.title ?? 'a book'} helpful.`
         : `${count} readers found your review of ${book?.title ?? 'a book'} helpful.`,
     goal: ({ year }) => `You reached your ${year} reading goal!`,
-    'review-removed': ({ book }) => `An admin took down your review of ${book?.title ?? 'a book'}.`,
+    'review-removed': ({ book, rule }) =>
+      rule
+        ? `An admin took down your review of ${book?.title ?? 'a book'} because ${RULES.en[rule]}.`
+        : `An admin took down your review of ${book?.title ?? 'a book'}.`,
     reports: ({ count }) =>
       count === 1
         ? 'There is 1 new report to review.'
@@ -46,8 +71,9 @@ export function noticePath(item: InboxItem): string {
       return '/profile';
     case 'reports':
       return '/admin?tab=reports';
-    case 'helpful':
     case 'review-removed':
+      return '/legal#moderation';
+    case 'helpful':
       return item.book ? `/books/by-id/${item.book.id}` : '/notifications';
     default:
       return '/';

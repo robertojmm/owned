@@ -119,6 +119,9 @@ export default function MorePage() {
           <Row to="/about" icon="info">
             {t('more.about')}
           </Row>
+          <Row to="/legal" icon="shield">
+            {t('more.legal')}
+          </Row>
           {isWarned && unsentCount > 0 && (
             <p role="alert" className="px-4 py-3 text-sm leading-snug">
               {t('sync.signOutWarning', { count: unsentCount })}

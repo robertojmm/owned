@@ -1,6 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { ApiError, getJson, post, postJson, putJson, remove } from '../api/client';
+import type { ReviewRule } from '../legal/legal';
 
 export type AdminActionName =
   | 'ban'
@@ -262,8 +263,17 @@ export function useTakeDownReview() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ userId, bookId, reason }: { userId: string; bookId: string; reason?: string }) =>
-      remove(`admin/reviews/${userId}/${bookId}`, { reason: reason || undefined }),
+    mutationFn: ({
+      userId,
+      bookId,
+      rule,
+      reason,
+    }: {
+      userId: string;
+      bookId: string;
+      rule: ReviewRule;
+      reason?: string;
+    }) => remove(`admin/reviews/${userId}/${bookId}`, { rule, reason: reason || undefined }),
     onSettled: () => queryClient.invalidateQueries({ queryKey: ADMIN_KEY }),
   });
 }

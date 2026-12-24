@@ -22,6 +22,8 @@ export function notificationPath(notification: AppNotification): string {
       return '/admin?tab=reports';
     case 'goal':
       return '/';
+    case 'review-removed':
+      return '/legal#moderation';
     default:
       return notification.book ? `/books/by-id/${notification.book.id}` : '/notifications';
   }
@@ -35,7 +37,7 @@ export function NotificationRow({
   now: Date;
 }) {
   const { t, i18n } = useTranslation();
-  const { kind, count, actor, book, year, isRead, at } = notification;
+  const { kind, count, actor, book, year, rule, explanation, isRead, at } = notification;
   const title = book?.title ?? '';
   const text = {
     follow: actor
@@ -64,6 +66,21 @@ export function NotificationRow({
         )}
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="text-[15px] leading-snug">{text}</span>
+          {kind === 'review-removed' && (
+            <>
+              {rule && (
+                <span className="text-sm leading-snug">
+                  {t('notifications.removed.rule', { rule: lowerFirst(t(`legal.rules.${rule}`)) })}
+                </span>
+              )}
+              {explanation && (
+                <span className="text-muted text-sm leading-snug">
+                  {t('notifications.removed.explanation', { explanation })}
+                </span>
+              )}
+              <span className="text-accent text-sm">{t('notifications.removed.appeal')}</span>
+            </>
+          )}
           <span className="text-[13px] text-muted">{timeAgo(at, now, i18n.resolvedLanguage)}</span>
         </span>
         {!isRead && (
@@ -74,4 +91,8 @@ export function NotificationRow({
       </Link>
     </li>
   );
+}
+
+function lowerFirst(text: string): string {
+  return text.charAt(0).toLowerCase() + text.slice(1);
 }

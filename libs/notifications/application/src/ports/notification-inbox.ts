@@ -1,5 +1,7 @@
 import type { AvatarPrimitives } from '@owned/reading-domain';
 
+import type { ReviewRule } from '../value-objects/review-rule';
+
 export type NoticeKind = 'follow' | 'helpful' | 'goal' | 'review-removed' | 'reports';
 
 export interface Notice {
@@ -10,6 +12,8 @@ export interface Notice {
   reviewId?: string;
   bookId?: string;
   year?: number;
+  rule?: ReviewRule;
+  explanation?: string;
 }
 
 export interface NoticeActor {
@@ -28,6 +32,8 @@ export interface InboxItem {
   actor?: NoticeActor;
   book?: { id: string; title: string };
   year?: number;
+  rule?: ReviewRule;
+  explanation?: string;
 }
 
 export abstract class NotificationInbox {

@@ -169,9 +169,19 @@ describe('Notifications', () => {
     assert.equal(reports?.kind, 'reports');
     assert.equal(reports?.count, 2);
 
-    await ok('DELETE', `admin/reviews/${await idOf('ana')}/${dune}`, warden, {});
-    const kinds = (await inboxOf(ana)).items.map(({ kind }) => kind);
-    assert.deepEqual(kinds, ['review-removed', 'follow']);
+    await ok('DELETE', `admin/reviews/${await idOf('ana')}/${dune}`, warden, {
+      rule: 'spam',
+      reason: 'Links to a shop',
+    });
+    const [removed, ...older] = (await inboxOf(ana)).items;
+    assert.deepEqual(
+      { kind: removed?.kind, rule: removed?.rule, explanation: removed?.explanation },
+      { kind: 'review-removed', rule: 'spam', explanation: 'Links to a shop' },
+    );
+    assert.deepEqual(
+      older.map(({ kind }) => kind),
+      ['follow'],
+    );
   });
 
   test('sends each notice to the devices of the reader, and forgets those gone', async () => {

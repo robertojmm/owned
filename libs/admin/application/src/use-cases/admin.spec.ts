@@ -82,15 +82,21 @@ describe('admin panel', () => {
     const notifier = new RecordingNotifier();
     const takeDown = new TakeDownReviewUseCase(reviews, log, notifier);
 
-    await takeDown.execute({ ...actor, userId: 'u1', bookId: 'b1', reason: 'insults' });
+    await takeDown.execute({
+      ...actor,
+      userId: 'u1',
+      bookId: 'b1',
+      rule: 'offensive',
+      reason: 'insults',
+    });
     await assert.rejects(
-      takeDown.execute({ ...actor, userId: 'u1', bookId: 'b1' }),
+      takeDown.execute({ ...actor, userId: 'u1', bookId: 'b1', rule: 'spam' }),
       NotFoundException,
     );
 
     assert.equal(reviews.reviews.size, 0);
-    assert.equal(log.entries[0]?.detail, 'Dune: insults');
-    assert.deepEqual(notifier.notices, ['taken down b1>u1']);
+    assert.equal(log.entries[0]?.detail, 'Dune (offensive): insults');
+    assert.deepEqual(notifier.notices, ['taken down b1>u1 for offensive']);
   });
 
   it('sums up the last twelve weeks, filling those without sign-ups', async () => {

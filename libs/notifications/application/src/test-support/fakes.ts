@@ -32,6 +32,8 @@ export class InMemoryInbox extends NotificationInbox {
       found.count = found.isRead ? 1 : found.count + 1;
       found.isRead = false;
       found.at = this.clock.now();
+      found.rule = notice.rule;
+      found.explanation = notice.explanation;
 
       return found.id;
     }
@@ -46,6 +48,8 @@ export class InMemoryInbox extends NotificationInbox {
       at: this.clock.now(),
       isRead: false,
       ...(notice.year !== undefined && { year: notice.year }),
+      ...(notice.rule && { rule: notice.rule }),
+      ...(notice.explanation && { explanation: notice.explanation }),
     });
 
     return id;

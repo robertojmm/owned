@@ -360,6 +360,11 @@ export const es = {
       reports_one: 'Hay {{count}} denuncia nueva por revisar.',
       reports_other: 'Hay {{count}} denuncias nuevas por revisar.',
     },
+    removed: {
+      rule: 'Motivo: {{rule}}.',
+      explanation: '«{{explanation}}»',
+      appeal: 'Si no estás de acuerdo, mira cómo reclamar',
+    },
     push: {
       title: 'Avisos en este dispositivo',
       hints: {
@@ -795,6 +800,111 @@ export const es = {
     madeWith: 'Hecha con Owned?, para saber qué libros tienes ya.',
     whatIsOwned: '¿Qué es Owned?',
   },
+  legal: {
+    title: 'Privacidad y condiciones',
+    updated: 'Última actualización: {{date}}',
+    intro:
+      'Owned? es un proyecto personal, gratuito y sin publicidad. Aquí te contamos qué datos tratamos, para qué y qué derechos tienes, y las normas para usarlo.',
+    summaryTitle: 'Lo esencial',
+    controller: {
+      title: 'Quién es el responsable',
+      who: '{{name}}, que desarrolla y mantiene Owned? a título personal, es el responsable de tus datos.',
+      contact:
+        'Escribe a esta dirección para cualquier duda sobre tus datos, para ejercer tus derechos, para reclamar por una reseña retirada o para avisar de un contenido ilegal, en español o en inglés.',
+    },
+    data: {
+      title: 'Qué datos tratamos, para qué y por qué',
+      account:
+        'Tu cuenta: tu nombre de usuario y un hash de tu contraseña y de tu código de recuperación, para que entres y puedas recuperarla. Lo necesitamos para darte el servicio que pides al registrarte (artículo 6.1.b del RGPD).',
+      library:
+        'Tu biblioteca: tu colección, tus deseos, tus lecturas y su progreso, tus notas, tus reseñas, tu reto anual, a quién sigues y tu perfil. Es el propio servicio, por la misma razón (6.1.b).',
+      push: 'Los avisos en tus dispositivos: si los activas, la dirección que te da tu navegador para enviártelos y tu idioma. Se basan en tu consentimiento (6.1.a), que retiras al apagarlos.',
+      security:
+        'La seguridad: un hash de tu IP durante 24 horas como mucho para frenar a los bots, las denuncias de reseñas y un registro de lo que hace cada administrador. Se basan en nuestro interés legítimo en proteger el servicio y a sus lectores (6.1.f).',
+      logs: 'Los registros técnicos: nuestro proveedor de alojamiento anota datos de cada petición, como la hora, la ruta y el resultado, para detectar fallos, y los guarda poco tiempo. También por interés legítimo (6.1.f).',
+      none: 'No te pedimos el correo ni datos de pago, no hacemos perfiles para publicidad y no vendemos ni cedemos tus datos a nadie.',
+    },
+    retention: {
+      title: 'Cuánto tiempo los guardamos',
+      account:
+        'Tu cuenta y tu biblioteca, hasta que borres la cuenta. Al borrarla se borra todo lo que contiene, también tus reseñas.',
+      demo: 'Las cuentas de prueba, 24 horas.',
+      ip: 'El hash de tu IP, 24 horas como mucho.',
+      notices: 'Los avisos, 90 días.',
+      sync: 'Los cambios ya sincronizados, 30 días, para no aplicarlos dos veces.',
+      reports:
+        'Las denuncias, mientras exista la reseña; el registro de moderación, mientras haga falta para atender reclamaciones.',
+      device:
+        'Lo que guarda tu dispositivo se queda en él hasta que borres los datos del sitio en el navegador.',
+    },
+    processors: {
+      title: 'Quién más los trata',
+      vercel: 'Vercel aloja la web y el servidor.',
+      neon: 'Neon guarda la base de datos en Fráncfort (Alemania).',
+      upstash: 'Upstash guarda datos temporales: los contadores contra bots y la cola de tareas.',
+      push: 'Si activas los avisos, el servicio de tu navegador (Google, Apple, Mozilla o Microsoft) los entrega. Van cifrados: no puede leerlos.',
+      openLibrary:
+        'Para buscar libros, nuestro servidor consulta Open Library con el ISBN o el texto que buscas, nunca con tu IP ni con tu cuenta.',
+      transfers:
+        'Vercel y Upstash son empresas de Estados Unidos y pueden tratar datos fuera de la Unión Europea. Lo hacen con las garantías que exige el RGPD: el Marco de Privacidad de Datos UE-EE. UU. o las cláusulas contractuales tipo de la Comisión Europea.',
+    },
+    cookies: {
+      title: 'Cookies y datos en tu dispositivo',
+      session:
+        'Solo usamos las cookies necesarias para mantener tu sesión, que caducan a los 7 días sin entrar. Sin ellas no podrías iniciar sesión, así que no hace falta pedirte permiso.',
+      device:
+        'Tu dispositivo guarda tu biblioteca para usarla sin conexión, las portadas, tu idioma, los sonidos que elegiste y tu nombre de usuario para la próxima vez. De ahí solo sale lo que se sincroniza con tu cuenta.',
+      none: 'No usamos cookies de analítica, de publicidad ni de terceros. Hasta las fuentes de letra se sirven desde Owned?.',
+    },
+    rights: {
+      title: 'Tus derechos',
+      list: 'Puedes pedir acceder a tus datos, corregirlos, borrarlos, llevártelos, limitar su uso u oponerte a él, y retirar tu consentimiento cuando quieras.',
+      yourself:
+        'Muchos los ejerces tú mismo en Más › Cuenta: descargar todos tus datos, cambiar tu perfil o borrar tu cuenta. Para lo demás, escribe a {{email}}: te contestamos en un mes como mucho.',
+      authority:
+        'Si crees que no tratamos bien tus datos, puedes reclamar ante la Agencia Española de Protección de Datos.',
+      security:
+        'Guardamos las contraseñas con hash, todo viaja cifrado y no guardamos desde dónde ni con qué dispositivo inicias sesión.',
+    },
+    terms: {
+      title: 'Condiciones de uso',
+      service:
+        'Owned? es gratuito y se ofrece tal cual, sin garantías. Lo cuidamos, pero puede fallar, cambiar o cerrar. Si cierra, avisaremos con tiempo para que descargues tus datos.',
+      age: 'Para crear una cuenta debes tener al menos 14 años.',
+      account:
+        'Eres responsable de lo que publicas y de guardar tu contraseña y tu código de recuperación: sin ellos no podemos devolverte la cuenta.',
+      reviews:
+        'Tus reseñas siguen siendo tuyas. Al publicarlas nos permites mostrarlas en Owned? hasta que las borres.',
+      bans: 'Podemos suspender la cuenta de quien incumpla estas normas de forma grave o repetida.',
+    },
+    reviews: {
+      title: 'Normas de las reseñas',
+      intro: 'Retiramos una reseña cuando:',
+    },
+    rules: {
+      spoilers: 'Cuenta la trama sin marcarla como spoiler',
+      offensive: 'Insulta, acosa o incita al odio',
+      spam: 'Es publicidad o spam',
+      'off-topic': 'No habla del libro',
+      'personal-data': 'Publica datos personales de otra persona',
+      illegal: 'Tiene contenido ilegal o que infringe derechos de autor',
+    },
+    moderation: {
+      title: 'Denuncias y reclamaciones',
+      reports:
+        'Cualquier lector puede denunciar una reseña. Un administrador la revisa y decide si la retira: nada se retira de forma automática.',
+      notice:
+        'Si retiramos tu reseña, te avisamos en Owned? con la norma que incumple y, si hace falta, una explicación.',
+      appeal:
+        'Si no estás de acuerdo, escribe a {{email}} en los seis meses siguientes contando por qué. La revisaremos de nuevo y te contestaremos.',
+      illegal:
+        'Para avisar de un contenido ilegal, usa el botón «Denunciar» de la reseña o escribe a esa misma dirección.',
+    },
+    changes: {
+      title: 'Cambios',
+      text: 'Si cambiamos esta página, lo verás aquí con la fecha de la última actualización. Si el cambio es importante, te avisaremos en la app.',
+    },
+  },
   more: {
     title: 'Más',
     profile: 'Ver perfil',
@@ -803,6 +913,7 @@ export const es = {
     addByHand: 'Añadir un libro a mano',
     install: 'Instalar la app',
     about: 'Acerca de Owned?',
+    legal: 'Privacidad y condiciones',
     account: 'Cuenta',
     admin: 'Administración',
   },
@@ -952,6 +1063,9 @@ export const es = {
       takeDownWhat:
         'La reseña desaparecerá para todos. Su autor conservará el libro y la valoración.',
       takeDownConfirm: 'Retirar la reseña',
+      rule: 'Qué norma incumple',
+      explanation: 'Explicación para el autor (opcional)',
+      explanationHint: 'Se la enviamos junto al motivo. Queda también en el registro.',
     },
     problems: {
       untouchable: 'Los administradores no se gestionan desde el panel.',
@@ -1188,6 +1302,8 @@ export const es = {
     passwordHint: 'Al menos 8 caracteres.',
     privacyNote:
       'Solo guardamos tu nombre de usuario y un hash de tu contraseña, nunca la contraseña. Usamos una cookie para mantener tu sesión y, para frenar a los bots, un hash de tu IP durante 24 horas.',
+    legalLink:
+      'Al crear una cuenta aceptas las condiciones de uso. Las tienes, junto a la política de privacidad, en',
     errors: {
       usernameTaken: 'Ese nombre de usuario ya está cogido.',
       invalidUsername: 'El nombre de usuario debe tener de 3 a 20 letras, números o guiones bajos.',

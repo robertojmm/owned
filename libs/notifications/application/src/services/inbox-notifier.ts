@@ -1,6 +1,6 @@
 import type { Notice, NotificationInbox } from '../ports/notification-inbox';
 import type { PushRequests } from '../ports/push-requests';
-import { Notifier } from './notifier';
+import { Notifier, type Takedown } from './notifier';
 
 export class InboxNotifier extends Notifier {
   constructor(
@@ -26,8 +26,15 @@ export class InboxNotifier extends Notifier {
     return this.inbox.withdraw({ userId: authorId, kind: 'helpful', key: reviewId });
   }
 
-  reviewTakenDown(authorId: string, bookId: string): Promise<void> {
-    return this.send({ userId: authorId, kind: 'review-removed', key: bookId, bookId });
+  reviewTakenDown({ authorId, bookId, rule, explanation }: Takedown): Promise<void> {
+    return this.send({
+      userId: authorId,
+      kind: 'review-removed',
+      key: bookId,
+      bookId,
+      rule,
+      ...(explanation && { explanation }),
+    });
   }
 
   async reviewReported(): Promise<void> {

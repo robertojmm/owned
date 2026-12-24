@@ -1,19 +1,14 @@
-import { type FormEvent, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
 import { SMALL_OTHER_BUTTON } from '../../components/button-styles';
-import { TextField } from '../../components/text-field';
-import {
-  adminProblemOf,
-  type ReportedReview,
-  useDismissReports,
-  useReportedReviews,
-  useTakeDownReview,
-} from '../api';
+import type { ReviewRule } from '../../legal/legal';
+import { adminProblemOf, type ReportedReview, useDismissReports, useReportedReviews } from '../api';
 import { timeAgo } from '../time-ago';
-import { ALERT, BADGE, CARD, DANGER_BUTTON } from './admin-styles';
+import { ALERT, BADGE, CARD } from './admin-styles';
 import { Pager } from './pager';
+import { TakeDownForm } from './take-down-form';
 
 export function ReportsPanel() {
   const { t } = useTranslation();
@@ -46,15 +41,8 @@ export function ReportsPanel() {
 function ReportedCard({ review }: { review: ReportedReview }) {
   const { t, i18n } = useTranslation();
   const [isTakingDown, setIsTakingDown] = useState(false);
-  const takeDown = useTakeDownReview();
   const dismiss = useDismissReports();
-  const failure = takeDown.error ?? dismiss.error;
-
-  const onTakeDown = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const reason = String(new FormData(event.currentTarget).get('reason') ?? '').trim();
-    takeDown.mutate({ userId: review.userId, bookId: review.bookId, reason });
-  };
+  const failure = dismiss.error;
 
   return (
     <li className={`${CARD} border-wanted/40`}>
@@ -108,22 +96,12 @@ function ReportedCard({ review }: { review: ReportedReview }) {
           </button>
         </div>
       ) : (
-        <form className="flex flex-col gap-3 border-line border-t pt-3" onSubmit={onTakeDown}>
-          <p className="text-muted text-sm leading-relaxed">{t('admin.reviews.takeDownWhat')}</p>
-          <TextField label={t('admin.reason')} name="reason" maxLength={500} required={false} />
-          <div className="flex flex-wrap gap-2">
-            <button type="submit" className={DANGER_BUTTON} disabled={takeDown.isPending}>
-              {t('admin.reviews.takeDownConfirm')}
-            </button>
-            <button
-              type="button"
-              className={SMALL_OTHER_BUTTON}
-              onClick={() => setIsTakingDown(false)}
-            >
-              {t('admin.cancel')}
-            </button>
-          </div>
-        </form>
+        <TakeDownForm
+          userId={review.userId}
+          bookId={review.bookId}
+          suggestedRule={suggestedRuleOf(review)}
+          onCancel={() => setIsTakingDown(false)}
+        />
       )}
       {failure && (
         <p role="alert" className={ALERT}>
@@ -139,3 +117,23 @@ const REASONS = ['spoilers', 'offensive', 'spam', 'other'] as const;
 function reasonOf(reason: string): (typeof REASONS)[number] {
   return REASONS.find(known => known === reason) ?? 'other';
 }
+
+function suggestedRuleOf(review: ReportedReview): ReviewRule | undefined {
+  const counts = new Map<ReviewRule, number>();
+
+  for (const { reason } of review.reports) {
+    const rule = RULE_OF_REASON[reasonOf(reason)];
+    if (rule) {
+      counts.set(rule, (counts.get(rule) ?? 0) + 1);
+    }
+  }
+
+  return [...counts].sort(([, a], [, b]) => b - a)[0]?.[0];
+}
+
+const RULE_OF_REASON: Record<(typeof REASONS)[number], ReviewRule | undefined> = {
+  spoilers: 'spoilers',
+  offensive: 'offensive',
+  spam: 'spam',
+  other: undefined,
+};

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 
 import { useSession } from '../auth/auth-client';
 import { BackButton } from '../components/back-button';
@@ -7,6 +8,7 @@ import { GithubMark, REPOSITORY_URL } from '../components/github-mark';
 import { Icon, type IconName } from '../components/icon';
 import { Logo } from '../components/logo';
 import { PageLayout } from '../components/page-layout';
+import { PRIVACY_SUMMARY } from '../legal/legal';
 
 const FEATURES = [
   { icon: 'scan', text: 'check' },
@@ -14,7 +16,6 @@ const FEATURES = [
   { icon: 'clock', text: 'readings' },
   { icon: 'offline', text: 'offline' },
 ] as const satisfies readonly { icon: IconName; text: string }[];
-const PRIVACY = ['account', 'books', 'totals', 'profile', 'sharing', 'network', 'yours'] as const;
 
 export default function AboutPage() {
   const { t } = useTranslation();
@@ -75,10 +76,16 @@ export default function AboutPage() {
 
         <Panel title={t('about.privacyTitle')}>
           <ul className="flex list-disc flex-col gap-2.5 pl-5 text-[15px] leading-snug marker:text-muted">
-            {PRIVACY.map(text => (
+            {PRIVACY_SUMMARY.map(text => (
               <li key={text}>{t(`about.privacy.${text}`)}</li>
             ))}
           </ul>
+          <Link
+            to="/legal"
+            className="inline-flex min-h-11 items-center self-start text-accent text-sm underline underline-offset-4"
+          >
+            {t('more.legal')}
+          </Link>
         </Panel>
 
         <Panel title={t('about.avatarsTitle')}>

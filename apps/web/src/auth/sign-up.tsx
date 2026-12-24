@@ -79,7 +79,13 @@ export default function SignUp() {
           {t('auth.noRecovery')}
         </p>
         <SubmitButton isSubmitting={isSubmitting}>{t('auth.signUp')}</SubmitButton>
-        <p className="text-muted text-xs leading-relaxed">{t('auth.privacyNote')}</p>
+        <p className="text-muted text-xs leading-relaxed">
+          {t('auth.privacyNote')} {t('auth.legalLink')}{' '}
+          <Link to="/legal" className="text-accent underline underline-offset-4">
+            {t('more.legal')}
+          </Link>
+          .
+        </p>
       </form>
     </AuthLayout>
   );

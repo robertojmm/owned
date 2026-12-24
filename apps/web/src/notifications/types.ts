@@ -1,3 +1,4 @@
+import type { ReviewRule } from '../legal/legal';
 import type { Avatar } from '../profile/types';
 
 export type NotificationKind = 'follow' | 'helpful' | 'goal' | 'review-removed' | 'reports';
@@ -11,6 +12,8 @@ export interface AppNotification {
   actor?: { username: string; name: string; avatar: Avatar };
   book?: { id: string; title: string };
   year?: number;
+  rule?: ReviewRule;
+  explanation?: string;
 }
 
 export interface Notifications {

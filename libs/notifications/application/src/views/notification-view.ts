@@ -1,4 +1,5 @@
 import type { InboxItem, NoticeActor, NoticeKind } from '../ports/notification-inbox';
+import type { ReviewRule } from '../value-objects/review-rule';
 
 export interface NotificationView {
   id: string;
@@ -9,6 +10,8 @@ export interface NotificationView {
   actor?: NoticeActor;
   book?: { id: string; title: string };
   year?: number;
+  rule?: ReviewRule;
+  explanation?: string;
 }
 
 export interface NotificationsView {
@@ -26,5 +29,7 @@ export function toNotificationView(item: InboxItem): NotificationView {
     ...(item.actor && { actor: item.actor }),
     ...(item.book && { book: item.book }),
     ...(item.year !== undefined && { year: item.year }),
+    ...(item.rule && { rule: item.rule }),
+    ...(item.explanation && { explanation: item.explanation }),
   };
 }

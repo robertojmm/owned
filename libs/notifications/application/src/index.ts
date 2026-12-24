@@ -12,4 +12,5 @@ export * from './use-cases/mark-notifications-read.use-case';
 export * from './use-cases/send-push.use-case';
 export * from './use-cases/subscribe-to-push.use-case';
 export * from './use-cases/tend-notifications.use-case';
+export * from './value-objects/review-rule';
 export * from './views/notification-view';

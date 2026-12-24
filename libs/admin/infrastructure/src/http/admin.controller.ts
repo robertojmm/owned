@@ -66,6 +66,8 @@ import {
   type ReviewParams,
   ReviewParamsSchema,
   ReviewsResponseSchema,
+  type TakeDownRequest,
+  TakeDownRequestSchema,
 } from './admin.schemas';
 
 @ApiTags('admin v1')
@@ -207,14 +209,14 @@ export class AdminController {
   @Delete('reviews/:userId/:bookId')
   @HttpCode(204)
   @ApiOperation({ summary: 'Takes down a review' })
-  @ApiBody({ schema: ReasonRequestSchema.getSchema() as UnknownAny, required: false })
+  @ApiBody({ schema: TakeDownRequestSchema.getSchema() as UnknownAny })
   @ApiNoContentResponse()
   @ApiNotFoundResponse()
   takeDown(
     @CurrentUser() user: SessionUser,
     @Param(new SchemaValidationPipe(ReviewParamsSchema)) { userId, bookId }: ReviewParams,
-    @Body(new SchemaValidationPipe(ReasonRequestSchema)) { reason }: ReasonRequest,
+    @Body(new SchemaValidationPipe(TakeDownRequestSchema)) { rule, reason }: TakeDownRequest,
   ): Promise<void> {
-    return this.takeDownReview.execute({ ...actorOf(user), userId, bookId, reason });
+    return this.takeDownReview.execute({ ...actorOf(user), userId, bookId, rule, reason });
   }
 }

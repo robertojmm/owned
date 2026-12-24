@@ -1,6 +1,7 @@
 import { Type } from '@sinclair/typebox';
 
 import { ADMIN_ACTIONS } from '@owned/admin-application';
+import { REVIEW_RULES } from '@owned/notifications-application';
 import { type GetSchema, Schema } from '@owned/schema';
 
 const UUID = Type.String({
@@ -31,6 +32,19 @@ export const PageRequestSchema = Schema.create(Type =>
 
 export const ReasonRequestSchema = Schema.create(Type =>
   Type.Object({ reason: Type.Optional(REASON) }, { additionalProperties: false }),
+);
+
+export const TakeDownRequestSchema = Schema.create(Type =>
+  Type.Object(
+    {
+      rule: Type.Union(
+        REVIEW_RULES.map(rule => Type.Literal(rule)),
+        { description: 'The rule the review breaks, told to its author' },
+      ),
+      reason: Type.Optional(REASON),
+    },
+    { additionalProperties: false },
+  ),
 );
 
 export const RemoveReaderRequestSchema = Schema.create(Type =>
@@ -240,4 +254,5 @@ export type ReviewParams = GetSchema<typeof ReviewParamsSchema>;
 export type ReadersRequest = GetSchema<typeof ReadersRequestSchema>;
 export type PageRequestQuery = GetSchema<typeof PageRequestSchema>;
 export type ReasonRequest = GetSchema<typeof ReasonRequestSchema>;
+export type TakeDownRequest = GetSchema<typeof TakeDownRequestSchema>;
 export type RemoveReaderRequest = GetSchema<typeof RemoveReaderRequestSchema>;

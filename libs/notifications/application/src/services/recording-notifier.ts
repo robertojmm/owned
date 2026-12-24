@@ -1,4 +1,4 @@
-import { Notifier } from './notifier';
+import { Notifier, type Takedown } from './notifier';
 
 export class RecordingNotifier extends Notifier {
   readonly notices: string[] = [];
@@ -19,8 +19,8 @@ export class RecordingNotifier extends Notifier {
     this.notices.push(`unhelpful ${reviewId}>${authorId}`);
   }
 
-  async reviewTakenDown(authorId: string, bookId: string): Promise<void> {
-    this.notices.push(`taken down ${bookId}>${authorId}`);
+  async reviewTakenDown({ authorId, bookId, rule }: Takedown): Promise<void> {
+    this.notices.push(`taken down ${bookId}>${authorId} for ${rule}`);
   }
 
   async reviewReported(): Promise<void> {

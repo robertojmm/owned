@@ -1,12 +1,12 @@
-import { type FormEvent, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
 import { SMALL_OTHER_BUTTON } from '../../components/button-styles';
-import { TextField } from '../../components/text-field';
-import { type AdminReview, adminProblemOf, useReviews, useTakeDownReview } from '../api';
-import { ALERT, BADGE, CARD, DANGER_BUTTON } from './admin-styles';
+import { type AdminReview, useReviews } from '../api';
+import { BADGE, CARD } from './admin-styles';
 import { Pager } from './pager';
+import { TakeDownForm } from './take-down-form';
 
 export function ReviewsPanel() {
   const { t } = useTranslation();
@@ -39,13 +39,6 @@ export function ReviewsPanel() {
 function ReviewCard({ review }: { review: AdminReview }) {
   const { t, i18n } = useTranslation();
   const [isConfirming, setIsConfirming] = useState(false);
-  const takeDown = useTakeDownReview();
-
-  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const reason = String(new FormData(event.currentTarget).get('reason') ?? '').trim();
-    takeDown.mutate({ userId: review.userId, bookId: review.bookId, reason });
-  };
 
   return (
     <li className={CARD}>
@@ -83,27 +76,11 @@ function ReviewCard({ review }: { review: AdminReview }) {
           {t('admin.reviews.takeDown')}
         </button>
       ) : (
-        <form className="flex flex-col gap-3 border-line border-t pt-3" onSubmit={onSubmit}>
-          <p className="text-muted text-sm leading-relaxed">{t('admin.reviews.takeDownWhat')}</p>
-          <TextField label={t('admin.reason')} name="reason" maxLength={500} required={false} />
-          <div className="flex flex-wrap gap-2">
-            <button type="submit" className={DANGER_BUTTON} disabled={takeDown.isPending}>
-              {t('admin.reviews.takeDownConfirm')}
-            </button>
-            <button
-              type="button"
-              className={SMALL_OTHER_BUTTON}
-              onClick={() => setIsConfirming(false)}
-            >
-              {t('admin.cancel')}
-            </button>
-          </div>
-          {takeDown.isError && (
-            <p role="alert" className={ALERT}>
-              {t(`admin.problems.${adminProblemOf(takeDown.error)}`)}
-            </p>
-          )}
-        </form>
+        <TakeDownForm
+          userId={review.userId}
+          bookId={review.bookId}
+          onCancel={() => setIsConfirming(false)}
+        />
       )}
     </li>
   );

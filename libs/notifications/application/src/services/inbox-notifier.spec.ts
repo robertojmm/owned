@@ -63,11 +63,23 @@ test('tells every admin about new reports, and the author about a review taken d
   inbox.adminIds = ['admin1', 'admin2'];
   await notifier.reviewReported();
   await notifier.reviewReported();
-  await notifier.reviewTakenDown('ana', 'dune');
+  await notifier.reviewTakenDown({
+    authorId: 'ana',
+    bookId: 'dune',
+    rule: 'spam',
+    explanation: 'Links to a shop',
+  });
 
   assert.equal((await list.execute({ userId: 'admin1' })).items[0]?.count, 2);
   assert.equal((await list.execute({ userId: 'admin2' })).unreadCount, 1);
-  assert.equal((await list.execute({ userId: 'ana' })).items[0]?.kind, 'review-removed');
+  assert.deepEqual(
+    (await list.execute({ userId: 'ana' })).items.map(({ kind, rule, explanation }) => ({
+      kind,
+      rule,
+      explanation,
+    })),
+    [{ kind: 'review-removed', rule: 'spam', explanation: 'Links to a shop' }],
+  );
 });
 
 test('a goal reached is noticed once: when the reader looks, or by the daily round with a push', async () => {

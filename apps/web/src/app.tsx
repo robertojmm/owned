@@ -6,6 +6,7 @@ import { UpdateNotice } from './pwa/update-notice';
 import { Synchronisation } from './sync/synchronisation';
 
 const AboutPage = lazy(() => import('./about/about-page'));
+const LegalPage = lazy(() => import('./legal/legal-page'));
 const AccountPage = lazy(() => import('./account/account-page'));
 const NotificationsPage = lazy(() => import('./notifications/notifications-page'));
 const AdminPage = lazy(() => import('./admin/admin-page'));
@@ -41,6 +42,7 @@ export function App() {
         <Route path="/wanted" element={<ShelfPage list="wanted" />} />
         <Route path="/pending" element={<PendingPage />} />
         <Route path="/about" element={<AboutPage />} />
+        <Route path="/legal" element={<LegalPage />} />
         <Route path="/account" element={<AccountPage />} />
         <Route path="/admin" element={<AdminPage />} />
         <Route path="/account/recovery-code" element={<RecoveryCodePage />} />

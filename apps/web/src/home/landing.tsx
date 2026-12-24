@@ -99,6 +99,12 @@ export function Landing() {
           >
             {t('more.about')}
           </Link>
+          <Link
+            to="/legal"
+            className="text-accent underline underline-offset-4 hover:brightness-110"
+          >
+            {t('more.legal')}
+          </Link>
         </span>
       </footer>
     </div>
