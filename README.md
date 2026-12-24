@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/robertojmm/owned/actions/workflows/ci.yml"><img src="https://github.com/robertojmm/owned/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue" alt="AGPL-3.0 license" /></a>
 </p>
 
 <p align="center">
@@ -271,4 +271,4 @@ These environment variables are needed:
 
 ## License
 
-[MIT](LICENSE)
+[GNU Affero General Public License v3.0](LICENSE). Copyright (c) 2026 robertojmm. Versions up to 0.46.0 were published under the MIT license.

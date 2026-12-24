@@ -1,8 +1,8 @@
 {
   "name": "owned",
   "private": true,
-  "version": "0.46.0",
-  "license": "MIT",
+  "version": "0.46.1",
+  "license": "AGPL-3.0-only",
   "packageManager": "pnpm@10.34.6",
   "engines": {
     "node": ">=22.20.0",

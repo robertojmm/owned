@@ -520,7 +520,7 @@ export const es = {
     },
     openSourceTitle: 'Código abierto',
     openSource:
-      'Owned? es de código abierto, con licencia MIT. Puedes ver cómo está hecho, desde la sincronización sin conexión hasta esta página.',
+      'Owned? es de código abierto, con licencia AGPL-3.0. Puedes ver cómo está hecho, desde la sincronización sin conexión hasta esta página.',
     sourceTitle: 'De dónde salen los libros',
     source:
       'Los datos y las portadas vienen de Open Library, un catálogo abierto que cualquiera puede mejorar. Si falta un libro, puedes añadirlo a mano.',

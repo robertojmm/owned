@@ -525,7 +525,7 @@ export const en: Translations = {
     },
     openSourceTitle: 'Open source',
     openSource:
-      'Owned? is open source, under the MIT licence. You can see how it is made, from the offline synchronisation to this very page.',
+      'Owned? is open source, under the AGPL-3.0 licence. You can see how it is made, from the offline synchronisation to this very page.',
     sourceTitle: 'Where the books come from',
     source:
       'Details and covers come from Open Library, an open catalogue that anyone can improve. If a book is missing, you can add it by hand.',
