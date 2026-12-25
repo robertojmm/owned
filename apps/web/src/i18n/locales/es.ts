@@ -136,6 +136,8 @@ export const es = {
     information: {
       title: 'Sobre este libro',
       inLanguage: 'Sinopsis en {{language}}',
+      textInLanguage: 'Texto en {{language}}',
+      fromWikipedia: 'Texto de Wikipedia',
       readMore: 'Leer más',
       readLess: 'Leer menos',
       pages: 'Páginas',
@@ -537,7 +539,7 @@ export const es = {
       'Owned? es de código abierto, con licencia AGPL-3.0. Puedes ver cómo está hecho, desde la sincronización sin conexión hasta esta página.',
     sourceTitle: 'De dónde salen los libros',
     source:
-      'Los datos y las portadas vienen de Open Library, un catálogo abierto que cualquiera puede mejorar. Si falta un libro, puedes añadirlo a mano.',
+      'Los datos y las portadas vienen de Open Library, un catálogo abierto que cualquiera puede mejorar. Cuando no hay sinopsis, mostramos la introducción de su artículo en Wikipedia, con su enlace y su licencia (CC BY-SA 4.0). Si falta un libro, puedes añadirlo a mano.',
     privacyTitle: 'Qué guardamos de ti',
     privacyShort:
       'No te pedimos el correo, no hay analítica ni publicidad y tus datos son tuyos: puedes descargarlos o borrarlos cuando quieras.',
@@ -858,7 +860,7 @@ export const es = {
       upstash: 'Upstash guarda datos temporales: los contadores contra bots y la cola de tareas.',
       push: 'Si activas los avisos, el servicio de tu navegador (Google, Apple, Mozilla o Microsoft) los entrega. Van cifrados: no puede leerlos.',
       openLibrary:
-        'Para buscar libros, nuestro servidor consulta Open Library con el ISBN o el texto que buscas, nunca con tu IP ni con tu cuenta.',
+        'Para buscar libros y sus sinopsis, nuestro servidor consulta Open Library, Wikidata y Wikipedia con el ISBN, el texto que buscas o el identificador del libro, nunca con tu IP ni con tu cuenta.',
       transfers:
         'Vercel y Upstash son empresas de Estados Unidos y pueden tratar datos fuera de la Unión Europea. Lo hacen con las garantías que exige el RGPD: el Marco de Privacidad de Datos UE-EE. UU. o las cláusulas contractuales tipo de la Comisión Europea.',
     },

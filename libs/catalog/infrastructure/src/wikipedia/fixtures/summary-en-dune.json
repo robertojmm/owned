@@ -1,0 +1,46 @@
+{
+  "type": "standard",
+  "title": "Dune (novel)",
+  "displaytitle": "<i>Dune</i> (novel)",
+  "namespace": { "id": 0, "text": "" },
+  "wikibase_item": "Q190192",
+  "titles": {
+    "canonical": "Dune_(novel)",
+    "normalized": "Dune (novel)",
+    "display": "<i>Dune</i> (novel)"
+  },
+  "pageid": 71416,
+  "thumbnail": {
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Dune_by_Frank_Herbert_first_edition_cover.jpg/330px-Dune_by_Frank_Herbert_first_edition_cover.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 330,
+    "height": 490
+  },
+  "originalimage": {
+    "source": "https://upload.wikimedia.org/wikipedia/commons/b/be/Dune_by_Frank_Herbert_first_edition_cover.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+    "width": 773,
+    "height": 1147
+  },
+  "lang": "en",
+  "dir": "ltr",
+  "revision": "1392701258",
+  "tid": "aefd9619-fd58-11f1-9754-c9ebce0565f5",
+  "timestamp": "2026-12-21T16:07:56Z",
+  "description": "1965 science fiction novel by Frank Herbert",
+  "description_source": "local",
+  "content_urls": {
+    "desktop": {
+      "page": "https://en.wikipedia.org/wiki/Dune_(novel)",
+      "revisions": "https://en.wikipedia.org/wiki/Dune_(novel)?action=history",
+      "edit": "https://en.wikipedia.org/wiki/Dune_(novel)?action=edit",
+      "talk": "https://en.wikipedia.org/wiki/Talk:Dune_(novel)"
+    },
+    "mobile": {
+      "page": "https://en.wikipedia.org/wiki/Dune_(novel)",
+      "revisions": "https://en.wikipedia.org/wiki/Special:History/Dune_(novel)",
+      "edit": "https://en.wikipedia.org/wiki/Dune_(novel)?action=edit",
+      "talk": "https://en.wikipedia.org/wiki/Talk:Dune_(novel)"
+    }
+  },
+  "extract": "Dune is a 1965 science fiction novel by American author Frank Herbert, originally published as two separate serials in Analog magazine. It tied with Roger Zelazny's This Immortal for the Hugo Award for Best Novel and won the inaugural Nebula Award for Best Novel in 1966. It is the first installment of the Dune Chronicles. It is one of the world's best-selling science fiction novels.",
+  "extract_html": "<p><i><b>Dune</b></i> is a 1965 science fiction novel by American author Frank Herbert, originally published as two separate serials in <i>Analog</i> magazine. It tied with Roger Zelazny's <i>This Immortal</i> for the Hugo Award for Best Novel and won the inaugural Nebula Award for Best Novel in 1966. It is the first installment of the <span><i>Dune Chronicles</i></span>. It is one of the world's best-selling science fiction novels.</p>"
+}

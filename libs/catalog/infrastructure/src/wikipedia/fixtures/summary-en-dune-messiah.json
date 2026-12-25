@@ -1,0 +1,46 @@
+{
+  "type": "standard",
+  "title": "Dune Messiah",
+  "displaytitle": "<i>Dune Messiah</i>",
+  "namespace": { "id": 0, "text": "" },
+  "wikibase_item": "Q437383",
+  "titles": {
+    "canonical": "Dune_Messiah",
+    "normalized": "Dune Messiah",
+    "display": "<i>Dune Messiah</i>"
+  },
+  "pageid": 8567,
+  "thumbnail": {
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Dune_Messiah_%281969%29_cover.jpg/330px-Dune_Messiah_%281969%29_cover.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 330,
+    "height": 480
+  },
+  "originalimage": {
+    "source": "https://upload.wikimedia.org/wikipedia/commons/d/d5/Dune_Messiah_%281969%29_cover.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+    "width": 3372,
+    "height": 4904
+  },
+  "lang": "en",
+  "dir": "ltr",
+  "revision": "1393092409",
+  "tid": "f3a54fc5-ff5b-11f1-8730-a1c4c479e1b4",
+  "timestamp": "2026-12-24T05:36:22Z",
+  "description": "1969 science fiction novel by Frank Herbert",
+  "description_source": "local",
+  "content_urls": {
+    "desktop": {
+      "page": "https://en.wikipedia.org/wiki/Dune_Messiah",
+      "revisions": "https://en.wikipedia.org/wiki/Dune_Messiah?action=history",
+      "edit": "https://en.wikipedia.org/wiki/Dune_Messiah?action=edit",
+      "talk": "https://en.wikipedia.org/wiki/Talk:Dune_Messiah"
+    },
+    "mobile": {
+      "page": "https://en.wikipedia.org/wiki/Dune_Messiah",
+      "revisions": "https://en.wikipedia.org/wiki/Special:History/Dune_Messiah",
+      "edit": "https://en.wikipedia.org/wiki/Dune_Messiah?action=edit",
+      "talk": "https://en.wikipedia.org/wiki/Talk:Dune_Messiah"
+    }
+  },
+  "extract": "Dune Messiah is a 1969 science fiction novel by American writer Frank Herbert, the second in his Dune series of six novels. A sequel to Dune (1965), it was originally serialized in Galaxy magazine in 1969, and then published by Putnam the same year.",
+  "extract_html": "<p><i><b>Dune Messiah</b></i> is a 1969 science fiction novel by American writer Frank Herbert, the second in his <span><i>Dune</i> series</span> of six novels. A sequel to <i>Dune</i> (1965), it was originally serialized in <i>Galaxy</i> magazine in 1969, and then published by Putnam the same year.</p>"
+}

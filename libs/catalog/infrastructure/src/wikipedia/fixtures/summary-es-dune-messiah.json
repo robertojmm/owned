@@ -1,0 +1,46 @@
+{
+  "type": "standard",
+  "title": "El mesías de Dune",
+  "displaytitle": "<span lang=\"es\" dir=\"ltr\"><span class=\"mw-page-title-main\">El mesías de Dune</span></span>",
+  "namespace": { "id": 0, "text": "" },
+  "wikibase_item": "Q437383",
+  "titles": {
+    "canonical": "El_mesías_de_Dune",
+    "normalized": "El mesías de Dune",
+    "display": "<span lang=\"es\" dir=\"ltr\"><span class=\"mw-page-title-main\">El mesías de Dune</span></span>"
+  },
+  "pageid": 193853,
+  "thumbnail": {
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Dune_Messiah_%281969%29_cover.jpg/330px-Dune_Messiah_%281969%29_cover.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 330,
+    "height": 480
+  },
+  "originalimage": {
+    "source": "https://upload.wikimedia.org/wikipedia/commons/d/d5/Dune_Messiah_%281969%29_cover.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+    "width": 3372,
+    "height": 4904
+  },
+  "lang": "es",
+  "dir": "ltr",
+  "revision": "164427100",
+  "tid": "f55445b5-c864-11ef-8683-7f29b38b5c65",
+  "timestamp": "2025-01-01T17:22:21Z",
+  "description": "novela de ciencia ficción de Frank Herbert",
+  "description_source": "central",
+  "content_urls": {
+    "desktop": {
+      "page": "https://es.wikipedia.org/wiki/El_mes%C3%ADas_de_Dune",
+      "revisions": "https://es.wikipedia.org/wiki/El_mes%C3%ADas_de_Dune?action=history",
+      "edit": "https://es.wikipedia.org/wiki/El_mes%C3%ADas_de_Dune?action=edit",
+      "talk": "https://es.wikipedia.org/wiki/Discusi%C3%B3n:El_mes%C3%ADas_de_Dune"
+    },
+    "mobile": {
+      "page": "https://es.wikipedia.org/wiki/El_mes%C3%ADas_de_Dune",
+      "revisions": "https://es.wikipedia.org/wiki/Special:History/El_mes%C3%ADas_de_Dune",
+      "edit": "https://es.wikipedia.org/wiki/El_mes%C3%ADas_de_Dune?action=edit",
+      "talk": "https://es.wikipedia.org/wiki/Discusi%C3%B3n:El_mes%C3%ADas_de_Dune"
+    }
+  },
+  "extract": "El mesías de Dune es una novela de ciencia ficción de Frank Herbert, la segunda en la saga de Dune.",
+  "extract_html": "<p><i><b>El mesías de Dune</b></i> es una novela de ciencia ficción de Frank Herbert, la segunda en la saga de <i>Dune</i>.</p>"
+}

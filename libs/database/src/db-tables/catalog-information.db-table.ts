@@ -1,20 +1,28 @@
 export interface CatalogInformationTables {
   bookInformation: BookInformationTuple;
   editionInformation: EditionInformationTuple;
+  bookDescription: BookDescriptionTuple;
 }
 
 export interface BookInformationTuple {
   bookId: string;
-  description: string | null;
   firstPublishedYear: number | null;
   fetchedAt: Date;
 }
 
 export interface EditionInformationTuple {
   isbn: string;
-  description: string | null;
   pageCount: number | null;
   format: string | null;
   series: string | null;
   fetchedAt: Date;
+}
+
+export interface BookDescriptionTuple {
+  bookId: string | null;
+  isbn: string | null;
+  source: string;
+  language: string | null;
+  text: string;
+  url: string | null;
 }

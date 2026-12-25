@@ -31,6 +31,7 @@ import {
   type FoundEditionInformation,
   MetadataProvider,
 } from '../ports/metadata-provider';
+import { type FoundSummary, SummaryProvider } from '../ports/summary-provider';
 
 export class FakeUnitOfWork extends UnitOfWork {
   isRunning = false;
@@ -232,6 +233,22 @@ export class FakeMetadataProvider extends MetadataProvider {
     }
 
     return this.match ? [this.match] : [];
+  }
+}
+
+export class FakeSummaryProvider extends SummaryProvider {
+  summaries: FoundSummary[] = [];
+  error: Nullish<Error>;
+  readonly requests: string[] = [];
+
+  async findSummaries({ source }: FoundBook): Promise<FoundSummary[]> {
+    this.requests.push(source.bookId);
+
+    if (this.error) {
+      throw this.error;
+    }
+
+    return this.summaries;
   }
 }
 

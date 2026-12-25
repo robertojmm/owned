@@ -5,6 +5,7 @@ import { useEditionInformation } from '../api';
 
 const PANEL = 'flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-4';
 const LONG_DESCRIPTION = 420;
+const LINK = 'inline-flex min-h-11 items-center underline underline-offset-4 hover:text-ink';
 
 export function EditionInformation({ isbn }: { isbn: string }) {
   const { t, i18n } = useTranslation();
@@ -16,7 +17,15 @@ export function EditionInformation({ isbn }: { isbn: string }) {
     return null;
   }
 
-  const { description, descriptionLanguage, firstPublishedYear, pageCount, format, series } = data;
+  const {
+    description,
+    descriptionLanguage,
+    descriptionSource,
+    firstPublishedYear,
+    pageCount,
+    format,
+    series,
+  } = data;
   const details = [
     pageCount && [
       t('books.information.pages'),
@@ -43,7 +52,12 @@ export function EditionInformation({ isbn }: { isbn: string }) {
         <div className="flex flex-col gap-2">
           {otherLanguage && (
             <p className="text-[13px] text-muted">
-              {t('books.information.inLanguage', { language: otherLanguage })}
+              {t(
+                descriptionSource
+                  ? 'books.information.textInLanguage'
+                  : 'books.information.inLanguage',
+                { language: otherLanguage },
+              )}
             </p>
           )}
           <p
@@ -63,6 +77,22 @@ export function EditionInformation({ isbn }: { isbn: string }) {
             >
               {t(isExpanded ? 'books.information.readLess' : 'books.information.readMore')}
             </button>
+          )}
+          {descriptionSource && (
+            <p className="flex flex-wrap items-center gap-x-2 text-[13px] text-muted">
+              <a href={descriptionSource.url} target="_blank" rel="noreferrer" className={LINK}>
+                {t('books.information.fromWikipedia')}
+              </a>
+              <span aria-hidden="true">·</span>
+              <a
+                href={descriptionSource.licenseUrl}
+                target="_blank"
+                rel="noreferrer"
+                className={LINK}
+              >
+                {descriptionSource.license}
+              </a>
+            </p>
           )}
         </div>
       )}

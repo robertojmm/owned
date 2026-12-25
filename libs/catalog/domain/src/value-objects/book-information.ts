@@ -1,24 +1,35 @@
 import type { Nullish } from '@owned/custom-types';
 
-import { cleanDescription } from '../services/clean-description';
+import {
+  type BookDescription,
+  createOpenLibraryDescription,
+  createWikipediaDescriptions,
+} from './book-description';
 
 const YEAR = /\b(\d{4})\b/;
 const FIRST_YEAR = 1000;
 const LAST_YEAR = 2999;
 
 export interface BookInformation {
-  description: Nullish<string>;
   firstPublishedYear: Nullish<number>;
+  descriptions: readonly BookDescription[];
 }
 
-export function createBookInformation(found: {
-  description?: Nullish<string>;
-  firstPublishDate?: Nullish<string>;
-}): BookInformation {
+export function createBookInformation(
+  found: {
+    description?: Nullish<string>;
+    firstPublishDate?: Nullish<string>;
+  },
+  summaries: readonly { language: string; text?: Nullish<string>; url?: Nullish<string> }[] = [],
+): BookInformation {
   const year = Number(found.firstPublishDate?.match(YEAR)?.[1]);
+  const description = createOpenLibraryDescription(found.description);
 
   return {
-    description: cleanDescription(found.description),
     firstPublishedYear: year >= FIRST_YEAR && year <= LAST_YEAR ? year : undefined,
+    descriptions: [
+      ...(description ? [description] : []),
+      ...createWikipediaDescriptions(summaries),
+    ],
   };
 }

@@ -23,9 +23,17 @@ export interface Book {
 
 export type BookFormat = 'hardcover' | 'paperback' | 'pocket' | 'ebook' | 'audiobook';
 
+export interface DescriptionSource {
+  name: 'wikipedia';
+  url: string;
+  license: string;
+  licenseUrl: string;
+}
+
 export interface EditionInformation {
   description?: string;
   descriptionLanguage?: string;
+  descriptionSource?: DescriptionSource;
   firstPublishedYear?: number;
   pageCount?: number;
   format?: BookFormat;

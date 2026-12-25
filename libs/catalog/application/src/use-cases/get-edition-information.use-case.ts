@@ -20,6 +20,7 @@ import type {
   Fetched,
 } from '../ports/catalog-information.repository';
 import type { MetadataProvider } from '../ports/metadata-provider';
+import type { FoundSummary, SummaryProvider } from '../ports/summary-provider';
 import {
   type EditionInformationView,
   toEditionInformationView,
@@ -42,6 +43,7 @@ export class GetEditionInformationUseCase extends UseCase<
     private readonly catalog: CatalogRepository,
     private readonly information: CatalogInformationRepository,
     private readonly provider: MetadataProvider,
+    private readonly summaries: SummaryProvider,
     private readonly uow: UnitOfWork,
     private readonly clock: Clock,
   ) {
@@ -68,8 +70,20 @@ export class GetEditionInformationUseCase extends UseCase<
 
     const book = await this.refresh<BookInformation>(
       () => this.information.findBook(entry.book.id),
-      async () =>
-        createBookInformation((await this.provider.findBookInformation(state.source)) ?? {}),
+      async kept => {
+        const [found, summaries] = await Promise.all([
+          this.provider.findBookInformation(state.source),
+          this.summaries
+            .findSummaries({
+              source: state.source,
+              title: entry.book.title,
+              authors: entry.book.authors,
+            })
+            .catch(() => keptSummaries(kept)),
+        ]);
+
+        return createBookInformation(found ?? {}, summaries);
+      },
       (information, fetchedAt) => this.information.saveBook(entry.book.id, information, fetchedAt),
     );
     const edition = await this.refresh<EditionInformation>(
@@ -84,7 +98,7 @@ export class GetEditionInformationUseCase extends UseCase<
 
   private async refresh<Information>(
     find: () => Promise<Nullish<Fetched<Information>>>,
-    fetch: () => Promise<Information>,
+    fetch: (kept: Nullish<Information>) => Promise<Information>,
     save: (information: Information, fetchedAt: Date) => Promise<void>,
   ): Promise<Information> {
     const kept = await find();
@@ -94,7 +108,7 @@ export class GetEditionInformationUseCase extends UseCase<
     }
 
     try {
-      const information = await fetch();
+      const information = await fetch(kept?.information);
 
       await this.uow.run(() => save(information, this.clock.now()));
 
@@ -111,4 +125,10 @@ export class GetEditionInformationUseCase extends UseCase<
   private isUpToDate(fetchedAt: Date): boolean {
     return this.clock.now().getTime() - fetchedAt.getTime() < DAYS_UP_TO_DATE * ONE_DAY_IN_MS;
   }
+}
+
+function keptSummaries(kept: Nullish<BookInformation>): FoundSummary[] {
+  return (kept?.descriptions ?? []).flatMap(({ source, language, text, url }) =>
+    source === 'wikipedia' && language && url ? [{ language, text, url }] : [],
+  );
 }

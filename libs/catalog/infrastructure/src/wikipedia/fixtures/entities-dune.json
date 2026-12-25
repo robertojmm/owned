@@ -1,0 +1,18 @@
+{
+  "entities": {
+    "Q190192": {
+      "type": "item",
+      "id": "Q190192",
+      "labels": {
+        "es": { "language": "es", "value": "Dune" },
+        "en": { "language": "en", "value": "Dune" }
+      },
+      "aliases": {},
+      "sitelinks": {
+        "enwiki": { "site": "enwiki", "title": "Dune (novel)", "badges": [] },
+        "eswiki": { "site": "eswiki", "title": "Dune", "badges": [] }
+      }
+    }
+  },
+  "success": 1
+}

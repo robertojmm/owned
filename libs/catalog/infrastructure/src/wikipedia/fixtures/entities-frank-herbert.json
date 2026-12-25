@@ -1,0 +1,13 @@
+{
+  "entities": {
+    "Q7934": {
+      "type": "item",
+      "id": "Q7934",
+      "labels": {
+        "mul": { "language": "mul", "value": "Frank Herbert" },
+        "en": { "language": "en", "value": "Frank Herbert" }
+      }
+    }
+  },
+  "success": 1
+}

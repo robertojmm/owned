@@ -35,30 +35,58 @@ describe('KyselyCatalogInformationRepository', () => {
   });
 
   test('keeps what is known about a book, and replaces it when told again', async () => {
-    await information.saveBook(
-      DUNE,
-      { description: 'Paul Atreides', firstPublishedYear: 1969 },
-      FETCHED_AT,
-    );
+    const descriptions = [
+      {
+        source: 'open-library' as const,
+        language: undefined,
+        text: 'Paul Atreides',
+        url: undefined,
+      },
+      {
+        source: 'wikipedia' as const,
+        language: 'en',
+        text: 'Dune Messiah is a 1969 science fiction novel.',
+        url: 'https://en.wikipedia.org/wiki/Dune_Messiah',
+      },
+      {
+        source: 'wikipedia' as const,
+        language: 'es',
+        text: 'El mesías de Dune es una novela de 1969.',
+        url: 'https://es.wikipedia.org/wiki/El_mesías_de_Dune',
+      },
+    ];
+
+    await information.saveBook(DUNE, { firstPublishedYear: 1969, descriptions }, FETCHED_AT);
     assert.deepEqual(await information.findBook(DUNE), {
-      information: { description: 'Paul Atreides', firstPublishedYear: 1969 },
+      information: { firstPublishedYear: 1969, descriptions },
       fetchedAt: FETCHED_AT,
     });
 
     const later = new Date('2027-01-30T10:00:00Z');
-    await information.saveBook(DUNE, { description: undefined, firstPublishedYear: 1969 }, later);
+    await information.saveBook(
+      DUNE,
+      { firstPublishedYear: 1969, descriptions: descriptions.slice(2) },
+      later,
+    );
     assert.deepEqual(await information.findBook(DUNE), {
-      information: { description: undefined, firstPublishedYear: 1969 },
+      information: { firstPublishedYear: 1969, descriptions: descriptions.slice(2) },
       fetchedAt: later,
     });
   });
 
-  test('keeps what is known about an edition', async () => {
+  test('keeps what is known about an edition apart from its book', async () => {
     const edition = {
-      description: undefined,
       pageCount: 304,
       format: 'pocket' as const,
       series: 'Las crónicas de Dune, 2',
+      descriptions: [
+        {
+          source: 'open-library' as const,
+          language: 'es',
+          text: 'Edición de bolsillo',
+          url: undefined,
+        },
+      ],
     };
 
     await information.saveEdition(PAPERBACK, edition, FETCHED_AT);
@@ -68,6 +96,7 @@ describe('KyselyCatalogInformationRepository', () => {
       information: edition,
       fetchedAt: FETCHED_AT,
     });
+    assert.equal((await information.findBook(DUNE))?.information.descriptions.length, 1);
   });
 
   test('forgets what it knew about a book that is removed', async () => {
@@ -75,5 +104,9 @@ describe('KyselyCatalogInformationRepository', () => {
     await db.deleteFrom('book').where('id', '=', DUNE.toPrimitives()).execute();
 
     assert.equal(await information.findBook(DUNE), undefined);
+    assert.deepEqual(
+      await db.selectFrom('bookDescription').select('isbn').where('isbn', 'is', null).execute(),
+      [],
+    );
   });
 });

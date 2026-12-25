@@ -18,6 +18,7 @@ import {
   MetadataProvider,
   RemoveManualBookUseCase,
   SearchBooksQuery,
+  SummaryProvider,
 } from '@owned/catalog-application';
 import type { Database } from '@owned/database';
 import { Clock, UnitOfWork } from '@owned/domain-driven-design-application';
@@ -27,8 +28,10 @@ import { SystemClockModule } from '@owned/system-clock';
 import { TemporaryStore } from '@owned/temporary-store';
 
 import { CircuitBreakerMetadataProviderDecorator } from './decorators/circuit-breaker.metadata-provider-decorator';
+import { CircuitBreakerSummaryProviderDecorator } from './decorators/circuit-breaker.summary-provider-decorator';
 import { NotFoundCacheMetadataProviderDecorator } from './decorators/not-found-cache.metadata-provider-decorator';
 import { RateLimitMetadataProviderDecorator } from './decorators/rate-limit.metadata-provider-decorator';
+import { RateLimitSummaryProviderDecorator } from './decorators/rate-limit.summary-provider-decorator';
 import { CatalogController } from './http/catalog.controller';
 import { CoverController } from './http/cover.controller';
 import { LookUpEditionDetailsJob } from './jobs/look-up-edition-details.job';
@@ -38,6 +41,7 @@ import { OPEN_LIBRARY } from './open-library/to-book-match';
 import { KyselyBookUsage } from './persistence/kysely-book-usage';
 import { KyselyCatalogRepository } from './persistence/kysely-catalog.repository';
 import { KyselyCatalogInformationRepository } from './persistence/kysely-catalog-information.repository';
+import { WIKIPEDIA, WikipediaSummaryProvider } from './wikipedia/wikipedia.summary-provider';
 
 @Module({
   imports: [KyselyUnitOfWorkModule, SystemClockModule, SyncJournalModule],
@@ -57,6 +61,16 @@ import { KyselyCatalogInformationRepository } from './persistence/kysely-catalog
             ),
             store,
           ),
+          store,
+        ),
+      inject: [TemporaryStore],
+    },
+    {
+      provide: SummaryProvider,
+      useFactory: (store: TemporaryStore) =>
+        new CircuitBreakerSummaryProviderDecorator(
+          WIKIPEDIA,
+          new RateLimitSummaryProviderDecorator(WIKIPEDIA, new WikipediaSummaryProvider(), store),
           store,
         ),
       inject: [TemporaryStore],
@@ -86,13 +100,15 @@ import { KyselyCatalogInformationRepository } from './persistence/kysely-catalog
         catalog: CatalogRepository,
         information: CatalogInformationRepository,
         provider: MetadataProvider,
+        summaries: SummaryProvider,
         uow: UnitOfWork,
         clock: Clock,
-      ) => new GetEditionInformationUseCase(catalog, information, provider, uow, clock),
+      ) => new GetEditionInformationUseCase(catalog, information, provider, summaries, uow, clock),
       inject: [
         CatalogRepository,
         CatalogInformationRepository,
         MetadataProvider,
+        SummaryProvider,
         UnitOfWork,
         Clock,
       ],

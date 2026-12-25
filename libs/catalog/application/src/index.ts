@@ -10,6 +10,7 @@ export * from './ports/catalog.repository';
 export * from './ports/catalog-information.repository';
 export * from './ports/cover-images';
 export * from './ports/metadata-provider';
+export * from './ports/summary-provider';
 export * from './queries/get-book.query';
 export * from './queries/get-cover.query';
 export * from './queries/search-books.query';

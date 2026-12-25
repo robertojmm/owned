@@ -5,7 +5,7 @@ import type { NestApplication } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
 import { CamelCasePlugin, Kysely, PGliteDialect } from 'kysely';
 
-import { CoverImages, MetadataProvider } from '@owned/catalog-application';
+import { CoverImages, MetadataProvider, SummaryProvider } from '@owned/catalog-application';
 import { DATABASE_CONNECTION, type Database } from '@owned/database';
 import { JobQueue } from '@owned/job-queue';
 
@@ -14,6 +14,7 @@ import { AppModule } from '../app.module.js';
 import { FakeCoverImages } from './fake-cover-images.js';
 import { FakeJobQueue } from './fake-job-queue.js';
 import { FakeMetadataProvider } from './fake-metadata-provider.js';
+import { FakeSummaryProvider } from './fake-summary-provider.js';
 
 export const BACKEND_URL = 'http://localhost:3000';
 export const CRON_SECRET = 'a-secret-only-for-the-cron';
@@ -34,6 +35,7 @@ export async function startTestApp({
   });
   const metadataProvider = new FakeMetadataProvider();
   const coverImages = new FakeCoverImages();
+  const summaryProvider = new FakeSummaryProvider();
   const builder = Test.createTestingModule({
     imports: [
       AppModule.forRoot({
@@ -53,6 +55,8 @@ export async function startTestApp({
     .useValue(metadataProvider)
     .overrideProvider(CoverImages)
     .useValue(coverImages)
+    .overrideProvider(SummaryProvider)
+    .useValue(summaryProvider)
     .overrideProvider(JobQueue)
     .useValue(jobs);
 
@@ -70,6 +74,7 @@ export async function startTestApp({
     app,
     db,
     metadataProvider,
+    summaryProvider,
     coverImages,
     jobs,
     url: `http://localhost:${app.getHttpServer().address().port}`,

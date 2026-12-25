@@ -8,6 +8,7 @@ import { BookId, Isbn, UserId } from '@owned/shared-kernel';
 import { MetadataProviderUnavailableException } from '../exceptions/metadata-provider-unavailable.exception';
 import {
   FakeMetadataProvider,
+  FakeSummaryProvider,
   FakeUnitOfWork,
   InMemoryCatalogInformationRepository,
   InMemoryCatalogRepository,
@@ -19,6 +20,10 @@ const ISBN = '9788466356961';
 const ONE_DAY = 24 * 60 * 60 * 1000;
 const ENGLISH =
   'Dune Messiah continues the story of Paul Atreides, better known and feared as the man christened Muad Dib.';
+const WIKIPEDIA_ES =
+  'El mesías de Dune es una novela de ciencia ficción escrita por Frank Herbert en 1969.';
+const WIKIPEDIA_EN =
+  'Dune Messiah is a 1969 science fiction novel by American writer Frank Herbert.';
 const SPANISH =
   'Paul Atreides se ha convertido en emperador del universo conocido, pero su poder es más de lo que un hombre puede soportar.';
 
@@ -36,6 +41,7 @@ describe('GetEditionInformationUseCase', () => {
   let catalog: InMemoryCatalogRepository;
   let information: InMemoryCatalogInformationRepository;
   let provider: FakeMetadataProvider;
+  let summaries: FakeSummaryProvider;
   let useCase: GetEditionInformationUseCase;
 
   const get = (language = 'es', isbn = ISBN) => useCase.execute({ isbn, userId, language });
@@ -46,7 +52,15 @@ describe('GetEditionInformationUseCase', () => {
     catalog = new InMemoryCatalogRepository();
     information = new InMemoryCatalogInformationRepository();
     provider = new FakeMetadataProvider(uow);
-    useCase = new GetEditionInformationUseCase(catalog, information, provider, uow, clock);
+    summaries = new FakeSummaryProvider();
+    useCase = new GetEditionInformationUseCase(
+      catalog,
+      information,
+      provider,
+      summaries,
+      uow,
+      clock,
+    );
 
     await catalog.findOrAdd(Isbn.fromString(ISBN), {
       book: {
@@ -68,6 +82,7 @@ describe('GetEditionInformationUseCase', () => {
     const expected = {
       description: ENGLISH,
       descriptionLanguage: 'en',
+      descriptionSource: undefined,
       firstPublishedYear: 1969,
       pageCount: 304,
       format: 'pocket',
@@ -87,6 +102,73 @@ describe('GetEditionInformationUseCase', () => {
     assert.equal((await get('fr')).descriptionLanguage, 'es');
   });
 
+  test('falls back on what Wikipedia says about the book when there is no synopsis in the language', async () => {
+    summaries.summaries = [
+      { language: 'en', text: WIKIPEDIA_EN, url: 'https://en.wikipedia.org/wiki/Dune_Messiah' },
+      {
+        language: 'es',
+        text: WIKIPEDIA_ES,
+        url: 'https://es.wikipedia.org/wiki/El_mesías_de_Dune',
+      },
+    ];
+
+    assert.deepEqual(await get('es'), {
+      description: WIKIPEDIA_ES,
+      descriptionLanguage: 'es',
+      descriptionSource: {
+        name: 'wikipedia',
+        url: 'https://es.wikipedia.org/wiki/El_mesías_de_Dune',
+        license: 'CC BY-SA 4.0',
+        licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+      },
+      firstPublishedYear: 1969,
+      pageCount: 304,
+      format: 'pocket',
+      series: 'Las crónicas de Dune, 2',
+    });
+    assert.equal((await get('en')).description, ENGLISH);
+    assert.deepEqual(summaries.requests, ['OL893461W']);
+  });
+
+  test('takes the English summary of Wikipedia before any other when nothing is in the language', async () => {
+    provider.bookInformation = undefined;
+    summaries.summaries = [
+      {
+        language: 'es',
+        text: WIKIPEDIA_ES,
+        url: 'https://es.wikipedia.org/wiki/El_mesías_de_Dune',
+      },
+      { language: 'en', text: WIKIPEDIA_EN, url: 'https://en.wikipedia.org/wiki/Dune_Messiah' },
+    ];
+
+    assert.equal((await get('fr')).description, WIKIPEDIA_EN);
+  });
+
+  test('keeps the summaries it had when Wikipedia does not answer', async () => {
+    summaries.summaries = [
+      {
+        language: 'es',
+        text: WIKIPEDIA_ES,
+        url: 'https://es.wikipedia.org/wiki/El_mesías_de_Dune',
+      },
+    ];
+    await get();
+    clock.time += 31 * ONE_DAY;
+    summaries.error = new Error('down');
+    provider.editionInformation = { pageCount: 320 };
+
+    const information = await get();
+
+    assert.equal(information.description, WIKIPEDIA_ES);
+    assert.equal(information.pageCount, 320);
+  });
+
+  test('tells about the book even when Wikipedia does not answer the first time', async () => {
+    summaries.error = new Error('down');
+
+    assert.equal((await get()).description, ENGLISH);
+  });
+
   test('remembers when there is nothing to tell', async () => {
     provider.bookInformation = undefined;
     provider.editionInformation = undefined;
@@ -94,6 +176,7 @@ describe('GetEditionInformationUseCase', () => {
     assert.deepEqual(await get(), {
       description: undefined,
       descriptionLanguage: undefined,
+      descriptionSource: undefined,
       firstPublishedYear: undefined,
       pageCount: undefined,
       format: undefined,

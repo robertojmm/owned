@@ -96,7 +96,7 @@
 - Following is only possible for public profiles. Their news shows when something was noted, never the dates of a reading, and how much of a book is read as a percentage, never the page.
 - Notifications never name a reader whose profile is private, and a review found helpful tells how many, not who. Push messages go through the push service of each browser, and signing out stops them on that device.
 - Readers can export their data, in JSON or CSV, and delete their account with everything in it.
-- Requests to Open Library carry details of books only, never anything about readers.
+- Requests to Open Library, Wikidata and Wikipedia carry details of books only, never anything about readers.
 - Sensitive data is [redacted from the logs](apps/api/src/app/log-redaction.ts), and the endpoints open to anybody, such as recovery, public profiles, shared lists and demos, are rate limited.
 
 ## Features
@@ -104,7 +104,7 @@
 - **Do I own it?** Scan a barcode, or search by title, author or ISBN, to know whether you own the book, another edition of it, or want it.
 - **Collection and wish list**, filtered and sorted. A wish is for any edition or a given one, and goes away once fulfilled. The wish list can be shared by a link, with no account needed to open it.
 - **Adding books**: one by one, up to 300 at a time by scanning or pasting ISBNs, or by hand when nobody knows them. Books saved with just their ISBN are completed in the background.
-- **About each book**: covers, synopsis in your language when there is one, pages, format and series, from Open Library.
+- **About each book**: covers, synopsis in your language when there is one, pages, format and series, from Open Library. With no synopsis, the introduction of its Wikipedia article, in Spanish or English, with its link and license.
 - **Readings and ratings**, with optional dates and as many rereads as wanted, the page you are on, a review once read, a yearly reading goal with its pace, and a year in review that can be shared as an image.
 - **Readers**: a drawn picture, an optional public profile at `u/username`, and how alike two readers rate.
 - **Social**: follow public readers and see what they start, how far they have read, what they finish, rate and review; discover readers who rate like you and the books they loved; mark the reviews that helped you.
@@ -141,6 +141,15 @@ Details come from **[Open Library](https://openlibrary.org)**, behind a port tha
 1. **Not found cache**: an unknown ISBN is not asked for again within a day.
 2. **Circuit breaker**: after five failures in a row, it stops asking for 30 seconds.
 3. **Rate limit**: one request per second among all functions. Whoever would wait too long is told to try again.
+
+Synopses also come from **[Wikipedia](https://www.wikipedia.org)**, behind a [port of their own](libs/catalog/application/src/ports/summary-provider.ts):
+
+- The [provider](libs/catalog/infrastructure/src/wikipedia/wikipedia.summary-provider.ts) looks for the Wikidata item of the Open Library work (`haswbstatement:P648=OL…W`) and, failing that, searches the title among written works (`haswbstatement:P50`). Open Library merges works and Wikidata is not always right about their ids, so an item is only taken if one of its names is the title of the book and the surname of one of its authors is that of an author of the book.
+- From the item it takes the articles in Spanish and English, and the introduction of each. It is asked along with Open Library when the details of a book are refreshed, every 30 days, behind its own circuit breaker and rate limit.
+- If Wikipedia does not answer, the book keeps what it had and is shown with what Open Library says.
+- [The synopsis shown](libs/catalog/application/src/views/edition-information-view.ts) is the first in the language of the reader among those of the edition and the book in Open Library, then the introduction from Wikipedia; failing that, the same order in any language. Open Library goes first because the introduction of an article tells about the book, not its story.
+- A text from Wikipedia is shown with a link to its article and to its license, CC BY-SA 4.0, as the license asks.
+- Every synopsis, from Open Library for the book or the edition and from Wikipedia, is kept in one table, `book_description`, with where it came from, its language and its address. The language of those from Open Library is guessed when they are fetched.
 
 ### Completing books in the background
 

@@ -6,11 +6,15 @@ import { EditionInformationResponseSchema } from '@owned/catalog-infrastructure'
 import type { UnknownAny } from '@owned/custom-types';
 
 import type { FakeMetadataProvider } from './test-support/fake-metadata-provider.js';
+import type { FakeSummaryProvider } from './test-support/fake-summary-provider.js';
 import { signUp, startTestApp } from './test-support/test-app.js';
 
 const PAPERBACK = '9788466356961';
 const HARDCOVER = '9788497596671';
 const UNKNOWN = '9788466394697';
+const WIKIPEDIA_ES =
+  'Dune es una novela épica de ciencia ficción escrita por Frank Herbert en 1965.';
+const WIKIPEDIA_EN = 'Dune is a 1965 science fiction novel by American author Frank Herbert.';
 const SPANISH =
   'Paul Atreides se ha convertido en emperador del universo conocido, pero su poder es más de lo que un hombre puede soportar.';
 const ENGLISH =
@@ -21,6 +25,7 @@ describe('Edition information API', () => {
   let url: string;
   let reader: string;
   let provider: FakeMetadataProvider;
+  let summaries: FakeSummaryProvider;
 
   async function call(path: string, cookie = reader) {
     const response = await fetch(`${url}/api/v1/${path}`, { headers: { cookie } });
@@ -39,6 +44,7 @@ describe('Edition information API', () => {
     const started = await startTestApp();
     ({ app, url } = started);
     provider = started.metadataProvider;
+    summaries = started.summaryProvider;
 
     const book = {
       source: { provider: 'open-library', bookId: 'OL893461W' },
@@ -124,6 +130,64 @@ describe('Edition information API', () => {
       assert.equal((await informationOf(PAPERBACK)).status, 200);
     } finally {
       provider.isDown = false;
+    }
+  });
+
+  test('falls back on Wikipedia, with its source and license, when there is no synopsis', async () => {
+    const DUNE = '9788466344425';
+    provider.editions.set(DUNE, {
+      book: {
+        source: { provider: 'open-library', bookId: 'OL893415W' },
+        title: 'Dune',
+        authors: ['Frank Herbert'],
+      },
+      edition: { title: 'Dune' },
+    });
+    summaries.summaries.set('OL893415W', [
+      { language: 'es', text: WIKIPEDIA_ES, url: 'https://es.wikipedia.org/wiki/Dune' },
+      { language: 'en', text: WIKIPEDIA_EN, url: 'https://en.wikipedia.org/wiki/Dune_(novel)' },
+      { language: 'en', text: 'Duplicated', url: 'https://en.wikipedia.org/wiki/Other' },
+    ]);
+    assert.equal((await call(`catalog/editions/${DUNE}`)).status, 200);
+
+    const { status, body } = await informationOf(DUNE);
+
+    assert.equal(status, 200, JSON.stringify(body));
+    assert.deepEqual(EditionInformationResponseSchema.validate(body), {
+      description: WIKIPEDIA_ES,
+      descriptionLanguage: 'es',
+      descriptionSource: {
+        name: 'wikipedia',
+        url: 'https://es.wikipedia.org/wiki/Dune',
+        license: 'CC BY-SA 4.0',
+        licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+      },
+    });
+    assert.equal((await informationOf(DUNE, 'en')).body.description, WIKIPEDIA_EN);
+    assert.deepEqual(
+      summaries.asked.filter(bookId => bookId === 'OL893415W'),
+      ['OL893415W'],
+    );
+  });
+
+  test('tells about a book as usual when Wikipedia does not answer', async () => {
+    const OTHER = '9788466344432';
+    provider.editions.set(OTHER, {
+      book: { source: { provider: 'open-library', bookId: 'OL45W' }, title: 'Other', authors: [] },
+      edition: { title: 'Other' },
+    });
+    provider.bookInformation.set('OL45W', { description: ENGLISH });
+    assert.equal((await call(`catalog/editions/${OTHER}`)).status, 200);
+
+    summaries.isDown = true;
+    try {
+      const { status, body } = await informationOf(OTHER);
+
+      assert.equal(status, 200);
+      assert.equal(body.description, ENGLISH);
+      assert.ok(summaries.asked.includes('OL45W'));
+    } finally {
+      summaries.isDown = false;
     }
   });
 });

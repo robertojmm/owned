@@ -1,16 +1,16 @@
 import type { Nullish } from '@owned/custom-types';
 
-import { cleanDescription } from '../services/clean-description';
 import { cleanText } from '../services/clean-text';
+import { type BookDescription, createOpenLibraryDescription } from './book-description';
 import { type BookFormat, toBookFormat } from './book-format';
 
 const MAX_PAGES = 20_000;
 
 export interface EditionInformation {
-  description: Nullish<string>;
   pageCount: Nullish<number>;
   format: Nullish<BookFormat>;
   series: Nullish<string>;
+  descriptions: readonly BookDescription[];
 }
 
 export function createEditionInformation(found: {
@@ -20,9 +20,9 @@ export function createEditionInformation(found: {
   series?: Nullish<readonly string[]>;
 }): EditionInformation {
   const { pageCount } = found;
+  const description = createOpenLibraryDescription(found.description);
 
   return {
-    description: cleanDescription(found.description),
     pageCount:
       pageCount !== undefined &&
       Number.isInteger(pageCount) &&
@@ -32,5 +32,6 @@ export function createEditionInformation(found: {
         : undefined,
     format: toBookFormat(found.physicalFormat),
     series: cleanText(found.series?.[0]?.replace(/\s*;\s*/g, ', ')),
+    descriptions: description ? [description] : [],
   };
 }

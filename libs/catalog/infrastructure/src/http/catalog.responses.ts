@@ -81,6 +81,21 @@ export const EditionInformationResponseSchema = Schema.create(Type =>
       descriptionLanguage: Type.Optional(
         Type.String({ description: 'Guessed from its text, when it can be told' }),
       ),
+      descriptionSource: Type.Optional(
+        Type.Object(
+          {
+            name: Type.Literal('wikipedia'),
+            url: Type.String({ description: 'The article the text comes from' }),
+            license: Type.String({ example: 'CC BY-SA 4.0' }),
+            licenseUrl: Type.String(),
+          },
+          {
+            additionalProperties: false,
+            description:
+              'Only for a text taken from Wikipedia, which must be shown with its source and license',
+          },
+        ),
+      ),
       firstPublishedYear: Type.Optional(
         Type.Integer({ description: 'Of the book, in any edition' }),
       ),

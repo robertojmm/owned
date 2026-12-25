@@ -138,6 +138,8 @@ export const en: Translations = {
     information: {
       title: 'About this book',
       inLanguage: 'Synopsis in {{language}}',
+      textInLanguage: 'Text in {{language}}',
+      fromWikipedia: 'Text from Wikipedia',
       readMore: 'Read more',
       readLess: 'Read less',
       pages: 'Pages',
@@ -541,7 +543,7 @@ export const en: Translations = {
       'Owned? is open source, under the AGPL-3.0 licence. You can see how it is made, from the offline synchronisation to this very page.',
     sourceTitle: 'Where the books come from',
     source:
-      'Details and covers come from Open Library, an open catalog that anyone can improve. If a book is missing, you can add it by hand.',
+      'Details and covers come from Open Library, an open catalog that anyone can improve. When there is no synopsis, we show the introduction of its Wikipedia article, with its link and license (CC BY-SA 4.0). If a book is missing, you can add it by hand.',
     privacyTitle: 'What we keep about you',
     privacyShort:
       'We do not ask for your email, there are no analytics or ads, and your data is yours: download or delete it whenever you like.',
@@ -861,7 +863,7 @@ export const en: Translations = {
       upstash: 'Upstash keeps temporary data: the counters against bots and the task queue.',
       push: 'If you turn notifications on, the service of your browser (Google, Apple, Mozilla or Microsoft) delivers them. They are encrypted: it cannot read them.',
       openLibrary:
-        'To look books up, our server asks Open Library with the ISBN or the text you search for, never with your IP or your account.',
+        'To look books and their synopses up, our server asks Open Library, Wikidata and Wikipedia with the ISBN, the text you search for or the id of the book, never with your IP or your account.',
       transfers:
         'Vercel and Upstash are companies in the United States and may handle data outside the European Union. They do so with the safeguards the GDPR requires: the EU-US Data Privacy Framework or the standard contractual clauses of the European Commission.',
     },

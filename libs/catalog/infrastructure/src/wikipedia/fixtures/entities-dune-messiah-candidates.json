@@ -1,0 +1,45 @@
+{
+  "entities": {
+    "Q437383": {
+      "type": "item",
+      "id": "Q437383",
+      "labels": {
+        "en": { "language": "en", "value": "Dune Messiah" },
+        "es": { "language": "es", "value": "El mesías de Dune" },
+        "mul": { "language": "mul", "value": "Dune Messiah" }
+      },
+      "aliases": {
+        "es": [
+          { "language": "es", "value": "El Mesias de Dune" },
+          { "language": "es", "value": "El Mesías de Dune" }
+        ]
+      },
+      "sitelinks": {
+        "enwiki": { "site": "enwiki", "title": "Dune Messiah", "badges": [] },
+        "eswiki": { "site": "eswiki", "title": "El mesías de Dune", "badges": [] }
+      }
+    },
+    "Q110919481": {
+      "type": "item",
+      "id": "Q110919481",
+      "labels": { "en": { "language": "en", "value": "Dune Messiah" } },
+      "aliases": {},
+      "sitelinks": {}
+    },
+    "Q142074303": {
+      "type": "item",
+      "id": "Q142074303",
+      "labels": { "mul": { "language": "mul", "value": "Dune Messiah" } },
+      "aliases": {},
+      "sitelinks": {}
+    },
+    "Q137643051": {
+      "type": "item",
+      "id": "Q137643051",
+      "labels": { "mul": { "language": "mul", "value": "Dune Messiah" } },
+      "aliases": {},
+      "sitelinks": {}
+    }
+  },
+  "success": 1
+}

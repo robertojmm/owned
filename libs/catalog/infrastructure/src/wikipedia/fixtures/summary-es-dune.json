@@ -1,0 +1,46 @@
+{
+  "type": "standard",
+  "title": "Dune",
+  "displaytitle": "<span lang=\"es\" dir=\"ltr\"><span class=\"mw-page-title-main\">Dune</span></span>",
+  "namespace": { "id": 0, "text": "" },
+  "wikibase_item": "Q190192",
+  "titles": {
+    "canonical": "Dune",
+    "normalized": "Dune",
+    "display": "<span lang=\"es\" dir=\"ltr\"><span class=\"mw-page-title-main\">Dune</span></span>"
+  },
+  "pageid": 908,
+  "thumbnail": {
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/Dune_Frank_Herbert_logo.svg/langes-330px-Dune_Frank_Herbert_logo.svg.png?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 330,
+    "height": 158
+  },
+  "originalimage": {
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/Dune_Frank_Herbert_logo.svg/langes-1280px-Dune_Frank_Herbert_logo.svg.png?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 977,
+    "height": 468
+  },
+  "lang": "es",
+  "dir": "ltr",
+  "revision": "175887921",
+  "tid": "40b0156b-cb1c-11f1-b425-9958e87fe6a2",
+  "timestamp": "2026-10-18T17:49:23Z",
+  "description": "novela de 1965 de Frank Herbert",
+  "description_source": "central",
+  "content_urls": {
+    "desktop": {
+      "page": "https://es.wikipedia.org/wiki/Dune",
+      "revisions": "https://es.wikipedia.org/wiki/Dune?action=history",
+      "edit": "https://es.wikipedia.org/wiki/Dune?action=edit",
+      "talk": "https://es.wikipedia.org/wiki/Discusi%C3%B3n:Dune"
+    },
+    "mobile": {
+      "page": "https://es.wikipedia.org/wiki/Dune",
+      "revisions": "https://es.wikipedia.org/wiki/Special:History/Dune",
+      "edit": "https://es.wikipedia.org/wiki/Dune?action=edit",
+      "talk": "https://es.wikipedia.org/wiki/Discusi%C3%B3n:Dune"
+    }
+  },
+  "extract": "Dune es una novela épica de ciencia ficción escrita por Frank Herbert en 1965. Su éxito fue rotundo; en el año de su salida, logró el Premio Nébula a la mejor novela en su primera edición y al año siguiente el Premio Hugo a la mejor novela. Publicada en español por la editorial Acervo en 1975, abrió una de las sagas más importantes de la literatura fantástica y de ciencia ficción. En 2007 registró ventas de más de 12 millones de ejemplares, convirtiéndola en la novela de ciencia ficción más vendida hasta la fecha.",
+  "extract_html": "<p><i><b>Dune</b></i> es una novela épica de ciencia ficción escrita por Frank Herbert en 1965. Su éxito fue rotundo; en el año de su salida, logró el Premio Nébula a la mejor novela en su primera edición y al año siguiente el Premio Hugo a la mejor novela. Publicada en español por la editorial Acervo en 1975, abrió una de las sagas más importantes de la literatura fantástica y de ciencia ficción. En 2007 registró ventas de más de 12 millones de ejemplares, convirtiéndola en la novela de ciencia ficción más vendida hasta la fecha.</p>"
+}
