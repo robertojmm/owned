@@ -4,10 +4,15 @@ import { beforeEach, describe, it } from 'node:test';
 import { NotFoundException } from '@owned/domain-driven-design-application';
 import { DomainException } from '@owned/domain-driven-design-domain';
 
-import { InMemoryAdminLog, InMemoryCatalogCuration } from '../test-support/fakes';
+import {
+  FakeCatalogRefresher,
+  InMemoryAdminLog,
+  InMemoryCatalogCuration,
+} from '../test-support/fakes';
 import { CorrectBookUseCase } from './correct-book.use-case';
 import { CorrectEditionUseCase } from './correct-edition.use-case';
 import { MergeBooksUseCase } from './merge-books.use-case';
+import { RefreshBookUseCase } from './refresh-book.use-case';
 
 const actor = { adminId: 'admin-1', adminName: 'root' };
 
@@ -102,5 +107,46 @@ describe('catalog curation', () => {
       log.entries.map(({ action, targetName, detail }) => ({ action, targetName, detail })),
       [{ action: 'merge-books', targetName: 'Dune', detail: 'Dune. (Someone)' }],
     );
+  });
+
+  it('asks the sources again about a book of the common catalog, and tells it in the log', async () => {
+    const refresher = new FakeCatalogRefresher();
+    refresher.result = {
+      descriptions: [{ source: 'wikipedia', language: 'es' }],
+      editionCount: 1,
+    };
+
+    assert.deepEqual(
+      await new RefreshBookUseCase(catalog, refresher, log).execute({ ...actor, bookId: 'dune' }),
+      refresher.result,
+    );
+    assert.deepEqual(refresher.refreshed, [['dune', 'admin-1']]);
+    assert.deepEqual(
+      log.entries.map(({ action, targetName }) => ({ action, targetName })),
+      [{ action: 'refresh-book', targetName: 'Dune' }],
+    );
+  });
+
+  it('refreshes neither books outside the common catalog nor books added by hand', async () => {
+    const refresher = new FakeCatalogRefresher();
+    const refresh = new RefreshBookUseCase(catalog, refresher, log);
+    const dune = catalog.books.get('dune');
+    if (dune) {
+      catalog.books.set('dune', { ...dune, isFromOpenLibrary: false });
+    }
+
+    await assert.rejects(refresh.execute({ ...actor, bookId: 'mine' }), NotFoundException);
+    await assert.rejects(refresh.execute({ ...actor, bookId: 'dune' }), NotFoundException);
+    assert.deepEqual(refresher.refreshed, []);
+  });
+
+  it('leaves nothing in the log when the sources do not answer', async () => {
+    const refresher = new FakeCatalogRefresher();
+    refresher.error = new Error('down');
+
+    await assert.rejects(
+      new RefreshBookUseCase(catalog, refresher, log).execute({ ...actor, bookId: 'dune' }),
+    );
+    assert.deepEqual(log.entries, []);
   });
 });

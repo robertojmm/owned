@@ -13,6 +13,8 @@
     "@nestjs/swagger": "catalog:",
     "@owned/admin-application": "workspace:*",
     "@owned/auth": "workspace:*",
+    "@owned/catalog-application": "workspace:*",
+    "@owned/catalog-infrastructure": "workspace:*",
     "@owned/database": "workspace:*",
     "@owned/domain-driven-design-application": "workspace:*",
     "@owned/kysely-unit-of-work": "workspace:*",

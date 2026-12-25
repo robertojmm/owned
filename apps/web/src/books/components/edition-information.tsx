@@ -111,7 +111,7 @@ export function EditionInformation({ isbn }: { isbn: string }) {
   );
 }
 
-function nameLanguage(code: string, displayLanguage: string): string {
+export function nameLanguage(code: string, displayLanguage: string): string {
   try {
     return new Intl.DisplayNames([displayLanguage], { type: 'language' }).of(code) ?? code;
   } catch {

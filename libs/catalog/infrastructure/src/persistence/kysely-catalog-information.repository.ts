@@ -86,6 +86,20 @@ export class KyselyCatalogInformationRepository extends CatalogInformationReposi
     await this.saveDescriptions({ isbn: isbn.toPrimitives() }, information.descriptions);
   }
 
+  async expireEditions(isbns: readonly Isbn[]): Promise<void> {
+    if (isbns.length > 0) {
+      await this.uow.db
+        .updateTable('editionInformation')
+        .set({ fetchedAt: new Date(0) })
+        .where(
+          'isbn',
+          'in',
+          isbns.map(isbn => isbn.toPrimitives()),
+        )
+        .execute();
+    }
+  }
+
   private async findDescriptions(owner: Owner): Promise<BookDescription[]> {
     const rows = await this.uow.db
       .selectFrom('bookDescription')

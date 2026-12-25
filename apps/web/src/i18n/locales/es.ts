@@ -992,6 +992,7 @@ export const es = {
       'accept-suggestion': '{{admin}} aceptó una sugerencia sobre «{{target}}»',
       'reject-suggestion': '{{admin}} rechazó una sugerencia sobre «{{target}}»',
       'share-book': '{{admin}} añadió «{{target}}» al catálogo común',
+      'refresh-book': '{{admin}} actualizó la ficha de «{{target}}»',
     },
     readers: {
       search: 'Buscar lectores',
@@ -1036,6 +1037,18 @@ export const es = {
     },
     catalog: {
       search: 'Buscar en el catálogo común',
+      refreshTitle: 'Datos de Open Library y Wikipedia',
+      refreshWhat:
+        'Los datos y la sinopsis de un libro se vuelven a pedir cada 30 días. Si han cambiado, puedes pedirlos ya: el libro se actualiza ahora y sus ediciones la próxima vez que alguien abra su ficha.',
+      refresh: 'Actualizar ficha',
+      refreshing: 'Actualizando…',
+      refreshed: 'Ficha actualizada.',
+      refreshedSynopses: 'Sinopsis: {{list}}.',
+      refreshedNone: 'Sigue sin sinopsis.',
+      refreshedEditions_one: 'Su edición se actualizará al abrirla.',
+      refreshedEditions_other: 'Sus {{count}} ediciones se actualizarán al abrirlas.',
+      sourceNames: { 'open-library': 'Open Library', wikipedia: 'Wikipedia' },
+      unknownLanguage: 'idioma sin detectar',
       searchPlaceholder: 'Título o autor',
       count_one: '{{count}} libro',
       count_other: '{{count}} libros',
@@ -1100,6 +1113,7 @@ export const es = {
     problems: {
       untouchable: 'Los administradores no se gestionan desde el panel.',
       mismatch: 'El nombre no coincide.',
+      sourcesDown: 'Open Library no responde ahora mismo. No ha cambiado nada; prueba en un rato.',
       gone: 'Ya no existe. Recarga la lista.',
       offline: 'Sin conexión. Inténtalo cuando vuelvas a tenerla.',
       unexpected: 'Algo ha fallado. Inténtalo de nuevo.',

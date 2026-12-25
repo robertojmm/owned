@@ -13,6 +13,7 @@ export const ADMIN_ACTIONS = [
   'accept-suggestion',
   'reject-suggestion',
   'share-book',
+  'refresh-book',
 ] as const;
 
 export type AdminActionName = (typeof ADMIN_ACTIONS)[number];

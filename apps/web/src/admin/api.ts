@@ -17,7 +17,8 @@ export type AdminActionName =
   | 'unmake-reviewer'
   | 'accept-suggestion'
   | 'reject-suggestion'
-  | 'share-book';
+  | 'share-book'
+  | 'refresh-book';
 
 export interface AdminAction {
   id: string;
@@ -82,7 +83,13 @@ export interface PageOf<Item> {
   pageSize: number;
 }
 
-export type AdminProblem = 'untouchable' | 'mismatch' | 'gone' | 'offline' | 'unexpected';
+export type AdminProblem =
+  | 'untouchable'
+  | 'mismatch'
+  | 'gone'
+  | 'sourcesDown'
+  | 'offline'
+  | 'unexpected';
 
 const ADMIN_KEY = ['admin'];
 
@@ -235,6 +242,21 @@ export function useMergeBooks(keptBookId: string) {
   });
 }
 
+export interface RefreshedBook {
+  descriptions: { source: 'open-library' | 'wikipedia'; language: string | null }[];
+  editionCount: number;
+}
+
+export function useRefreshBook(bookId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: () => postJson<RefreshedBook>(`admin/catalog/${bookId}/refresh`, {}),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['edition'] }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ADMIN_KEY }),
+  });
+}
+
 export type ReaderAction =
   | { kind: 'ban'; userId: string; reason?: string }
   | { kind: 'unban'; userId: string }
@@ -299,6 +321,9 @@ export function adminProblemOf(error: unknown): AdminProblem {
   }
   if (error.status === 422) {
     return 'mismatch';
+  }
+  if (error.status === 503 || error.status === 429) {
+    return 'sourcesDown';
   }
 
   return error.status === 404 ? 'gone' : 'unexpected';

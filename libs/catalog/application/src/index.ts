@@ -21,6 +21,7 @@ export * from './use-cases/find-edition.use-case';
 export * from './use-cases/get-edition-information.use-case';
 export * from './use-cases/list-editions.use-case';
 export * from './use-cases/look-up-edition-details.use-case';
+export * from './use-cases/refresh-book-information.use-case';
 export * from './use-cases/remove-manual-book.use-case';
 export * from './views/book-result';
 export * from './views/book-view';

@@ -22,6 +22,7 @@ import type {
   MergeOutcome,
   SharingFixes,
 } from '../ports/catalog-curation';
+import { CatalogRefresher, type RefreshedBook } from '../ports/catalog-refresher';
 import type {
   CatalogSuggestions,
   NewSuggestion,
@@ -376,5 +377,19 @@ export class InMemoryCatalogSuggestions implements CatalogSuggestions {
         suggestion.isbn === isbn &&
         !suggestion.resolution,
     );
+  }
+}
+
+export class FakeCatalogRefresher extends CatalogRefresher {
+  readonly refreshed: [string, string][] = [];
+  error: Error | undefined;
+  result: RefreshedBook = { descriptions: [], editionCount: 0 };
+
+  async refreshBook(bookId: string, adminId: string): Promise<RefreshedBook> {
+    if (this.error) {
+      throw this.error;
+    }
+    this.refreshed.push([bookId, adminId]);
+    return this.result;
   }
 }

@@ -1,6 +1,5 @@
 import {
   type BookInformation,
-  createBookInformation,
   createEditionInformation,
   type EditionInformation,
 } from '@owned/catalog-domain';
@@ -20,7 +19,8 @@ import type {
   Fetched,
 } from '../ports/catalog-information.repository';
 import type { MetadataProvider } from '../ports/metadata-provider';
-import type { FoundSummary, SummaryProvider } from '../ports/summary-provider';
+import type { SummaryProvider } from '../ports/summary-provider';
+import { BookInformationFetcher } from '../services/book-information-fetcher';
 import {
   type EditionInformationView,
   toEditionInformationView,
@@ -39,15 +39,18 @@ export class GetEditionInformationUseCase extends UseCase<
   GetEditionInformationInput,
   EditionInformationView
 > {
+  private readonly fetcher: BookInformationFetcher;
+
   constructor(
     private readonly catalog: CatalogRepository,
     private readonly information: CatalogInformationRepository,
     private readonly provider: MetadataProvider,
-    private readonly summaries: SummaryProvider,
+    summaries: SummaryProvider,
     private readonly uow: UnitOfWork,
     private readonly clock: Clock,
   ) {
     super();
+    this.fetcher = new BookInformationFetcher(provider, summaries);
   }
 
   async execute({
@@ -70,20 +73,11 @@ export class GetEditionInformationUseCase extends UseCase<
 
     const book = await this.refresh<BookInformation>(
       () => this.information.findBook(entry.book.id),
-      async kept => {
-        const [found, summaries] = await Promise.all([
-          this.provider.findBookInformation(state.source),
-          this.summaries
-            .findSummaries({
-              source: state.source,
-              title: entry.book.title,
-              authors: entry.book.authors,
-            })
-            .catch(() => keptSummaries(kept)),
-        ]);
-
-        return createBookInformation(found ?? {}, summaries);
-      },
+      kept =>
+        this.fetcher.fetch(
+          { source: state.source, title: entry.book.title, authors: entry.book.authors },
+          kept,
+        ),
       (information, fetchedAt) => this.information.saveBook(entry.book.id, information, fetchedAt),
     );
     const edition = await this.refresh<EditionInformation>(
@@ -125,10 +119,4 @@ export class GetEditionInformationUseCase extends UseCase<
   private isUpToDate(fetchedAt: Date): boolean {
     return this.clock.now().getTime() - fetchedAt.getTime() < DAYS_UP_TO_DATE * ONE_DAY_IN_MS;
   }
-}
-
-function keptSummaries(kept: Nullish<BookInformation>): FoundSummary[] {
-  return (kept?.descriptions ?? []).flatMap(({ source, language, text, url }) =>
-    source === 'wikipedia' && language && url ? [{ language, text, url }] : [],
-  );
 }

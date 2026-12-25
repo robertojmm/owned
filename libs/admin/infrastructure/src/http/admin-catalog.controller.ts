@@ -18,6 +18,7 @@ import {
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
+  ApiServiceUnavailableResponse,
   ApiTags,
   ApiUnprocessableEntityResponse,
 } from '@nestjs/swagger';
@@ -31,6 +32,8 @@ import {
   MergeBooksUseCase,
   type MergeOutcome,
   type PageView,
+  RefreshBookUseCase,
+  type RefreshedBook,
   SearchCatalogQuery,
 } from '@owned/admin-application';
 import { AuthGuard, CuratorGuard, CurrentUser, type SessionUser } from '@owned/auth';
@@ -54,6 +57,7 @@ import {
   type MergeBooksRequest,
   MergeBooksRequestSchema,
   MergeOutcomeResponseSchema,
+  RefreshedBookResponseSchema,
 } from './admin.schemas';
 
 @ApiTags('admin v1')
@@ -67,6 +71,7 @@ export class AdminCatalogController {
     @Inject(CorrectBookUseCase) private readonly correctBook: CorrectBookUseCase,
     @Inject(CorrectEditionUseCase) private readonly correctEdition: CorrectEditionUseCase,
     @Inject(MergeBooksUseCase) private readonly mergeBooks: MergeBooksUseCase,
+    @Inject(RefreshBookUseCase) private readonly refreshBook: RefreshBookUseCase,
   ) {}
 
   @Get('catalog')
@@ -123,6 +128,24 @@ export class AdminCatalogController {
       language: request.language || undefined,
       isbn,
     });
+  }
+
+  @Post('catalog/:bookId/refresh')
+  @HttpCode(200)
+  @ApiOperation({
+    summary:
+      'Asks Open Library and Wikipedia again about a common book; its editions follow when next opened',
+  })
+  @ApiOkResponse({ schema: RefreshedBookResponseSchema.getSchema() as UnknownAny })
+  @ApiNotFoundResponse({
+    description: 'Not a book of the common catalog that came from Open Library',
+  })
+  @ApiServiceUnavailableResponse({ description: 'Open Library did not answer: nothing changed' })
+  refresh(
+    @CurrentUser() user: SessionUser,
+    @Param(new SchemaValidationPipe(CatalogBookParamsSchema)) { bookId }: CatalogBookParams,
+  ): Promise<RefreshedBook> {
+    return this.refreshBook.execute({ ...actorOf(user), bookId });
   }
 
   @Post('catalog/:bookId/merge')

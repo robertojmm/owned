@@ -245,6 +245,22 @@ export const MergeOutcomeResponseSchema = Schema.create(Type =>
   }),
 );
 
+export const RefreshedBookResponseSchema = Schema.create(Type =>
+  Type.Object({
+    descriptions: Type.Array(
+      Type.Object({
+        source: Type.String({ description: 'open-library or wikipedia' }),
+        language: Type.Union([Type.String(), Type.Null()]),
+      }),
+      { description: 'The synopses the book has now' },
+    ),
+    editionCount: Type.Integer({
+      minimum: 0,
+      description: 'Editions left to be asked about the next time someone opens them',
+    }),
+  }),
+);
+
 export type CatalogBookParams = GetSchema<typeof CatalogBookParamsSchema>;
 export type CatalogEditionParams = GetSchema<typeof CatalogEditionParamsSchema>;
 export type CatalogSearchRequest = GetSchema<typeof CatalogSearchRequestSchema>;

@@ -593,6 +593,12 @@ importers:
       '@owned/auth':
         specifier: workspace:*
         version: link:../../auth
+      '@owned/catalog-application':
+        specifier: workspace:*
+        version: link:../../catalog/application
+      '@owned/catalog-infrastructure':
+        specifier: workspace:*
+        version: link:../../catalog/infrastructure
       '@owned/database':
         specifier: workspace:*
         version: link:../../database

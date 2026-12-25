@@ -6,6 +6,7 @@ import {
   AdminReports,
   BanReaderUseCase,
   CatalogCuration,
+  CatalogRefresher,
   CatalogSuggestions,
   CheckSharingQuery,
   CloseReaderSessionsUseCase,
@@ -26,6 +27,7 @@ import {
   MergeBooksUseCase,
   ModeratedReviews,
   ProposeBookUseCase,
+  RefreshBookUseCase,
   RejectSuggestionUseCase,
   RemoveReaderUseCase,
   SearchCatalogQuery,
@@ -36,6 +38,8 @@ import {
   WithdrawSuggestionUseCase,
 } from '@owned/admin-application';
 import { AUTH, type Auth } from '@owned/auth';
+import { RefreshBookInformationUseCase } from '@owned/catalog-application';
+import { CatalogModule } from '@owned/catalog-infrastructure';
 import type { Database } from '@owned/database';
 import { Clock } from '@owned/domain-driven-design-application';
 import { KyselyUnitOfWork, KyselyUnitOfWorkModule } from '@owned/kysely-unit-of-work';
@@ -44,6 +48,7 @@ import { EntryJournal, ReadingJournal, SyncJournalModule } from '@owned/sync-jou
 import { SystemClockModule } from '@owned/system-clock';
 
 import { BetterAuthManagedReaders } from './adapters/better-auth-managed-readers';
+import { UseCaseCatalogRefresher } from './adapters/use-case-catalog-refresher';
 import { AdminController } from './http/admin.controller';
 import { AdminCatalogController } from './http/admin-catalog.controller';
 import { CurationController } from './http/curation.controller';
@@ -66,7 +71,7 @@ const withCatalog = (UseCase: new (catalog: CatalogCuration, log: AdminLog) => u
 });
 
 @Module({
-  imports: [KyselyUnitOfWorkModule, SystemClockModule, SyncJournalModule],
+  imports: [KyselyUnitOfWorkModule, SystemClockModule, SyncJournalModule, CatalogModule],
   controllers: [AdminController, AdminCatalogController, CurationController],
   providers: [
     {
@@ -144,6 +149,17 @@ const withCatalog = (UseCase: new (catalog: CatalogCuration, log: AdminLog) => u
     withCatalog(CorrectBookUseCase),
     withCatalog(CorrectEditionUseCase),
     withCatalog(MergeBooksUseCase),
+    {
+      provide: CatalogRefresher,
+      useFactory: (refresh: RefreshBookInformationUseCase) => new UseCaseCatalogRefresher(refresh),
+      inject: [RefreshBookInformationUseCase],
+    },
+    {
+      provide: RefreshBookUseCase,
+      useFactory: (catalog: CatalogCuration, refresher: CatalogRefresher, log: AdminLog) =>
+        new RefreshBookUseCase(catalog, refresher, log),
+      inject: [CatalogCuration, CatalogRefresher, AdminLog],
+    },
     withReaders(BanReaderUseCase),
     withReaders(UnbanReaderUseCase),
     withReaders(SetReviewerUseCase),

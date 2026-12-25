@@ -16,6 +16,7 @@ import {
   ListEditionsUseCase,
   LookUpEditionDetailsUseCase,
   MetadataProvider,
+  RefreshBookInformationUseCase,
   RemoveManualBookUseCase,
   SearchBooksQuery,
   SummaryProvider,
@@ -114,6 +115,25 @@ import { WIKIPEDIA, WikipediaSummaryProvider } from './wikipedia/wikipedia.summa
       ],
     },
     {
+      provide: RefreshBookInformationUseCase,
+      useFactory: (
+        catalog: CatalogRepository,
+        information: CatalogInformationRepository,
+        provider: MetadataProvider,
+        summaries: SummaryProvider,
+        uow: UnitOfWork,
+        clock: Clock,
+      ) => new RefreshBookInformationUseCase(catalog, information, provider, summaries, uow, clock),
+      inject: [
+        CatalogRepository,
+        CatalogInformationRepository,
+        MetadataProvider,
+        SummaryProvider,
+        UnitOfWork,
+        Clock,
+      ],
+    },
+    {
       provide: FindEditionUseCase,
       useFactory: (catalog: CatalogRepository, provider: MetadataProvider, uow: UnitOfWork) =>
         new FindEditionUseCase(catalog, provider, uow),
@@ -182,6 +202,6 @@ import { WIKIPEDIA, WikipediaSummaryProvider } from './wikipedia/wikipedia.summa
       inject: [CatalogRepository, UnitOfWork],
     },
   ],
-  exports: [CatalogRepository, FindEditionUseCase],
+  exports: [CatalogRepository, FindEditionUseCase, RefreshBookInformationUseCase],
 })
 export class CatalogModule {}

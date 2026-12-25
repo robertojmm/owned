@@ -99,6 +99,14 @@ describe('KyselyCatalogInformationRepository', () => {
     assert.equal((await information.findBook(DUNE))?.information.descriptions.length, 1);
   });
 
+  test('leaves editions to be asked about again, keeping what it knew', async () => {
+    await information.expireEditions([PAPERBACK]);
+
+    const edition = await information.findEdition(PAPERBACK);
+    assert.deepEqual(edition?.fetchedAt, new Date(0));
+    assert.equal(edition?.information.pageCount, 304);
+  });
+
   test('forgets what it knew about a book that is removed', async () => {
     await db.deleteFrom('bookSource').execute();
     await db.deleteFrom('book').where('id', '=', DUNE.toPrimitives()).execute();

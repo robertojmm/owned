@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { AuthorsField } from '../../books/components/authors-field';
 import { BookCover } from '../../books/components/book-cover';
+import { nameLanguage } from '../../books/components/edition-information';
 import { SMALL_MAIN_BUTTON, SMALL_OTHER_BUTTON } from '../../components/button-styles';
 import { Icon } from '../../components/icon';
 import { TextField } from '../../components/text-field';
@@ -16,6 +17,7 @@ import {
   useCorrectBook,
   useCorrectEdition,
   useMergeBooks,
+  useRefreshBook,
 } from '../api';
 import { ALERT, BADGE, CARD, DANGER_BUTTON, SECTION_TITLE } from './admin-styles';
 import { BookFigures, CatalogRow } from './catalog-panel';
@@ -73,8 +75,59 @@ function Detail({ book }: { book: CatalogBookDetail }) {
         </ul>
       </section>
 
+      {book.isFromOpenLibrary && <RefreshSection bookId={book.bookId} />}
+
       <MergeSection book={book} />
     </>
+  );
+}
+
+function RefreshSection({ bookId }: { bookId: string }) {
+  const { t, i18n } = useTranslation();
+  const refresh = useRefreshBook(bookId);
+  const displayLanguage = i18n.resolvedLanguage ?? i18n.language;
+  const together = (items: string[]) =>
+    new Intl.ListFormat(displayLanguage, { type: 'conjunction' }).format(items);
+  const sources = [...new Set(refresh.data?.descriptions.map(({ source }) => source))];
+  const synopses = sources.map(source => {
+    const languages = (refresh.data?.descriptions ?? [])
+      .filter(description => description.source === source)
+      .map(({ language }) =>
+        language ? nameLanguage(language, displayLanguage) : t('admin.catalog.unknownLanguage'),
+      );
+
+    return `${t(`admin.catalog.sourceNames.${source}`)} (${together(languages)})`;
+  });
+
+  return (
+    <section className={CARD}>
+      <h2 className={SECTION_TITLE}>{t('admin.catalog.refreshTitle')}</h2>
+      <p className="text-muted text-sm leading-relaxed">{t('admin.catalog.refreshWhat')}</p>
+      <button
+        type="button"
+        className={`self-start ${SMALL_OTHER_BUTTON}`}
+        disabled={refresh.isPending}
+        onClick={() => refresh.mutate()}
+      >
+        <Icon name="refresh" className="size-[18px]" />
+        {t(refresh.isPending ? 'admin.catalog.refreshing' : 'admin.catalog.refresh')}
+      </button>
+      {refresh.data && (
+        <p role="status" className="text-sm leading-relaxed">
+          <span className="font-semibold text-owned">{t('admin.catalog.refreshed')}</span>{' '}
+          {synopses.length > 0
+            ? t('admin.catalog.refreshedSynopses', { list: together(synopses) })
+            : t('admin.catalog.refreshedNone')}{' '}
+          {refresh.data.editionCount > 0 &&
+            t('admin.catalog.refreshedEditions', { count: refresh.data.editionCount })}
+        </p>
+      )}
+      {refresh.isError && (
+        <p role="alert" className={ALERT}>
+          {t(`admin.problems.${adminProblemOf(refresh.error)}`)}
+        </p>
+      )}
+    </section>
   );
 }
 

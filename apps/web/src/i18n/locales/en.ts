@@ -995,6 +995,7 @@ export const en: Translations = {
       'accept-suggestion': '{{admin}} accepted a suggestion about “{{target}}”',
       'reject-suggestion': '{{admin}} turned down a suggestion about “{{target}}”',
       'share-book': '{{admin}} added “{{target}}” to the common catalog',
+      'refresh-book': '{{admin}} refreshed the details of “{{target}}”',
     },
     readers: {
       search: 'Search readers',
@@ -1039,6 +1040,18 @@ export const en: Translations = {
     },
     catalog: {
       search: 'Search the common catalog',
+      refreshTitle: 'Data from Open Library and Wikipedia',
+      refreshWhat:
+        'The details and synopsis of a book are asked for again every 30 days. If they have changed, you can ask now: the book is refreshed at once, and its editions the next time someone opens them.',
+      refresh: 'Refresh details',
+      refreshing: 'Refreshing…',
+      refreshed: 'Details refreshed.',
+      refreshedSynopses: 'Synopses: {{list}}.',
+      refreshedNone: 'Still no synopsis.',
+      refreshedEditions_one: 'Its edition will be refreshed when opened.',
+      refreshedEditions_other: 'Its {{count}} editions will be refreshed when opened.',
+      sourceNames: { 'open-library': 'Open Library', wikipedia: 'Wikipedia' },
+      unknownLanguage: 'unknown language',
       searchPlaceholder: 'Title or author',
       count_one: '{{count}} book',
       count_other: '{{count}} books',
@@ -1103,6 +1116,8 @@ export const en: Translations = {
     problems: {
       untouchable: 'Administrators are not managed from the panel.',
       mismatch: 'The name does not match.',
+      sourcesDown:
+        'Open Library is not answering right now. Nothing changed; try again in a while.',
       gone: 'It no longer exists. Reload the list.',
       offline: 'No connection. Try again when you are back online.',
       unexpected: 'Something went wrong. Try again.',

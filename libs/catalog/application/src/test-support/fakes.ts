@@ -271,6 +271,16 @@ export class InMemoryCatalogInformationRepository extends CatalogInformationRepo
   async saveEdition(isbn: Isbn, information: EditionInformation, fetchedAt: Date): Promise<void> {
     this.editions.set(isbn.toPrimitives(), { information, fetchedAt });
   }
+
+  async expireEditions(isbns: readonly Isbn[]): Promise<void> {
+    for (const isbn of isbns) {
+      const kept = this.editions.get(isbn.toPrimitives());
+
+      if (kept) {
+        this.editions.set(isbn.toPrimitives(), { ...kept, fetchedAt: new Date(0) });
+      }
+    }
+  }
 }
 
 export class FakeCoverImages extends CoverImages {
