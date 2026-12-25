@@ -86,6 +86,10 @@ describe('Edition information API', () => {
     assert.deepEqual(EditionInformationResponseSchema.validate(body), {
       description: SPANISH,
       descriptionLanguage: 'es',
+      descriptions: [
+        { language: 'es', text: SPANISH },
+        { language: 'en', text: ENGLISH },
+      ],
       firstPublishedYear: 1969,
       pageCount: 304,
       format: 'pocket',
@@ -103,6 +107,7 @@ describe('Edition information API', () => {
     assert.deepEqual(body, {
       description: ENGLISH,
       descriptionLanguage: 'en',
+      descriptions: [{ language: 'en', text: ENGLISH }],
       firstPublishedYear: 1969,
     });
     assert.deepEqual(asked().slice(before), [`information of ${HARDCOVER}`]);
@@ -153,15 +158,28 @@ describe('Edition information API', () => {
     const { status, body } = await informationOf(DUNE);
 
     assert.equal(status, 200, JSON.stringify(body));
+    const fromWikipedia = (url: string) => ({
+      name: 'wikipedia',
+      url,
+      license: 'CC BY-SA 4.0',
+      licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+    });
     assert.deepEqual(EditionInformationResponseSchema.validate(body), {
       description: WIKIPEDIA_ES,
       descriptionLanguage: 'es',
-      descriptionSource: {
-        name: 'wikipedia',
-        url: 'https://es.wikipedia.org/wiki/Dune',
-        license: 'CC BY-SA 4.0',
-        licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
-      },
+      descriptionSource: fromWikipedia('https://es.wikipedia.org/wiki/Dune'),
+      descriptions: [
+        {
+          language: 'es',
+          text: WIKIPEDIA_ES,
+          source: fromWikipedia('https://es.wikipedia.org/wiki/Dune'),
+        },
+        {
+          language: 'en',
+          text: WIKIPEDIA_EN,
+          source: fromWikipedia('https://en.wikipedia.org/wiki/Dune_(novel)'),
+        },
+      ],
     });
     assert.equal((await informationOf(DUNE, 'en')).body.description, WIKIPEDIA_EN);
     assert.deepEqual(

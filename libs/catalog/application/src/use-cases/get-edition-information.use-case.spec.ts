@@ -83,6 +83,7 @@ describe('GetEditionInformationUseCase', () => {
       description: ENGLISH,
       descriptionLanguage: 'en',
       descriptionSource: undefined,
+      descriptions: [{ text: ENGLISH, language: 'en', source: undefined }],
       firstPublishedYear: 1969,
       pageCount: 304,
       format: 'pocket',
@@ -121,6 +122,19 @@ describe('GetEditionInformationUseCase', () => {
         license: 'CC BY-SA 4.0',
         licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
       },
+      descriptions: [
+        {
+          text: WIKIPEDIA_ES,
+          language: 'es',
+          source: {
+            name: 'wikipedia',
+            url: 'https://es.wikipedia.org/wiki/El_mesías_de_Dune',
+            license: 'CC BY-SA 4.0',
+            licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+          },
+        },
+        { text: ENGLISH, language: 'en', source: undefined },
+      ],
       firstPublishedYear: 1969,
       pageCount: 304,
       format: 'pocket',
@@ -128,6 +142,39 @@ describe('GetEditionInformationUseCase', () => {
     });
     assert.equal((await get('en')).description, ENGLISH);
     assert.deepEqual(summaries.requests, ['OL893461W']);
+  });
+
+  test('offers one synopsis for each language, the one shown first', async () => {
+    provider.editionInformation = { description: SPANISH };
+    summaries.summaries = [
+      { language: 'en', text: WIKIPEDIA_EN, url: 'https://en.wikipedia.org/wiki/Dune_Messiah' },
+      {
+        language: 'es',
+        text: WIKIPEDIA_ES,
+        url: 'https://es.wikipedia.org/wiki/El_mesías_de_Dune',
+      },
+    ];
+
+    const offered = async (language: string) =>
+      (await get(language)).descriptions.map(({ text, language }) => [language, text]);
+
+    assert.deepEqual(await offered('es'), [
+      ['es', SPANISH],
+      ['en', ENGLISH],
+    ]);
+    assert.deepEqual(await offered('en'), [
+      ['en', ENGLISH],
+      ['es', SPANISH],
+    ]);
+  });
+
+  test('offers no synopsis whose language cannot be told, though it shows it when it is the only one', async () => {
+    provider.bookInformation = { description: 'Muad Dib' };
+
+    const information = await get('es');
+
+    assert.equal(information.description, 'Muad Dib');
+    assert.deepEqual(information.descriptions, []);
   });
 
   test('takes the English summary of Wikipedia before any other when nothing is in the language', async () => {
@@ -177,6 +224,7 @@ describe('GetEditionInformationUseCase', () => {
       description: undefined,
       descriptionLanguage: undefined,
       descriptionSource: undefined,
+      descriptions: [],
       firstPublishedYear: undefined,
       pageCount: undefined,
       format: undefined,

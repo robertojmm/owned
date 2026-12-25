@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { Icon } from '../../components/icon';
 import { useEditionInformation } from '../api';
 
 const PANEL = 'flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-4';
@@ -12,20 +13,18 @@ export function EditionInformation({ isbn }: { isbn: string }) {
   const language = i18n.resolvedLanguage ?? 'en';
   const { data } = useEditionInformation(isbn, language);
   const [isExpanded, setIsExpanded] = useState(false);
+  const [chosenLanguage, setChosenLanguage] = useState<string>();
 
   if (!data) {
     return null;
   }
 
-  const {
-    description,
-    descriptionLanguage,
-    descriptionSource,
-    firstPublishedYear,
-    pageCount,
-    format,
-    series,
-  } = data;
+  const options = data.descriptions ?? [];
+  const chosen = options.find(option => option.language === chosenLanguage);
+  const description = chosen?.text ?? data.description;
+  const descriptionLanguage = chosen?.language ?? data.descriptionLanguage;
+  const descriptionSource = chosen ? chosen.source : data.descriptionSource;
+  const { firstPublishedYear, pageCount, format, series } = data;
   const details = [
     pageCount && [
       t('books.information.pages'),
@@ -36,8 +35,9 @@ export function EditionInformation({ isbn }: { isbn: string }) {
     firstPublishedYear && [t('books.information.firstPublished'), String(firstPublishedYear)],
   ].filter((detail): detail is string[] => Boolean(detail));
   const isLong = (description?.length ?? 0) > LONG_DESCRIPTION;
+  const canChoose = options.length > 1;
   const otherLanguage =
-    descriptionLanguage && descriptionLanguage !== language
+    !canChoose && descriptionLanguage && descriptionLanguage !== language
       ? nameLanguage(descriptionLanguage, language)
       : undefined;
 
@@ -47,7 +47,35 @@ export function EditionInformation({ isbn }: { isbn: string }) {
 
   return (
     <section aria-label={t('books.information.title')} className={PANEL}>
-      <h2 className="font-display font-medium text-[22px]">{t('books.information.title')}</h2>
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="font-display font-medium text-[22px]">{t('books.information.title')}</h2>
+        {description && canChoose && descriptionLanguage && (
+          <label className="relative inline-flex h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-line px-3.5 font-medium text-sm hover:bg-ink/5">
+            <Icon name="globe" className="size-4 text-muted" />
+            {capitalize(nameLanguage(descriptionLanguage, language))}
+            <Icon name="chevron" className="size-4 rotate-90 text-muted" />
+            <select
+              aria-label={t('books.information.chooseLanguage')}
+              value={descriptionLanguage}
+              onChange={event => {
+                setChosenLanguage(event.target.value);
+                setIsExpanded(false);
+              }}
+              className="absolute inset-0 cursor-pointer opacity-0"
+            >
+              {options.map(option => (
+                <option
+                  key={option.language}
+                  value={option.language}
+                  className="bg-surface text-ink"
+                >
+                  {capitalize(nameLanguage(option.language, language))}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+      </div>
       {description && (
         <div className="flex flex-col gap-2">
           {otherLanguage && (
@@ -117,4 +145,8 @@ export function nameLanguage(code: string, displayLanguage: string): string {
   } catch {
     return code;
   }
+}
+
+function capitalize(text: string): string {
+  return text.charAt(0).toLocaleUpperCase() + text.slice(1);
 }

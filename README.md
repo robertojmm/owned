@@ -104,7 +104,7 @@
 - **Do I own it?** Scan a barcode, or search by title, author or ISBN, to know whether you own the book, another edition of it, or want it.
 - **Collection and wish list**, filtered and sorted. A wish is for any edition or a given one, and goes away once fulfilled. The wish list can be shared by a link, with no account needed to open it.
 - **Adding books**: one by one, up to 300 at a time by scanning or pasting ISBNs, or by hand when nobody knows them. Books saved with just their ISBN are completed in the background.
-- **About each book**: covers, synopsis in your language when there is one, pages, format and series, from Open Library. With no synopsis, the introduction of its Wikipedia article, in Spanish or English, with its link and license.
+- **About each book**: covers, synopsis in your language when there is one, pages, format and series, from Open Library. With no synopsis, the introduction of its Wikipedia article, in Spanish or English, with its link and license. When the synopsis can be read in more than one language, the reader can switch between them.
 - **Readings and ratings**, with optional dates and as many rereads as wanted, the page you are on, a review once read, a yearly reading goal with its pace, and a year in review that can be shared as an image.
 - **Readers**: a drawn picture, an optional public profile at `u/username`, and how alike two readers rate.
 - **Social**: follow public readers and see what they start, how far they have read, what they finish, rate and review; discover readers who rate like you and the books they loved; mark the reviews that helped you.
@@ -149,6 +149,7 @@ Synopses also come from **[Wikipedia](https://www.wikipedia.org)**, behind a [po
 - If Wikipedia does not answer, the book keeps what it had and is shown with what Open Library says.
 - Admins and reviewers can [refresh a book](libs/catalog/application/src/use-cases/refresh-book-information.use-case.ts) without waiting the 30 days: the book is asked about at once, and its editions are left to be asked about the next time someone opens them, so one click never sends a burst of requests.
 - [The synopsis shown](libs/catalog/application/src/views/edition-information-view.ts) is the first in the language of the reader among those of the edition and the book in Open Library, then the introduction from Wikipedia; failing that, the same order in any language. Open Library goes first because the introduction of an article tells about the book, not its story.
+- The book page also gets one synopsis for each language, chosen in the same order, so the reader can switch language without another request. Those whose language cannot be told are not offered.
 - A text from Wikipedia is shown with a link to its article and to its license, CC BY-SA 4.0, as the license asks.
 - Every synopsis, from Open Library for the book or the edition and from Wikipedia, is kept in one table, `book_description`, with where it came from, its language and its address. The language of those from Open Library is guessed when they are fetched.
 

@@ -30,10 +30,17 @@ export interface DescriptionSource {
   licenseUrl: string;
 }
 
+export interface DescriptionOption {
+  text: string;
+  language: string;
+  source?: DescriptionSource;
+}
+
 export interface EditionInformation {
   description?: string;
   descriptionLanguage?: string;
   descriptionSource?: DescriptionSource;
+  descriptions?: DescriptionOption[];
   firstPublishedYear?: number;
   pageCount?: number;
   format?: BookFormat;

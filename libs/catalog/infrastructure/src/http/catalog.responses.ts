@@ -72,8 +72,22 @@ export const AddedBookResponseSchema = Schema.create(Type =>
   Type.Object({ id: Type.String() }, { additionalProperties: false }),
 );
 
-export const EditionInformationResponseSchema = Schema.create(Type =>
-  Type.Object(
+export const EditionInformationResponseSchema = Schema.create(Type => {
+  const DESCRIPTION_SOURCE = Type.Object(
+    {
+      name: Type.Literal('wikipedia'),
+      url: Type.String({ description: 'The article the text comes from' }),
+      license: Type.String({ example: 'CC BY-SA 4.0' }),
+      licenseUrl: Type.String(),
+    },
+    {
+      additionalProperties: false,
+      description:
+        'Only for a text taken from Wikipedia, which must be shown with its source and license',
+    },
+  );
+
+  return Type.Object(
     {
       description: Type.Optional(
         Type.String({ description: 'The synopsis, in the language asked for if there is one' }),
@@ -81,20 +95,17 @@ export const EditionInformationResponseSchema = Schema.create(Type =>
       descriptionLanguage: Type.Optional(
         Type.String({ description: 'Guessed from its text, when it can be told' }),
       ),
-      descriptionSource: Type.Optional(
+      descriptionSource: Type.Optional(DESCRIPTION_SOURCE),
+      descriptions: Type.Array(
         Type.Object(
           {
-            name: Type.Literal('wikipedia'),
-            url: Type.String({ description: 'The article the text comes from' }),
-            license: Type.String({ example: 'CC BY-SA 4.0' }),
-            licenseUrl: Type.String(),
+            text: Type.String(),
+            language: Type.String(),
+            source: Type.Optional(DESCRIPTION_SOURCE),
           },
-          {
-            additionalProperties: false,
-            description:
-              'Only for a text taken from Wikipedia, which must be shown with its source and license',
-          },
+          { additionalProperties: false },
         ),
+        { description: 'One synopsis for each language it can be read in; the one shown first' },
       ),
       firstPublishedYear: Type.Optional(
         Type.Integer({ description: 'Of the book, in any edition' }),
@@ -104,8 +115,8 @@ export const EditionInformationResponseSchema = Schema.create(Type =>
       series: Type.Optional(Type.String()),
     },
     { additionalProperties: false },
-  ),
-);
+  );
+});
 
 export const EditionOptionsResponseSchema = Schema.create(Type =>
   Type.Array(

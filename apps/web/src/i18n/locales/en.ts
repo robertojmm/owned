@@ -140,6 +140,7 @@ export const en: Translations = {
       inLanguage: 'Synopsis in {{language}}',
       textInLanguage: 'Text in {{language}}',
       fromWikipedia: 'Text from Wikipedia',
+      chooseLanguage: 'Language of the synopsis',
       readMore: 'Read more',
       readLess: 'Read less',
       pages: 'Pages',

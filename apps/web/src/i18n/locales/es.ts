@@ -138,6 +138,7 @@ export const es = {
       inLanguage: 'Sinopsis en {{language}}',
       textInLanguage: 'Texto en {{language}}',
       fromWikipedia: 'Texto de Wikipedia',
+      chooseLanguage: 'Idioma de la sinopsis',
       readMore: 'Leer más',
       readLess: 'Leer menos',
       pages: 'Páginas',

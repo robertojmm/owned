@@ -15,10 +15,17 @@ export interface DescriptionSource {
   licenseUrl: string;
 }
 
+export interface DescriptionOption {
+  text: string;
+  language: string;
+  source: Nullish<DescriptionSource>;
+}
+
 export interface EditionInformationView {
   description: Nullish<string>;
   descriptionLanguage: Nullish<string>;
   descriptionSource: Nullish<DescriptionSource>;
+  descriptions: DescriptionOption[];
   firstPublishedYear: Nullish<number>;
   pageCount: Nullish<number>;
   format: Nullish<BookFormat>;
@@ -48,11 +55,21 @@ export function toEditionInformationView(
     synopses.at(0) ??
     summaries.find(found => found.language === 'en') ??
     summaries.at(0);
+  const languages = [
+    ...new Set([description?.language, ...descriptions.map(found => found.language)]),
+  ].filter((found): found is string => Boolean(found));
 
   return {
     description: description?.text,
     descriptionLanguage: description?.language,
     descriptionSource: description?.source,
+    descriptions: languages.flatMap(found => {
+      const option =
+        synopses.find(other => other.language === found) ??
+        summaries.find(other => other.language === found);
+
+      return option ? [{ text: option.text, language: found, source: option.source }] : [];
+    }),
     firstPublishedYear: book?.firstPublishedYear,
     pageCount: edition?.pageCount,
     format: edition?.format,
