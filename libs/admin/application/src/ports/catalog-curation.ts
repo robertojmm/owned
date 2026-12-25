@@ -44,6 +44,21 @@ export interface EditionCorrection {
   language: string | null;
 }
 
+export interface CommonEdition {
+  isbn: string;
+  bookId: string;
+  bookTitle: string;
+}
+
+export interface EditionFix extends EditionCorrection {
+  isbn: string;
+}
+
+export interface SharingFixes {
+  book?: BookCorrection;
+  editions: EditionFix[];
+}
+
 export interface MergeOutcome {
   editionCount: number;
   readerCount: number;
@@ -56,4 +71,7 @@ export abstract class CatalogCuration {
   abstract correctBook(bookId: string, correction: BookCorrection): Promise<void>;
   abstract correctEdition(isbn: string, correction: EditionCorrection): Promise<void>;
   abstract merge(keptBookId: string, goneBookId: string): Promise<MergeOutcome>;
+  abstract findPrivate(bookId: string, ownerId: string): Promise<CatalogBookDetail | undefined>;
+  abstract findCommonEditions(isbns: string[]): Promise<CommonEdition[]>;
+  abstract share(bookId: string, ownerId: string, fixes: SharingFixes): Promise<void>;
 }

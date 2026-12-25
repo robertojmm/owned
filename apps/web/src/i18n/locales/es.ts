@@ -366,6 +366,8 @@ export const es = {
       suggestionEdited:
         'Hemos aplicado tu sugerencia sobre {{title}}, con algún retoque. ¡Gracias!',
       suggestionRejected: 'No hemos aplicado tu sugerencia sobre {{title}}.',
+      bookShared: '{{title}} ya está en el catálogo común. ¡Gracias!',
+      shareRejected: 'No hemos añadido {{title}} al catálogo común.',
     },
     removed: {
       rule: 'Motivo: {{rule}}.',
@@ -828,7 +830,7 @@ export const es = {
       library:
         'Tu biblioteca: tu colección, tus deseos, tus lecturas y su progreso, tus notas, tus reseñas, tu reto anual, a quién sigues y tu perfil. Es el propio servicio, por la misma razón (6.1.b).',
       suggestions:
-        'Tus sugerencias de cambios al catálogo: lo que propones, tu comentario y la respuesta. Las ven los revisores, con tu nombre de usuario, para decidir si las aplican. Son parte del servicio que pides al enviarlas (6.1.b).',
+        'Tus sugerencias al catálogo: los cambios que propones, los libros añadidos a mano que propones para el catálogo común, tu comentario y la respuesta. Las ven los revisores, con tu nombre de usuario, para decidir si las aplican. Son parte del servicio que pides al enviarlas (6.1.b).',
       push: 'Los avisos en tus dispositivos: si los activas, la dirección que te da tu navegador para enviártelos y tu idioma. Se basan en tu consentimiento (6.1.a), que retiras al apagarlos.',
       security:
         'La seguridad: un hash de tu IP durante 24 horas como mucho para frenar a los bots, las denuncias de reseñas y un registro de lo que hace cada administrador y revisor. Se basan en nuestro interés legítimo en proteger el servicio y a sus lectores (6.1.f).',
@@ -838,7 +840,7 @@ export const es = {
     retention: {
       title: 'Cuánto tiempo los guardamos',
       account:
-        'Tu cuenta y tu biblioteca, hasta que borres la cuenta. Al borrarla se borra todo lo que contiene, también tus reseñas.',
+        'Tu cuenta y tu biblioteca, hasta que borres la cuenta. Al borrarla se borra todo lo que contiene, también tus reseñas, salvo los libros que hayamos añadido al catálogo común a propuesta tuya, que ya no son de nadie.',
       demo: 'Las cuentas de prueba, 24 horas.',
       ip: 'El hash de tu IP, 24 horas como mucho.',
       notices: 'Los avisos, 90 días.',
@@ -888,7 +890,7 @@ export const es = {
       reviews:
         'Tus reseñas siguen siendo tuyas. Al publicarlas nos permites mostrarlas en Owned? hasta que las borres.',
       suggestions:
-        'Si sugieres un cambio al catálogo y lo aceptamos, pasa a formar parte del catálogo común, que ven todos los lectores.',
+        'Si sugieres un cambio al catálogo o propones un libro tuyo y lo aceptamos, pasa a formar parte del catálogo común, que ven todos los lectores, sin decir quién lo envió. Un libro que propones no debe contener datos personales de nadie.',
       bans: 'Podemos suspender la cuenta de quien incumpla estas normas de forma grave o repetida.',
     },
     reviews: {
@@ -987,6 +989,7 @@ export const es = {
       'unmake-reviewer': '{{admin}} quitó el rol de revisor a {{target}}',
       'accept-suggestion': '{{admin}} aceptó una sugerencia sobre «{{target}}»',
       'reject-suggestion': '{{admin}} rechazó una sugerencia sobre «{{target}}»',
+      'share-book': '{{admin}} añadió «{{target}}» al catálogo común',
     },
     readers: {
       search: 'Buscar lectores',
@@ -1130,8 +1133,24 @@ export const es = {
       pending: 'Tu sugerencia está pendiente de revisión',
       withdraw: 'Retirarla',
     },
+    propose: {
+      open: 'Proponer para el catálogo común',
+      title: 'Proponer para el catálogo común',
+      what: 'Un revisor lo mirará. Si lo acepta:',
+      points: {
+        anyone: 'Cualquiera podrá encontrarlo y añadirlo, sin saber quién lo creó.',
+        notYours:
+          'Dejarás de poder editarlo o borrarlo tú: lo corregirán los revisores, y podrás sugerir cambios.',
+        stays: 'Se quedará en el catálogo aunque borres tu cuenta.',
+      },
+      commentHint: 'Por ejemplo, de qué editorial es o dónde lo compraste',
+      send: 'Enviar propuesta',
+      sent: 'Enviada. Te avisaremos cuando la revisen.',
+      pending: 'Tu propuesta para el catálogo común está pendiente de revisión',
+      alreadyCommon: 'Esta edición ya está en el catálogo común:',
+    },
     review: {
-      what: 'Cambios que proponen los lectores para el catálogo común. Al aceptar uno, cambia para todos.',
+      what: 'Cambios y libros que proponen los lectores para el catálogo común. Al aceptar uno, cambia para todos.',
       none: 'No hay sugerencias pendientes.',
       count_one: '{{count}} sugerencia pendiente',
       count_other: '{{count}} sugerencias pendientes',
@@ -1149,6 +1168,13 @@ export const es = {
       rejectConfirm: 'Rechazar la sugerencia',
       accepted: 'Aplicada la sugerencia sobre «{{title}}».',
       rejected: 'Rechazada la sugerencia sobre «{{title}}».',
+      proposal: 'Para el catálogo común',
+      proposedBy: 'lo propone {{name}}',
+      noIsbn: 'Sin ISBN.',
+      duplicates: 'Libros del catálogo que podrían ser el mismo',
+      editShare:
+        'Ajusta los datos antes de añadirlo. Al lector le diremos que se añadió con retoques.',
+      shared: 'Añadido «{{title}}» al catálogo común.',
     },
     problems: {
       nothing: 'No has cambiado nada.',
@@ -1159,6 +1185,9 @@ export const es = {
       unexpected: 'Algo ha fallado. Inténtalo de nuevo.',
       answered: 'Otro revisor ya la ha respondido o el lector la ha retirado.',
       invalid: 'Revisa los datos: el título y los autores no pueden quedar vacíos.',
+      tooManyOrCommon:
+        'No se puede enviar: ya tienes muchas pendientes o el catálogo común ya tiene esta edición.',
+      nowCommon: 'El catálogo común ya tiene una de sus ediciones. Recházala indicando cuál.',
     },
   },
   collection: {

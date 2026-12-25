@@ -2,6 +2,7 @@ import { CatalogEditionNotFoundException } from '../exceptions/catalog-edition-n
 import type {
   BookCorrection,
   CatalogBookDetail,
+  CatalogEditionRow,
   EditionCorrection,
 } from '../ports/catalog-curation';
 import type { BookChanges, EditionChanges, SuggestedChanges } from '../ports/catalog-suggestions';
@@ -24,16 +25,21 @@ export function currentValuesOf(detail: CatalogBookDetail, isbn?: string): Curre
     throw new CatalogEditionNotFoundException(isbn);
   }
 
+  return { book, edition: editionValuesOf(edition) };
+}
+
+export function editionValuesOf(edition: CatalogEditionRow): EditionCorrection {
   return {
-    book,
-    edition: {
-      title: edition.title,
-      subtitle: edition.subtitle,
-      publisher: edition.publisher,
-      publishedYear: edition.publishedYear,
-      language: edition.language,
-    },
+    title: edition.title,
+    subtitle: edition.subtitle,
+    publisher: edition.publisher,
+    publishedYear: edition.publishedYear,
+    language: edition.language,
   };
+}
+
+export function differsFrom<Values extends object>(current: Values, proposed: Values): boolean {
+  return Object.keys(changesBetween(current, proposed)).length > 0;
 }
 
 export function changesBetween<Values extends object>(

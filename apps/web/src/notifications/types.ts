@@ -10,7 +10,9 @@ export type NotificationKind =
   | 'suggestions'
   | 'suggestion-accepted'
   | 'suggestion-edited'
-  | 'suggestion-rejected';
+  | 'suggestion-rejected'
+  | 'book-shared'
+  | 'share-rejected';
 
 export interface AppNotification {
   id: string;

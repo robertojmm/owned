@@ -16,13 +16,23 @@ export interface EditionDefaults {
 interface CorrectionFieldsProps {
   book?: BookValues;
   edition?: EditionDefaults;
+  bookTitle?: string;
+  editionTitle?: string;
+  prefix?: string;
   onAuthorsChange: (authors: string[]) => void;
 }
 
 const GROUP = 'flex flex-col gap-3';
 const GROUP_TITLE = 'font-semibold text-muted text-xs uppercase tracking-wide';
 
-export function CorrectionFields({ book, edition, onAuthorsChange }: CorrectionFieldsProps) {
+export function CorrectionFields({
+  book,
+  edition,
+  bookTitle,
+  editionTitle,
+  prefix = '',
+  onAuthorsChange,
+}: CorrectionFieldsProps) {
   const { t } = useTranslation();
   const hasBoth = Boolean(book && edition);
 
@@ -30,7 +40,9 @@ export function CorrectionFields({ book, edition, onAuthorsChange }: CorrectionF
     <>
       {book && (
         <fieldset className={GROUP}>
-          {hasBoth && <legend className={`${GROUP_TITLE} mb-3`}>{t('curation.theBook')}</legend>}
+          {(hasBoth || bookTitle) && (
+            <legend className={`${GROUP_TITLE} mb-3`}>{bookTitle ?? t('curation.theBook')}</legend>
+          )}
           <TextField
             label={t('admin.catalog.title')}
             name="book-title"
@@ -42,23 +54,27 @@ export function CorrectionFields({ book, edition, onAuthorsChange }: CorrectionF
       )}
       {edition && (
         <fieldset className={GROUP}>
-          {hasBoth && <legend className={`${GROUP_TITLE} mb-3`}>{t('curation.theEdition')}</legend>}
+          {(hasBoth || editionTitle) && (
+            <legend className={`${GROUP_TITLE} mb-3`}>
+              {editionTitle ?? t('curation.theEdition')}
+            </legend>
+          )}
           <TextField
             label={t('admin.catalog.title')}
-            name="edition-title"
+            name={`${prefix}edition-title`}
             defaultValue={edition.title}
             maxLength={300}
           />
           <TextField
             label={t('admin.catalog.subtitle')}
-            name="subtitle"
+            name={`${prefix}subtitle`}
             defaultValue={edition.subtitle ?? undefined}
             maxLength={300}
             required={false}
           />
           <TextField
             label={t('admin.catalog.publisher')}
-            name="publisher"
+            name={`${prefix}publisher`}
             defaultValue={edition.publisher ?? undefined}
             maxLength={200}
             required={false}
@@ -66,7 +82,7 @@ export function CorrectionFields({ book, edition, onAuthorsChange }: CorrectionF
           <div className="grid grid-cols-2 gap-3">
             <TextField
               label={t('admin.catalog.year')}
-              name="publishedYear"
+              name={`${prefix}publishedYear`}
               type="number"
               inputMode="numeric"
               min={1000}
@@ -76,7 +92,7 @@ export function CorrectionFields({ book, edition, onAuthorsChange }: CorrectionF
             />
             <TextField
               label={t('admin.catalog.language')}
-              name="language"
+              name={`${prefix}language`}
               defaultValue={edition.language ?? undefined}
               pattern="[A-Za-z]{2,3}"
               maxLength={3}
@@ -94,8 +110,8 @@ export function readBook(form: FormData, authors: string[]): BookValues {
   return { title: String(form.get('book-title') ?? '').trim(), authors };
 }
 
-export function readEdition(form: FormData): EditionCorrection {
-  const text = (name: string) => String(form.get(name) ?? '').trim() || undefined;
+export function readEdition(form: FormData, prefix = ''): EditionCorrection {
+  const text = (name: string) => String(form.get(`${prefix}${name}`) ?? '').trim() || undefined;
   const year = text('publishedYear');
 
   return {

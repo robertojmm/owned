@@ -54,6 +54,7 @@ export interface PersonalDataView {
 }
 
 export interface SuggestionView {
+  kind: string;
   bookId: string;
   title: string;
   isbn: string | null;

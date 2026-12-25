@@ -26,12 +26,15 @@ import {
 
 import {
   AcceptSuggestionUseCase,
+  CheckSharingQuery,
   CountPendingSuggestionsQuery,
   ListMySuggestionsQuery,
   ListSuggestionsQuery,
   type MySuggestionView,
   type PageView,
+  ProposeBookUseCase,
   RejectSuggestionUseCase,
+  type SharingView,
   SuggestChangeUseCase,
   type SuggestionView,
   WithdrawSuggestionUseCase,
@@ -55,10 +58,15 @@ import {
   MySuggestionsRequestSchema,
   MySuggestionsResponseSchema,
   PendingSuggestionsResponseSchema,
+  type ProposeBookRequest,
+  ProposeBookRequestSchema,
   type RejectSuggestionRequest,
   RejectSuggestionRequestSchema,
   type ReviewPageRequest,
   ReviewPageRequestSchema,
+  type SharingRequest,
+  SharingRequestSchema,
+  SharingResponseSchema,
   type SuggestChangeRequest,
   SuggestChangeRequestSchema,
   SuggestionCreatedResponseSchema,
@@ -82,6 +90,8 @@ export class CurationController {
     private readonly countPendingSuggestions: CountPendingSuggestionsQuery,
     @Inject(AcceptSuggestionUseCase) private readonly acceptSuggestion: AcceptSuggestionUseCase,
     @Inject(RejectSuggestionUseCase) private readonly rejectSuggestion: RejectSuggestionUseCase,
+    @Inject(ProposeBookUseCase) private readonly proposeBook: ProposeBookUseCase,
+    @Inject(CheckSharingQuery) private readonly checkSharing: CheckSharingQuery,
   ) {}
 
   @Get('suggestions')
@@ -120,6 +130,42 @@ export class CurationController {
         edition: { ...request.edition, language: request.edition.language || undefined },
       }),
     });
+  }
+
+  @Get('proposals/check')
+  @ApiTags('curation v1')
+  @UseGuards(NotInDemoGuard)
+  @Header('Cache-Control', 'no-store')
+  @ApiOperation({
+    summary: 'Whether a book the reader added by hand can be proposed for the common catalog',
+  })
+  @ApiOkResponse({ schema: SharingResponseSchema.getSchema() as UnknownAny })
+  @ApiNotFoundResponse({ description: 'Not a book the reader added by hand' })
+  sharing(
+    @CurrentUser() user: SessionUser,
+    @Query(new SchemaValidationPipe(SharingRequestSchema)) { bookId }: SharingRequest,
+  ): Promise<SharingView> {
+    return this.checkSharing.execute({ userId: user.id, bookId });
+  }
+
+  @Post('proposals')
+  @ApiTags('curation v1')
+  @UseGuards(NotInDemoGuard)
+  @LimitRequests({ name: 'suggestions', ...SUGGESTION_LIMIT })
+  @ApiOperation({
+    summary: 'Proposes a book the reader added by hand for the common catalog',
+  })
+  @ApiBody({ schema: ProposeBookRequestSchema.getSchema() as UnknownAny })
+  @ApiCreatedResponse({ schema: SuggestionCreatedResponseSchema.getSchema() as UnknownAny })
+  @ApiNotFoundResponse({ description: 'Not a book the reader added by hand' })
+  @ApiConflictResponse({
+    description: 'The common catalog already has one of its editions, or too many wait',
+  })
+  propose(
+    @CurrentUser() user: SessionUser,
+    @Body(new SchemaValidationPipe(ProposeBookRequestSchema)) request: ProposeBookRequest,
+  ): Promise<{ id: string }> {
+    return this.proposeBook.execute({ ...request, userId: user.id });
   }
 
   @Delete('suggestions/:suggestionId')
@@ -169,6 +215,7 @@ export class CurationController {
   @ApiBody({ schema: AcceptSuggestionRequestSchema.getSchema() as UnknownAny, required: false })
   @ApiNoContentResponse()
   @ApiNotFoundResponse()
+  @ApiConflictResponse({ description: 'The common catalog has one of the editions to share' })
   @ApiUnprocessableEntityResponse({ description: 'No title or no author left' })
   accept(
     @CurrentUser() user: SessionUser,
@@ -181,6 +228,12 @@ export class CurationController {
       ...(request.book && { book: request.book }),
       ...(request.edition && {
         edition: { ...request.edition, language: request.edition.language || undefined },
+      }),
+      ...(request.editions && {
+        editions: request.editions.map(edition => ({
+          ...edition,
+          language: edition.language || undefined,
+        })),
       }),
     });
   }

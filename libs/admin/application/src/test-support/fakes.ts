@@ -16,9 +16,11 @@ import type {
   CatalogBookDetail,
   CatalogBookRow,
   CatalogCuration,
+  CommonEdition,
   CuratedEdition,
   EditionCorrection,
   MergeOutcome,
+  SharingFixes,
 } from '../ports/catalog-curation';
 import type {
   CatalogSuggestions,
@@ -178,9 +180,49 @@ export class StubAdminReports implements AdminReports {
 export class InMemoryCatalogCuration implements CatalogCuration {
   readonly books = new Map<string, CatalogBookDetail>();
   readonly merges: [string, string][] = [];
+  readonly privateBooks = new Map<string, { ownerId: string; book: CatalogBookDetail }>();
 
   add(bookId: string, title: string, editions: string[] = []): void {
+    this.books.set(bookId, this.detail(bookId, title, editions));
+  }
+
+  addPrivate(ownerId: string, bookId: string, title: string, editions: string[] = []): void {
+    this.privateBooks.set(bookId, { ownerId, book: this.detail(bookId, title, editions) });
+  }
+
+  async findPrivate(bookId: string, ownerId: string): Promise<CatalogBookDetail | undefined> {
+    const found = this.privateBooks.get(bookId);
+    return found?.ownerId === ownerId ? found.book : undefined;
+  }
+
+  async findCommonEditions(isbns: string[]): Promise<CommonEdition[]> {
+    return [...this.books.values()].flatMap(book =>
+      book.editions
+        .filter(edition => isbns.includes(edition.isbn))
+        .map(edition => ({ isbn: edition.isbn, bookId: book.bookId, bookTitle: book.title })),
+    );
+  }
+
+  async share(bookId: string, ownerId: string, { book, editions }: SharingFixes): Promise<void> {
+    const found = this.privateBooks.get(bookId);
+    if (found?.ownerId !== ownerId) {
+      return;
+    }
+    this.privateBooks.delete(bookId);
     this.books.set(bookId, {
+      ...found.book,
+      ...book,
+      editions: found.book.editions.map(edition => {
+        const { isbn: _isbn, ...fix } = editions.find(({ isbn }) => isbn === edition.isbn) ?? {
+          isbn: '',
+        };
+        return { ...edition, ...fix };
+      }),
+    });
+  }
+
+  private detail(bookId: string, title: string, editions: string[]): CatalogBookDetail {
+    return {
       bookId,
       title,
       authors: ['Someone'],
@@ -199,10 +241,13 @@ export class InMemoryCatalogCuration implements CatalogCuration {
         coverUrl: null,
         ownerCount: 0,
       })),
-    });
+    };
   }
 
-  async search(): Promise<Page<CatalogBookRow>> {
+  readonly searches: string[] = [];
+
+  async search(search = ''): Promise<Page<CatalogBookRow>> {
+    this.searches.push(search);
     const rows = [...this.books.values()];
     return { rows, total: rows.length };
   }

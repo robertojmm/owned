@@ -31,7 +31,7 @@ export class RecordingNotifier extends Notifier {
     this.notices.push('suggested');
   }
 
-  async suggestionAnswered({ authorId, outcome }: SuggestionAnswer): Promise<void> {
-    this.notices.push(`suggestion ${outcome}>${authorId}`);
+  async suggestionAnswered({ authorId, outcome, isShare }: SuggestionAnswer): Promise<void> {
+    this.notices.push(`${isShare ? 'share' : 'suggestion'} ${outcome}>${authorId}`);
   }
 }

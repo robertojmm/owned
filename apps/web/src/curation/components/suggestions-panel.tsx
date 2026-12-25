@@ -12,6 +12,7 @@ import { TextField } from '../../components/text-field';
 import { type Suggestion, useAnswerSuggestion, useSuggestionsToReview } from '../api';
 import { ChangeList, changesOf } from './change-list';
 import { CorrectionFields, readBook, readEdition } from './correction-fields';
+import { ProposalCard } from './proposal-card';
 
 export function SuggestionsPanel() {
   const { t } = useTranslation();
@@ -37,9 +38,13 @@ export function SuggestionsPanel() {
             {t('curation.review.count', { count: suggestions.data.total })}
           </p>
           <ul className="flex flex-col gap-3">
-            {suggestions.data.items.map(suggestion => (
-              <SuggestionCard key={suggestion.id} suggestion={suggestion} onDone={setDone} />
-            ))}
+            {suggestions.data.items.map(suggestion =>
+              suggestion.kind === 'share' ? (
+                <ProposalCard key={suggestion.id} suggestion={suggestion} onDone={setDone} />
+              ) : (
+                <SuggestionCard key={suggestion.id} suggestion={suggestion} onDone={setDone} />
+              ),
+            )}
           </ul>
           <Pager {...suggestions.data} onChange={setPage} />
         </>

@@ -21,16 +21,24 @@ export interface SuggestedChanges {
   edition?: Partial<EditionValues>;
 }
 
+export type SuggestionKind = 'change' | 'share';
+
 export interface MySuggestion {
   id: string;
+  kind: SuggestionKind;
   isbn?: string;
   changes: SuggestedChanges;
   comment?: string;
   createdAt: string;
 }
 
+export interface EditionWithIsbn extends EditionValues {
+  isbn: string;
+}
+
 export interface Suggestion {
   id: string;
+  kind: SuggestionKind;
   username: string;
   bookId: string;
   bookTitle: string;
@@ -40,6 +48,8 @@ export interface Suggestion {
   isStale: boolean;
   book?: { current: BookValues; proposed: Partial<BookValues> };
   edition?: { current: EditionValues; proposed: Partial<EditionValues> };
+  editions?: EditionWithIsbn[];
+  duplicates?: { bookId: string; title: string; authors: string[] }[];
 }
 
 export interface SuggestionRequest {
@@ -53,6 +63,11 @@ export interface SuggestionRequest {
 export interface Overrides {
   book?: BookValues;
   edition?: EditionCorrection;
+  editions?: (EditionCorrection & { isbn: string })[];
+}
+
+export interface Sharing {
+  alreadyCommon: { isbn: string; bookId: string; bookTitle: string }[];
 }
 
 const CURATION_KEY = ['curation'];
@@ -72,6 +87,24 @@ export function useSuggestChange() {
   return useMutation({
     mutationFn: (request: SuggestionRequest) =>
       postJson<{ id: string }>('curation/suggestions', request),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: CURATION_KEY }),
+  });
+}
+
+export function useSharing(bookId: string) {
+  return useQuery({
+    queryKey: [...CURATION_KEY, 'sharing', bookId],
+    queryFn: ({ signal }) => getJson<Sharing>(`curation/proposals/check?bookId=${bookId}`, signal),
+    retry: false,
+  });
+}
+
+export function useProposeBook() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (request: { bookId: string; comment?: string }) =>
+      postJson<{ id: string }>('curation/proposals', request),
     onSettled: () => queryClient.invalidateQueries({ queryKey: CURATION_KEY }),
   });
 }

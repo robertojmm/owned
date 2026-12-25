@@ -11,7 +11,9 @@ export type NoticeKind =
   | 'suggestions'
   | 'suggestion-accepted'
   | 'suggestion-edited'
-  | 'suggestion-rejected';
+  | 'suggestion-rejected'
+  | 'book-shared'
+  | 'share-rejected';
 
 export interface Notice {
   userId: string;

@@ -18,6 +18,8 @@ export const NotificationsResponseSchema = Schema.create(Type =>
               Type.Literal('suggestion-accepted'),
               Type.Literal('suggestion-edited'),
               Type.Literal('suggestion-rejected'),
+              Type.Literal('book-shared'),
+              Type.Literal('share-rejected'),
             ]),
             count: Type.Integer({ description: 'How many times it happened since last read' }),
             at: Type.String({ description: 'When it last happened, as an ISO date' }),

@@ -108,6 +108,7 @@ export class KyselyPersonalDataReader extends PersonalDataReader {
         .selectFrom('catalogSuggestion')
         .innerJoin('book', 'book.id', 'catalogSuggestion.bookId')
         .select([
+          'catalogSuggestion.kind',
           'catalogSuggestion.bookId',
           'book.title',
           'catalogSuggestion.isbn',

@@ -7,6 +7,7 @@ import {
   BanReaderUseCase,
   CatalogCuration,
   CatalogSuggestions,
+  CheckSharingQuery,
   CloseReaderSessionsUseCase,
   CorrectBookUseCase,
   CorrectEditionUseCase,
@@ -24,6 +25,7 @@ import {
   ManagedReaders,
   MergeBooksUseCase,
   ModeratedReviews,
+  ProposeBookUseCase,
   RejectSuggestionUseCase,
   RemoveReaderUseCase,
   SearchCatalogQuery,
@@ -157,6 +159,17 @@ const withCatalog = (UseCase: new (catalog: CatalogCuration, log: AdminLog) => u
       useFactory: (suggestions: CatalogSuggestions, catalog: CatalogCuration, notifier: Notifier) =>
         new SuggestChangeUseCase(suggestions, catalog, notifier),
       inject: [CatalogSuggestions, CatalogCuration, Notifier],
+    },
+    {
+      provide: ProposeBookUseCase,
+      useFactory: (suggestions: CatalogSuggestions, catalog: CatalogCuration, notifier: Notifier) =>
+        new ProposeBookUseCase(suggestions, catalog, notifier),
+      inject: [CatalogSuggestions, CatalogCuration, Notifier],
+    },
+    {
+      provide: CheckSharingQuery,
+      useFactory: (catalog: CatalogCuration) => new CheckSharingQuery(catalog),
+      inject: [CatalogCuration],
     },
     {
       provide: WithdrawSuggestionUseCase,

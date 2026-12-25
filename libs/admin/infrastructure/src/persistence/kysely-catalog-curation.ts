@@ -1,15 +1,18 @@
 import { sql } from 'kysely';
 
 import {
+  AlreadyInCommonCatalogException,
   type BookCorrection,
   type CatalogBookDetail,
   type CatalogBookRow,
   CatalogCuration,
+  type CommonEdition,
   type CuratedEdition,
   type EditionCorrection,
   type MergeOutcome,
   type Page,
   type PageRequest,
+  type SharingFixes,
 } from '@owned/admin-application';
 import type { Database } from '@owned/database';
 import type { KyselyUnitOfWork } from '@owned/kysely-unit-of-work';
@@ -83,8 +86,72 @@ export class KyselyCatalogCuration extends CatalogCuration {
   }
 
   async find(bookId: string): Promise<CatalogBookDetail | undefined> {
+    return this.detailOf(bookId, null);
+  }
+
+  async findPrivate(bookId: string, ownerId: string): Promise<CatalogBookDetail | undefined> {
+    return this.detailOf(bookId, ownerId);
+  }
+
+  async findCommonEditions(isbns: string[]): Promise<CommonEdition[]> {
+    if (isbns.length === 0) {
+      return [];
+    }
+
+    const rows = await this.uow.db
+      .selectFrom('edition')
+      .innerJoin('book', 'book.id', 'edition.bookId')
+      .select(['edition.isbn', 'book.id as bookId', 'book.title as bookTitle'])
+      .where('edition.isbn', 'in', isbns)
+      .where('edition.ownerId', 'is', null)
+      .where('book.ownerId', 'is', null)
+      .orderBy('edition.isbn')
+      .execute();
+
+    return rows;
+  }
+
+  async share(bookId: string, ownerId: string, { book, editions }: SharingFixes): Promise<void> {
+    try {
+      await this.uow.run(async () => {
+        const db = this.uow.db;
+
+        await sql`
+          update edition set owner_id = null where book_id = ${bookId} and owner_id = ${ownerId}
+        `.execute(db);
+        await sql`
+          update book set owner_id = null where id = ${bookId} and owner_id = ${ownerId}
+        `.execute(db);
+
+        if (book) {
+          await this.correctBook(bookId, book);
+        }
+
+        for (const { isbn, ...correction } of editions) {
+          await db
+            .updateTable('edition')
+            .set(correction)
+            .where('isbn', '=', isbn)
+            .where('bookId', '=', bookId)
+            .where('ownerId', 'is', null)
+            .execute();
+        }
+      });
+    } catch (error) {
+      if ((error as { code?: string }).code === '23505') {
+        throw new AlreadyInCommonCatalogException(editions.map(({ isbn }) => isbn));
+      }
+      throw error;
+    }
+  }
+
+  private async detailOf(
+    bookId: string,
+    ownerId: string | null,
+  ): Promise<CatalogBookDetail | undefined> {
+    const owned = ownerId === null ? sql`is null` : sql`= ${ownerId}`;
     const { rows } = await sql<BookRow>`
-      select ${BOOK_COLUMNS} from book b where b.id = ${bookId} and b.owner_id is null
+      select ${BOOK_COLUMNS} from book b where b.id = ${bookId} and b.owner_id ${owned}
     `.execute(this.uow.db);
     const book = rows[0];
 
@@ -108,7 +175,7 @@ export class KyselyCatalogCuration extends CatalogCuration {
           .as('ownerCount'),
       ])
       .where('edition.bookId', '=', bookId)
-      .where('edition.ownerId', 'is', null)
+      .where('edition.ownerId', ownerId === null ? 'is' : '=', ownerId)
       .orderBy('edition.publishedYear', sql`desc nulls last`)
       .orderBy('edition.isbn')
       .execute();

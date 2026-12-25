@@ -54,11 +54,16 @@ export class InboxNotifier extends Notifier {
     bookId,
     suggestionId,
     outcome,
+    isShare,
     reason,
   }: SuggestionAnswer): Promise<void> {
     return this.send({
       userId: authorId,
-      kind: `suggestion-${outcome}`,
+      kind: isShare
+        ? outcome === 'rejected'
+          ? 'share-rejected'
+          : 'book-shared'
+        : `suggestion-${outcome}`,
       key: suggestionId,
       bookId,
       ...(reason && { explanation: reason }),

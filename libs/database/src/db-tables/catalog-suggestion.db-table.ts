@@ -8,6 +8,7 @@ export interface CatalogSuggestionTuple {
   id: Generated<string>;
   userId: string;
   bookId: string;
+  kind: ColumnType<string, string | undefined, string>;
   isbn: string | null;
   changes: ColumnType<object, string, string>;
   before: ColumnType<object, string, string>;

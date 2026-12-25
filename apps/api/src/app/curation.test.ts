@@ -159,6 +159,76 @@ describe('Reviewers and suggestions API', () => {
     assert.deepEqual(await ok('GET', 'curation/review/pending', lola), { count: 0 });
   });
 
+  test('takes a book a reader added by hand to the common catalog, as the reviewer left it', async () => {
+    const isbn = '9788412345674';
+    const { id } = await ok('POST', 'catalog/books', ana, {
+      title: 'Cuentos del sur',
+      authors: ['Ana Pérez'],
+      edition: { isbn, publisher: 'Pequeña' },
+    });
+    assert.equal((await ok('GET', `catalog/books/${id}`, ana)).isCommon, false);
+    assert.deepEqual(await ok('GET', `curation/proposals/check?bookId=${id}`, ana), {
+      alreadyCommon: [],
+    });
+    assert.equal((await call('POST', 'curation/proposals', lola, { bookId: id })).status, 404);
+    assert.equal((await call('POST', 'curation/proposals', ana, { bookId: dune })).status, 404);
+
+    const proposal = await ok('POST', 'curation/proposals', ana, {
+      bookId: id,
+      comment: 'Una editorial pequeña',
+    });
+    assert.equal((await ok('GET', `curation/suggestions?bookId=${id}`, ana))[0].kind, 'share');
+    const card = (await ok('GET', 'curation/review', lola)).items[0];
+    assert.equal(card.kind, 'share');
+    assert.equal(card.username, 'ana');
+    assert.deepEqual(card.book.current, { title: 'Cuentos del sur', authors: ['Ana Pérez'] });
+    assert.equal(card.editions[0].isbn, isbn);
+    assert.equal(card.editions[0].publisher, 'Pequeña');
+
+    await ok('POST', `curation/review/${proposal.id}/accept`, lola, {
+      book: { title: 'Cuentos del sur', authors: ['Ana Pérez'] },
+      editions: [{ isbn, title: 'Cuentos del sur', publisher: 'Editorial Pequeña' }],
+    });
+
+    const shared = await ok('GET', `catalog/books/${id}`, lola);
+    assert.equal(shared.isCommon, true);
+    assert.equal((await ok('GET', `catalog/books/${id}`, ana)).isEditable, false);
+    assert.equal(
+      (await ok('GET', `admin/catalog/${id}`, lola)).editions[0].publisher,
+      'Editorial Pequeña',
+    );
+    assert.equal((await ok('GET', 'notifications', ana)).items[0].kind, 'book-shared');
+    assert.equal((await ok('GET', 'admin/overview', admin)).latestActions[0].action, 'share-book');
+    assert.equal((await call('POST', 'curation/proposals', ana, { bookId: id })).status, 404);
+  });
+
+  test('keeps a book from the common catalog once it has one of its editions', async () => {
+    const isbn = '9788412345681';
+    const { id } = await ok('POST', 'catalog/books', ana, {
+      title: 'Poemas',
+      authors: ['Ana Pérez'],
+      edition: { isbn },
+    });
+    const proposal = await ok('POST', 'curation/proposals', ana, { bookId: id });
+    await ok('POST', 'catalog/books', admin, {
+      title: 'Poemas',
+      authors: ['Ana Pérez'],
+      edition: { isbn },
+    });
+
+    const check = await ok('GET', `curation/proposals/check?bookId=${id}`, ana);
+    assert.equal(check.alreadyCommon[0].isbn, isbn);
+    assert.equal((await call('POST', 'curation/proposals', ana, { bookId: id })).status, 409);
+    assert.equal(
+      (await call('POST', `curation/review/${proposal.id}/accept`, lola, {})).status,
+      409,
+    );
+    await ok('POST', `curation/review/${proposal.id}/reject`, lola, { reason: 'Ya está' });
+    const notice = (await ok('GET', 'notifications', ana)).items[0];
+    assert.equal(notice.kind, 'share-rejected');
+    assert.equal(notice.explanation, 'Ya está');
+  });
+
   test('keeps demos from suggesting and from being reviewers', async () => {
     const response = await fetch(`${url}/api/v1/demo`, { method: 'POST' });
     const demo = await readCookie(response);

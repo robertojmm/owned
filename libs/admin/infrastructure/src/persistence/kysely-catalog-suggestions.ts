@@ -8,6 +8,7 @@ import {
   type Resolution,
   type StoredSuggestion,
   type SuggestedChanges,
+  type SuggestionKind,
 } from '@owned/admin-application';
 import type { Database } from '@owned/database';
 import type { KyselyUnitOfWork } from '@owned/kysely-unit-of-work';
@@ -21,6 +22,7 @@ export class KyselyCatalogSuggestions extends CatalogSuggestions {
     const { id } = await this.uow.db
       .insertInto('catalogSuggestion')
       .values({
+        kind: suggestion.kind,
         userId: suggestion.userId,
         bookId: suggestion.bookId,
         isbn: suggestion.isbn ?? null,
@@ -33,6 +35,7 @@ export class KyselyCatalogSuggestions extends CatalogSuggestions {
           .expression(sql`user_id, book_id, coalesce(isbn, '')`)
           .where('outcome', 'is', null)
           .doUpdateSet({
+            kind: sql`excluded.kind`,
             changes: sql`excluded.changes`,
             before: sql`excluded.before`,
             comment: sql`excluded.comment`,
@@ -140,6 +143,7 @@ export class KyselyCatalogSuggestions extends CatalogSuggestions {
       .innerJoin('book', 'book.id', 'catalogSuggestion.bookId')
       .select([
         'catalogSuggestion.id',
+        'catalogSuggestion.kind',
         'catalogSuggestion.userId',
         'catalogSuggestion.bookId',
         'catalogSuggestion.isbn',
@@ -158,6 +162,7 @@ export class KyselyCatalogSuggestions extends CatalogSuggestions {
 
 interface SuggestionRow {
   id: string;
+  kind: string;
   userId: string;
   bookId: string;
   isbn: string | null;
@@ -174,6 +179,7 @@ interface SuggestionRow {
 function toSuggestion(row: SuggestionRow): StoredSuggestion {
   return {
     id: row.id,
+    kind: row.kind as SuggestionKind,
     userId: row.userId,
     bookId: row.bookId,
     ...(row.isbn && { isbn: row.isbn }),

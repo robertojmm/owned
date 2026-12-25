@@ -16,6 +16,8 @@ const ICONS: Record<AppNotification['kind'], IconName> = {
   'suggestion-accepted': 'check',
   'suggestion-edited': 'check',
   'suggestion-rejected': 'close',
+  'book-shared': 'share',
+  'share-rejected': 'close',
 };
 
 export function notificationPath(notification: AppNotification): string {
@@ -57,6 +59,8 @@ export function NotificationRow({
     'suggestion-accepted': t('notifications.kinds.suggestionAccepted', { title }),
     'suggestion-edited': t('notifications.kinds.suggestionEdited', { title }),
     'suggestion-rejected': t('notifications.kinds.suggestionRejected', { title }),
+    'book-shared': t('notifications.kinds.bookShared', { title }),
+    'share-rejected': t('notifications.kinds.shareRejected', { title }),
   }[kind];
 
   return (
@@ -91,7 +95,7 @@ export function NotificationRow({
               <span className="text-accent text-sm">{t('notifications.removed.appeal')}</span>
             </>
           )}
-          {kind === 'suggestion-rejected' && explanation && (
+          {(kind === 'suggestion-rejected' || kind === 'share-rejected') && explanation && (
             <span className="text-muted text-sm leading-snug">
               {t('notifications.removed.explanation', { explanation })}
             </span>

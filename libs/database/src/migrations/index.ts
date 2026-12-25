@@ -25,6 +25,7 @@ import * as notifications from './022_notifications';
 import * as readingProgress from './023_reading_progress';
 import * as takedownReasons from './024_takedown_reasons';
 import * as catalogSuggestions from './025_catalog_suggestions';
+import * as bookProposals from './026_book_proposals';
 
 /** Listed here, rather than read from the disk, because Vercel only deploys the files we import. */
 export const MIGRATIONS: Record<string, Migration> = {
@@ -53,4 +54,5 @@ export const MIGRATIONS: Record<string, Migration> = {
   '023_reading_progress': readingProgress,
   '024_takedown_reasons': takedownReasons,
   '025_catalog_suggestions': catalogSuggestions,
+  '026_book_proposals': bookProposals,
 };

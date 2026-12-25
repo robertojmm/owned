@@ -52,6 +52,7 @@ export class RejectSuggestionUseCase extends UseCase<RejectSuggestionInput, void
       bookId: suggestion.bookId,
       suggestionId,
       outcome: 'rejected',
+      isShare: suggestion.kind === 'share',
       ...(why && { reason: why }),
     });
   }

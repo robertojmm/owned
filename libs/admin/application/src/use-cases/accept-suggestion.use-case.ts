@@ -1,11 +1,13 @@
 import { type Clock, UseCase } from '@owned/domain-driven-design-application';
 import type { Notifier } from '@owned/notifications-application';
 
+import { AlreadyInCommonCatalogException } from '../exceptions/already-in-common-catalog.exception';
 import { CatalogBookNotFoundException } from '../exceptions/catalog-book-not-found.exception';
+import { PrivateBookNotFoundException } from '../exceptions/private-book-not-found.exception';
 import { SuggestionNotFoundException } from '../exceptions/suggestion-not-found.exception';
 import type { AdminLog } from '../ports/admin-log';
-import type { CatalogCuration } from '../ports/catalog-curation';
-import type { CatalogSuggestions } from '../ports/catalog-suggestions';
+import type { CatalogCuration, EditionFix } from '../ports/catalog-curation';
+import type { CatalogSuggestions, StoredSuggestion } from '../ports/catalog-suggestions';
 import {
   type BookCorrectionInput,
   type EditionCorrectionInput,
@@ -13,12 +15,19 @@ import {
   toEditionCorrection,
 } from '../services/corrections';
 import type { Actor } from '../services/manageable-reader';
-import { applyChanges, changesBetween, currentValuesOf } from '../services/suggestion-changes';
+import {
+  applyChanges,
+  changesBetween,
+  currentValuesOf,
+  differsFrom,
+  editionValuesOf,
+} from '../services/suggestion-changes';
 
 export interface AcceptSuggestionInput extends Actor {
   suggestionId: string;
   book?: BookCorrectionInput;
   edition?: EditionCorrectionInput;
+  editions?: (EditionCorrectionInput & { isbn: string })[];
 }
 
 export class AcceptSuggestionUseCase extends UseCase<AcceptSuggestionInput, void> {
@@ -42,6 +51,9 @@ export class AcceptSuggestionUseCase extends UseCase<AcceptSuggestionInput, void
 
     if (!suggestion) {
       throw new SuggestionNotFoundException(suggestionId);
+    }
+    if (suggestion.kind === 'share') {
+      return this.acceptShare({ adminId, adminName }, suggestion, edited);
     }
 
     const detail = await this.catalog.find(suggestion.bookId);
@@ -94,6 +106,63 @@ export class AcceptSuggestionUseCase extends UseCase<AcceptSuggestionInput, void
       bookId: suggestion.bookId,
       suggestionId,
       outcome,
+    });
+  }
+
+  private async acceptShare(
+    { adminId, adminName }: Actor,
+    suggestion: StoredSuggestion,
+    edited: Pick<AcceptSuggestionInput, 'book' | 'editions'>,
+  ): Promise<void> {
+    const { id, bookId, userId } = suggestion;
+    const detail = await this.catalog.findPrivate(bookId, userId);
+
+    if (!detail) {
+      throw new PrivateBookNotFoundException(bookId);
+    }
+
+    const common = await this.catalog.findCommonEditions(detail.editions.map(({ isbn }) => isbn));
+
+    if (common.length > 0) {
+      throw new AlreadyInCommonCatalogException(common.map(({ isbn }) => isbn));
+    }
+
+    const corrected = edited.book && toBookCorrection(edited.book);
+    const book =
+      corrected && differsFrom({ title: detail.title, authors: detail.authors }, corrected)
+        ? corrected
+        : undefined;
+    const editions = (edited.editions ?? []).flatMap((fix): EditionFix[] => {
+      const current = detail.editions.find(edition => edition.isbn === fix.isbn);
+      const correction = current && toEditionCorrection(fix);
+
+      return current && correction && differsFrom(editionValuesOf(current), correction)
+        ? [{ ...correction, isbn: fix.isbn }]
+        : [];
+    });
+
+    await this.catalog.share(bookId, userId, { ...(book && { book }), editions });
+
+    const outcome = book || editions.length > 0 ? 'edited' : 'accepted';
+    await this.suggestions.resolve(id, {
+      outcome,
+      reason: null,
+      reviewerId: adminId,
+      at: this.clock.now(),
+    });
+    await this.log.record({
+      adminId,
+      adminName,
+      action: 'share-book',
+      targetName: book?.title ?? detail.title,
+      detail: suggestion.username,
+    });
+    await this.notifier.suggestionAnswered({
+      authorId: userId,
+      bookId,
+      suggestionId: id,
+      outcome,
+      isShare: true,
     });
   }
 }

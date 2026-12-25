@@ -111,7 +111,7 @@
 - **Notifications**: a bell with new followers, reviews found helpful, goals reached, reviews taken down, answers to suggestions and, for admins and reviewers, new reports or suggestions. They can also arrive as push notifications on phones and computers.
 - **Accounts** with a recovery code, password change, export and deletion. A demo account lets anyone try it without signing up.
 - **An admin panel** with figures, readers to ban, delete or make reviewers, reviews and reports to deal with, and the common catalog to correct and clean of duplicates.
-- **Suggested changes**: any reader can suggest a correction to a book or edition of the common catalog. Reviewers, chosen by an admin, accept it as it came, adjust it first or turn it down, and can correct the catalog and merge duplicates themselves.
+- **Suggested changes**: any reader can suggest a correction to a book or edition of the common catalog, or propose a book they added by hand for it. Reviewers, chosen by an admin, accept it as it came, adjust it first or turn it down, and can correct the catalog and merge duplicates themselves.
 - **Sounds**: the scanner tells by ear whether you own the book, another edition or wish for it, and with every sound on, adding a book, finishing it, reaching the goal and new notifications sound too. Each device chooses all, only the scanner or none.
 - **Installable** on phones and computers, it opens without a connection, and comes in Spanish and English.
 
@@ -165,6 +165,7 @@ An admin can merge two books of the common catalog that are the same. In one tra
 - The role `reviewer` grants the `curate` permission on the catalog, which admins also have. An admin gives or takes it from the readers panel; taking it closes the reviewer's sessions.
 - A suggestion keeps only the fields that would change, with what they said when it was sent, so the reviewer is warned if someone changed them since. Each reader has one open suggestion per book or edition, up to 20 at once; a new one replaces the old.
 - Accepting applies the change through the same corrections as the catalog tools, and the author is told whether it was applied, applied with changes or turned down, with the reason if there is one. Admins and reviewers are told how many are waiting.
+- Proposing a book added by hand is a suggestion of another kind. It is refused while the common catalog has one of its ISBNs, and the reviewer is shown common books that could be the same one. Accepting it can correct the book and each of its editions first, and in one transaction the book and its editions lose their owner. They keep their ids, so the collection, readings and reviews of the reader stay as they were, and the book stays in the catalog if the reader later deletes their account.
 - Answered suggestions are forgotten by the daily cron after 90 days.
 
 ### Readers and goals

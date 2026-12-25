@@ -16,8 +16,9 @@ export class ListMySuggestionsQuery extends Query<ListMySuggestionsInput, MySugg
   async execute({ userId, bookId }: ListMySuggestionsInput): Promise<MySuggestionView[]> {
     const pending = await this.suggestions.pendingOf(userId, bookId);
 
-    return pending.map(({ id, isbn, changes, comment, createdAt }) => ({
+    return pending.map(({ id, kind, isbn, changes, comment, createdAt }) => ({
       id,
+      kind,
       ...(isbn && { isbn }),
       changes,
       ...(comment && { comment }),

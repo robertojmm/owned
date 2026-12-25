@@ -12,6 +12,7 @@ export interface SuggestionAnswer {
   bookId: string;
   suggestionId: string;
   outcome: 'accepted' | 'edited' | 'rejected';
+  isShare?: boolean;
   reason?: string;
 }
 

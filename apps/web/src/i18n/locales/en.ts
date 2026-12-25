@@ -371,6 +371,8 @@ export const en: Translations = {
       suggestionAccepted: 'We applied your suggestion about {{title}}. Thank you!',
       suggestionEdited: 'We applied your suggestion about {{title}}, with some tweaks. Thank you!',
       suggestionRejected: 'We did not apply your suggestion about {{title}}.',
+      bookShared: '{{title}} is now in the common catalog. Thank you!',
+      shareRejected: 'We did not add {{title}} to the common catalog.',
     },
     removed: {
       rule: 'Reason: {{rule}}.',
@@ -831,7 +833,7 @@ export const en: Translations = {
       library:
         'Your library: your collection, your wishes, your readings and their progress, your ratings, your reviews, your yearly goal, who you follow and your profile. It is the service itself, for the same reason (6.1.b).',
       suggestions:
-        'Your suggested changes to the catalog: what you propose, your comment and the answer. Reviewers see them, with your username, to decide whether to apply them. They are part of the service you ask for when you send them (6.1.b).',
+        'Your suggestions to the catalog: the changes you propose, the books added by hand you propose for the common catalog, your comment and the answer. Reviewers see them, with your username, to decide whether to apply them. They are part of the service you ask for when you send them (6.1.b).',
       push: 'Notifications on your devices: if you turn them on, the address your browser gives us to send them and your language. They rest on your consent (6.1.a), which you take back by turning them off.',
       security:
         'Security: a hash of your IP for 24 hours at most to stop bots, the reports on reviews and a log of what each admin and reviewer does. They rest on our legitimate interest in protecting the service and its readers (6.1.f).',
@@ -841,7 +843,7 @@ export const en: Translations = {
     retention: {
       title: 'How long we keep them',
       account:
-        'Your account and your library, until you delete the account. Deleting it deletes all it holds, your reviews too.',
+        'Your account and your library, until you delete the account. Deleting it deletes all it holds, your reviews too, except the books we added to the common catalog at your proposal, which belong to nobody any more.',
       demo: 'Demo accounts, 24 hours.',
       ip: 'The hash of your IP, 24 hours at most.',
       notices: 'Notifications, 90 days.',
@@ -891,7 +893,7 @@ export const en: Translations = {
       reviews:
         'Your reviews are still yours. By publishing them you let us show them on Owned? until you delete them.',
       suggestions:
-        'If you suggest a change to the catalog and we accept it, it becomes part of the common catalog that every reader sees.',
+        "If you suggest a change to the catalog or propose a book of yours and we accept it, it becomes part of the common catalog that every reader sees, without saying who sent it. A book you propose must not hold anyone's personal data.",
       bans: 'We may suspend the account of anyone who breaks these rules seriously or repeatedly.',
     },
     reviews: {
@@ -990,6 +992,7 @@ export const en: Translations = {
       'unmake-reviewer': '{{admin}} took the reviewer role from {{target}}',
       'accept-suggestion': '{{admin}} accepted a suggestion about “{{target}}”',
       'reject-suggestion': '{{admin}} turned down a suggestion about “{{target}}”',
+      'share-book': '{{admin}} added “{{target}}” to the common catalog',
     },
     readers: {
       search: 'Search readers',
@@ -1133,8 +1136,24 @@ export const en: Translations = {
       pending: 'Your suggestion is waiting for review',
       withdraw: 'Withdraw it',
     },
+    propose: {
+      open: 'Propose for the common catalog',
+      title: 'Propose for the common catalog',
+      what: 'A reviewer will look at it. If they accept it:',
+      points: {
+        anyone: 'Anyone can find it and add it, without knowing who created it.',
+        notYours:
+          'You will no longer edit or delete it yourself: reviewers correct it, and you can suggest changes.',
+        stays: 'It stays in the catalog even if you delete your account.',
+      },
+      commentHint: 'For example, its publisher or where you bought it',
+      send: 'Send proposal',
+      sent: 'Sent. We will let you know once it is reviewed.',
+      pending: 'Your proposal for the common catalog is waiting for review',
+      alreadyCommon: 'This edition is already in the common catalog:',
+    },
     review: {
-      what: 'Changes readers propose for the common catalog. Accept one and it changes for everybody.',
+      what: 'Changes and books readers propose for the common catalog. Accept one and it changes for everybody.',
       none: 'No suggestions waiting.',
       count_one: '{{count}} suggestion waiting',
       count_other: '{{count}} suggestions waiting',
@@ -1151,6 +1170,13 @@ export const en: Translations = {
       rejectConfirm: 'Turn the suggestion down',
       accepted: 'Applied the suggestion about “{{title}}”.',
       rejected: 'Turned down the suggestion about “{{title}}”.',
+      proposal: 'For the common catalog',
+      proposedBy: 'proposed by {{name}}',
+      noIsbn: 'No ISBN.',
+      duplicates: 'Catalog books that could be the same one',
+      editShare:
+        'Adjust the details before adding it. We will tell the reader it was added with tweaks.',
+      shared: 'Added “{{title}}” to the common catalog.',
     },
     problems: {
       nothing: 'You have not changed anything.',
@@ -1161,6 +1187,9 @@ export const en: Translations = {
       unexpected: 'Something went wrong. Try again.',
       answered: 'Another reviewer already answered it, or the reader withdrew it.',
       invalid: 'Check the values: the title and authors cannot be empty.',
+      tooManyOrCommon:
+        'It cannot be sent: you have many waiting, or the common catalog already has this edition.',
+      nowCommon: 'The common catalog already has one of its editions. Turn it down saying which.',
     },
   },
   collection: {

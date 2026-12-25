@@ -9,9 +9,12 @@ export interface SuggestedChanges {
   edition?: EditionChanges;
 }
 
+export type SuggestionKind = 'change' | 'share';
+
 export type SuggestionOutcome = 'accepted' | 'edited' | 'rejected';
 
 export interface NewSuggestion {
+  kind: SuggestionKind;
   userId: string;
   bookId: string;
   isbn?: string;

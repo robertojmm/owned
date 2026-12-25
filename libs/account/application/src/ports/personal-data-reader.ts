@@ -50,6 +50,7 @@ export interface FollowData {
 }
 
 export interface SuggestionData {
+  kind: string;
   bookId: string;
   title: string;
   isbn: string | null;

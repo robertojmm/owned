@@ -16,7 +16,8 @@ export type AdminActionName =
   | 'make-reviewer'
   | 'unmake-reviewer'
   | 'accept-suggestion'
-  | 'reject-suggestion';
+  | 'reject-suggestion'
+  | 'share-book';
 
 export interface AdminAction {
   id: string;

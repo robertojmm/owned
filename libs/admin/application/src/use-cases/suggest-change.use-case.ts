@@ -71,6 +71,7 @@ export class SuggestChangeUseCase extends UseCase<SuggestChangeInput, { id: stri
     }
 
     const id = await this.suggestions.save({
+      kind: 'change',
       userId,
       bookId,
       ...(isbn && { isbn }),

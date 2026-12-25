@@ -55,6 +55,9 @@ const TEXTS: Record<PushLocale, Texts> = {
       `Han aceptado, con cambios, tu sugerencia sobre ${book?.title ?? 'un libro'}.`,
     'suggestion-rejected': ({ book }) =>
       `Han rechazado tu sugerencia sobre ${book?.title ?? 'un libro'}.`,
+    'book-shared': ({ book }) => `${book?.title ?? 'Tu libro'} ya está en el catálogo común.`,
+    'share-rejected': ({ book }) =>
+      `No hemos añadido ${book?.title ?? 'tu libro'} al catálogo común.`,
   },
   en: {
     follow: ({ actor }) =>
@@ -82,6 +85,9 @@ const TEXTS: Record<PushLocale, Texts> = {
       `Your suggestion about ${book?.title ?? 'a book'} was accepted with changes.`,
     'suggestion-rejected': ({ book }) =>
       `Your suggestion about ${book?.title ?? 'a book'} was turned down.`,
+    'book-shared': ({ book }) => `${book?.title ?? 'Your book'} is now in the common catalog.`,
+    'share-rejected': ({ book }) =>
+      `We did not add ${book?.title ?? 'your book'} to the common catalog.`,
   },
 };
 
@@ -99,6 +105,8 @@ export function noticePath(item: InboxItem): string {
     case 'suggestion-accepted':
     case 'suggestion-edited':
     case 'suggestion-rejected':
+    case 'book-shared':
+    case 'share-rejected':
       return item.book ? `/books/by-id/${item.book.id}` : '/notifications';
     default:
       return '/';
