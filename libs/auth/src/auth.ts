@@ -64,6 +64,7 @@ export function createAuth({
     secret,
     baseURL: url,
     emailAndPassword: { enabled: true, disableSignUp: false, minPasswordLength: 8 },
+    disabledPaths: [SIGN_UP_PATH],
     // Only on production, as Better Auth does by default. Kept in Redis: functions share nothing.
     rateLimit: { customStorage: rateLimitStorage },
     advanced: {

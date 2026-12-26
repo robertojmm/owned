@@ -10,6 +10,8 @@ import type { Database } from '@owned/database';
 import type { KyselyUnitOfWork } from '@owned/kysely-unit-of-work';
 import type { UserId } from '@owned/shared-kernel';
 
+const USERNAME = sql<string>`coalesce("user".display_username, "user".username, "user".name)`;
+
 export class KyselyPersonalDataReader extends PersonalDataReader {
   constructor(private readonly uow: KyselyUnitOfWork<Database>) {
     super();
@@ -39,6 +41,8 @@ export class KyselyPersonalDataReader extends PersonalDataReader {
       goals,
       following,
       suggestions,
+      inviter,
+      invitations,
     ] = await Promise.all([
       db
         .selectFrom('readerProfile')
@@ -122,6 +126,24 @@ export class KyselyPersonalDataReader extends PersonalDataReader {
         .where('catalogSuggestion.userId', '=', id)
         .orderBy('catalogSuggestion.createdAt')
         .execute(),
+      db
+        .selectFrom('invitation')
+        .innerJoin('user', 'user.id', 'invitation.invitedBy')
+        .select(USERNAME.as('username'))
+        .where('invitation.userId', '=', id)
+        .executeTakeFirst(),
+      db
+        .selectFrom('invitation')
+        .leftJoin('user', 'user.id', 'invitation.userId')
+        .select([
+          'invitation.createdAt',
+          'invitation.expiresAt',
+          'invitation.usedAt',
+          sql<string | null>`coalesce("user".display_username, "user".username)`.as('joinedAs'),
+        ])
+        .where('invitation.invitedBy', '=', id)
+        .orderBy('invitation.createdAt')
+        .execute(),
     ]);
 
     return {
@@ -143,6 +165,8 @@ export class KyselyPersonalDataReader extends PersonalDataReader {
         ...suggestion,
         suggestedAt: createdAt,
       })),
+      invitedBy: inviter?.username ?? null,
+      invitations,
     };
   }
 

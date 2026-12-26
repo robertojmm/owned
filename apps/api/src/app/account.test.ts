@@ -8,7 +8,13 @@ import { RECOVERY_LIMIT, RecoveryCodeResponseSchema } from '@owned/account-infra
 import type { UnknownAny } from '@owned/custom-types';
 import type { Database } from '@owned/database';
 
-import { callAuth, readCookie, signUp, startTestApp } from './test-support/test-app.js';
+import {
+  callAuth,
+  readCookie,
+  signUp,
+  signUpWithInvitation,
+  startTestApp,
+} from './test-support/test-app.js';
 
 const PASSWORD = 'Password1234!';
 const DUNE = { isbn: '9788497596671', bookId: 'OL893415W', title: 'Dune' };
@@ -263,6 +269,8 @@ describe('Account API', () => {
     assert.equal(data.reviews[0].text, 'Sand, "spice"');
     assert.deepEqual(data.goals, [{ year: new Date().getUTCFullYear(), target: 12 }]);
     assert.deepEqual(data.following, []);
+    assert.equal(data.invitedBy, 'admin');
+    assert.deepEqual(data.invitations, []);
     assert.equal(JSON.stringify(data).includes('password'), false);
 
     const csv = await call('GET', 'account/export?format=csv', cookie);
@@ -330,6 +338,45 @@ describe('Account API', () => {
     assert.equal(books.length, 0);
     assert.equal((await ok('GET', `catalog/editions/${DUNE.isbn}`, stayer)).book.id, dune);
     assert.ok(await isSignedIn(stayer));
+  });
+
+  test('the export tells whom the reader invited, and a deleted inviter leaves no trace', async () => {
+    const host = await signUp(url, 'Host');
+    const { code } = await ok('POST', 'invitations', host);
+    await ok('POST', 'invitations', host);
+    const guest = await signUpWithInvitation(url, {
+      code,
+      username: 'Guest',
+      password: PASSWORD,
+    });
+    assert.equal(guest.status, 201);
+
+    const exported = await (await call('GET', 'account/export', host)).json();
+    assert.deepEqual(
+      (exported as UnknownAny).invitations.map(({ usedAt, joinedAs }: UnknownAny) => [
+        Boolean(usedAt),
+        joinedAs,
+      ]),
+      [
+        [true, 'Guest'],
+        [false, null],
+      ],
+    );
+
+    assert.equal((await auth('delete-user', { password: PASSWORD }, host)).status, 200);
+
+    const left = await db
+      .selectFrom('invitation')
+      .innerJoin('user', 'user.id', 'invitation.userId')
+      .select(['invitation.invitedBy', 'user.username'])
+      .where('user.username', '=', 'guest')
+      .executeTakeFirstOrThrow();
+    assert.deepEqual(left, { invitedBy: null, username: 'guest' });
+    assert.equal(
+      ((await (await call('GET', 'account/export', await readCookie(guest))).json()) as UnknownAny)
+        .invitedBy,
+      null,
+    );
   });
 
   test('an administrator cannot delete their own account', async () => {

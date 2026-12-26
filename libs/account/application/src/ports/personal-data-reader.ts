@@ -49,6 +49,13 @@ export interface FollowData {
   followedAt: Date;
 }
 
+export interface InvitationData {
+  createdAt: Date;
+  expiresAt: Date;
+  usedAt: Date | null;
+  joinedAs: string | null;
+}
+
 export interface SuggestionData {
   kind: string;
   bookId: string;
@@ -74,6 +81,8 @@ export interface PersonalData {
   goals: ReadingGoalData[];
   following: FollowData[];
   suggestions: SuggestionData[];
+  invitedBy: string | null;
+  invitations: InvitationData[];
 }
 
 export abstract class PersonalDataReader {

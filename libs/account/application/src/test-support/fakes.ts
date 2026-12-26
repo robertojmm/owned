@@ -1,15 +1,18 @@
 import type { NewPassword } from '@owned/account-domain';
-import { RecoveryCode } from '@owned/account-domain';
+import { InvitationCode, RecoveryCode } from '@owned/account-domain';
 import type { Nullish } from '@owned/custom-types';
-import { Clock } from '@owned/domain-driven-design-application';
+import { Clock, UnitOfWork } from '@owned/domain-driven-design-application';
 import { UserId } from '@owned/shared-kernel';
 
 import { Credentials } from '../ports/credentials';
 import { DemoAccounts, type OpenedDemo } from '../ports/demo-accounts';
 import { DemoLibrary } from '../ports/demo-library';
+import { InvitationRepository, type NewInvitation } from '../ports/invitation.repository';
+import { InvitationSecrets } from '../ports/invitation-secrets';
 import { type PersonalData, PersonalDataReader } from '../ports/personal-data-reader';
 import { RecoveryCodeRepository } from '../ports/recovery-code.repository';
 import { RecoveryCodeSecrets } from '../ports/recovery-code-secrets';
+import { type CreatedAccount, type NewAccount, SignUps } from '../ports/sign-ups';
 
 export class InMemoryRecoveryCodes extends RecoveryCodeRepository {
   readonly saved = new Map<string, { hash: string; createdAt: Date }>();
@@ -128,5 +131,125 @@ export class RecordedDemoLibrary extends DemoLibrary {
     }
 
     this.filled.push({ userId, today });
+  }
+}
+
+export interface StoredInvitation {
+  inviterId: string;
+  expiresAt: Date;
+  usedAt: Nullish<Date>;
+  userId: Nullish<string>;
+}
+
+export class InMemoryInvitations extends InvitationRepository {
+  readonly saved = new Map<string, StoredInvitation>();
+  readonly locked: string[] = [];
+
+  async lockInviter(inviterId: UserId): Promise<void> {
+    this.locked.push(inviterId.toPrimitives());
+  }
+
+  async countWaiting(inviterId: UserId, now: Date): Promise<number> {
+    return [...this.saved.values()].filter(
+      invitation =>
+        invitation.inviterId === inviterId.toPrimitives() &&
+        !invitation.usedAt &&
+        invitation.expiresAt > now,
+    ).length;
+  }
+
+  async save({ hash, inviterId, expiresAt }: NewInvitation): Promise<void> {
+    this.saved.set(hash, {
+      inviterId: inviterId.toPrimitives(),
+      expiresAt,
+      usedAt: undefined,
+      userId: undefined,
+    });
+  }
+
+  async isOpen(hash: string, now: Date): Promise<boolean> {
+    const invitation = this.saved.get(hash);
+
+    return Boolean(invitation && !invitation.usedAt && invitation.expiresAt > now);
+  }
+
+  async claim(hash: string, now: Date): Promise<boolean> {
+    const invitation = this.saved.get(hash);
+
+    if (!invitation || invitation.usedAt || invitation.expiresAt <= now) {
+      return false;
+    }
+
+    invitation.usedAt = now;
+
+    return true;
+  }
+
+  async release(hash: string): Promise<void> {
+    const invitation = this.saved.get(hash);
+
+    if (invitation && !invitation.userId) {
+      invitation.usedAt = undefined;
+    }
+  }
+
+  async assign(hash: string, userId: UserId): Promise<void> {
+    const invitation = this.saved.get(hash);
+
+    if (invitation) {
+      invitation.userId = userId.toPrimitives();
+    }
+  }
+
+  async deleteExpired(now: Date): Promise<number> {
+    const expired = [...this.saved].filter(
+      ([, invitation]) => !invitation.usedAt && invitation.expiresAt <= now,
+    );
+
+    for (const [hash] of expired) {
+      this.saved.delete(hash);
+    }
+
+    return expired.length;
+  }
+}
+
+export class CountingInvitationSecrets extends InvitationSecrets {
+  private count = 0;
+
+  generate(): InvitationCode {
+    this.count++;
+
+    return InvitationCode.fromString(String(this.count).padStart(32, 'a'));
+  }
+
+  hash(code: InvitationCode): string {
+    return `hashed:${code.value}`;
+  }
+}
+
+export class InMemorySignUps extends SignUps {
+  readonly accounts = new Map<string, UserId>();
+  error: Error | undefined;
+
+  async create({ username }: NewAccount): Promise<CreatedAccount> {
+    if (this.error) {
+      throw this.error;
+    }
+
+    const userId = UserId.generate();
+    this.accounts.set(username, userId);
+
+    return { userId, cookies: [`session=${username}`] };
+  }
+}
+
+export class ImmediateUnitOfWork extends UnitOfWork {
+  runs = 0;
+
+  async run<Result>(work: () => Promise<Result>): Promise<Result> {
+    this.runs++;
+
+    return work();
   }
 }

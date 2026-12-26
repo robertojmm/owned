@@ -6,6 +6,7 @@ export * from './catalog-information.db-table';
 export * from './catalog-suggestion.db-table';
 export * from './edition.db-table';
 export * from './follow.db-table';
+export * from './invitation.db-table';
 export * from './notification.db-table';
 export * from './owned-book.db-table';
 export * from './reader-profile.db-table';

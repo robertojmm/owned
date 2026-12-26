@@ -7,6 +7,8 @@ import { Synchronisation } from './sync/synchronisation';
 
 const AboutPage = lazy(() => import('./about/about-page'));
 const LegalPage = lazy(() => import('./legal/legal-page'));
+const InviteFriendPage = lazy(() => import('./invitations/invite-friend-page'));
+const InvitePage = lazy(() => import('./invitations/invite-page'));
 const AccountPage = lazy(() => import('./account/account-page'));
 const NotificationsPage = lazy(() => import('./notifications/notifications-page'));
 const AdminPage = lazy(() => import('./admin/admin-page'));
@@ -44,6 +46,8 @@ export function App() {
         <Route path="/pending" element={<PendingPage />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/legal" element={<LegalPage />} />
+        <Route path="/invite/:code" element={<InvitePage />} />
+        <Route path="/invite-friend" element={<InviteFriendPage />} />
         <Route path="/account" element={<AccountPage />} />
         <Route path="/admin" element={<AdminPage />} />
         <Route path="/review" element={<ReviewPage />} />

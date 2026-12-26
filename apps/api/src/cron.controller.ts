@@ -10,7 +10,10 @@ import {
 } from '@nestjs/common';
 import { ApiExcludeController } from '@nestjs/swagger';
 
-import { CloseExpiredDemosUseCase } from '@owned/account-application';
+import {
+  CloseExpiredDemosUseCase,
+  DeleteExpiredInvitationsUseCase,
+} from '@owned/account-application';
 import { ForgetResolvedSuggestionsUseCase } from '@owned/admin-application';
 import { RequeuePendingBooksUseCase } from '@owned/collection-application';
 import { TendNotificationsUseCase } from '@owned/notifications-application';
@@ -28,6 +31,8 @@ export class CronController {
     private readonly requeuePendingBooks: RequeuePendingBooksUseCase,
     @Inject(CloseExpiredDemosUseCase)
     private readonly closeExpiredDemos: CloseExpiredDemosUseCase,
+    @Inject(DeleteExpiredInvitationsUseCase)
+    private readonly deleteExpiredInvitations: DeleteExpiredInvitationsUseCase,
     @Inject(ForgetOldOperationsUseCase)
     private readonly forgetOldOperations: ForgetOldOperationsUseCase,
     @Inject(TendNotificationsUseCase)
@@ -47,6 +52,7 @@ export class CronController {
 
     await this.requeuePendingBooks.execute();
     await this.closeExpiredDemos.execute();
+    await this.deleteExpiredInvitations.execute();
     await this.forgetOldOperations.execute();
     await this.tendNotifications.execute();
     await this.forgetResolvedSuggestions.execute();

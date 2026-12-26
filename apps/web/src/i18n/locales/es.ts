@@ -835,6 +835,8 @@ export const es = {
         'Tu biblioteca: tu colección, tus deseos, tus lecturas y su progreso, tus notas, tus reseñas, tu reto anual, a quién sigues y tu perfil. Es el propio servicio, por la misma razón (6.1.b).',
       suggestions:
         'Tus sugerencias al catálogo: los cambios que propones, los libros añadidos a mano que propones para el catálogo común, tu comentario y la respuesta. Las ven los revisores, con tu nombre de usuario, para decidir si las aplican. Son parte del servicio que pides al enviarlas (6.1.b).',
+      invitations:
+        'Las invitaciones: quién invitó a quién, cuándo y hasta cuándo valía cada enlace, y un hash del código, nunca el código. Sirve para que solo entre quien ha sido invitado y para limitar cuántas cuentas crea cada lector. Se basa en nuestro interés legítimo en proteger el servicio (6.1.f).',
       push: 'Los avisos en tus dispositivos: si los activas, la dirección que te da tu navegador para enviártelos y tu idioma. Se basan en tu consentimiento (6.1.a), que retiras al apagarlos.',
       security:
         'La seguridad: un hash de tu IP durante 24 horas como mucho para frenar a los bots, las denuncias de reseñas y un registro de lo que hace cada administrador y revisor. Se basan en nuestro interés legítimo en proteger el servicio y a sus lectores (6.1.f).',
@@ -846,6 +848,8 @@ export const es = {
       account:
         'Tu cuenta y tu biblioteca, hasta que borres la cuenta. Al borrarla se borra todo lo que contiene, también tus reseñas, salvo los libros que hayamos añadido al catálogo común a propuesta tuya, que ya no son de nadie.',
       demo: 'Las cuentas de prueba, 24 horas.',
+      invitations:
+        'Las invitaciones sin usar, hasta que caducan a los 7 días. Las usadas, mientras existan las dos cuentas: al borrar la tuya desaparece tu nombre de ellas.',
       ip: 'El hash de tu IP, 24 horas como mucho.',
       notices: 'Los avisos, 90 días.',
       suggestions: 'Tus sugerencias, hasta que las revisen o las retires; ya respondidas, 90 días.',
@@ -1410,6 +1414,45 @@ export const es = {
       unexpected: 'Algo ha fallado. Inténtalo de nuevo.',
     },
   },
+  invitations: {
+    onlyTitle: 'Owned? va por invitación',
+    onlySubtitle:
+      'Por ahora, las cuentas nuevas solo se crean con el enlace que te manda alguien que ya lo usa.',
+    askForOne: 'Pide una invitación a quien te habló de Owned?, y abre el enlace que te mande.',
+    tryDemo:
+      'Mientras tanto, puedes probarlo con una demo: una cuenta con libros que se borra al día siguiente.',
+    haveAccount: 'Ya tengo cuenta',
+    title: 'Te han invitado',
+    subtitle: 'Crea tu cuenta: solo un nombre y una contraseña. No te pedimos el correo.',
+    checking: 'Comprobando la invitación…',
+    checkFailed: 'No hemos podido comprobar la invitación. Revisa la conexión.',
+    closedTitle: 'Invitación cerrada',
+    closedSubtitle: 'Esta invitación ya no sirve para crear una cuenta.',
+    closed: 'Ha caducado o ya se ha usado. Pide otra a quien te la mandó.',
+    friendTitle: 'Invitar a un amigo',
+    friendIntro:
+      'Crea un enlace para que alguien se haga una cuenta. Cada enlace crea una sola cuenta y dura 7 días.',
+    create: 'Crear un enlace',
+    another: 'Crear otro enlace',
+    sendIt: 'Mándale este enlace',
+    linkHint:
+      'Sirve para una cuenta hasta el {{date}}. Guárdalo o envíalo ahora: no podrás volver a verlo.',
+    linkLabel: 'Enlace de invitación',
+    share: 'Compartir',
+    shareText: 'Te invito a Owned?, para llevar tu biblioteca',
+    left_one: 'Puedes tener {{max}} invitaciones esperando a la vez. Te queda {{count}}.',
+    left_other: 'Puedes tener {{max}} invitaciones esperando a la vez. Te quedan {{count}}.',
+    noLimit_one: 'Como administrador no tienes límite. Tienes {{count}} esperando.',
+    noLimit_other: 'Como administrador no tienes límite. Tienes {{count}} esperando.',
+    notInDemo: 'Desde una demo no se puede invitar a nadie.',
+    problems: {
+      tooMany:
+        'Ya tienes 3 invitaciones esperando. Cada una queda libre cuando se usa o a los 7 días.',
+      failed: 'No se ha podido crear la invitación. Inténtalo de nuevo.',
+      copyFailed: 'No se ha podido copiar. Selecciona el enlace y cópialo a mano.',
+      shareFailed: 'No se ha podido compartir. Cópialo en su lugar.',
+    },
+  },
   auth: {
     signIn: 'Entrar',
     signUp: 'Crear cuenta',
@@ -1443,6 +1486,7 @@ export const es = {
       invalidPassword: 'La contraseña debe tener entre 8 y 128 caracteres.',
       wrongCredentials: 'El nombre de usuario o la contraseña no son correctos.',
       tooManySignUps: 'Ya se han creado demasiadas cuentas desde tu red hoy. Inténtalo mañana.',
+      invitationClosed: 'Esta invitación ha caducado o ya se ha usado.',
       tooManyAttempts: 'Demasiados intentos. Espera un poco y vuelve a probar.',
       unexpected: 'Algo ha fallado. Inténtalo de nuevo.',
     },

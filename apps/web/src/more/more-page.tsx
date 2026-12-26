@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, Navigate } from 'react-router';
 
 import { usePendingReports } from '../admin/api';
-import { canCurate, isAdmin, nameOf, signOut, useSession } from '../auth/auth-client';
+import { canCurate, isAdmin, isDemo, nameOf, signOut, useSession } from '../auth/auth-client';
 import { withNextPath } from '../auth/next-path';
 import { CountPill } from '../components/count-pill';
 import { Icon, type IconName } from '../components/icon';
@@ -77,6 +77,11 @@ export default function MorePage() {
           <Row to="/readers" icon="user">
             {t('menu.readers')}
           </Row>
+          {user && !isDemo(user) && (
+            <Row to="/invite-friend" icon="link">
+              {t('invitations.friendTitle')}
+            </Row>
+          )}
           {canBeNotified && (
             <Row
               to="/notifications"

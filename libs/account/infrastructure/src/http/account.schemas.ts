@@ -50,5 +50,51 @@ export const DemoResponseSchema = Schema.create(Type =>
   ),
 );
 
+export const InvitationResponseSchema = Schema.create(Type =>
+  Type.Object(
+    {
+      code: Type.String({ description: 'Shown this once: only its hash is kept' }),
+      expiresAt: Type.String({ description: 'When it stops working, as an ISO date' }),
+    },
+    { additionalProperties: false },
+  ),
+);
+
+export const InvitationAllowanceResponseSchema = Schema.create(Type =>
+  Type.Object(
+    {
+      waitingCount: Type.Integer({ minimum: 0 }),
+      maxWaiting: Type.Union([Type.Integer({ minimum: 1 }), Type.Null()], {
+        description: 'How many can be waiting at once; null for the admin, who has no limit',
+      }),
+    },
+    { additionalProperties: false },
+  ),
+);
+
+export const CheckInvitationRequestSchema = Schema.create(Type =>
+  Type.Object(
+    { code: Type.String({ minLength: 1, maxLength: 64 }) },
+    { additionalProperties: false },
+  ),
+);
+
+export const InvitationStatusResponseSchema = Schema.create(Type =>
+  Type.Object({ isOpen: Type.Boolean() }, { additionalProperties: false }),
+);
+
+export const SignUpWithInvitationRequestSchema = Schema.create(Type =>
+  Type.Object(
+    {
+      code: Type.String({ minLength: 1, maxLength: 64 }),
+      username: Type.String({ minLength: 1, maxLength: 64 }),
+      password: Type.String({ minLength: 1, maxLength: 256 }),
+    },
+    { additionalProperties: false },
+  ),
+);
+
+export type CheckInvitationRequest = GetSchema<typeof CheckInvitationRequestSchema>;
+export type SignUpWithInvitationRequest = GetSchema<typeof SignUpWithInvitationRequestSchema>;
 export type RecoverAccountRequest = GetSchema<typeof RecoverAccountRequestSchema>;
 export type ExportRequest = GetSchema<typeof ExportRequestSchema>;

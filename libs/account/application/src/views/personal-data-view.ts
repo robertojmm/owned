@@ -51,6 +51,15 @@ export interface PersonalDataView {
   goals: { year: number; target: number }[];
   following: { username: string; followedAt: string }[];
   suggestions: SuggestionView[];
+  invitedBy: string | null;
+  invitations: SentInvitationView[];
+}
+
+export interface SentInvitationView {
+  createdAt: string;
+  expiresAt: string;
+  usedAt: string | null;
+  joinedAs: string | null;
 }
 
 export interface SuggestionView {
@@ -114,6 +123,13 @@ export function toPersonalDataView(data: PersonalData, exportedAt: Date): Person
       ...suggestion,
       suggestedAt: suggestedAt.toISOString(),
       resolvedAt: resolvedAt?.toISOString() ?? null,
+    })),
+    invitedBy: data.invitedBy,
+    invitations: data.invitations.map(invitation => ({
+      createdAt: invitation.createdAt.toISOString(),
+      expiresAt: invitation.expiresAt.toISOString(),
+      usedAt: invitation.usedAt?.toISOString() ?? null,
+      joinedAs: invitation.joinedAs,
     })),
   };
 }

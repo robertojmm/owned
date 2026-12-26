@@ -13,7 +13,7 @@ interface AuthLayoutProps {
   subtitle: string;
   nextPath: string;
   error: AuthErrorReason | null;
-  footer: ReactNode;
+  footer?: ReactNode;
   children: ReactNode;
 }
 
@@ -49,7 +49,7 @@ export function AuthLayout({
           {t(`auth.errors.${error}`)}
         </p>
       )}
-      <p className="mt-auto pt-10 text-center text-[15px] text-muted">{footer}</p>
+      {footer && <p className="mt-auto pt-10 text-center text-[15px] text-muted">{footer}</p>}
     </PageLayout>
   );
 }

@@ -11,7 +11,7 @@ import {
 import type { UnknownAny } from '@owned/custom-types';
 
 import type { FakeMetadataProvider } from './test-support/fake-metadata-provider.js';
-import { callAuth, startTestApp } from './test-support/test-app.js';
+import { signUp, startTestApp } from './test-support/test-app.js';
 
 const ISBN = '9788466356961';
 
@@ -39,16 +39,7 @@ describe('Catalog API', () => {
   before(async () => {
     ({ app, url, metadataProvider: provider } = await startTestApp());
 
-    const signedUp = await callAuth(url, 'sign-up/email', {
-      username: 'reader',
-      name: 'reader',
-      password: 'Password1234!',
-    });
-    assert.equal(signedUp.status, 200, await signedUp.text());
-    cookie = signedUp.headers
-      .getSetCookie()
-      .map(value => value.split(';')[0])
-      .join('; ');
+    cookie = await signUp(url, 'reader');
   });
 
   beforeEach(() => {

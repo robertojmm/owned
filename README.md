@@ -55,6 +55,7 @@
   - [Merging duplicates](#merging-duplicates)
   - [Readers and goals](#readers-and-goals)
   - [Notifications](#notifications)
+  - [Invitations](#invitations)
   - [Demo accounts](#demo-accounts)
   - [Web](#web)
   - [Tooling](#tooling)
@@ -96,6 +97,7 @@
 - The app has a [privacy and terms page](apps/web/src/legal/legal-page.tsx) at `/legal`, linked from the sign-up form, the landing page, About and More. It sets out who is responsible, what is kept, why and for how long, who else handles it, and the rules for reviews. Owned? only uses the cookies needed for the session, and no analytics, so it needs no cookie banner.
 - Following is only possible for public profiles. Their news shows when something was noted, never the dates of a reading, and how much of a book is read as a percentage, never the page.
 - Notifications never name a reader whose profile is private, and a review found helpful tells how many, not who. Push messages go through the push service of each browser, and signing out stops them on that device.
+- Accounts are created by invitation only. Only a hash of each invitation code is kept, so a link cannot be shown twice, and it never reaches the logs. Who invited whom is in the export, and goes away with either account.
 - Readers can export their data, in JSON or CSV, and delete their account with everything in it.
 - Requests to Open Library, Wikidata and Wikipedia carry details of books only, never anything about readers.
 - Sensitive data is [redacted from the logs](apps/api/src/app/log-redaction.ts), and the endpoints open to anybody, such as recovery, public profiles, shared lists and demos, are rate limited.
@@ -110,7 +112,7 @@
 - **Readers**: a drawn picture, an optional public profile at `u/username`, and how alike two readers rate.
 - **Social**: follow public readers and see what they start, how far they have read, what they finish, rate and review; discover readers who rate like you and the books they loved; mark the reviews that helped you.
 - **Notifications**: a bell with new followers, reviews found helpful, goals reached, reviews taken down, answers to suggestions and, for admins and reviewers, new reports or suggestions. They can also arrive as push notifications on phones and computers.
-- **Accounts** with a recovery code, password change, export and deletion. A demo account lets anyone try it without signing up.
+- **Accounts by invitation**: each reader can have three invitation links waiting, which create one account each. Accounts come with a recovery code, password change, export and deletion. A demo account lets anyone try it without an invitation.
 - **An admin panel** with figures, readers to ban, delete or make reviewers, reviews and reports to deal with, and the common catalog to correct, clean of duplicates and refresh from Open Library and Wikipedia.
 - **Suggested changes**: any reader can suggest a correction to a book or edition of the common catalog, or propose a book they added by hand for it. Reviewers, chosen by an admin, accept it as it came, adjust it first or turn it down, and can correct the catalog, merge duplicates and refresh a book themselves.
 - **Sounds**: the scanner tells by ear whether you own the book, another edition or wish for it, and with every sound on, adding a book, finishing it, reaching the goal and new notifications sound too. Each device chooses all, only the scanner or none.
@@ -200,9 +202,20 @@ An admin can merge two books of the common catalog that are the same. In one tra
 - For push, each device subscribes with the VAPID key of the server. A job sends every notice to the devices of its reader, in the language of each one, and forgets the subscriptions the browser no longer accepts. On iPhone and iPad they arrive only when the app is on the home screen.
 - Notices older than 90 days are forgotten by the daily cron.
 
+### Invitations
+
+An account can only be created with an invitation, from «Más › Invitar a un amigo»:
+
+- An [invitation](libs/account/application/src/use-cases/create-invitation.use-case.ts) is a link `/invite/<code>`: 24 random bytes, of which only the SHA-256 is kept. It creates one account and lasts 7 days.
+- Each reader can have three waiting, neither used nor expired. They are counted with the row of the reader locked, so two requests at once cannot pass the limit. The admin has no limit, and demos cannot invite.
+- [Signing up](libs/account/application/src/use-cases/sign-up-with-invitation.use-case.ts) claims the invitation with a conditional update, creates the account through `auth.api.signUpEmail`, and lets the invitation go again if that fails, so a mistake in the form does not use it up and two people cannot use it at once.
+- The public route `/api/auth/sign-up/email` is closed with `disabledPaths`, which leaves `auth.api` working. The hooks still run, so accounts get a made-up email, and an IP can create five a day.
+- The daily cron deletes the invitations that expired unused. Used ones keep who invited whom, and deleting either account clears its side.
+- The admin of the migrations can invite from the start, so the first accounts need no command.
+
 ### Demo accounts
 
-Anyone can try Owned? from the landing page without signing up:
+Anyone can try Owned? from the landing page without an account or an invitation:
 
 - Each visitor gets an account of their own, with the role `demo`, filled with thirty sample books, readings and ratings. The books are in the code, so opening a demo asks nothing of Open Library.
 - A demo cannot make its profile public, write reviews, share its wish list or make a recovery code, and its ratings are left out of what others see of a book.

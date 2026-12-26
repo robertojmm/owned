@@ -28,6 +28,8 @@ const DATA: PersonalDataView = {
   goals: [],
   following: [],
   suggestions: [],
+  invitedBy: null,
+  invitations: [],
   owned: [
     { ...entry(DUNE, '9788497596671'), editionTitle: 'Dune, "la saga"' },
     entry(MESSIAH, '9788466356961'),

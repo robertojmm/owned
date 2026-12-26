@@ -19,3 +19,5 @@ export class ConflictException extends ApplicationException {}
 export class UnavailableException extends ApplicationException {}
 
 export class UnauthorizedException extends ApplicationException {}
+
+export class TooManyRequestsException extends ApplicationException {}

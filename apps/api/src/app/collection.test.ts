@@ -5,7 +5,7 @@ import type { NestApplication } from '@nestjs/core';
 import { CheckResponseSchema } from '@owned/collection-infrastructure';
 import type { UnknownAny } from '@owned/custom-types';
 
-import { callAuth, startTestApp } from './test-support/test-app.js';
+import { signUp as signUpThroughInvitation, startTestApp } from './test-support/test-app.js';
 
 const PAPERBACK = '9788466356961';
 const HARDCOVER = '9788497596671';
@@ -29,18 +29,8 @@ describe('Collection API', () => {
     return { status: response.status, body: (text ? JSON.parse(text) : null) as UnknownAny };
   }
 
-  async function signUp(username: string): Promise<string> {
-    const response = await callAuth(url, 'sign-up/email', {
-      username,
-      name: username,
-      password: 'Password1234!',
-    });
-    assert.equal(response.status, 200, await response.text());
-
-    return response.headers
-      .getSetCookie()
-      .map(value => value.split(';')[0])
-      .join('; ');
+  function signUp(username: string): Promise<string> {
+    return signUpThroughInvitation(url, username);
   }
 
   async function check(cookie: string, isbn: string) {

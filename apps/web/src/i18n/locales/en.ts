@@ -838,6 +838,8 @@ export const en: Translations = {
         'Your library: your collection, your wishes, your readings and their progress, your ratings, your reviews, your yearly goal, who you follow and your profile. It is the service itself, for the same reason (6.1.b).',
       suggestions:
         'Your suggestions to the catalog: the changes you propose, the books added by hand you propose for the common catalog, your comment and the answer. Reviewers see them, with your username, to decide whether to apply them. They are part of the service you ask for when you send them (6.1.b).',
+      invitations:
+        'Invitations: who invited whom, when, and until when each link worked, with a hash of the code, never the code. It lets in only those invited, and limits how many accounts each reader creates. It rests on our legitimate interest in protecting the service (6.1.f).',
       push: 'Notifications on your devices: if you turn them on, the address your browser gives us to send them and your language. They rest on your consent (6.1.a), which you take back by turning them off.',
       security:
         'Security: a hash of your IP for 24 hours at most to stop bots, the reports on reviews and a log of what each admin and reviewer does. They rest on our legitimate interest in protecting the service and its readers (6.1.f).',
@@ -849,6 +851,8 @@ export const en: Translations = {
       account:
         'Your account and your library, until you delete the account. Deleting it deletes all it holds, your reviews too, except the books we added to the common catalog at your proposal, which belong to nobody any more.',
       demo: 'Demo accounts, 24 hours.',
+      invitations:
+        'Unused invitations, until they expire after 7 days. Used ones, while both accounts exist: deleting yours removes your name from them.',
       ip: 'The hash of your IP, 24 hours at most.',
       notices: 'Notifications, 90 days.',
       suggestions:
@@ -1411,6 +1415,46 @@ export const en: Translations = {
       unexpected: 'Something went wrong. Please try again.',
     },
   },
+  invitations: {
+    onlyTitle: 'Owned? is invitation only',
+    onlySubtitle:
+      'For now, new accounts can only be created with a link from someone who already uses it.',
+    askForOne:
+      'Ask whoever told you about Owned? for an invitation, and open the link they send you.',
+    tryDemo:
+      'Meanwhile, you can try it with a demo: an account with books in it that goes away the next day.',
+    haveAccount: 'I already have an account',
+    title: "You're invited",
+    subtitle: 'Create your account: just a name and a password. We do not ask for your email.',
+    checking: 'Checking the invitation…',
+    checkFailed: 'We could not check the invitation. Check your connection.',
+    closedTitle: 'Invitation closed',
+    closedSubtitle: 'This invitation can no longer create an account.',
+    closed: 'It has expired or has already been used. Ask whoever sent it for another one.',
+    friendTitle: 'Invite a friend',
+    friendIntro:
+      'Make a link for someone to create an account. Each link creates one account and lasts 7 days.',
+    create: 'Make a link',
+    another: 'Make another link',
+    sendIt: 'Send them this link',
+    linkHint:
+      'It works for one account until {{date}}. Keep it or send it now: you will not see it again.',
+    linkLabel: 'Invitation link',
+    share: 'Share',
+    shareText: 'Join me on Owned?, to keep track of your library',
+    left_one: 'You can have {{max}} invitations waiting at once. You have {{count}} left.',
+    left_other: 'You can have {{max}} invitations waiting at once. You have {{count}} left.',
+    noLimit_one: 'As an administrator you have no limit. You have {{count}} waiting.',
+    noLimit_other: 'As an administrator you have no limit. You have {{count}} waiting.',
+    notInDemo: 'You cannot invite anyone from a demo.',
+    problems: {
+      tooMany:
+        'You already have 3 invitations waiting. Each one is freed when it is used, or after 7 days.',
+      failed: 'The invitation could not be created. Try again.',
+      copyFailed: 'It could not be copied. Select the link and copy it by hand.',
+      shareFailed: 'It could not be shared. Copy it instead.',
+    },
+  },
   auth: {
     signIn: 'Sign in',
     signUp: 'Sign up',
@@ -1445,6 +1489,7 @@ export const en: Translations = {
       wrongCredentials: 'Wrong username or password.',
       tooManySignUps:
         'Too many accounts have been created from your network today. Try again tomorrow.',
+      invitationClosed: 'This invitation has expired or has already been used.',
       tooManyAttempts: 'Too many attempts. Wait a little and try again.',
       unexpected: 'Something went wrong. Please try again.',
     },

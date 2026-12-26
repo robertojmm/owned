@@ -21,7 +21,7 @@ export function redactHeaders(headers: Record<string, unknown>): Record<string, 
   );
 }
 
-const SECRET_PATHS = [/(\/shared-wish-lists\/)[^/?#]+/g, /(\/w\/)[^/?#]+/g];
+const SECRET_PATHS = [/(\/shared-wish-lists\/)[^/?#]+/g, /(\/w\/)[^/?#]+/g, /(\/invite\/)[^/?#]+/g];
 
 export function redactUrl(url: unknown): unknown {
   return typeof url === 'string'

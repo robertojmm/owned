@@ -81,14 +81,65 @@ export async function startTestApp({
   };
 }
 
-export async function signUp(url: string, username: string): Promise<string> {
-  const response = await callAuth(url, 'sign-up/email', {
-    username,
-    name: username,
-    password: 'Password1234!',
+export const ADMIN_PASSWORD = 'Admin1234!';
+
+const adminCookies = new Map<string, Promise<string>>();
+let signUpCount = 0;
+
+/** Signs in as the admin of the migrations, once for each app. */
+export function signInAsAdmin(url: string): Promise<string> {
+  const cookie =
+    adminCookies.get(url) ??
+    callAuth(url, 'sign-in/username', { username: 'admin', password: ADMIN_PASSWORD }).then(
+      readCookie,
+    );
+
+  adminCookies.set(url, cookie);
+
+  return cookie;
+}
+
+/** An invitation of the admin, from a network of its own, so that no limit gets in the way. */
+export async function invite(url: string, ip = nextIp()): Promise<string> {
+  const response = await fetch(`${url}/api/v1/invitations`, {
+    method: 'POST',
+    headers: { cookie: await signInAsAdmin(url), 'x-real-ip': ip },
   });
 
+  if (!response.ok) {
+    throw new Error(await response.text());
+  }
+
+  return ((await response.json()) as { code: string }).code;
+}
+
+export function signUpWithInvitation(
+  url: string,
+  body: { code: string; username: string; password: string },
+  ip = nextIp(),
+) {
+  return fetch(`${url}/api/v1/invitations/sign-up`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', origin: BACKEND_URL, 'x-real-ip': ip },
+    body: JSON.stringify(body),
+  });
+}
+
+export async function signUp(url: string, username: string): Promise<string> {
+  const ip = nextIp();
+  const response = await signUpWithInvitation(
+    url,
+    { code: await invite(url, ip), username, password: 'Password1234!' },
+    ip,
+  );
+
   return readCookie(response);
+}
+
+function nextIp(): string {
+  signUpCount++;
+
+  return `10.200.${Math.floor(signUpCount / 250)}.${signUpCount % 250}`;
 }
 
 export async function readCookie(response: Response): Promise<string> {

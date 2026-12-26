@@ -39,6 +39,17 @@ test('hides the links of shared wish lists, which let anyone see them', () => {
   });
 });
 
+test('hides the invitations in the page a request comes from', () => {
+  const request = redactRequest({
+    url: '/api/v1/invitations/check',
+    params: { splat: ['v1', 'invitations', 'check'] },
+    headers: { referer: 'https://owned.example/invite/Qx-JYpD0uXNxHQ0RNkmdwXa_7c2LbV9e' },
+  });
+
+  assert.equal(request.url, '/api/v1/invitations/check');
+  assert.deepEqual(request.headers, { referer: `https://owned.example/invite/${REDACTED}` });
+});
+
 test('keeps the rest of the requests as they come', () => {
   const params = { splat: ['v1', 'collection', 'wanted-books'] };
   const request = redactRequest({

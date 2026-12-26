@@ -84,7 +84,7 @@ describe('Admin panel API', () => {
     assert.equal(overview.body.readerCount, 3);
     assert.equal(overview.body.signUps.length, 12);
     assert.equal(overview.body.signUps.at(-1).count, 3);
-    assert.equal(overview.body.activeLastWeek, 2);
+    assert.equal(overview.body.activeLastWeek, 3, 'the readers, and the admin who invited them');
 
     const found = await call('GET', 'admin/readers?q=MAR', admin);
     assert.equal(found.body.total, 1);
