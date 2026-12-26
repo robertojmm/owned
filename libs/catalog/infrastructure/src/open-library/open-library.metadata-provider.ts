@@ -91,7 +91,7 @@ export class OpenLibraryMetadataProvider extends MetadataProvider {
     );
 
     return docs
-      .map(work => toBookMatch(work, editionsOf(work)[0]))
+      .map(work => toBookMatch(work, editionsOf(work)[0], { lendsWorkCover: true }))
       .filter(match => match !== undefined);
   }
 

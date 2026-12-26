@@ -4,9 +4,12 @@ import { Module } from '@nestjs/common';
 import {
   AddManualBookUseCase,
   BookUsage,
+  BorrowCoverUseCase,
   CatalogInformationRepository,
   CatalogRepository,
   CoverImages,
+  CoverSearches,
+  EditionsFetcher,
   EditManualBookUseCase,
   FindBookUseCase,
   FindEditionUseCase,
@@ -23,11 +26,13 @@ import {
 } from '@owned/catalog-application';
 import type { Database } from '@owned/database';
 import { Clock, UnitOfWork } from '@owned/domain-driven-design-application';
+import { JobQueue } from '@owned/job-queue';
 import { KyselyUnitOfWork, KyselyUnitOfWorkModule } from '@owned/kysely-unit-of-work';
 import { EntryJournal, SyncJournalModule } from '@owned/sync-journal';
 import { SystemClockModule } from '@owned/system-clock';
 import { TemporaryStore } from '@owned/temporary-store';
 
+import { JobCoverSearches } from './adapters/job-cover-searches';
 import { CircuitBreakerMetadataProviderDecorator } from './decorators/circuit-breaker.metadata-provider-decorator';
 import { CircuitBreakerSummaryProviderDecorator } from './decorators/circuit-breaker.summary-provider-decorator';
 import { NotFoundCacheMetadataProviderDecorator } from './decorators/not-found-cache.metadata-provider-decorator';
@@ -35,6 +40,7 @@ import { RateLimitMetadataProviderDecorator } from './decorators/rate-limit.meta
 import { RateLimitSummaryProviderDecorator } from './decorators/rate-limit.summary-provider-decorator';
 import { CatalogController } from './http/catalog.controller';
 import { CoverController } from './http/cover.controller';
+import { BorrowCoverJob } from './jobs/borrow-cover.job';
 import { LookUpEditionDetailsJob } from './jobs/look-up-edition-details.job';
 import { OpenLibraryMetadataProvider } from './open-library/open-library.metadata-provider';
 import { OpenLibraryCoverImages } from './open-library/open-library-cover-images';
@@ -134,11 +140,37 @@ import { WIKIPEDIA, WikipediaSummaryProvider } from './wikipedia/wikipedia.summa
       ],
     },
     {
-      provide: FindEditionUseCase,
-      useFactory: (catalog: CatalogRepository, provider: MetadataProvider, uow: UnitOfWork) =>
-        new FindEditionUseCase(catalog, provider, uow),
-      inject: [CatalogRepository, MetadataProvider, UnitOfWork],
+      provide: CoverSearches,
+      useFactory: (jobs: JobQueue) => new JobCoverSearches(jobs),
+      inject: [JobQueue],
     },
+    {
+      provide: FindEditionUseCase,
+      useFactory: (
+        catalog: CatalogRepository,
+        provider: MetadataProvider,
+        uow: UnitOfWork,
+        coverSearches: CoverSearches,
+      ) => new FindEditionUseCase(catalog, provider, uow, coverSearches),
+      inject: [CatalogRepository, MetadataProvider, UnitOfWork, CoverSearches],
+    },
+    {
+      provide: EditionsFetcher,
+      useFactory: (
+        catalog: CatalogRepository,
+        provider: MetadataProvider,
+        uow: UnitOfWork,
+        clock: Clock,
+      ) => new EditionsFetcher(catalog, provider, uow, clock),
+      inject: [CatalogRepository, MetadataProvider, UnitOfWork, Clock],
+    },
+    {
+      provide: BorrowCoverUseCase,
+      useFactory: (catalog: CatalogRepository, editions: EditionsFetcher) =>
+        new BorrowCoverUseCase(catalog, editions),
+      inject: [CatalogRepository, EditionsFetcher],
+    },
+    BorrowCoverJob,
     {
       provide: LookUpEditionDetailsUseCase,
       useFactory: (
@@ -158,13 +190,9 @@ import { WIKIPEDIA, WikipediaSummaryProvider } from './wikipedia/wikipedia.summa
     },
     {
       provide: ListEditionsUseCase,
-      useFactory: (
-        catalog: CatalogRepository,
-        provider: MetadataProvider,
-        uow: UnitOfWork,
-        clock: Clock,
-      ) => new ListEditionsUseCase(catalog, provider, uow, clock),
-      inject: [CatalogRepository, MetadataProvider, UnitOfWork, Clock],
+      useFactory: (catalog: CatalogRepository, editions: EditionsFetcher) =>
+        new ListEditionsUseCase(catalog, editions),
+      inject: [CatalogRepository, EditionsFetcher],
     },
     {
       provide: SearchBooksQuery,

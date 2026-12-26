@@ -10,6 +10,7 @@ import {
 } from '@owned/catalog-infrastructure';
 import type { UnknownAny } from '@owned/custom-types';
 
+import { FakeJobQueue } from './test-support/fake-job-queue.js';
 import type { FakeMetadataProvider } from './test-support/fake-metadata-provider.js';
 import { signUp, startTestApp } from './test-support/test-app.js';
 
@@ -28,6 +29,7 @@ describe('Catalog API', () => {
   let app: NestApplication;
   let url: string;
   let provider: FakeMetadataProvider;
+  const jobs = new FakeJobQueue();
   let cookie: string;
 
   async function get(path: string, headers: Record<string, string> = { cookie }) {
@@ -37,7 +39,7 @@ describe('Catalog API', () => {
   }
 
   before(async () => {
-    ({ app, url, metadataProvider: provider } = await startTestApp());
+    ({ app, url, metadataProvider: provider } = await startTestApp({ jobs }));
 
     cookie = await signUp(url, 'reader');
   });
@@ -46,6 +48,7 @@ describe('Catalog API', () => {
     provider.requests.length = 0;
     provider.isDown = false;
     provider.editions.clear();
+    jobs.jobs.length = 0;
   });
 
   after(() => app?.close());
@@ -68,6 +71,42 @@ describe('Catalog API', () => {
     assert.equal(first.body.book.title, 'Dune Messiah');
     assert.deepEqual(second.body, first.body);
     assert.deepEqual(provider.requests, [ISBN]);
+  });
+
+  test('borrows a cover later on for an edition that comes without one', async () => {
+    const isbn = '9788466357005';
+    const cover = 'https://covers.openlibrary.org/b/id/7-M.jpg';
+    const childrenOfDune = {
+      book: { ...duneMessiah.book, source: { provider: 'open-library', bookId: 'OL893516W' } },
+      edition: { title: 'Hijos de Dune' },
+    };
+    provider.editions.set(isbn, childrenOfDune);
+
+    const scanned = await get(`editions/${isbn}`);
+    assert.equal(scanned.body.coverUrl, undefined);
+    assert.deepEqual(
+      jobs.jobs.map(({ name }) => name),
+      ['borrow-cover'],
+    );
+
+    provider.editions.set(isbn, {
+      ...childrenOfDune,
+      edition: { title: 'Hijos de Dune', coverUrl: cover, isCoverBorrowed: true },
+    });
+    await jobs.runAll();
+
+    assert.equal((await get(`editions/${isbn}`)).body.coverUrl, cover);
+    assert.deepEqual(provider.requests, [isbn, 'editions of OL893516W']);
+  });
+
+  test('asks for no cover when the edition comes with its own', async () => {
+    provider.editions.set('9788466394680', {
+      book: { ...duneMessiah.book, source: { provider: 'open-library', bookId: 'OL893517W' } },
+      edition: { ...duneMessiah.edition, coverUrl: 'https://covers.openlibrary.org/b/id/8-M.jpg' },
+    });
+
+    assert.equal((await get('editions/9788466394680')).status, 200);
+    assert.deepEqual(jobs.jobs, []);
   });
 
   test('tells apart not found, not an ISBN and not available', async () => {

@@ -127,10 +127,12 @@ describe('Year in review API', () => {
     );
     assert.equal(first.averageRating, 4);
     assert.deepEqual(
-      jobs.jobs.map(({ name, data }) => ({
-        name,
-        isbns: [...(data as { isbns: string[] }).isbns].sort(),
-      })),
+      jobs.jobs
+        .filter(({ name }) => name === 'look-up-edition-details')
+        .map(({ name, data }) => ({
+          name,
+          isbns: [...(data as { isbns: string[] }).isbns].sort(),
+        })),
       [{ name: 'look-up-edition-details', isbns: WORKS.map(({ isbn }) => isbn).sort() }],
     );
 

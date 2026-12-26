@@ -13,6 +13,7 @@ const NOT_A_LANGUAGE = new Set(['und', 'mul', 'zxx']);
 export function toBookMatch(
   work: OpenLibraryWork,
   edition: Nullish<OpenLibraryEdition>,
+  { lendsWorkCover = false } = {},
 ): Nullish<BookMatch> {
   const title = cleanText(work.title) ?? cleanText(edition?.title);
 
@@ -26,7 +27,9 @@ export function toBookMatch(
       title,
       authors: (work.author_name ?? []).map(cleanText).filter(name => name !== undefined),
     },
-    edition: withWorkCover(toEditionDetails(edition, title), work.cover_i),
+    edition: lendsWorkCover
+      ? withWorkCover(toEditionDetails(edition, title), work.cover_i)
+      : toEditionDetails(edition, title),
   };
 }
 

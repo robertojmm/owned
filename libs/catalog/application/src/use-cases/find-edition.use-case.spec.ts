@@ -7,6 +7,7 @@ import { InvalidIsbnException, UserId } from '@owned/shared-kernel';
 import { MetadataProviderUnavailableException } from '../exceptions/metadata-provider-unavailable.exception';
 import type { BookMatch } from '../ports/metadata-provider';
 import {
+  FakeCoverSearches,
   FakeMetadataProvider,
   FakeUnitOfWork,
   InMemoryCatalogRepository,
@@ -29,9 +30,15 @@ function setUp(match?: BookMatch) {
   const uow = new FakeUnitOfWork();
   const catalog = new InMemoryCatalogRepository();
   const provider = new FakeMetadataProvider(uow);
+  const coverSearches = new FakeCoverSearches();
   provider.match = match;
 
-  return { catalog, provider, useCase: new FindEditionUseCase(catalog, provider, uow) };
+  return {
+    catalog,
+    provider,
+    coverSearches,
+    useCase: new FindEditionUseCase(catalog, provider, uow, coverSearches),
+  };
 }
 
 describe('FindEditionUseCase', () => {
@@ -56,6 +63,27 @@ describe('FindEditionUseCase', () => {
 
     assert.deepEqual(second, first);
     assert.deepEqual(provider.requested, [isbn]);
+  });
+
+  test('asks for a borrowed cover when the new edition has none of its own', async () => {
+    const { catalog, coverSearches, useCase } = setUp(it);
+
+    await useCase.execute({ isbn, userId, canShare: false });
+    await useCase.execute({ isbn, userId, canShare: false });
+
+    const [entry] = catalog.entries.values();
+    assert.deepEqual(coverSearches.requested, [entry?.book.id.toPrimitives()]);
+  });
+
+  test('asks for no cover when the new edition brings its own', async () => {
+    const { coverSearches, useCase } = setUp({
+      ...it,
+      edition: { ...it.edition, coverUrl: 'https://covers.openlibrary.org/b/id/1-M.jpg' },
+    });
+
+    await useCase.execute({ isbn, userId, canShare: false });
+
+    assert.deepEqual(coverSearches.requested, []);
   });
 
   test('fails when nobody knows the edition, keeping nothing', async () => {

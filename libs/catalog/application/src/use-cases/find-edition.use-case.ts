@@ -6,6 +6,7 @@ import {
 import { Isbn, UserId } from '@owned/shared-kernel';
 
 import type { CatalogRepository } from '../ports/catalog.repository';
+import type { CoverSearches } from '../ports/cover-searches';
 import type { MetadataProvider } from '../ports/metadata-provider';
 import { canEdit } from '../services/manual-book-editor';
 import { type EditionView, toEditionView } from '../views/edition-view';
@@ -21,6 +22,7 @@ export class FindEditionUseCase extends UseCase<FindEditionInput, EditionView> {
     private readonly catalog: CatalogRepository,
     private readonly provider: MetadataProvider,
     private readonly uow: UnitOfWork,
+    private readonly coverSearches: CoverSearches,
   ) {
     super();
   }
@@ -46,6 +48,12 @@ export class FindEditionUseCase extends UseCase<FindEditionInput, EditionView> {
       throw new NotFoundException('Edition', isbn.toPrimitives());
     }
 
-    return toEditionView(await this.uow.run(() => this.catalog.findOrAdd(isbn, match)));
+    const added = await this.uow.run(() => this.catalog.findOrAdd(isbn, match));
+
+    if (!added.edition.coverUrl) {
+      await this.coverSearches.request(added.book.id);
+    }
+
+    return toEditionView(added);
   }
 }

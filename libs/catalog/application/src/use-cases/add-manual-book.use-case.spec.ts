@@ -9,6 +9,7 @@ import { MetadataProviderUnavailableException } from '../exceptions/metadata-pro
 import { GetBookQuery } from '../queries/get-book.query';
 import { SearchBooksQuery } from '../queries/search-books.query';
 import {
+  FakeCoverSearches,
   FakeMetadataProvider,
   FakeUnitOfWork,
   InMemoryCatalogRepository,
@@ -50,7 +51,7 @@ describe('A book added by hand', () => {
     catalog = new InMemoryCatalogRepository();
     provider = new FakeMetadataProvider(uow);
     add = new AddManualBookUseCase(catalog, uow);
-    find = new FindEditionUseCase(catalog, provider, uow);
+    find = new FindEditionUseCase(catalog, provider, uow, new FakeCoverSearches());
     get = new GetBookQuery(catalog);
     search = new SearchBooksQuery(catalog, provider);
   });

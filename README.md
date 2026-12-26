@@ -158,7 +158,7 @@ Synopses also come from **[Wikipedia](https://www.wikipedia.org)**, behind a [po
 
 ### Borrowed covers
 
-When Open Library has no cover for an edition, it [borrows one](libs/catalog/infrastructure/src/open-library/to-found-editions.ts) from another edition of the same book: the newest in its language, else the newest in English. With neither, it keeps the drawn cover with its title and authors. Looking up an ISBN only tells the main cover of the work, so that one goes first; the editions of the book, when they are listed or refreshed from the admin panel, bring a better one. A borrowed cover is marked as such, is shown with a note on the book page, and is replaced whenever a better one turns up, or taken back when none does, but a cover of its own never is.
+When Open Library has no cover for an edition, it [borrows one](libs/catalog/infrastructure/src/open-library/to-found-editions.ts) from another edition of the same book: the newest in its language, else the newest in English. With neither, it keeps the drawn cover with its title and authors. An edition added by its ISBN without a cover of its own shows the drawn one at first, and a [job](libs/catalog/application/src/use-cases/borrow-cover.use-case.ts) lists the editions of its book to borrow one, unless they were listed in the last month. The covers in the search results are those of the work, only to be shown. A borrowed cover is marked as such, is shown with a note on the book page, and is replaced whenever a better one turns up, or taken back when none does, but a cover of its own never is.
 
 ### Completing books in the background
 
@@ -168,7 +168,7 @@ A book saved with just its ISBN is completed by a job, without its reader coming
 - A book that cannot be looked up does not stop the rest. It is tried again after 1, 5 and 30 minutes.
 - Once a day, a cron asks again for every book still pending, which also covers any lost job.
 - Up to 300 ISBNs can be sent at once. Those the catalog already knows are added straight away, and the rest are left to these jobs, which start without waiting.
-- The same queue looks up the page count of the editions finished in a year, the first time someone opens that year in review.
+- The same queue looks up the page count of the editions finished in a year, the first time someone opens that year in review, and borrows a cover for the editions that come without one.
 
 ### Merging duplicates
 

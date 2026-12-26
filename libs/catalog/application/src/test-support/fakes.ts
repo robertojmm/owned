@@ -22,6 +22,7 @@ import {
   type Fetched,
 } from '../ports/catalog-information.repository';
 import { type CoverImage, CoverImages } from '../ports/cover-images';
+import { CoverSearches } from '../ports/cover-searches';
 import {
   type BookMatch,
   type BookSource,
@@ -60,7 +61,7 @@ export class InMemoryCatalogRepository extends CatalogRepository {
       : this.entries.get(isbn.toPrimitives());
   }
 
-  async findBook(id: BookId, userId: UserId): Promise<Nullish<Book>> {
+  async findBook(id: BookId, userId?: UserId): Promise<Nullish<Book>> {
     return [...this.findVisible(userId), ...this.books].find(({ book }) => book.id.isEqualTo(id))
       ?.book;
   }
@@ -133,8 +134,10 @@ export class InMemoryCatalogRepository extends CatalogRepository {
     return this.findVisible(userId).filter(({ book }) => book.title.includes(text));
   }
 
-  private findVisible(userId: UserId): ManualBook[] {
-    return this.manualBooks.filter(({ ownerId }) => !ownerId || ownerId.isEqualTo(userId));
+  private findVisible(userId?: UserId): ManualBook[] {
+    return this.manualBooks.filter(
+      ({ ownerId }) => !ownerId || (userId !== undefined && ownerId.isEqualTo(userId)),
+    );
   }
 
   async findOrAdd(isbn: Isbn, { book: found, edition }: BookMatch): Promise<CatalogEntry> {
@@ -144,6 +147,14 @@ export class InMemoryCatalogRepository extends CatalogRepository {
     this.entries.set(isbn.toPrimitives(), entry);
 
     return entry;
+  }
+}
+
+export class FakeCoverSearches extends CoverSearches {
+  readonly requested: string[] = [];
+
+  async request(bookId: BookId): Promise<void> {
+    this.requested.push(bookId.toPrimitives());
   }
 }
 

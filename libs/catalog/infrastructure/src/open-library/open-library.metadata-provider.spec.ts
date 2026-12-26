@@ -27,8 +27,7 @@ const BOOKS: Record<string, BookMatch> = {
       publisher: 'Penguin Random House Grupo Editorial',
       publishedYear: 2021,
       language: 'es',
-      coverUrl: cover(6976407),
-      isCoverBorrowed: true,
+      coverUrl: undefined,
     },
   },
   '9788418037016': {
@@ -207,6 +206,20 @@ describe('OpenLibraryMetadataProvider', () => {
   });
 
   describe('searching by title', () => {
+    test('shows the cover of the book when its edition has none', async () => {
+      const provider = respondWith({
+        key: '/works/OL1W',
+        title: 'It',
+        cover_i: 7,
+        editions: { docs: [{ title: 'It', isbn: [ISBN.toPrimitives()] }] },
+      });
+
+      const [match] = await provider.searchByTitle({ text: 'it', language: 'es' });
+
+      assert.equal(match?.edition.coverUrl, cover(7));
+      assert.equal(match?.edition.isCoverBorrowed, true);
+    });
+
     test('gives each book with its edition in the language of the user', async () => {
       const { provider, requests } = setUp(() => new Response(fixture('title-dune')));
 

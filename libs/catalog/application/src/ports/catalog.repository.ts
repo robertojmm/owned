@@ -33,7 +33,7 @@ export abstract class CatalogRepository {
   abstract findByIsbn(isbn: Isbn, userId: UserId): Promise<Nullish<CatalogEntry>>;
   abstract findOrAdd(isbn: Isbn, match: BookMatch): Promise<CatalogEntry>;
 
-  abstract findBook(id: BookId, userId: UserId): Promise<Nullish<Book>>;
+  abstract findBook(id: BookId, userId?: UserId): Promise<Nullish<Book>>;
   abstract findBookBySource(source: BookSource): Promise<Nullish<Book>>;
   abstract findKnownBooks(sources: readonly BookSource[]): Promise<KnownBook[]>;
   abstract findOrAddBook(book: FoundBook): Promise<Book>;

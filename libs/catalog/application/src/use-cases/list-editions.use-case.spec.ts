@@ -6,6 +6,7 @@ import { Clock, NotFoundException } from '@owned/domain-driven-design-applicatio
 import { BookId, Isbn, UserId } from '@owned/shared-kernel';
 
 import { MetadataProviderUnavailableException } from '../exceptions/metadata-provider-unavailable.exception';
+import { EditionsFetcher } from '../services/editions-fetcher';
 import {
   FakeMetadataProvider,
   FakeUnitOfWork,
@@ -43,7 +44,7 @@ describe('ListEditionsUseCase', () => {
     const catalog = new InMemoryCatalogRepository();
     clock = new FakeClock();
     provider = new FakeMetadataProvider(uow);
-    useCase = new ListEditionsUseCase(catalog, provider, uow, clock);
+    useCase = new ListEditionsUseCase(catalog, new EditionsFetcher(catalog, provider, uow, clock));
 
     const book = await catalog.findOrAddBook({
       source: { provider: 'open-library', bookId: 'OL893461W' },
