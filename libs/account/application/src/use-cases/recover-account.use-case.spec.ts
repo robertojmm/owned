@@ -6,7 +6,12 @@ import { UserId } from '@owned/shared-kernel';
 
 import { RecoveryRefusedException } from '../exceptions/recovery-refused.exception';
 import { GetRecoveryCodeStatusQuery } from '../queries/get-recovery-code-status.query';
-import { CountingSecrets, InMemoryCredentials, InMemoryRecoveryCodes } from '../test-support/fakes';
+import {
+  CountingSecrets,
+  ImmediateUnitOfWork,
+  InMemoryCredentials,
+  InMemoryRecoveryCodes,
+} from '../test-support/fakes';
 import { CreateRecoveryCodeUseCase } from './create-recovery-code.use-case';
 import { RecoverAccountUseCase } from './recover-account.use-case';
 
@@ -15,13 +20,15 @@ function setUp() {
   const secrets = new CountingSecrets();
   const credentials = new InMemoryCredentials();
   const userId = credentials.add('ana_reads');
+  const uow = new ImmediateUnitOfWork();
 
   return {
     codes,
     credentials,
     userId,
     create: new CreateRecoveryCodeUseCase(codes, secrets),
-    recover: new RecoverAccountUseCase(credentials, codes, secrets),
+    uow,
+    recover: new RecoverAccountUseCase(credentials, codes, secrets, uow),
     status: new GetRecoveryCodeStatusQuery(codes),
   };
 }
@@ -47,7 +54,7 @@ describe('Recovery codes', () => {
   });
 
   test('the code opens the account with a new password, and is swapped for another', async () => {
-    const { create, recover, credentials, userId } = setUp();
+    const { create, recover, credentials, userId, uow } = setUp();
     const { code } = await create.execute({ userId: userId.toPrimitives() });
 
     const next = await recover.execute({
@@ -58,6 +65,7 @@ describe('Recovery codes', () => {
 
     assert.equal(credentials.passwords.get(userId.toPrimitives()), 'a new password');
     assert.notEqual(next.code, code);
+    assert.equal(uow.runs, 1, 'the code, the password and the new code change together');
     await assert.rejects(
       recover.execute({ username: 'ana_reads', code, newPassword: 'once more, please' }),
       RecoveryRefusedException,

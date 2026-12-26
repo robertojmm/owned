@@ -4,5 +4,6 @@ import type { UserId } from '@owned/shared-kernel';
 
 export abstract class Credentials {
   abstract findUserId(username: string): Promise<Nullish<UserId>>;
-  abstract replacePassword(userId: UserId, password: NewPassword): Promise<void>;
+  abstract hash(password: NewPassword): Promise<string>;
+  abstract replacePassword(userId: UserId, passwordHash: string): Promise<void>;
 }

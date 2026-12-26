@@ -56,8 +56,12 @@ export class InMemoryCredentials extends Credentials {
     return this.users.get(username);
   }
 
-  async replacePassword(userId: UserId, password: NewPassword): Promise<void> {
-    this.passwords.set(userId.toPrimitives(), password.value);
+  async hash(password: NewPassword): Promise<string> {
+    return password.value;
+  }
+
+  async replacePassword(userId: UserId, passwordHash: string): Promise<void> {
+    this.passwords.set(userId.toPrimitives(), passwordHash);
   }
 
   add(username: string): UserId {

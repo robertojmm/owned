@@ -92,8 +92,9 @@ import { KyselyRecoveryCodeRepository } from './persistence/kysely-recovery-code
         credentials: Credentials,
         codes: RecoveryCodeRepository,
         secrets: RecoveryCodeSecrets,
-      ) => new RecoverAccountUseCase(credentials, codes, secrets),
-      inject: [Credentials, RecoveryCodeRepository, RecoveryCodeSecrets],
+        uow: UnitOfWork,
+      ) => new RecoverAccountUseCase(credentials, codes, secrets, uow),
+      inject: [Credentials, RecoveryCodeRepository, RecoveryCodeSecrets, UnitOfWork],
     },
     {
       provide: ExportPersonalDataQuery,

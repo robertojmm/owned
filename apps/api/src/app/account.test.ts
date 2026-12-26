@@ -162,6 +162,41 @@ describe('Account API', () => {
     assert.equal(again.status, 401);
   });
 
+  test('a recovery that fails halfway changes nothing: the code, the password and the sessions stay', async () => {
+    const cookie = await signUp(url, 'Unlucky');
+    const { code } = await ok('POST', 'account/recovery-code', cookie);
+    await sql`
+      create function refuse_recovery_codes() returns trigger language plpgsql as $$
+      begin raise exception 'the database broke down'; end $$
+    `.execute(db);
+    await sql`
+      create trigger refuse_recovery_codes before insert on recovery_code
+      for each row execute function refuse_recovery_codes()
+    `.execute(db);
+
+    try {
+      const failed = await json('POST', 'account/recover', '', {
+        username: 'unlucky',
+        code,
+        newPassword: 'a brand new one',
+      });
+      assert.equal(failed.status, 500);
+    } finally {
+      await sql`drop trigger refuse_recovery_codes on recovery_code`.execute(db);
+      await sql`drop function refuse_recovery_codes()`.execute(db);
+    }
+
+    assert.ok(await isSignedIn(cookie), 'the sessions are still open');
+    assert.ok(await signIn('unlucky'), 'the old password still works');
+    const recovered = await json('POST', 'account/recover', '', {
+      username: 'unlucky',
+      code,
+      newPassword: 'a brand new one',
+    });
+    assert.equal(recovered.status, 200, 'the code still works');
+    assert.equal(await isSignedIn(cookie), false);
+  });
+
   test('a new code makes the one before useless', async () => {
     const cookie = await signUp(url, 'TwoCodes');
     const { code: old } = await ok('POST', 'account/recovery-code', cookie);

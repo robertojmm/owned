@@ -12,6 +12,7 @@ export * from './owned-book.db-table';
 export * from './reader-profile.db-table';
 export * from './reading.db-table';
 export * from './recovery-code.db-table';
+export * from './session.db-table';
 export * from './sync.db-table';
 export * from './user.db-table';
 export * from './wanted-book.db-table';

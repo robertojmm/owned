@@ -1,5 +1,5 @@
 import { NewPassword, RecoveryCode } from '@owned/account-domain';
-import { UseCase } from '@owned/domain-driven-design-application';
+import { type UnitOfWork, UseCase } from '@owned/domain-driven-design-application';
 
 import { RecoveryRefusedException } from '../exceptions/recovery-refused.exception';
 import type { Credentials } from '../ports/credentials';
@@ -18,6 +18,7 @@ export class RecoverAccountUseCase extends UseCase<RecoverAccountInput, Recovery
     private readonly credentials: Credentials,
     private readonly codes: RecoveryCodeRepository,
     private readonly secrets: RecoveryCodeSecrets,
+    private readonly uow: UnitOfWork,
   ) {
     super();
   }
@@ -26,15 +27,16 @@ export class RecoverAccountUseCase extends UseCase<RecoverAccountInput, Recovery
     const code = RecoveryCode.fromString(input.code);
     const newPassword = NewPassword.create(input.newPassword);
     const userId = await this.credentials.findUserId(input.username.trim().toLowerCase());
-
-    if (!userId || !(await this.codes.consume(userId, this.secrets.hash(code)))) {
-      throw new RecoveryRefusedException();
-    }
-
-    await this.credentials.replacePassword(userId, newPassword);
-
     const next = this.secrets.generate();
-    await this.codes.save(userId, this.secrets.hash(next));
+
+    await this.uow.run(async () => {
+      if (!userId || !(await this.codes.consume(userId, this.secrets.hash(code)))) {
+        throw new RecoveryRefusedException();
+      }
+
+      await this.credentials.replacePassword(userId, await this.credentials.hash(newPassword));
+      await this.codes.save(userId, this.secrets.hash(next));
+    });
 
     return { code: next.toString() };
   }

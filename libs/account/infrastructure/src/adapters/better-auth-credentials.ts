@@ -6,6 +6,8 @@ import type { Database } from '@owned/database';
 import type { KyselyUnitOfWork } from '@owned/kysely-unit-of-work';
 import { UserId } from '@owned/shared-kernel';
 
+const PASSWORD_PROVIDER = 'credential';
+
 export class BetterAuthCredentials extends Credentials {
   constructor(
     private readonly auth: Auth,
@@ -24,11 +26,20 @@ export class BetterAuthCredentials extends Credentials {
     return row && UserId.fromString(row.id);
   }
 
-  async replacePassword(userId: UserId, password: NewPassword): Promise<void> {
-    const context = await this.auth.$context;
-    const hash = await context.password.hash(password.value);
+  async hash(password: NewPassword): Promise<string> {
+    return (await this.auth.$context).password.hash(password.value);
+  }
 
-    await context.internalAdapter.updatePassword(userId.toPrimitives(), hash);
-    await context.internalAdapter.deleteUserSessions(userId.toPrimitives());
+  async replacePassword(userId: UserId, passwordHash: string): Promise<void> {
+    const id = userId.toPrimitives();
+
+    await this.uow.db
+      .updateTable('account')
+      .set({ password: passwordHash, updatedAt: new Date() })
+      .where('userId', '=', id)
+      .where('providerId', '=', PASSWORD_PROVIDER)
+      .where('accountId', '=', id)
+      .execute();
+    await this.uow.db.deleteFrom('session').where('userId', '=', id).execute();
   }
 }
