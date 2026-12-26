@@ -50,6 +50,7 @@
 - [Stack](#stack)
   - [API](#api)
   - [Looking up books](#looking-up-books)
+  - [Borrowed covers](#borrowed-covers)
   - [Completing books in the background](#completing-books-in-the-background)
   - [Merging duplicates](#merging-duplicates)
   - [Readers and goals](#readers-and-goals)
@@ -104,7 +105,7 @@
 - **Do I own it?** Scan a barcode, or search by title, author or ISBN, to know whether you own the book, another edition of it, or want it.
 - **Collection and wish list**, filtered and sorted. A wish is for any edition or a given one, and goes away once fulfilled. The wish list can be shared by a link, with no account needed to open it.
 - **Adding books**: one by one, up to 300 at a time by scanning or pasting ISBNs, or by hand when nobody knows them. Books saved with just their ISBN are completed in the background.
-- **About each book**: covers, synopsis in your language when there is one, pages, format and series, from Open Library. With no synopsis, the introduction of its Wikipedia article, in Spanish or English, with its link and license. When the synopsis can be read in more than one language, the reader can switch between them.
+- **About each book**: covers (from another edition of the same book when its own is missing, and said so), synopsis in your language when there is one, pages, format and series, from Open Library. With no synopsis, the introduction of its Wikipedia article, in Spanish or English, with its link and license. When the synopsis can be read in more than one language, the reader can switch between them.
 - **Readings and ratings**, with optional dates and as many rereads as wanted, the page you are on, a review once read, a yearly reading goal with its pace, and a year in review that can be shared as an image.
 - **Readers**: a drawn picture, an optional public profile at `u/username`, and how alike two readers rate.
 - **Social**: follow public readers and see what they start, how far they have read, what they finish, rate and review; discover readers who rate like you and the books they loved; mark the reviews that helped you.
@@ -152,6 +153,10 @@ Synopses also come from **[Wikipedia](https://www.wikipedia.org)**, behind a [po
 - The book page also gets one synopsis for each language, chosen in the same order, so the reader can switch language without another request. Those whose language cannot be told are not offered.
 - A text from Wikipedia is shown with a link to its article and to its license, CC BY-SA 4.0, as the license asks.
 - Every synopsis, from Open Library for the book or the edition and from Wikipedia, is kept in one table, `book_description`, with where it came from, its language and its address. The language of those from Open Library is guessed when they are fetched.
+
+### Borrowed covers
+
+When Open Library has no cover for an edition, it [borrows one](libs/catalog/infrastructure/src/open-library/to-found-editions.ts) from another edition of the same book: the newest in its language, else the newest in English. With neither, it keeps the drawn cover with its title and authors. Looking up an ISBN only tells the main cover of the work, so that one goes first; the editions of the book, when they are listed or refreshed from the admin panel, bring a better one. A borrowed cover is marked as such, is shown with a note on the book page, and is replaced whenever a better one turns up, or taken back when none does, but a cover of its own never is.
 
 ### Completing books in the background
 

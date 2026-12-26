@@ -15,6 +15,22 @@ const cover = (id: number) => `https://covers.openlibrary.org/b/id/${id}-M.jpg`;
 const openLibrary = (bookId: string) => ({ provider: 'open-library', bookId });
 
 const BOOKS: Record<string, BookMatch> = {
+  '9788466357005': {
+    book: {
+      source: openLibrary('OL893516W'),
+      title: 'Children of Dune',
+      authors: ['Frank Herbert'],
+    },
+    edition: {
+      title: 'Hijos de Dune. Nueva Edición / Children of Dune',
+      subtitle: undefined,
+      publisher: 'Penguin Random House Grupo Editorial',
+      publishedYear: 2021,
+      language: 'es',
+      coverUrl: cover(6976407),
+      isCoverBorrowed: true,
+    },
+  },
   '9788418037016': {
     book: {
       source: openLibrary('OL21745884W'),
@@ -307,6 +323,47 @@ describe('OpenLibraryMetadataProvider', () => {
         coverUrl: cover(5277575),
       });
       assert.ok(codes.includes('9788401469329'), 'from its ISBN-10');
+    });
+
+    test('lends a cover to editions without one: the newest in their language, else in English', async () => {
+      const { provider } = setUp(() => new Response(fixture('editions-children-of-dune')));
+      const editions = await provider.findEditions({
+        source: openLibrary('OL893516W'),
+        title: 'Children of Dune',
+        authors: ['Frank Herbert'],
+      });
+      const coverOf = (code: string) => {
+        const { details } = editions.find(({ isbn }) => isbn.toPrimitives() === code) ?? {};
+        return [details?.coverUrl, details?.isCoverBorrowed];
+      };
+
+      assert.deepEqual(coverOf('9788466357005'), [cover(7280599), true]);
+      assert.deepEqual(coverOf('9787559411174'), [cover(14613340), true]);
+      assert.deepEqual(coverOf('9789994737505'), [cover(14613340), true]);
+      assert.deepEqual(coverOf('9780593548455'), [cover(14613340), undefined]);
+    });
+
+    test('lends no cover when there is none in their language nor in English', async () => {
+      const { provider } = setUp(() =>
+        Response.json({
+          entries: [
+            { isbn_13: ['9782266320481'], languages: [{ key: '/languages/fre' }], covers: [111] },
+            { isbn_13: ['9783453317178'], languages: [{ key: '/languages/ger' }] },
+          ],
+        }),
+      );
+
+      assert.deepEqual(
+        (await provider.findEditions(BOOK)).map(({ isbn, details }) => [
+          isbn.toPrimitives(),
+          details.coverUrl,
+          details.isCoverBorrowed,
+        ]),
+        [
+          ['9782266320481', cover(111), undefined],
+          ['9783453317178', undefined, undefined],
+        ],
+      );
     });
 
     test('copes with missing and useless details', async () => {

@@ -35,6 +35,9 @@ export const EditionResponseSchema = Schema.create(Type =>
     {
       isbn: Type.String({ description: 'Always an ISBN-13, without separators' }),
       ...EDITION_DETAILS,
+      isCoverBorrowed: Type.Boolean({
+        description: 'Whether the cover is that of another edition, for lack of one of its own',
+      }),
       book: BOOK,
     },
     { additionalProperties: false },

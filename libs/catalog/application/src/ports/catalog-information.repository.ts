@@ -12,5 +12,5 @@ export abstract class CatalogInformationRepository {
   abstract saveBook(bookId: BookId, information: BookInformation, fetchedAt: Date): Promise<void>;
   abstract findEdition(isbn: Isbn): Promise<Nullish<Fetched<EditionInformation>>>;
   abstract saveEdition(isbn: Isbn, information: EditionInformation, fetchedAt: Date): Promise<void>;
-  abstract expireEditions(isbns: readonly Isbn[]): Promise<void>;
+  abstract expireEditions(isbns: readonly Isbn[]): Promise<number>;
 }

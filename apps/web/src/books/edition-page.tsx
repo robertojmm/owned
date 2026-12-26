@@ -71,6 +71,9 @@ export default function EditionPage() {
                     .filter(Boolean)
                     .join(' · ')}
                 </span>
+                {data.isCoverBorrowed && (
+                  <span className="text-[12px] text-muted">{t('books.borrowedCover')}</span>
+                )}
               </BookHero>
               {data.book.title !== data.title && (
                 <p className="text-muted text-sm">

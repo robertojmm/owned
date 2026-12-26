@@ -99,6 +99,26 @@ describe('RefreshBookInformationUseCase', () => {
     assert.equal(edition?.information.pageCount, 304);
   });
 
+  test('also brings the editions of the book, with the covers they borrow', async () => {
+    const OTHER = '9788497596671';
+    provider.editions = [
+      {
+        isbn: Isbn.fromString(OTHER),
+        details: {
+          title: 'El mesías de Dune',
+          coverUrl: 'https://covers.openlibrary.org/b/id/5277575-M.jpg',
+          isCoverBorrowed: true,
+        },
+      },
+    ];
+
+    const { editionCount } = await useCase.execute({ bookId, userId });
+
+    const found = await catalog.findByIsbn(Isbn.fromString(OTHER), UserId.fromString(userId));
+    assert.equal(found?.edition.isCoverBorrowed, true);
+    assert.equal(editionCount, 1);
+  });
+
   test('keeps what it had when Open Library does not answer', async () => {
     provider.error = new MetadataProviderUnavailableException('open-library', new Error('down'));
 

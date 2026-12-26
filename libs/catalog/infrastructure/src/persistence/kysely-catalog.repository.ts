@@ -30,6 +30,7 @@ const EDITION_COLUMNS = [
   'edition.publishedYear',
   'edition.language',
   'edition.coverUrl',
+  'edition.isCoverBorrowed',
 ] as const;
 
 export class KyselyCatalogRepository extends CatalogRepository {
@@ -155,6 +156,7 @@ export class KyselyCatalogRepository extends CatalogRepository {
 
   async addEditions(source: BookSource, editions: Edition[], fetchedAt: Date): Promise<void> {
     await this.insertEditions(editions);
+    await this.updateBorrowedCovers(editions);
     await this.uow.db
       .updateTable('bookSource')
       .set({ editionsFetchedAt: fetchedAt })
@@ -323,6 +325,7 @@ export class KyselyCatalogRepository extends CatalogRepository {
           publishedYear: edition.publishedYear ?? null,
           language: edition.language ?? null,
           coverUrl: edition.coverUrl ?? null,
+          isCoverBorrowed: edition.isCoverBorrowed,
           ownerId: ownerId?.toPrimitives(),
         })),
       )
@@ -331,6 +334,28 @@ export class KyselyCatalogRepository extends CatalogRepository {
       .execute();
 
     return inserted.length;
+  }
+
+  private async updateBorrowedCovers(editions: readonly Edition[]): Promise<void> {
+    if (editions.length === 0) {
+      return;
+    }
+
+    const found = sql.join(
+      editions.map(
+        edition =>
+          sql`(${edition.isbn.toPrimitives()}, ${edition.coverUrl ?? null}::text, ${edition.isCoverBorrowed}::boolean)`,
+      ),
+    );
+
+    await sql`
+      update edition set cover_url = found.cover_url, is_cover_borrowed = found.is_cover_borrowed
+      from (values ${found}) as found (isbn, cover_url, is_cover_borrowed)
+      where edition.isbn = found.isbn
+        and edition.owner_id is null
+        and (edition.cover_url is null or edition.is_cover_borrowed)
+        and edition.cover_url is distinct from found.cover_url
+    `.execute(this.uow.db);
   }
 }
 
@@ -346,7 +371,11 @@ function simplify(text: string): string {
   return text.toLowerCase().normalize('NFD').replace(DIACRITICS, '');
 }
 
-function toEdition(row: Omit<EditionTuple, 'createdAt' | 'ownerId'>): Edition {
+function toEdition(
+  row: Omit<EditionTuple, 'createdAt' | 'ownerId' | 'isCoverBorrowed'> & {
+    isCoverBorrowed: boolean | null;
+  },
+): Edition {
   return new Edition(Isbn.fromString(row.isbn), BookId.fromString(row.bookId), {
     title: row.title,
     subtitle: row.subtitle ?? undefined,
@@ -354,5 +383,6 @@ function toEdition(row: Omit<EditionTuple, 'createdAt' | 'ownerId'>): Edition {
     publishedYear: row.publishedYear ?? undefined,
     language: row.language ?? undefined,
     coverUrl: row.coverUrl ?? undefined,
+    isCoverBorrowed: row.isCoverBorrowed === true,
   });
 }

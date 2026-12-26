@@ -7,6 +7,7 @@ export const OpenLibraryResponseSchema = Schema.create(Type =>
         key: Type.String(),
         title: Type.Optional(Type.String()),
         author_name: Type.Optional(Type.Array(Type.String())),
+        cover_i: Type.Optional(Type.Integer()),
         editions: Type.Optional(
           Type.Object({
             docs: Type.Array(

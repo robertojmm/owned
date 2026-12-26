@@ -86,6 +86,7 @@ describe('KyselyCatalogRepository', () => {
     assert.deepEqual(toEditionView(found), {
       isbn: '9788466356961',
       ...duneMessiah.edition,
+      isCoverBorrowed: false,
       book: {
         id: added.book.id.toPrimitives(),
         title: 'Dune Messiah',
@@ -129,6 +130,60 @@ describe('KyselyCatalogRepository', () => {
 
     assert.deepEqual(toEditionView(second), toEditionView(first));
     assert.deepEqual(await countRows(), { books: 1, editions: 1 });
+  });
+
+  test('takes back a borrowed cover when no edition lends one any more', async () => {
+    const entry = await add(PAPERBACK, duneMessiah);
+    const source = duneMessiah.book.source;
+    const borrowed = 'https://covers.openlibrary.org/b/id/2-M.jpg';
+    const edition = (isbn: Isbn, coverUrl?: string, isCoverBorrowed?: boolean) =>
+      new Edition(isbn, entry.book.id, { title: 'El mesías', coverUrl, isCoverBorrowed });
+    const coverOf = async (isbn: Isbn) => {
+      const found = await catalog.findByIsbn(isbn, reader);
+      return [found?.edition.coverUrl, found?.edition.isCoverBorrowed];
+    };
+
+    await uow.run(() =>
+      catalog.addEditions(source, [edition(OLD_PAPERBACK, borrowed, true)], new Date()),
+    );
+    await uow.run(() =>
+      catalog.addEditions(source, [edition(OLD_PAPERBACK), edition(PAPERBACK)], new Date()),
+    );
+
+    assert.deepEqual(await coverOf(OLD_PAPERBACK), [undefined, false]);
+    assert.deepEqual(await coverOf(PAPERBACK), [duneMessiah.edition.coverUrl, false]);
+  });
+
+  test('fills in the covers editions lack, but never replaces one of their own', async () => {
+    const entry = await add(PAPERBACK, duneMessiah);
+    const source = duneMessiah.book.source;
+    const own = 'https://covers.openlibrary.org/b/id/1-M.jpg';
+    const borrowed = 'https://covers.openlibrary.org/b/id/2-M.jpg';
+    const better = 'https://covers.openlibrary.org/b/id/3-M.jpg';
+    const edition = (isbn: Isbn, coverUrl?: string, isCoverBorrowed?: boolean) =>
+      new Edition(isbn, entry.book.id, { title: 'El mesías', coverUrl, isCoverBorrowed });
+    const coverOf = async (isbn: Isbn) => {
+      const found = await catalog.findByIsbn(isbn, reader);
+      return [found?.edition.coverUrl, found?.edition.isCoverBorrowed];
+    };
+
+    await uow.run(() =>
+      catalog.addEditions(source, [edition(OLD_PAPERBACK, borrowed, true)], new Date()),
+    );
+    assert.deepEqual(await coverOf(OLD_PAPERBACK), [borrowed, true]);
+
+    await uow.run(() =>
+      catalog.addEditions(
+        source,
+        [edition(OLD_PAPERBACK, better, true), edition(PAPERBACK, own, true)],
+        new Date(),
+      ),
+    );
+    assert.deepEqual(await coverOf(OLD_PAPERBACK), [better, true]);
+    assert.deepEqual(await coverOf(PAPERBACK), [duneMessiah.edition.coverUrl, false]);
+
+    await uow.run(() => catalog.addEditions(source, [edition(OLD_PAPERBACK, own)], new Date()));
+    assert.deepEqual(await coverOf(OLD_PAPERBACK), [own, false]);
   });
 
   test('gives the same book to each of its sources', async () => {

@@ -272,14 +272,19 @@ export class InMemoryCatalogInformationRepository extends CatalogInformationRepo
     this.editions.set(isbn.toPrimitives(), { information, fetchedAt });
   }
 
-  async expireEditions(isbns: readonly Isbn[]): Promise<void> {
+  async expireEditions(isbns: readonly Isbn[]): Promise<number> {
+    let expired = 0;
+
     for (const isbn of isbns) {
       const kept = this.editions.get(isbn.toPrimitives());
 
       if (kept) {
         this.editions.set(isbn.toPrimitives(), { ...kept, fetchedAt: new Date(0) });
+        expired++;
       }
     }
+
+    return expired;
   }
 }
 

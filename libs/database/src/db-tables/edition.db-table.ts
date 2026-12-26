@@ -13,6 +13,7 @@ export interface EditionTuple {
   publishedYear: number | null;
   language: string | null;
   coverUrl: string | null;
+  isCoverBorrowed: Generated<boolean>;
   ownerId: ColumnType<string | null, string | undefined, never>;
   createdAt: Generated<Date>;
 }

@@ -1,0 +1,31 @@
+{
+  "numFound": 1,
+  "start": 0,
+  "numFoundExact": true,
+  "num_found": 1,
+  "documentation_url": "https://openlibrary.org/dev/docs/api/search",
+  "q": "",
+  "offset": null,
+  "docs": [
+    {
+      "author_name": ["Frank Herbert"],
+      "cover_i": 6976407,
+      "key": "/works/OL893516W",
+      "title": "Children of Dune",
+      "editions": {
+        "numFound": 1,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "title": "Hijos de Dune. Nueva Edición / Children of Dune",
+            "language": ["spa"],
+            "publisher": ["Penguin Random House Grupo Editorial"],
+            "publish_date": ["2021"],
+            "isbn": ["9788466357005", "8466357009"]
+          }
+        ]
+      }
+    }
+  ]
+}

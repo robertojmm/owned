@@ -1,4 +1,4 @@
-import type { DescriptionSource } from '@owned/catalog-domain';
+import { type DescriptionSource, Edition } from '@owned/catalog-domain';
 import type { Nullish } from '@owned/custom-types';
 import {
   type Clock,
@@ -38,7 +38,7 @@ export class RefreshBookInformationUseCase extends UseCase<
   constructor(
     private readonly catalog: CatalogRepository,
     private readonly information: CatalogInformationRepository,
-    provider: MetadataProvider,
+    private readonly provider: MetadataProvider,
     summaries: SummaryProvider,
     private readonly uow: UnitOfWork,
     private readonly clock: Clock,
@@ -65,21 +65,31 @@ export class RefreshBookInformationUseCase extends UseCase<
       return { descriptions: [], editionCount: 0 };
     }
 
+    const found = { source: state.source, title: book.title, authors: book.authors };
     const kept = await this.information.findBook(id);
-    const information = await this.fetcher.fetch(
-      { source: state.source, title: book.title, authors: book.authors },
-      kept?.information,
-    );
-    const editions = await this.catalog.findEditions(id, reader);
+    const information = await this.fetcher.fetch(found, kept?.information);
+    const listed = await this.provider.findEditions(found);
 
     await this.uow.run(async () => {
-      await this.information.saveBook(id, information, this.clock.now());
-      await this.information.expireEditions(editions.map(edition => edition.isbn));
+      const now = this.clock.now();
+
+      await this.catalog.addEditions(
+        state.source,
+        listed.map(({ isbn, details }) => new Edition(isbn, id, details)),
+        now,
+      );
+      await this.information.saveBook(id, information, now);
     });
+
+    const editions = await this.catalog.findEditions(id, reader);
+
+    const expired = await this.uow.run(() =>
+      this.information.expireEditions(editions.map(edition => edition.isbn)),
+    );
 
     return {
       descriptions: information.descriptions.map(({ source, language }) => ({ source, language })),
-      editionCount: editions.length,
+      editionCount: expired,
     };
   }
 }

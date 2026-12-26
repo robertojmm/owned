@@ -159,6 +159,7 @@ export const en: Translations = {
       source: 'Data from Open Library',
       otherEditions: 'See other editions',
     },
+    borrowedCover: 'Cover of another edition',
     originalTitle: 'Original title: {{title}}',
     problems: {
       notFound: {

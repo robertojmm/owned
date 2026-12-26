@@ -9,6 +9,7 @@ export interface EditionDetails {
 
 export interface Edition extends EditionDetails {
   isbn: string;
+  isCoverBorrowed?: boolean;
   book: Book;
 }
 

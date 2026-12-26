@@ -1,4 +1,5 @@
 import type { FoundEdition } from '@owned/catalog-application';
+import type { EditionDetails } from '@owned/catalog-domain';
 import type { Nullish } from '@owned/custom-types';
 import { InvalidIsbnException, Isbn } from '@owned/shared-kernel';
 
@@ -6,6 +7,7 @@ import type { OpenLibraryListedEdition } from './open-library-editions.response'
 import { toEditionDetails } from './to-book-match';
 
 const LANGUAGE_PATH = '/languages/';
+const ENGLISH = 'en';
 
 export function toFoundEditions(
   entries: readonly OpenLibraryListedEdition[],
@@ -23,7 +25,33 @@ export function toFoundEditions(
     }
   }
 
-  return [...editions.values()];
+  return borrowCovers(
+    [...editions.values()],
+    entries.map(entry => toDetails(entry, bookTitle)),
+  );
+}
+
+function borrowCovers(editions: FoundEdition[], all: EditionDetails[]): FoundEdition[] {
+  const withCover = all
+    .filter(details => details.coverUrl)
+    .sort((one, other) => (other.publishedYear ?? 0) - (one.publishedYear ?? 0));
+  const newestIn = (language: Nullish<string>) =>
+    language ? withCover.find(details => details.language === language) : undefined;
+
+  return editions.map(edition => {
+    if (edition.details.coverUrl) {
+      return edition;
+    }
+
+    const lender = newestIn(edition.details.language) ?? newestIn(ENGLISH);
+
+    return lender
+      ? {
+          ...edition,
+          details: { ...edition.details, coverUrl: lender.coverUrl, isCoverBorrowed: true },
+        }
+      : edition;
+  });
 }
 
 function toDetails(entry: OpenLibraryListedEdition, bookTitle: string) {

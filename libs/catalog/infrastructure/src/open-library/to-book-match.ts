@@ -26,8 +26,14 @@ export function toBookMatch(
       title,
       authors: (work.author_name ?? []).map(cleanText).filter(name => name !== undefined),
     },
-    edition: toEditionDetails(edition, title),
+    edition: withWorkCover(toEditionDetails(edition, title), work.cover_i),
   };
+}
+
+function withWorkCover(details: EditionDetails, workCover: Nullish<number>): EditionDetails {
+  const coverUrl = toCoverUrl(workCover);
+
+  return details.coverUrl || !coverUrl ? details : { ...details, coverUrl, isCoverBorrowed: true };
 }
 
 export function toEditionDetails(

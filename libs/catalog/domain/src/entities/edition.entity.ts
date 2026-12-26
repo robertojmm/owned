@@ -11,6 +11,7 @@ export interface EditionDetails {
   publishedYear?: Nullish<number>;
   language?: Nullish<string>;
   coverUrl?: Nullish<string>;
+  isCoverBorrowed?: Nullish<boolean>;
 }
 
 export class Edition extends Entity<Isbn> {
@@ -20,6 +21,7 @@ export class Edition extends Entity<Isbn> {
   readonly publishedYear: Nullish<number>;
   readonly language: Nullish<string>;
   readonly coverUrl: Nullish<string>;
+  readonly isCoverBorrowed: boolean;
 
   constructor(
     isbn: Isbn,
@@ -41,6 +43,7 @@ export class Edition extends Entity<Isbn> {
     this.publishedYear = details.publishedYear;
     this.language = cleanText(details.language)?.toLowerCase();
     this.coverUrl = cleanText(details.coverUrl);
+    this.isCoverBorrowed = this.coverUrl !== undefined && details.isCoverBorrowed === true;
   }
 
   get isbn(): Isbn {

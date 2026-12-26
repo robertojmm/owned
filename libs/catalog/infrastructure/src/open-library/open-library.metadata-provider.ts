@@ -39,6 +39,7 @@ const FIELDS = [
   'key',
   'title',
   'author_name',
+  'cover_i',
   'editions',
   'editions.title',
   'editions.subtitle',

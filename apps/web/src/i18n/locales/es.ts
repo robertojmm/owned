@@ -157,6 +157,7 @@ export const es = {
       source: 'Datos de Open Library',
       otherEditions: 'Ver otras ediciones',
     },
+    borrowedCover: 'Portada de otra edición',
     originalTitle: 'Título original: {{title}}',
     problems: {
       notFound: {
