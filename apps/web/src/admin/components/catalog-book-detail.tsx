@@ -21,6 +21,7 @@ import {
 } from '../api';
 import { ALERT, BADGE, CARD, DANGER_BUTTON, SECTION_TITLE } from './admin-styles';
 import { BookFigures, CatalogRow } from './catalog-panel';
+import { CoverPicker } from './cover-picker';
 
 interface DetailProps {
   bookId: string;
@@ -179,7 +180,14 @@ function BookCorrectionForm({ book }: { book: CatalogBookDetail }) {
 
 function EditionRow({ edition, author }: { edition: CatalogEdition; author?: string }) {
   const { t } = useTranslation();
-  const [isEditing, setIsEditing] = useState(false);
+  const [open, setOpen] = useState<'correction' | 'cover'>();
+  const coverState = edition.isCoverChosen
+    ? 'chosen'
+    : edition.isCoverBorrowed
+      ? 'borrowed'
+      : edition.coverUrl
+        ? undefined
+        : 'missing';
 
   return (
     <li className="flex flex-col gap-3 py-3 first:pt-0 last:pb-0">
@@ -208,18 +216,35 @@ function EditionRow({ edition, author }: { edition: CatalogEdition; author?: str
           <span className="text-[13px]">
             {t('admin.catalog.owners', { count: edition.ownerCount })}
           </span>
+          {coverState && (
+            <span className={`${BADGE} mt-1 self-start border-line text-muted`}>
+              {t(`admin.catalog.coverStates.${coverState}`)}
+            </span>
+          )}
         </div>
-        {!isEditing && (
-          <button
-            type="button"
-            className={`${SMALL_OTHER_BUTTON} h-9 px-4`}
-            onClick={() => setIsEditing(true)}
-          >
-            {t('admin.catalog.correct')}
-          </button>
+        {!open && (
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <button
+              type="button"
+              className={`${SMALL_OTHER_BUTTON} h-9 px-4`}
+              onClick={() => setOpen('cover')}
+            >
+              {t('admin.catalog.cover')}
+            </button>
+            <button
+              type="button"
+              className={`${SMALL_OTHER_BUTTON} h-9 px-4`}
+              onClick={() => setOpen('correction')}
+            >
+              {t('admin.catalog.correct')}
+            </button>
+          </div>
         )}
       </div>
-      {isEditing && <EditionForm edition={edition} onDone={() => setIsEditing(false)} />}
+      {open === 'correction' && <EditionForm edition={edition} onDone={() => setOpen(undefined)} />}
+      {open === 'cover' && (
+        <CoverPicker edition={edition} author={author} onDone={() => setOpen(undefined)} />
+      )}
     </li>
   );
 }

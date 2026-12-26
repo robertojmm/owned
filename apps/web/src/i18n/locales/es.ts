@@ -999,6 +999,8 @@ export const es = {
       'reject-suggestion': '{{admin}} rechazó una sugerencia sobre «{{target}}»',
       'share-book': '{{admin}} añadió «{{target}}» al catálogo común',
       'refresh-book': '{{admin}} actualizó la ficha de «{{target}}»',
+      'choose-cover': '{{admin}} eligió la portada de «{{target}}»',
+      'restore-cover': '{{admin}} devolvió su portada automática a «{{target}}»',
     },
     readers: {
       search: 'Buscar lectores',
@@ -1097,6 +1099,27 @@ export const es = {
       merged:
         'Fusionado: {{editions}} y {{readers}} han pasado a este libro. Sus dispositivos se actualizarán al sincronizar.',
       mergeAnother: 'Fusionar otro',
+      cover: 'Portada',
+      coverWhat:
+        'Elige la portada de otra edición del mismo libro. Las portadas automáticas no la sustituirán, y puedes volver a la de antes cuando quieras.',
+      coversLoading: 'Buscando las portadas de sus ediciones…',
+      noCovers:
+        'Ninguna otra edición de este libro tiene portada propia. Si acabas de añadirla, prueba a actualizar la ficha.',
+      coverCurrent: 'La actual',
+      coverRestore: 'Volver a la portada automática',
+      coverGone: 'Esa edición ya no tiene portada que prestar. Recarga las portadas.',
+      coverStates: {
+        missing: 'Sin portada',
+        borrowed: 'Portada de otra edición',
+        chosen: 'Portada elegida a mano',
+      },
+      coverFilter: 'Filtrar por portada',
+      coverFilters: {
+        all: 'Todos',
+        missing: 'Sin portada',
+        borrowed: 'Prestada',
+        chosen: 'Elegida',
+      },
     },
     reports: {
       none: 'No hay denuncias pendientes.',

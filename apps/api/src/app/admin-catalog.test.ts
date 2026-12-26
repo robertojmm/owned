@@ -7,6 +7,7 @@ import type { Kysely } from 'kysely';
 import type { UnknownAny } from '@owned/custom-types';
 import type { Database } from '@owned/database';
 
+import type { FakeMetadataProvider } from './test-support/fake-metadata-provider.js';
 import { callAuth, readCookie, signUp, startTestApp } from './test-support/test-app.js';
 
 const KEPT_ISBN = '9788466356961';
@@ -16,6 +17,7 @@ describe('Admin catalog tools API', () => {
   let app: NestApplication;
   let url: string;
   let db: Kysely<Database>;
+  let provider: FakeMetadataProvider;
   let admin: string;
   let marta: string;
   let lucas: string;
@@ -45,7 +47,7 @@ describe('Admin catalog tools API', () => {
     ok('PUT', `reading/books/${bookId}/readings/${randomUUID()}`, cookie, { isFinished: true });
 
   before(async () => {
-    ({ app, url, db } = await startTestApp());
+    ({ app, url, db, metadataProvider: provider } = await startTestApp());
 
     await signUp(url, 'keeper');
     await db.updateTable('user').set({ role: 'admin' }).where('username', '=', 'keeper').execute();
@@ -242,6 +244,8 @@ describe('Admin catalog tools API', () => {
         publisher: 'Debolsillo',
         publishedYear: 2019,
         language: 'es',
+        isCoverBorrowed: false,
+        isCoverChosen: false,
         ownerCount: 1,
       },
     );
@@ -257,6 +261,102 @@ describe('Admin catalog tools API', () => {
         ['correct-edition', 'Dune', `ISBN ${GONE_ISBN}`],
         ['correct-book', 'Dune', undefined],
         ['merge-books', 'Dune', 'Dune. (F. Herbert)'],
+      ],
+    );
+  });
+
+  test('lets a curator choose the cover of an edition among those of the others', async () => {
+    const cover = (id: number) => `https://covers.openlibrary.org/b/id/${id}-M.jpg`;
+    const book = {
+      source: { provider: 'open-library', bookId: 'OL893516W' },
+      title: 'Children of Dune',
+      authors: ['Frank Herbert'],
+    };
+    const wrong = '9788466357005';
+    const spanish = '9788497596770';
+    const english = '9780441104024';
+    provider.editions.set(wrong, {
+      book,
+      edition: { title: 'Hijos de Dune', language: 'es', publishedYear: 2021, coverUrl: cover(1) },
+    });
+    provider.editions.set(spanish, {
+      book,
+      edition: { title: 'Hijos de Dune', language: 'es', publishedYear: 2003, coverUrl: cover(2) },
+    });
+    provider.editions.set(english, {
+      book,
+      edition: {
+        title: 'Children of Dune',
+        language: 'en',
+        publishedYear: 2008,
+        coverUrl: cover(3),
+      },
+    });
+    const coverOf = async (isbn: string) =>
+      (await ok('GET', `catalog/editions/${isbn}`, marta)).coverUrl;
+    await signUp(url, 'paula');
+    await db
+      .updateTable('user')
+      .set({ role: 'reviewer' })
+      .where('username', '=', 'paula')
+      .execute();
+    const reviewer = await readCookie(
+      await callAuth(url, 'sign-in/username', { username: 'paula', password: 'Password1234!' }),
+    );
+
+    assert.equal(await coverOf(wrong), cover(1));
+    assert.equal((await call('GET', `admin/editions/${wrong}/covers`, marta)).status, 403);
+
+    const choices = await ok('GET', `admin/editions/${wrong}/covers`, reviewer);
+    assert.deepEqual(
+      choices.lenders.map(({ isbn, coverUrl }: UnknownAny) => [isbn, coverUrl]),
+      [
+        [spanish, cover(2)],
+        [english, cover(3)],
+      ],
+    );
+    assert.equal(choices.coverUrl, cover(1));
+
+    assert.equal(
+      (await call('PUT', `admin/editions/${wrong}/cover`, reviewer, { lenderIsbn: spanish }))
+        .status,
+      204,
+    );
+    assert.equal(await coverOf(wrong), cover(2));
+    assert.equal(
+      (await call('PUT', `admin/editions/${wrong}/cover`, reviewer, { lenderIsbn: wrong })).status,
+      422,
+    );
+
+    const bookId = (await ok('GET', `catalog/editions/${wrong}`, marta)).book.id;
+    await ok('POST', `admin/catalog/${bookId}/refresh`, admin);
+    await ok('GET', `catalog/books/${bookId}/editions?language=es`, marta);
+    assert.equal(await coverOf(wrong), cover(2));
+
+    const chosen = await ok('GET', 'admin/catalog?cover=chosen', reviewer);
+    assert.deepEqual(
+      chosen.items.map(({ title }: UnknownAny) => title),
+      ['Children of Dune'],
+    );
+    assert.equal((await call('GET', 'admin/catalog?cover=anything', reviewer)).status, 400);
+    const detail = await ok('GET', `admin/catalog/${bookId}`, reviewer);
+    assert.deepEqual(
+      detail.editions
+        .filter(({ isbn }: UnknownAny) => isbn === wrong)
+        .map(({ isCoverBorrowed, isCoverChosen }: UnknownAny) => [isCoverBorrowed, isCoverChosen]),
+      [[true, true]],
+    );
+
+    assert.equal((await call('DELETE', `admin/editions/${wrong}/cover`, reviewer)).status, 204);
+    assert.equal(await coverOf(wrong), cover(1));
+
+    const { latestActions } = await ok('GET', 'admin/overview', admin);
+    assert.deepEqual(
+      latestActions.slice(0, 3).map(({ action, detail }: UnknownAny) => [action, detail]),
+      [
+        ['restore-cover', `ISBN ${wrong}`],
+        ['refresh-book', undefined],
+        ['choose-cover', `ISBN ${wrong} ← ${spanish}`],
       ],
     );
   });

@@ -353,6 +353,7 @@ export class KyselyCatalogRepository extends CatalogRepository {
       from (values ${found}) as found (isbn, cover_url, is_cover_borrowed)
       where edition.isbn = found.isbn
         and edition.owner_id is null
+        and edition.cover_chosen_at is null
         and (edition.cover_url is null or edition.is_cover_borrowed)
         and edition.cover_url is distinct from found.cover_url
     `.execute(this.uow.db);
@@ -372,7 +373,15 @@ function simplify(text: string): string {
 }
 
 function toEdition(
-  row: Omit<EditionTuple, 'createdAt' | 'ownerId' | 'isCoverBorrowed'> & {
+  row: Omit<
+    EditionTuple,
+    | 'createdAt'
+    | 'ownerId'
+    | 'isCoverBorrowed'
+    | 'coverChosenAt'
+    | 'automaticCoverUrl'
+    | 'isAutomaticCoverBorrowed'
+  > & {
     isCoverBorrowed: boolean | null;
   },
 ): Edition {

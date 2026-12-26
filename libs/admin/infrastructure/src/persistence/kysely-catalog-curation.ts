@@ -7,6 +7,8 @@ import {
   type CatalogBookRow,
   CatalogCuration,
   type CommonEdition,
+  type CoverChoices,
+  type CoverFilter,
   type CuratedEdition,
   type EditionCorrection,
   type MergeOutcome,
@@ -32,6 +34,19 @@ interface BookRow {
   readerCount: string | number;
   total?: string | number;
 }
+
+const OWN_COVER = sql<string | null>`
+  case
+    when e.cover_chosen_at is null then case when not e.is_cover_borrowed then e.cover_url end
+    when not e.is_automatic_cover_borrowed then e.automatic_cover_url
+  end
+`;
+
+const COVER_FILTERS: Record<CoverFilter, ReturnType<typeof sql>> = {
+  missing: sql`e.cover_url is null`,
+  borrowed: sql`e.is_cover_borrowed and e.cover_chosen_at is null`,
+  chosen: sql`e.cover_chosen_at is not null`,
+};
 
 function likePattern(search: string): string {
   return `%${search.replace(/[\\%_]/g, character => `\\${character}`)}%`;
@@ -66,10 +81,17 @@ export class KyselyCatalogCuration extends CatalogCuration {
     super();
   }
 
-  async search(search: string, { offset, limit }: PageRequest): Promise<Page<CatalogBookRow>> {
+  async search(
+    search: string,
+    cover: CoverFilter | undefined,
+    { offset, limit }: PageRequest,
+  ): Promise<Page<CatalogBookRow>> {
     const matches = search
       ? sql`and (lower(b.title) like ${likePattern(search)}
           or exists (select from unnest(b.authors) author where lower(author) like ${likePattern(search)}))`
+      : sql``;
+    const covered = cover
+      ? sql`and exists (select from edition e where e.book_id = b.id and e.owner_id is null and ${COVER_FILTERS[cover]})`
       : sql``;
     const order = search
       ? sql`lower(b.title), b.created_at desc, b.id`
@@ -77,7 +99,7 @@ export class KyselyCatalogCuration extends CatalogCuration {
     const { rows } = await sql<BookRow>`
       select ${BOOK_COLUMNS}, count(*) over () as total
       from book b
-      where b.owner_id is null ${matches}
+      where b.owner_id is null ${matches} ${covered}
       order by ${order}
       offset ${offset} limit ${limit}
     `.execute(this.uow.db);
@@ -169,6 +191,8 @@ export class KyselyCatalogCuration extends CatalogCuration {
         'edition.publishedYear',
         'edition.language',
         'edition.coverUrl',
+        'edition.isCoverBorrowed',
+        sql<boolean>`edition.cover_chosen_at is not null`.as('isCoverChosen'),
         selectFrom('ownedBook')
           .select(({ fn }) => fn.count<string>('ownedBook.userId').distinct().as('count'))
           .whereRef('ownedBook.isbn', '=', 'edition.isbn')
@@ -193,13 +217,90 @@ export class KyselyCatalogCuration extends CatalogCuration {
     const row = await this.uow.db
       .selectFrom('edition')
       .innerJoin('book', 'book.id', 'edition.bookId')
-      .select(['edition.isbn', 'book.title'])
+      .select(['edition.isbn', 'book.id as bookId', 'book.title'])
       .where('edition.isbn', '=', isbn)
       .where('edition.ownerId', 'is', null)
       .where('book.ownerId', 'is', null)
       .executeTakeFirst();
 
-    return row && { isbn: row.isbn, bookTitle: row.title };
+    return row && { isbn: row.isbn, bookId: row.bookId, bookTitle: row.title };
+  }
+
+  async findCoverChoices(isbn: string): Promise<CoverChoices | undefined> {
+    const edition = await this.uow.db
+      .selectFrom('edition')
+      .innerJoin('book', 'book.id', 'edition.bookId')
+      .select([
+        'edition.bookId',
+        'edition.language',
+        'edition.coverUrl',
+        sql<boolean>`edition.cover_chosen_at is not null`.as('isCoverChosen'),
+      ])
+      .where('edition.isbn', '=', isbn)
+      .where('edition.ownerId', 'is', null)
+      .where('book.ownerId', 'is', null)
+      .executeTakeFirst();
+
+    if (!edition) {
+      return undefined;
+    }
+
+    const { rows } = await sql<{
+      isbn: string;
+      title: string;
+      publisher: string | null;
+      publishedYear: number | null;
+      language: string | null;
+      coverUrl: string;
+    }>`
+      select * from (
+        select e.isbn, e.title, e.publisher, e.published_year, e.language, ${OWN_COVER} as cover_url
+        from edition e
+        where e.book_id = ${edition.bookId} and e.owner_id is null and e.isbn <> ${isbn}
+      ) lender
+      where lender.cover_url is not null
+    `.execute(this.uow.db);
+
+    return {
+      isbn,
+      language: edition.language,
+      coverUrl: edition.coverUrl,
+      isCoverChosen: edition.isCoverChosen,
+      lenders: rows,
+    };
+  }
+
+  async chooseCover(isbn: string, coverUrl: string, chosenAt: Date): Promise<void> {
+    await sql`
+      update edition set
+        automatic_cover_url = case when cover_chosen_at is null then cover_url else automatic_cover_url end,
+        is_automatic_cover_borrowed = case
+          when cover_chosen_at is null then is_cover_borrowed
+          else is_automatic_cover_borrowed
+        end,
+        cover_url = ${coverUrl},
+        is_cover_borrowed = true,
+        cover_chosen_at = ${chosenAt}
+      where isbn = ${isbn} and owner_id is null
+    `.execute(this.uow.db);
+  }
+
+  async restoreCover(isbn: string): Promise<boolean> {
+    const restored = await this.uow.db
+      .updateTable('edition')
+      .set(({ ref }) => ({
+        coverUrl: ref('automaticCoverUrl'),
+        isCoverBorrowed: ref('isAutomaticCoverBorrowed'),
+        automaticCoverUrl: null,
+        isAutomaticCoverBorrowed: false,
+        coverChosenAt: null,
+      }))
+      .where('isbn', '=', isbn)
+      .where('ownerId', 'is', null)
+      .where('coverChosenAt', 'is not', null)
+      .executeTakeFirst();
+
+    return restored.numUpdatedRows > 0n;
   }
 
   async correctBook(bookId: string, { title, authors }: BookCorrection): Promise<void> {

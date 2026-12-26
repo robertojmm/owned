@@ -65,3 +65,18 @@ export interface CatalogEditionView
 export interface CatalogBookDetailView extends CatalogBookRow {
   editions: CatalogEditionView[];
 }
+
+export interface CoverLenderView {
+  isbn: string;
+  title: string;
+  publisher?: string;
+  publishedYear?: number;
+  language?: string;
+  coverUrl: string;
+}
+
+export interface CoverChoicesView {
+  coverUrl?: string;
+  isCoverChosen: boolean;
+  lenders: CoverLenderView[];
+}

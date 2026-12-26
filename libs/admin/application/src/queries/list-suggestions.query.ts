@@ -50,7 +50,10 @@ export class ListSuggestionsQuery extends Query<{ page?: number }, PageView<Sugg
     const duplicates = new Map<string, { bookId: string; title: string; authors: string[] }>();
 
     for (const search of searches) {
-      const { rows } = await this.catalog.search(search, { offset: 0, limit: MAX_DUPLICATES });
+      const { rows } = await this.catalog.search(search, undefined, {
+        offset: 0,
+        limit: MAX_DUPLICATES,
+      });
 
       for (const row of rows) {
         duplicates.set(row.bookId, { bookId: row.bookId, title: row.title, authors: row.authors });

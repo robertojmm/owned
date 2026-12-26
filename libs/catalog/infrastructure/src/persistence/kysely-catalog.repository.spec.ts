@@ -154,6 +154,33 @@ describe('KyselyCatalogRepository', () => {
     assert.deepEqual(await coverOf(PAPERBACK), [duneMessiah.edition.coverUrl, false]);
   });
 
+  test('leaves alone a cover chosen by a curator', async () => {
+    const entry = await add(OLD_PAPERBACK, duneMessiah);
+    const chosen = 'https://covers.openlibrary.org/b/id/4-M.jpg';
+    await uow.db
+      .updateTable('edition')
+      .set({ coverUrl: chosen, isCoverBorrowed: true, coverChosenAt: new Date() })
+      .where('isbn', '=', OLD_PAPERBACK.toPrimitives())
+      .execute();
+
+    await uow.run(() =>
+      catalog.addEditions(
+        duneMessiah.book.source,
+        [
+          new Edition(OLD_PAPERBACK, entry.book.id, {
+            title: 'El mesías',
+            coverUrl: 'https://covers.openlibrary.org/b/id/2-M.jpg',
+            isCoverBorrowed: true,
+          }),
+        ],
+        new Date(),
+      ),
+    );
+
+    const found = await catalog.findByIsbn(OLD_PAPERBACK, reader);
+    assert.deepEqual([found?.edition.coverUrl, found?.edition.isCoverBorrowed], [chosen, true]);
+  });
+
   test('fills in the covers editions lack, but never replaces one of their own', async () => {
     const entry = await add(PAPERBACK, duneMessiah);
     const source = duneMessiah.book.source;

@@ -113,8 +113,8 @@
 - **Social**: follow public readers and see what they start, how far they have read, what they finish, rate and review; discover readers who rate like you and the books they loved; mark the reviews that helped you.
 - **Notifications**: a bell with new followers, reviews found helpful, goals reached, reviews taken down, answers to suggestions and, for admins and reviewers, new reports or suggestions. They can also arrive as push notifications on phones and computers.
 - **Accounts by invitation**: each reader can have three invitation links waiting, which create one account each. Accounts come with a recovery code, password change, export and deletion. A demo account lets anyone try it without an invitation.
-- **An admin panel** with figures, readers to ban, delete or make reviewers, reviews and reports to deal with, and the common catalog to correct, clean of duplicates and refresh from Open Library and Wikipedia.
-- **Suggested changes**: any reader can suggest a correction to a book or edition of the common catalog, or propose a book they added by hand for it. Reviewers, chosen by an admin, accept it as it came, adjust it first or turn it down, and can correct the catalog, merge duplicates and refresh a book themselves.
+- **An admin panel** with figures, readers to ban, delete or make reviewers, reviews and reports to deal with, and the common catalog to correct, clean of duplicates, refresh from Open Library and Wikipedia, and give each edition the right cover.
+- **Suggested changes**: any reader can suggest a correction to a book or edition of the common catalog, or propose a book they added by hand for it. Reviewers, chosen by an admin, accept it as it came, adjust it first or turn it down, and can correct the catalog, choose covers, merge duplicates and refresh a book themselves.
 - **Sounds**: the scanner tells by ear whether you own the book, another edition or wish for it, and with every sound on, adding a book, finishing it, reaching the goal and new notifications sound too. Each device chooses all, only the scanner or none.
 - **Installable** on phones and computers, it opens without a connection, and comes in Spanish and English.
 
@@ -159,6 +159,8 @@ Synopses also come from **[Wikipedia](https://www.wikipedia.org)**, behind a [po
 ### Borrowed covers
 
 When Open Library has no cover for an edition, it [borrows one](libs/catalog/infrastructure/src/open-library/to-found-editions.ts) from another edition of the same book: the newest in its language, else the newest in English. With neither, it keeps the drawn cover with its title and authors. An edition added by its ISBN without a cover of its own shows the drawn one at first, and a [job](libs/catalog/application/src/use-cases/borrow-cover.use-case.ts) lists the editions of its book to borrow one, unless they were listed in the last month. The covers in the search results are those of the work, only to be shown. A borrowed cover is marked as such, is shown with a note on the book page, and is replaced whenever a better one turns up, or taken back when none does, but a cover of its own never is.
+
+Admins and reviewers can [choose the cover](libs/admin/application/src/use-cases/choose-cover.use-case.ts) of any edition, even one with its own, among the own covers of the other editions of its book, which are listed first if that was not done in the last month. The catalog panel filters the books with an edition without a cover, with a borrowed one or with a chosen one. A chosen cover is marked as borrowed, the automatic covers never replace it, and the cover it had before can be brought back, since it is kept aside. Every choice goes to the admin log.
 
 ### Completing books in the background
 

@@ -17,6 +17,8 @@ import type {
   CatalogBookRow,
   CatalogCuration,
   CommonEdition,
+  CoverChoices,
+  CoverFilter,
   CuratedEdition,
   EditionCorrection,
   MergeOutcome,
@@ -240,15 +242,113 @@ export class InMemoryCatalogCuration implements CatalogCuration {
         publishedYear: null,
         language: null,
         coverUrl: null,
+        isCoverBorrowed: false,
+        isCoverChosen: false,
         ownerCount: 0,
       })),
     };
   }
 
   readonly searches: string[] = [];
+  readonly coverFilters: (CoverFilter | undefined)[] = [];
+  private readonly automaticCovers = new Map<
+    string,
+    { coverUrl: string | null; isCoverBorrowed: boolean }
+  >();
 
-  async search(search = ''): Promise<Page<CatalogBookRow>> {
+  setCover(
+    isbn: string,
+    coverUrl: string | null,
+    details: { language?: string; publishedYear?: number; isCoverBorrowed?: boolean } = {},
+  ): void {
+    this.updateEdition(isbn, edition => ({
+      ...edition,
+      coverUrl,
+      language: details.language ?? edition.language,
+      publishedYear: details.publishedYear ?? edition.publishedYear,
+      isCoverBorrowed: details.isCoverBorrowed ?? false,
+    }));
+  }
+
+  async findCoverChoices(isbn: string): Promise<CoverChoices | undefined> {
+    const book = [...this.books.values()].find(({ editions }) =>
+      editions.some(edition => edition.isbn === isbn),
+    );
+    const edition = book?.editions.find(candidate => candidate.isbn === isbn);
+
+    if (!book || !edition) {
+      return undefined;
+    }
+
+    return {
+      isbn,
+      language: edition.language,
+      coverUrl: edition.coverUrl,
+      isCoverChosen: edition.isCoverChosen,
+      lenders: book.editions.flatMap(other => {
+        const automatic = this.automaticCovers.get(other.isbn);
+        const own = other.isCoverChosen
+          ? automatic && !automatic.isCoverBorrowed && automatic.coverUrl
+          : !other.isCoverBorrowed && other.coverUrl;
+
+        return other.isbn !== isbn && own
+          ? [
+              {
+                isbn: other.isbn,
+                title: other.title,
+                publisher: other.publisher,
+                publishedYear: other.publishedYear,
+                language: other.language,
+                coverUrl: own,
+              },
+            ]
+          : [];
+      }),
+    };
+  }
+
+  async chooseCover(isbn: string, coverUrl: string): Promise<void> {
+    this.updateEdition(isbn, edition => {
+      if (!edition.isCoverChosen) {
+        this.automaticCovers.set(isbn, {
+          coverUrl: edition.coverUrl,
+          isCoverBorrowed: edition.isCoverBorrowed,
+        });
+      }
+
+      return { ...edition, coverUrl, isCoverBorrowed: true, isCoverChosen: true };
+    });
+  }
+
+  async restoreCover(isbn: string): Promise<boolean> {
+    const automatic = this.automaticCovers.get(isbn);
+
+    if (!automatic) {
+      return false;
+    }
+
+    this.automaticCovers.delete(isbn);
+    this.updateEdition(isbn, edition => ({ ...edition, ...automatic, isCoverChosen: false }));
+
+    return true;
+  }
+
+  private updateEdition(
+    isbn: string,
+    update: (
+      edition: CatalogBookDetail['editions'][number],
+    ) => CatalogBookDetail['editions'][number],
+  ): void {
+    for (const book of this.books.values()) {
+      book.editions = book.editions.map(edition =>
+        edition.isbn === isbn ? update(edition) : edition,
+      );
+    }
+  }
+
+  async search(search = '', cover?: CoverFilter): Promise<Page<CatalogBookRow>> {
     this.searches.push(search);
+    this.coverFilters.push(cover);
     const rows = [...this.books.values()];
     return { rows, total: rows.length };
   }
@@ -261,7 +361,7 @@ export class InMemoryCatalogCuration implements CatalogCuration {
     const book = [...this.books.values()].find(({ editions }) =>
       editions.some(edition => edition.isbn === isbn),
     );
-    return book && { isbn, bookTitle: book.title };
+    return book && { isbn, bookId: book.bookId, bookTitle: book.title };
   }
 
   async correctBook(bookId: string, correction: BookCorrection): Promise<void> {
@@ -385,11 +485,17 @@ export class FakeCatalogRefresher extends CatalogRefresher {
   error: Error | undefined;
   result: RefreshedBook = { descriptions: [], editionCount: 0 };
 
+  readonly listed: [string, string][] = [];
+
   async refreshBook(bookId: string, adminId: string): Promise<RefreshedBook> {
     if (this.error) {
       throw this.error;
     }
     this.refreshed.push([bookId, adminId]);
     return this.result;
+  }
+
+  async listEditions(bookId: string, adminId: string): Promise<void> {
+    this.listed.push([bookId, adminId]);
   }
 }

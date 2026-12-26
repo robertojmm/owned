@@ -1002,6 +1002,8 @@ export const en: Translations = {
       'reject-suggestion': '{{admin}} turned down a suggestion about “{{target}}”',
       'share-book': '{{admin}} added “{{target}}” to the common catalog',
       'refresh-book': '{{admin}} refreshed the details of “{{target}}”',
+      'choose-cover': '{{admin}} chose the cover of “{{target}}”',
+      'restore-cover': '{{admin}} gave “{{target}}” back its automatic cover',
     },
     readers: {
       search: 'Search readers',
@@ -1100,6 +1102,27 @@ export const en: Translations = {
       merged:
         'Merged: {{editions}} and {{readers}} moved to this book. Their devices will update when they sync.',
       mergeAnother: 'Merge another',
+      cover: 'Cover',
+      coverWhat:
+        'Choose the cover of another edition of the same book. Automatic covers will not replace it, and you can go back to the one before whenever you like.',
+      coversLoading: 'Looking for the covers of its editions…',
+      noCovers:
+        'No other edition of this book has a cover of its own. If you have just added it, try refreshing its details.',
+      coverCurrent: 'Current one',
+      coverRestore: 'Go back to the automatic cover',
+      coverGone: 'That edition no longer has a cover to lend. Reload the covers.',
+      coverStates: {
+        missing: 'No cover',
+        borrowed: 'Cover of another edition',
+        chosen: 'Cover chosen by hand',
+      },
+      coverFilter: 'Filter by cover',
+      coverFilters: {
+        all: 'All',
+        missing: 'No cover',
+        borrowed: 'Borrowed',
+        chosen: 'Chosen',
+      },
     },
     reports: {
       none: 'No pending reports.',

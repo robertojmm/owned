@@ -9,6 +9,7 @@ import {
   CatalogRefresher,
   CatalogSuggestions,
   CheckSharingQuery,
+  ChooseCoverUseCase,
   CloseReaderSessionsUseCase,
   CorrectBookUseCase,
   CorrectEditionUseCase,
@@ -18,6 +19,7 @@ import {
   ForgetResolvedSuggestionsUseCase,
   GetCatalogBookQuery,
   GetOverviewQuery,
+  ListCoverChoicesQuery,
   ListMySuggestionsQuery,
   ListReadersQuery,
   ListReportedReviewsQuery,
@@ -30,6 +32,7 @@ import {
   RefreshBookUseCase,
   RejectSuggestionUseCase,
   RemoveReaderUseCase,
+  RestoreCoverUseCase,
   SearchCatalogQuery,
   SetReviewerUseCase,
   SuggestChangeUseCase,
@@ -38,7 +41,7 @@ import {
   WithdrawSuggestionUseCase,
 } from '@owned/admin-application';
 import { AUTH, type Auth } from '@owned/auth';
-import { RefreshBookInformationUseCase } from '@owned/catalog-application';
+import { ListEditionsUseCase, RefreshBookInformationUseCase } from '@owned/catalog-application';
 import { CatalogModule } from '@owned/catalog-infrastructure';
 import type { Database } from '@owned/database';
 import { Clock } from '@owned/domain-driven-design-application';
@@ -150,9 +153,23 @@ const withCatalog = (UseCase: new (catalog: CatalogCuration, log: AdminLog) => u
     withCatalog(CorrectEditionUseCase),
     withCatalog(MergeBooksUseCase),
     {
+      provide: ListCoverChoicesQuery,
+      useFactory: (catalog: CatalogCuration, refresher: CatalogRefresher) =>
+        new ListCoverChoicesQuery(catalog, refresher),
+      inject: [CatalogCuration, CatalogRefresher],
+    },
+    {
+      provide: ChooseCoverUseCase,
+      useFactory: (catalog: CatalogCuration, log: AdminLog, clock: Clock) =>
+        new ChooseCoverUseCase(catalog, log, clock),
+      inject: [CatalogCuration, AdminLog, Clock],
+    },
+    withCatalog(RestoreCoverUseCase),
+    {
       provide: CatalogRefresher,
-      useFactory: (refresh: RefreshBookInformationUseCase) => new UseCaseCatalogRefresher(refresh),
-      inject: [RefreshBookInformationUseCase],
+      useFactory: (refresh: RefreshBookInformationUseCase, editions: ListEditionsUseCase) =>
+        new UseCaseCatalogRefresher(refresh, editions),
+      inject: [RefreshBookInformationUseCase, ListEditionsUseCase],
     },
     {
       provide: RefreshBookUseCase,

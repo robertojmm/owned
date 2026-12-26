@@ -1,6 +1,6 @@
 import { Type } from '@sinclair/typebox';
 
-import { ADMIN_ACTIONS } from '@owned/admin-application';
+import { ADMIN_ACTIONS, COVER_FILTERS } from '@owned/admin-application';
 import { REVIEW_RULES } from '@owned/notifications-application';
 import { type GetSchema, Schema } from '@owned/schema';
 
@@ -175,7 +175,11 @@ export const CatalogEditionParamsSchema = Schema.create(Type =>
 
 export const CatalogSearchRequestSchema = Schema.create(Type =>
   Type.Object(
-    { q: Type.Optional(Type.String({ maxLength: 100 })), page: Type.Optional(PAGE) },
+    {
+      q: Type.Optional(Type.String({ maxLength: 100 })),
+      cover: Type.Optional(Type.Union(COVER_FILTERS.map(filter => Type.Literal(filter)))),
+      page: Type.Optional(PAGE),
+    },
     { additionalProperties: false },
   ),
 );
@@ -194,6 +198,35 @@ export const EDITION_FIELDS = Type.Object(
     language: Type.Optional(Type.String({ pattern: '^([A-Za-z]{2,3})?$', examples: ['es'] })),
   },
   { additionalProperties: false },
+);
+
+export const ChooseCoverRequestSchema = Schema.create(Type =>
+  Type.Object(
+    {
+      lenderIsbn: Type.String({
+        pattern: '^[0-9A-Za-z-]{1,30}$',
+        description: 'The edition whose own cover this one takes',
+      }),
+    },
+    { additionalProperties: false },
+  ),
+);
+
+export const CoverChoicesResponseSchema = Schema.create(Type =>
+  Type.Object({
+    coverUrl: Type.Optional(Type.String()),
+    isCoverChosen: Type.Boolean(),
+    lenders: Type.Array(
+      Type.Object({
+        isbn: Type.String(),
+        title: Type.String(),
+        publisher: Type.Optional(Type.String()),
+        publishedYear: Type.Optional(Type.Integer()),
+        language: Type.Optional(Type.String()),
+        coverUrl: Type.String(),
+      }),
+    ),
+  }),
 );
 
 export const CorrectBookRequestSchema = Schema.create(() => BOOK_FIELDS);
@@ -232,6 +265,8 @@ export const CatalogBookResponseSchema = Schema.create(Type =>
         publishedYear: Type.Optional(Type.Integer()),
         language: Type.Optional(Type.String()),
         coverUrl: Type.Optional(Type.String()),
+        isCoverBorrowed: Type.Boolean(),
+        isCoverChosen: Type.Boolean(),
         ownerCount: COUNT,
       }),
     ),
@@ -264,6 +299,7 @@ export const RefreshedBookResponseSchema = Schema.create(Type =>
 export type CatalogBookParams = GetSchema<typeof CatalogBookParamsSchema>;
 export type CatalogEditionParams = GetSchema<typeof CatalogEditionParamsSchema>;
 export type CatalogSearchRequest = GetSchema<typeof CatalogSearchRequestSchema>;
+export type ChooseCoverRequest = GetSchema<typeof ChooseCoverRequestSchema>;
 export type CorrectBookRequest = GetSchema<typeof CorrectBookRequestSchema>;
 export type CorrectEditionRequest = GetSchema<typeof CorrectEditionRequestSchema>;
 export type MergeBooksRequest = GetSchema<typeof MergeBooksRequestSchema>;

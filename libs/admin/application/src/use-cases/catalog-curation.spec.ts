@@ -79,6 +79,8 @@ describe('catalog curation', () => {
       publishedYear: 2019,
       language: 'es',
       coverUrl: null,
+      isCoverBorrowed: false,
+      isCoverChosen: false,
       ownerCount: 0,
     });
     assert.equal(log.entries[0]?.detail, 'ISBN 9788466363402');

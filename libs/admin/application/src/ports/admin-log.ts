@@ -14,6 +14,8 @@ export const ADMIN_ACTIONS = [
   'reject-suggestion',
   'share-book',
   'refresh-book',
+  'choose-cover',
+  'restore-cover',
 ] as const;
 
 export type AdminActionName = (typeof ADMIN_ACTIONS)[number];

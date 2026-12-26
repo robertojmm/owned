@@ -230,6 +230,11 @@ import { WIKIPEDIA, WikipediaSummaryProvider } from './wikipedia/wikipedia.summa
       inject: [CatalogRepository, UnitOfWork],
     },
   ],
-  exports: [CatalogRepository, FindEditionUseCase, RefreshBookInformationUseCase],
+  exports: [
+    CatalogRepository,
+    FindEditionUseCase,
+    ListEditionsUseCase,
+    RefreshBookInformationUseCase,
+  ],
 })
 export class CatalogModule {}

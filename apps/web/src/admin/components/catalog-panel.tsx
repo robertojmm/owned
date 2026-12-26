@@ -2,8 +2,9 @@ import { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Icon } from '../../components/icon';
+import { Segmented } from '../../components/segmented';
 import { TextField } from '../../components/text-field';
-import { type CatalogBook, useCatalog } from '../api';
+import { type CatalogBook, type CoverFilter, useCatalog } from '../api';
 import { BADGE, CARD } from './admin-styles';
 import { CatalogBookDetailPanel } from './catalog-book-detail';
 import { Pager } from './pager';
@@ -12,9 +13,10 @@ export function CatalogPanel() {
   const { t } = useTranslation();
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
+  const [cover, setCover] = useState<CoverFilter | 'all'>('all');
   const [openBookId, setOpenBookId] = useState<string>();
   const deferredSearch = useDeferredValue(search.trim());
-  const catalog = useCatalog(deferredSearch, page);
+  const catalog = useCatalog(deferredSearch, page, cover === 'all' ? undefined : cover);
 
   if (openBookId) {
     return <CatalogBookDetailPanel bookId={openBookId} onClose={() => setOpenBookId(undefined)} />;
@@ -35,6 +37,21 @@ export function CatalogPanel() {
           setPage(1);
         }}
       />
+      <div className="overflow-x-auto">
+        <Segmented<CoverFilter | 'all'>
+          label={t('admin.catalog.coverFilter')}
+          isCompact
+          options={(['all', 'missing', 'borrowed', 'chosen'] as const).map(value => ({
+            value,
+            label: t(`admin.catalog.coverFilters.${value}`),
+          }))}
+          value={cover}
+          onChange={value => {
+            setCover(value);
+            setPage(1);
+          }}
+        />
+      </div>
       {catalog.isError && <p className="text-muted">{t('admin.loadFailed')}</p>}
       {catalog.data && (
         <>

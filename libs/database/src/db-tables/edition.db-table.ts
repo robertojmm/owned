@@ -14,6 +14,9 @@ export interface EditionTuple {
   language: string | null;
   coverUrl: string | null;
   isCoverBorrowed: Generated<boolean>;
+  coverChosenAt: ColumnType<Date | null, never, Date | null>;
+  automaticCoverUrl: ColumnType<string | null, never, string | null>;
+  isAutomaticCoverBorrowed: Generated<boolean>;
   ownerId: ColumnType<string | null, string | undefined, never>;
   createdAt: Generated<Date>;
 }

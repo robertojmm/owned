@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Header,
   HttpCode,
@@ -26,14 +27,18 @@ import {
 import {
   type CatalogBookDetailView,
   type CatalogBookView,
+  ChooseCoverUseCase,
   CorrectBookUseCase,
   CorrectEditionUseCase,
+  type CoverChoicesView,
   GetCatalogBookQuery,
+  ListCoverChoicesQuery,
   MergeBooksUseCase,
   type MergeOutcome,
   type PageView,
   RefreshBookUseCase,
   type RefreshedBook,
+  RestoreCoverUseCase,
   SearchCatalogQuery,
 } from '@owned/admin-application';
 import { AuthGuard, CuratorGuard, CurrentUser, type SessionUser } from '@owned/auth';
@@ -50,10 +55,13 @@ import {
   CatalogEditionParamsSchema,
   type CatalogSearchRequest,
   CatalogSearchRequestSchema,
+  type ChooseCoverRequest,
+  ChooseCoverRequestSchema,
   type CorrectBookRequest,
   CorrectBookRequestSchema,
   type CorrectEditionRequest,
   CorrectEditionRequestSchema,
+  CoverChoicesResponseSchema,
   type MergeBooksRequest,
   MergeBooksRequestSchema,
   MergeOutcomeResponseSchema,
@@ -72,6 +80,9 @@ export class AdminCatalogController {
     @Inject(CorrectEditionUseCase) private readonly correctEdition: CorrectEditionUseCase,
     @Inject(MergeBooksUseCase) private readonly mergeBooks: MergeBooksUseCase,
     @Inject(RefreshBookUseCase) private readonly refreshBook: RefreshBookUseCase,
+    @Inject(ListCoverChoicesQuery) private readonly listCoverChoices: ListCoverChoicesQuery,
+    @Inject(ChooseCoverUseCase) private readonly chooseCover: ChooseCoverUseCase,
+    @Inject(RestoreCoverUseCase) private readonly restoreCover: RestoreCoverUseCase,
   ) {}
 
   @Get('catalog')
@@ -79,9 +90,10 @@ export class AdminCatalogController {
   @ApiOperation({ summary: 'Searches the common catalog by title or author' })
   @ApiOkResponse({ schema: CatalogBooksResponseSchema.getSchema() as UnknownAny })
   search(
-    @Query(new SchemaValidationPipe(CatalogSearchRequestSchema)) { q, page }: CatalogSearchRequest,
+    @Query(new SchemaValidationPipe(CatalogSearchRequestSchema))
+    { q, cover, page }: CatalogSearchRequest,
   ): Promise<PageView<CatalogBookView>> {
-    return this.searchCatalog.execute({ search: q, page: page ? Number(page) : 1 });
+    return this.searchCatalog.execute({ search: q, cover, page: page ? Number(page) : 1 });
   }
 
   @Get('catalog/:bookId')
@@ -128,6 +140,50 @@ export class AdminCatalogController {
       language: request.language || undefined,
       isbn,
     });
+  }
+
+  @Get('editions/:isbn/covers')
+  @Header('Cache-Control', 'no-store')
+  @ApiOperation({
+    summary:
+      'The own covers of the other editions of its book, listing them first if not done lately',
+  })
+  @ApiOkResponse({ schema: CoverChoicesResponseSchema.getSchema() as UnknownAny })
+  @ApiNotFoundResponse({ description: 'Not an edition of the common catalog' })
+  coversFor(
+    @CurrentUser() user: SessionUser,
+    @Param(new SchemaValidationPipe(CatalogEditionParamsSchema)) { isbn }: CatalogEditionParams,
+  ): Promise<CoverChoicesView> {
+    return this.listCoverChoices.execute({ isbn, adminId: user.id });
+  }
+
+  @Put('editions/:isbn/cover')
+  @HttpCode(204)
+  @ApiOperation({
+    summary: 'Gives an edition the cover of another one, which the automatic covers never replace',
+  })
+  @ApiBody({ schema: ChooseCoverRequestSchema.getSchema() as UnknownAny })
+  @ApiNoContentResponse()
+  @ApiNotFoundResponse({ description: 'Not an edition of the common catalog' })
+  @ApiUnprocessableEntityResponse({ description: 'That edition has no own cover to lend' })
+  choose(
+    @CurrentUser() user: SessionUser,
+    @Param(new SchemaValidationPipe(CatalogEditionParamsSchema)) { isbn }: CatalogEditionParams,
+    @Body(new SchemaValidationPipe(ChooseCoverRequestSchema)) { lenderIsbn }: ChooseCoverRequest,
+  ): Promise<void> {
+    return this.chooseCover.execute({ ...actorOf(user), isbn, lenderIsbn });
+  }
+
+  @Delete('editions/:isbn/cover')
+  @HttpCode(204)
+  @ApiOperation({ summary: 'Gives an edition back the cover it had before one was chosen' })
+  @ApiNoContentResponse()
+  @ApiNotFoundResponse({ description: 'Not an edition of the common catalog' })
+  restore(
+    @CurrentUser() user: SessionUser,
+    @Param(new SchemaValidationPipe(CatalogEditionParamsSchema)) { isbn }: CatalogEditionParams,
+  ): Promise<void> {
+    return this.restoreCover.execute({ ...actorOf(user), isbn });
   }
 
   @Post('catalog/:bookId/refresh')

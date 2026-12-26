@@ -18,7 +18,9 @@ export type AdminActionName =
   | 'accept-suggestion'
   | 'reject-suggestion'
   | 'share-book'
-  | 'refresh-book';
+  | 'refresh-book'
+  | 'choose-cover'
+  | 'restore-cover';
 
 export interface AdminAction {
   id: string;
@@ -172,7 +174,26 @@ export interface CatalogEdition {
   publishedYear?: number;
   language?: string;
   coverUrl?: string;
+  isCoverBorrowed: boolean;
+  isCoverChosen: boolean;
   ownerCount: number;
+}
+
+export type CoverFilter = 'missing' | 'borrowed' | 'chosen';
+
+export interface CoverLender {
+  isbn: string;
+  title: string;
+  publisher?: string;
+  publishedYear?: number;
+  language?: string;
+  coverUrl: string;
+}
+
+export interface CoverChoices {
+  coverUrl?: string;
+  isCoverChosen: boolean;
+  lenders: CoverLender[];
 }
 
 export interface CatalogBookDetail extends CatalogBook {
@@ -187,15 +208,18 @@ export interface EditionCorrection {
   language?: string;
 }
 
-export function useCatalog(search: string, page: number) {
+export function useCatalog(search: string, page: number, cover?: CoverFilter) {
   const query = new URLSearchParams({ page: String(page) });
 
   if (search) {
     query.set('q', search);
   }
+  if (cover) {
+    query.set('cover', cover);
+  }
 
   return useQuery({
-    queryKey: [...ADMIN_KEY, 'catalog', search, page],
+    queryKey: [...ADMIN_KEY, 'catalog', search, page, cover],
     queryFn: ({ signal }) => getJson<PageOf<CatalogBook>>(`admin/catalog?${query}`, signal),
     placeholderData: keepPreviousData,
     retry: false,
@@ -226,6 +250,28 @@ export function useCorrectEdition(isbn: string) {
   return useMutation({
     mutationFn: (correction: EditionCorrection) =>
       putJson(`admin/editions/${encodeURIComponent(isbn)}`, correction),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ADMIN_KEY }),
+  });
+}
+
+export function useCoverChoices(isbn: string) {
+  return useQuery({
+    queryKey: [...ADMIN_KEY, 'covers', isbn],
+    queryFn: ({ signal }) =>
+      getJson<CoverChoices>(`admin/editions/${encodeURIComponent(isbn)}/covers`, signal),
+    retry: false,
+  });
+}
+
+export function useChooseCover(isbn: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (lenderIsbn: string | undefined) =>
+      lenderIsbn
+        ? putJson(`admin/editions/${encodeURIComponent(isbn)}/cover`, { lenderIsbn })
+        : remove(`admin/editions/${encodeURIComponent(isbn)}/cover`),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['edition'] }),
     onSettled: () => queryClient.invalidateQueries({ queryKey: ADMIN_KEY }),
   });
 }
