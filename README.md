@@ -217,6 +217,8 @@ An account can only be created with an invitation, from «Más › Invitar a un 
 
 ### Demo accounts
 
+The landing page opens on a wall of covers moving behind the headline. They are classic novels, twenty for each language, picked by ISBN from Open Library and kept as small images in `apps/web/public/landing/<language>/covers/`, so the page asks nothing of Open Library either. They are not precached by the app, and every animation stops for whoever asks their system for less motion.
+
 Anyone can try Owned? from the landing page without an account or an invitation:
 
 - Each visitor gets an account of their own, with the role `demo`, filled with thirty sample books, readings and ratings. The books are in the code, so opening a demo asks nothing of Open Library.

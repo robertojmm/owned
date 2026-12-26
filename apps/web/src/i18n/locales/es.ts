@@ -64,6 +64,21 @@ export const es = {
     eyebrow: 'Tu biblioteca en papel',
     intro:
       'Escanea el código de barras en la librería y sabrás al momento si ya lo tienes, aunque no haya cobertura. Lleva tu colección, tus deseos y tus lecturas en el bolsillo.',
+    headlineStart: 'Sabe si ',
+    headlineHighlight: 'ya lo tienes',
+    headlineEnd: ' antes de comprarlo otra vez.',
+    wall: { owned: 'La tienes', wanted: 'En deseos' },
+    toasts: {
+      owned: { title: 'Ya lo tienes', detail: 'Moby Dick · en tu colección' },
+      otherEdition: { title: 'Otra edición', detail: 'Jane Eyre · tienes la de 2009' },
+    },
+    ticker: {
+      scan: 'Escanea en la librería',
+      offline: 'Funciona sin cobertura',
+      year: 'Tus lecturas, año a año',
+      readers: 'Lectores con tus gustos',
+      wishes: 'Listas de deseos para regalar',
+    },
     demoHint: 'La demo viene con libros de ejemplo y se borra sola a las 24 horas.',
     features: {
       check: {

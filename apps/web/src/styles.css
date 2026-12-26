@@ -30,3 +30,136 @@ body {
 html:has(dialog[open]) {
   overflow: hidden;
 }
+
+@keyframes wall-up {
+  to {
+    transform: translateY(-50%);
+  }
+}
+
+@keyframes wall-down {
+  from {
+    transform: translateY(-50%);
+  }
+}
+
+@keyframes wall-sweep {
+  from {
+    top: -4%;
+  }
+  to {
+    top: 104%;
+  }
+}
+
+@keyframes wall-badge {
+  0%,
+  6% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  12%,
+  38% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  46%,
+  100% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+
+@keyframes landing-rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
+@keyframes landing-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-14px);
+  }
+}
+
+@keyframes landing-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+@keyframes landing-glow {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes landing-phone-in {
+  from {
+    opacity: 0;
+    transform: translateY(90px) scale(0.9);
+  }
+}
+
+@keyframes landing-slide {
+  from {
+    opacity: 0;
+    transform: translateX(40px);
+  }
+}
+
+@keyframes landing-scan {
+  0%,
+  100% {
+    top: 14%;
+  }
+  50% {
+    top: 82%;
+  }
+}
+
+@keyframes landing-ticker {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes landing-underline {
+  from {
+    background-size: 0% 0.08em;
+  }
+}
+
+.landing-phone-in {
+  animation: landing-phone-in cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-timeline: view();
+  animation-range: entry 0% cover 40%;
+}
+
+.landing-reveal {
+  animation: landing-rise linear both;
+  animation-timeline: view();
+  animation-range: entry 0% cover 28%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing,
+  .landing * {
+    animation: none;
+  }
+}

@@ -66,6 +66,21 @@ export const en: Translations = {
     eyebrow: 'Your library on paper',
     intro:
       'Scan the barcode at the bookshop and know at once whether you already own it, even with no signal. Carry your collection, your wishes and your readings in your pocket.',
+    headlineStart: 'Know whether ',
+    headlineHighlight: 'you own it',
+    headlineEnd: ' before buying it again.',
+    wall: { owned: 'You own it', wanted: 'Wished for' },
+    toasts: {
+      owned: { title: 'You own it', detail: 'Moby Dick · in your collection' },
+      otherEdition: { title: 'Another edition', detail: 'Jane Eyre · you have the 2009 one' },
+    },
+    ticker: {
+      scan: 'Scan it at the bookshop',
+      offline: 'Works with no signal',
+      year: 'Your reading, year by year',
+      readers: 'Readers who share your taste',
+      wishes: 'Wish lists to be given',
+    },
     demoHint: 'The demo comes with sample books and goes away by itself after 24 hours.',
     features: {
       check: {
