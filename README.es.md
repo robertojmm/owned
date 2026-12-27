@@ -144,6 +144,15 @@ No. Solo pide algo a quien ofrezca a otros una copia modificada: tiene que darle
 - **Serverless, sin servidor propio.** Web, API y tareas corren en Vercel, con Neon y Upstash. Lo que se comparte entre funciones, como los límites, vive en Redis, y las tareas se reintentan y se recuperan con un cron diario.
 - **El catálogo común nunca se sobrescribe.** Los libros encontrados en Open Library se insertan, nunca se actualizan, así que una corrección de un admin o un revisor se queda.
 
+## Cómo está hecha
+
+Owned? la hace una sola persona, con [Claude Code](https://claude.com/claude-code) como compañero de programación.
+
+- **Yo decido** qué hace la app y qué no, su arquitectura y sus decisiones de diseño, y cómo debe verse y comportarse cada pantalla.
+- **Reviso cada cambio** antes de que entre, lo pruebo en un navegador y lo devuelvo cuando no está bien.
+- **Claude escribe la mayor parte del código** a partir de esas decisiones, junto con sus tests, y boceta los diseños antes de construirlos.
+- **Las comprobaciones no dependen de la confianza:** los tipos, el linter y más de 800 tests contra un Postgres de verdad tienen que pasar antes de subir nada.
+
 ## Privacidad y seguridad
 
 - Las denuncias de una reseña nunca le dicen a su autor quién las envió, y su autor ve cuántos la encontraron útil, no quiénes.

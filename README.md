@@ -144,6 +144,15 @@ No. It only asks something of whoever runs a changed copy for others to use: the
 - **Serverless, with no server of its own.** Web, API and jobs run on Vercel, with Neon and Upstash. Anything shared among functions, such as rate limits, lives in Redis, and jobs are retried and caught up by a daily cron.
 - **The shared catalog is never overwritten.** Books found in Open Library are inserted, never updated, so a correction made by an admin or a reviewer stays.
 
+## How it was built
+
+Owned? is made by one person, with [Claude Code](https://claude.com/claude-code) as a pair programmer.
+
+- **I decide** what the app does and doesn't do, its architecture and design decisions, and how each screen should look and behave.
+- **I review every change** before it goes in, try it in a browser, and send it back when it isn't right.
+- **Claude writes most of the code** from those decisions, along with its tests, and sketches designs before they are built.
+- **The checks don't depend on trust:** type checks, the linter and 800+ tests against a real Postgres must pass before anything is pushed.
+
 ## Privacy and security
 
 - Reports of a review never tell its author who sent them, and its author sees how many found it helpful, not who.
