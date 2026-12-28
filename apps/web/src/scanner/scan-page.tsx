@@ -29,7 +29,7 @@ export default function ScanPage() {
   }
 
   return (
-    <div className="fixed inset-0 bg-black">
+    <main className="fixed inset-0 bg-black">
       <title>{`${t('scanner.title')} · Owned?`}</title>
       <div className="relative mx-auto h-full max-w-md overflow-hidden">
         {session.data &&
@@ -79,7 +79,7 @@ export default function ScanPage() {
           )}
         </header>
       </div>
-    </div>
+    </main>
   );
 }
 
@@ -87,6 +87,7 @@ function ScanOne({ userId }: { userId: string }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [isbn, setIsbn] = useState<string>();
+  const [announcement, setAnnouncement] = useState('');
   const closed = useRef<{ isbn: string; at: number }>(undefined);
 
   return (
@@ -106,6 +107,7 @@ function ScanOne({ userId }: { userId: string }) {
           }
           navigator.vibrate?.(VIBRATION_IN_MS);
           playSound('read');
+          setAnnouncement('');
           setIsbn(read);
         }}
       />
@@ -118,8 +120,12 @@ function ScanOne({ userId }: { userId: string }) {
             closed.current = { isbn, at: Date.now() };
             setIsbn(undefined);
           }}
+          onAnswer={setAnnouncement}
         />
       )}
+      <p role="status" className="sr-only">
+        {announcement}
+      </p>
     </>
   );
 }

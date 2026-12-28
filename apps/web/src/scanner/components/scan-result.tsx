@@ -19,9 +19,10 @@ interface ScanResultProps {
   isbn: string;
   onSee: () => void;
   onNext: () => void;
+  onAnswer: (announcement: string) => void;
 }
 
-export function ScanResult({ userId, isbn, onSee, onNext }: ScanResultProps) {
+export function ScanResult({ userId, isbn, onSee, onNext, onAnswer }: ScanResultProps) {
   const { t } = useTranslation();
   const isOnline = useIsOnline();
   const edition = useEdition(isbn);
@@ -37,15 +38,16 @@ export function ScanResult({ userId, isbn, onSee, onNext }: ScanResultProps) {
   const hasSounded = useRef(false);
 
   useEffect(() => {
-    if (answer && !hasSounded.current) {
+    if (answer && check.data && !hasSounded.current) {
       hasSounded.current = true;
       playSound(answer);
+      onAnswer([t(labelOf(check.data, check.isFromDevice)), title].filter(Boolean).join(': '));
     }
   }, [answer]);
 
   return (
     <section
-      aria-live="polite"
+      aria-label={t('scanner.result')}
       className="absolute inset-x-3 bottom-3 flex flex-col gap-3.5 rounded-3xl border border-line bg-surface p-4 shadow-[0_-10px_40px_rgba(0,0,0,0.5)]"
     >
       <div className="flex gap-3.5">
@@ -98,36 +100,54 @@ export function ScanResult({ userId, isbn, onSee, onNext }: ScanResultProps) {
 
 function Answer({ check, isFromDevice }: { check: CheckResult; isFromDevice: boolean }) {
   const { t } = useTranslation();
+  const label = t(labelOf(check, isFromDevice));
 
   switch (check.ownership) {
     case 'this-edition':
       return (
         <StatusBadge tone="owned" icon="check">
-          {t('status.owned')}
+          {label}
         </StatusBadge>
       );
     case 'another-edition':
       return (
         <StatusBadge tone="other" icon="swap">
-          {t('status.otherEdition')}
+          {label}
         </StatusBadge>
       );
     case 'unknown-edition':
       return (
         <StatusBadge tone="other" icon="info">
-          {t('collection.ownership.unknown-edition')}
+          {label}
         </StatusBadge>
       );
     case 'not-owned':
       return check.isWanted ? (
         <StatusBadge tone="wanted" icon="heart">
-          {t('status.wanted')}
+          {label}
         </StatusBadge>
       ) : (
         <StatusBadge tone="neutral" icon="plus">
-          {t(isFromDevice ? 'pwa.notOnDevice' : 'collection.ownership.not-owned')}
+          {label}
         </StatusBadge>
       );
+  }
+}
+
+function labelOf(check: CheckResult, isFromDevice: boolean) {
+  switch (check.ownership) {
+    case 'this-edition':
+      return 'status.owned';
+    case 'another-edition':
+      return 'status.otherEdition';
+    case 'unknown-edition':
+      return 'collection.ownership.unknown-edition';
+    case 'not-owned':
+      return check.isWanted
+        ? 'status.wanted'
+        : isFromDevice
+          ? 'pwa.notOnDevice'
+          : 'collection.ownership.not-owned';
   }
 }
 

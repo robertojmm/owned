@@ -5,10 +5,16 @@ import { createDetector } from './create-detector';
 import { type Reading, readBarcodes } from './read-barcodes';
 
 const TIME_BETWEEN_READINGS_IN_MS = 150;
+const ZOOM = 2;
 const CAMERA: MediaStreamConstraints = {
   audio: false,
-  video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } },
+  video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } },
 };
+
+interface CameraCapabilities extends MediaTrackCapabilities {
+  focusMode?: string[];
+  zoom?: { min: number; max: number };
+}
 
 export type ScannerStatus = 'starting' | 'scanning' | CameraProblem;
 
@@ -57,6 +63,7 @@ async function scan(
   const stream = await navigator.mediaDevices.getUserMedia(CAMERA);
 
   try {
+    await sharpen(stream.getVideoTracks()[0]);
     const detector = await createDetector();
 
     if (signal.aborted) {
@@ -84,5 +91,31 @@ async function scan(
     for (const track of stream.getTracks()) {
       track.stop();
     }
+  }
+}
+
+async function sharpen(track: MediaStreamTrack | undefined): Promise<void> {
+  const capabilities = track?.getCapabilities?.() as CameraCapabilities | undefined;
+
+  if (!track || !capabilities) {
+    return;
+  }
+
+  const settings: Record<string, unknown> = {};
+
+  if (capabilities.focusMode?.includes('continuous')) {
+    settings.focusMode = 'continuous';
+  }
+  if (capabilities.zoom && capabilities.zoom.max > 1) {
+    settings.zoom = Math.max(capabilities.zoom.min, Math.min(ZOOM, capabilities.zoom.max));
+  }
+  if (Object.keys(settings).length === 0) {
+    return;
+  }
+
+  try {
+    await track.applyConstraints({ advanced: [settings as MediaTrackConstraintSet] });
+  } catch (error) {
+    console.warn(error);
   }
 }

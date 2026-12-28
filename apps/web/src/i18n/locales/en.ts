@@ -1341,6 +1341,7 @@ export const en: Translations = {
   scanner: {
     scan: 'Scan a book',
     scanAnother: 'Scan another',
+    result: 'Scan result',
     see: 'See details',
     sameEdition: 'this very edition',
     title: 'Scan the barcode',

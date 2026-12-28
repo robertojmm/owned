@@ -24,10 +24,10 @@ export function PageLayout({
 }: PageLayoutProps) {
   if (!hasNavigation) {
     return (
-      <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-6 pt-5 pb-8">
+      <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-6 pt-5 pb-8">
         <OfflineNotice />
         {children}
-      </div>
+      </main>
     );
   }
 

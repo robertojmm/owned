@@ -34,125 +34,129 @@ export function Landing() {
   return (
     <div className="landing min-h-dvh overflow-x-clip">
       <title>{`Owned? · ${t('landing.title')}`}</title>
-      <section className="relative flex flex-col lg:min-h-[880px]">
-        <BookWall language={language} />
-        <header className="relative mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-4 lg:px-10 lg:py-5">
-          <Logo className="text-[26px]" />
-          <Link
-            to="/sign-in"
-            className="flex min-h-11 items-center px-2 font-semibold text-[15px] hover:text-accent"
-          >
-            {t('welcome.signIn')}
-          </Link>
-        </header>
-        <div className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col items-stretch gap-12 px-5 pt-3 pb-14 lg:flex-row lg:items-center lg:gap-14 lg:px-10 lg:pt-6 lg:pb-18">
-          <div className="flex min-w-0 flex-col gap-6 lg:flex-[1.15]">
-            <p className="font-semibold text-accent text-sm uppercase tracking-[0.14em] [animation:landing-rise_0.7s_ease-out_both]">
-              {t('landing.eyebrow')}
-            </p>
-            <h1 className="font-display font-medium text-[44px] leading-[1.04] tracking-[-0.025em] [animation:landing-rise_0.8s_0.1s_cubic-bezier(.2,.8,.2,1)_both] lg:text-[68px] lg:leading-[1.02]">
-              {t('landing.headlineStart')}
-              <span className="box-decoration-clone bg-[linear-gradient(currentColor,currentColor)] bg-[length:100%_0.08em] bg-[position:0_92%] bg-no-repeat text-owned [animation:landing-underline_0.9s_1s_cubic-bezier(.2,.8,.2,1)_both]">
-                {t('landing.headlineHighlight')}
+      <main>
+        <section className="relative flex flex-col lg:min-h-[880px]">
+          <BookWall language={language} />
+          <header className="relative mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-4 lg:px-10 lg:py-5">
+            <Logo className="text-[26px]" />
+            <Link
+              to="/sign-in"
+              className="flex min-h-11 items-center px-2 font-semibold text-[15px] hover:text-accent"
+            >
+              {t('welcome.signIn')}
+            </Link>
+          </header>
+          <div className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col items-stretch gap-12 px-5 pt-3 pb-14 lg:flex-row lg:items-center lg:gap-14 lg:px-10 lg:pt-6 lg:pb-18">
+            <div className="flex min-w-0 flex-col gap-6 lg:flex-[1.15]">
+              <p className="font-semibold text-accent text-sm uppercase tracking-[0.14em] [animation:landing-rise_0.7s_ease-out_both]">
+                {t('landing.eyebrow')}
+              </p>
+              <h1 className="font-display font-medium text-[44px] leading-[1.04] tracking-[-0.025em] [animation:landing-rise_0.8s_0.1s_cubic-bezier(.2,.8,.2,1)_both] lg:text-[68px] lg:leading-[1.02]">
+                {t('landing.headlineStart')}
+                <span className="box-decoration-clone bg-[linear-gradient(currentColor,currentColor)] bg-[length:100%_0.08em] bg-[position:0_92%] bg-no-repeat text-owned [animation:landing-underline_0.9s_1s_cubic-bezier(.2,.8,.2,1)_both]">
+                  {t('landing.headlineHighlight')}
+                </span>
+                {t('landing.headlineEnd')}
+              </h1>
+              <p className="max-w-xl text-[#c9c4ba] text-[17px] leading-relaxed [animation:landing-rise_0.8s_0.5s_ease-out_both] lg:text-[19px]">
+                {t('landing.intro')}
+              </p>
+              <div className="[animation:landing-rise_0.8s_0.7s_ease-out_both]">
+                <Actions />
+              </div>
+            </div>
+            <HeroPhone src={shot('home')} alt={t('landing.shots.home')} />
+          </div>
+        </section>
+
+        <div
+          aria-hidden="true"
+          className="overflow-hidden border-line border-y bg-[#16171c] py-3.5 lg:py-4.5"
+        >
+          <div className="flex w-max [animation:landing-ticker_38s_linear_infinite]">
+            {[...TICKER, ...TICKER].map((word, index) => (
+              <span
+                key={`${word}-${index < TICKER.length ? 'first' : 'second'}`}
+                className="flex items-center gap-5 whitespace-nowrap pr-5 font-display text-[#d8d3c9] text-[20px] italic lg:gap-7 lg:pr-7 lg:text-[26px]"
+              >
+                {t(`landing.ticker.${word}`)}
+                <span className="size-2 rounded-full bg-accent" />
               </span>
-              {t('landing.headlineEnd')}
-            </h1>
-            <p className="max-w-xl text-[#c9c4ba] text-[17px] leading-relaxed [animation:landing-rise_0.8s_0.5s_ease-out_both] lg:text-[19px]">
-              {t('landing.intro')}
+            ))}
+          </div>
+        </div>
+
+        <div className="mx-auto flex max-w-6xl flex-col gap-22 px-5 pt-18 pb-6 lg:gap-36 lg:px-10 lg:pt-30 lg:pb-10">
+          {FEATURES.map(({ name, glow }, index) => (
+            <section
+              key={name}
+              className="grid items-center gap-9 lg:grid-cols-2 lg:gap-16"
+              aria-labelledby={`feature-${name}`}
+            >
+              <div
+                className={`landing-reveal flex flex-col gap-4 ${index % 2 ? 'lg:order-2' : ''}`}
+              >
+                <span
+                  aria-hidden="true"
+                  className="font-display text-[48px] text-transparent leading-none [-webkit-text-stroke:1.5px_var(--color-accent)] lg:text-[64px]"
+                >
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                <h2
+                  id={`feature-${name}`}
+                  className="font-display font-medium text-[31px] leading-[1.1] tracking-[-0.02em] lg:text-[44px]"
+                >
+                  {t(`landing.features.${name}.title`)}
+                </h2>
+                <p className="max-w-lg text-[#c9c4ba] text-[16px] leading-relaxed lg:text-[18px]">
+                  {t(`landing.features.${name}.text`)}
+                </p>
+              </div>
+              <Phone
+                src={shot(name)}
+                alt={t(`landing.shots.${name}`)}
+                glow={glow}
+                delay={`${-index * 1.7}s`}
+              />
+            </section>
+          ))}
+        </div>
+
+        <section className="mx-auto mt-18 max-w-6xl px-5 lg:mt-24 lg:px-10">
+          <div className="landing-reveal relative flex flex-col items-center gap-6 overflow-hidden rounded-[28px] border border-line bg-surface px-5 py-12 text-center lg:rounded-[32px] lg:py-18">
+            <div
+              aria-hidden="true"
+              className="absolute top-6 left-0 flex w-max gap-3.5 opacity-30 [animation:landing-ticker_60s_linear_infinite]"
+            >
+              {[...SHELF, ...SHELF.map(cover => ({ ...cover, id: `${cover.id}-again` }))].map(
+                cover => (
+                  <img
+                    key={cover.id}
+                    src={coverUrl(language, cover.number)}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    className="block h-auto w-[92px] shrink-0 self-start rounded-[4px_7px_7px_4px]"
+                  />
+                ),
+              )}
+            </div>
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-[linear-gradient(180deg,rgba(27,28,34,0.35)_0%,var(--color-surface)_42%)]"
+            />
+            <h2 className="relative mt-28 max-w-2xl font-display font-medium text-[32px] leading-[1.08] tracking-[-0.02em] lg:text-[50px]">
+              {t('landing.cta.title')}
+            </h2>
+            <p className="relative max-w-xl text-[#c9c4ba] text-[16px] leading-relaxed lg:text-[18px]">
+              {t('landing.cta.text')}
             </p>
-            <div className="[animation:landing-rise_0.8s_0.7s_ease-out_both]">
+            <div className="relative w-full max-w-md">
               <Actions />
             </div>
           </div>
-          <HeroPhone src={shot('home')} alt={t('landing.shots.home')} />
-        </div>
-      </section>
-
-      <div
-        aria-hidden="true"
-        className="overflow-hidden border-line border-y bg-[#16171c] py-3.5 lg:py-4.5"
-      >
-        <div className="flex w-max [animation:landing-ticker_38s_linear_infinite]">
-          {[...TICKER, ...TICKER].map((word, index) => (
-            <span
-              key={`${word}-${index < TICKER.length ? 'first' : 'second'}`}
-              className="flex items-center gap-5 whitespace-nowrap pr-5 font-display text-[#d8d3c9] text-[20px] italic lg:gap-7 lg:pr-7 lg:text-[26px]"
-            >
-              {t(`landing.ticker.${word}`)}
-              <span className="size-2 rounded-full bg-accent" />
-            </span>
-          ))}
-        </div>
-      </div>
-
-      <main className="mx-auto flex max-w-6xl flex-col gap-22 px-5 pt-18 pb-6 lg:gap-36 lg:px-10 lg:pt-30 lg:pb-10">
-        {FEATURES.map(({ name, glow }, index) => (
-          <section
-            key={name}
-            className="grid items-center gap-9 lg:grid-cols-2 lg:gap-16"
-            aria-labelledby={`feature-${name}`}
-          >
-            <div className={`landing-reveal flex flex-col gap-4 ${index % 2 ? 'lg:order-2' : ''}`}>
-              <span
-                aria-hidden="true"
-                className="font-display text-[48px] text-transparent leading-none [-webkit-text-stroke:1.5px_var(--color-accent)] lg:text-[64px]"
-              >
-                {String(index + 1).padStart(2, '0')}
-              </span>
-              <h2
-                id={`feature-${name}`}
-                className="font-display font-medium text-[31px] leading-[1.1] tracking-[-0.02em] lg:text-[44px]"
-              >
-                {t(`landing.features.${name}.title`)}
-              </h2>
-              <p className="max-w-lg text-[#c9c4ba] text-[16px] leading-relaxed lg:text-[18px]">
-                {t(`landing.features.${name}.text`)}
-              </p>
-            </div>
-            <Phone
-              src={shot(name)}
-              alt={t(`landing.shots.${name}`)}
-              glow={glow}
-              delay={`${-index * 1.7}s`}
-            />
-          </section>
-        ))}
+        </section>
       </main>
-
-      <section className="mx-auto mt-18 max-w-6xl px-5 lg:mt-24 lg:px-10">
-        <div className="landing-reveal relative flex flex-col items-center gap-6 overflow-hidden rounded-[28px] border border-line bg-surface px-5 py-12 text-center lg:rounded-[32px] lg:py-18">
-          <div
-            aria-hidden="true"
-            className="absolute top-6 left-0 flex w-max gap-3.5 opacity-30 [animation:landing-ticker_60s_linear_infinite]"
-          >
-            {[...SHELF, ...SHELF.map(cover => ({ ...cover, id: `${cover.id}-again` }))].map(
-              cover => (
-                <img
-                  key={cover.id}
-                  src={coverUrl(language, cover.number)}
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                  className="block h-auto w-[92px] shrink-0 self-start rounded-[4px_7px_7px_4px]"
-                />
-              ),
-            )}
-          </div>
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-[linear-gradient(180deg,rgba(27,28,34,0.35)_0%,var(--color-surface)_42%)]"
-          />
-          <h2 className="relative mt-28 max-w-2xl font-display font-medium text-[32px] leading-[1.08] tracking-[-0.02em] lg:text-[50px]">
-            {t('landing.cta.title')}
-          </h2>
-          <p className="relative max-w-xl text-[#c9c4ba] text-[16px] leading-relaxed lg:text-[18px]">
-            {t('landing.cta.text')}
-          </p>
-          <div className="relative w-full max-w-md">
-            <Actions />
-          </div>
-        </div>
-      </section>
 
       <footer className="mx-auto mt-14 flex max-w-6xl flex-wrap items-center justify-between gap-3 border-line border-t px-5 py-6 text-muted text-sm lg:mt-20 lg:px-10">
         <span>{t('landing.footer', { version: __APP_VERSION__ })}</span>

@@ -1337,6 +1337,7 @@ export const es = {
   scanner: {
     scan: 'Escanear un libro',
     scanAnother: 'Escanear otro',
+    result: 'Resultado del escaneo',
     see: 'Ver ficha',
     sameEdition: 'esta misma edición',
     title: 'Escanea el código de barras',
