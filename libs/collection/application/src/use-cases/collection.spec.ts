@@ -92,7 +92,7 @@ describe('The collection of a reader', () => {
     assert.equal((await check.execute(paperback)).ownership, 'this-edition');
     const other = await check.execute(illustrated);
     assert.equal(other.ownership, 'another-edition');
-    assert.deepEqual(other.ownedBooks, [{ id, isbn: paperback.isbn }]);
+    assert.deepEqual(other.ownedBooks, [{ id, isbn: paperback.isbn, formats: ['paper'] }]);
   });
 
   test('takes a book without its edition', async () => {
@@ -107,7 +107,7 @@ describe('The collection of a reader', () => {
 
     const result = await check.execute(illustrated);
     assert.equal(result.ownership, 'another-edition');
-    assert.deepEqual(result.ownedBooks, [{ id, isbn: paperback.isbn }]);
+    assert.deepEqual(result.ownedBooks, [{ id, isbn: paperback.isbn, formats: ['paper'] }]);
   });
 
   test('keeps every edition that is added', async () => {
@@ -213,7 +213,7 @@ describe('The collection of a reader', () => {
 
       const query = new ListPendingBooksQuery(collection);
       assert.deepEqual(await query.execute({ userId }), {
-        ownedBooks: [{ id, isbn: paperback.isbn }],
+        ownedBooks: [{ id, isbn: paperback.isbn, formats: ['paper'] }],
         wantedBooks: [],
       });
       assert.equal((await check.execute(pending)).ownership, 'this-edition');
@@ -226,7 +226,9 @@ describe('The collection of a reader', () => {
       await own.execute(dune);
       assert.equal((await own.execute(paperback)).id, id);
 
-      assert.deepEqual((await check.execute(paperback)).ownedBooks, [{ id, isbn: paperback.isbn }]);
+      assert.deepEqual((await check.execute(paperback)).ownedBooks, [
+        { id, isbn: paperback.isbn, formats: ['paper'] },
+      ]);
       assert.equal(collection.size, 1);
     });
 
