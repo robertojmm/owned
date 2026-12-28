@@ -16,6 +16,7 @@ export interface CollectionEntryData {
   publisher: string | null;
   publishedYear: number | null;
   isAddedByHand: boolean;
+  formats: string[] | null;
   addedAt: Date;
 }
 

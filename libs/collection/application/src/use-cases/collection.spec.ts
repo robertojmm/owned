@@ -49,6 +49,7 @@ describe('The collection of a reader', () => {
     assert.deepEqual(await check.execute(paperback), {
       ownership: 'not-owned',
       isWanted: false,
+      formats: [],
       ownedBooks: [],
       wantedBooks: [],
     });
@@ -67,6 +68,22 @@ describe('The collection of a reader', () => {
       { isbns: [isbn], delayInSeconds: 60 },
       { isbns: [isbn], delayInSeconds: 60 },
     ]);
+  });
+
+  test('keeps a book in paper unless told, and changes its formats', async () => {
+    const { id } = await own.execute(paperback);
+    assert.deepEqual((await check.execute(paperback)).formats, ['paper']);
+
+    const again = await own.execute({ ...paperback, formats: ['ebook', 'paper'] });
+    assert.equal(again.id, id);
+    assert.deepEqual((await check.execute(illustrated)).formats, ['paper', 'ebook']);
+
+    await own.execute({ ...paperback, formats: ['ebook'] });
+    assert.deepEqual((await check.execute(paperback)).formats, ['ebook']);
+  });
+
+  test('refuses a book kept in no format', async () => {
+    await assert.rejects(own.execute({ ...paperback, formats: [] }));
   });
 
   test('tells which editions are owned', async () => {

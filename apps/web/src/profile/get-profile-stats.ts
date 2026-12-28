@@ -1,5 +1,6 @@
 import { MAX_RATING } from '@owned/reading-domain';
 
+import { formatsOf } from '../collection/shelf-filter';
 import type { ShelfBook } from '../collection/types';
 import type { BookReadings } from '../reading/types';
 
@@ -16,6 +17,7 @@ export interface ProfileStats {
   averageRating?: number;
   ratings: number[];
   authors: { name: string; count: number }[];
+  formats: { paperOnly: number; both: number; ebookOnly: number };
 }
 
 export function getProfileStats(
@@ -28,6 +30,7 @@ export function getProfileStats(
   const finished = books.flatMap(book => book.readings.filter(({ isFinished }) => isFinished));
   const years = countBy(finished.flatMap(({ finishedOn }) => finishedOn?.slice(0, 4) ?? []));
   const given = books.flatMap(({ rating }) => rating ?? []);
+  const kept = owned.map(book => formatsOf(book).join());
 
   return {
     readCount: books.filter(book => book.readings.some(({ isFinished }) => isFinished)).length,
@@ -51,6 +54,11 @@ export function getProfileStats(
       .filter(({ count }) => count > 1)
       .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
       .slice(0, SHOWN_AUTHORS),
+    formats: {
+      paperOnly: kept.filter(formats => formats === 'paper').length,
+      both: kept.filter(formats => formats === 'paper,ebook').length,
+      ebookOnly: kept.filter(formats => formats === 'ebook').length,
+    },
   };
 }
 

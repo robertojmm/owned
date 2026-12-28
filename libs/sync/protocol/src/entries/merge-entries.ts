@@ -10,6 +10,7 @@ export function mergeEntry(one: EntryState, other: EntryState): EntryState {
 
   const bookId = latestOf(one.bookId, other.bookId);
   const label = latestOf(one.label, other.label);
+  const formats = latestOf(one.formats, other.formats);
 
   return {
     key: one.key,
@@ -18,6 +19,7 @@ export function mergeEntry(one: EntryState, other: EntryState): EntryState {
     isKept: latest(one.isKept, other.isKept),
     ...(bookId && { bookId }),
     ...(label && { label }),
+    ...(formats && { formats }),
   };
 }
 

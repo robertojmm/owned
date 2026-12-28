@@ -13,6 +13,7 @@ const EDITION = { ...BOOK, isbn: ISBN };
 const check = (result: Partial<CheckResult>): CheckResult => ({
   ownership: 'not-owned',
   isWanted: false,
+  formats: [],
   ownedBooks: [],
   wantedBooks: [],
   ...result,

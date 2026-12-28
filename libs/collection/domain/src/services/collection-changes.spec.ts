@@ -14,6 +14,7 @@ import {
   unidentifiedPaperback,
   want,
 } from '../test-support/books';
+import { Formats } from '../value-objects/formats.value-object';
 import { ALREADY_OWNED, type CollectionChange, CollectionChanges } from './collection-changes';
 
 const nothing = { ownedBooks: [], wantedBooks: [] };
@@ -48,6 +49,50 @@ describe('Owning a book', () => {
     assertIsChange(change);
     assert.equal(change.hasChanged, false);
     assert.equal(change.entry, owned);
+  });
+
+  test('keeps a new book in the formats given, or in paper', () => {
+    const inEbook = CollectionChanges.owning(
+      dunePaperback,
+      nothing,
+      undefined,
+      Formats.fromPrimitives(['ebook']),
+    );
+    const inPaper = CollectionChanges.owning(dunePaperback, nothing);
+
+    assertIsChange(inEbook);
+    assertIsChange(inPaper);
+    assert.deepEqual(inEbook.entry.formats.toPrimitives(), ['ebook']);
+    assert.deepEqual(inPaper.entry.formats.toPrimitives(), ['paper']);
+  });
+
+  test('changes the formats of the entry that is already there', () => {
+    const owned = own(dunePaperback);
+    const both = Formats.fromPrimitives(['paper', 'ebook']);
+    const change = CollectionChanges.owning(
+      dunePaperback,
+      { ownedBooks: [owned], wantedBooks: [] },
+      undefined,
+      both,
+    );
+
+    assertIsChange(change);
+    assert.ok(change.hasChanged);
+    assert.ok(change.entry.id.isEqualTo(owned.id));
+    assert.deepEqual(change.entry.formats.toPrimitives(), ['paper', 'ebook']);
+  });
+
+  test('leaves the entry unchanged when its formats are the same', () => {
+    const owned = own(dunePaperback);
+    const change = CollectionChanges.owning(
+      dunePaperback,
+      { ownedBooks: [owned], wantedBooks: [] },
+      undefined,
+      Formats.paper(),
+    );
+
+    assertIsChange(change);
+    assert.equal(change.hasChanged, false);
   });
 
   test('completes the entry of its edition, which stays the same', () => {

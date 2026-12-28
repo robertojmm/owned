@@ -90,6 +90,7 @@ describe('Collection API', () => {
     assert.deepEqual(await check(reader, PAPERBACK), {
       ownership: 'not-owned',
       isWanted: true,
+      formats: [],
       ownedBooks: [],
       wantedBooks: [{ id: wanted.body.id }],
     });
@@ -102,10 +103,32 @@ describe('Collection API', () => {
     assert.deepEqual(await check(reader, PAPERBACK), {
       ownership: 'this-edition',
       isWanted: false,
-      ownedBooks: [{ id: owned.body.id, isbn: PAPERBACK }],
+      formats: ['paper'],
+      ownedBooks: [{ id: owned.body.id, isbn: PAPERBACK, formats: ['paper'] }],
       wantedBooks: [],
     });
     assert.equal((await check(reader, HARDCOVER)).ownership, 'another-edition');
+
+    const both = await call('POST', 'collection/owned-books', reader, {
+      bookId,
+      isbn: PAPERBACK,
+      formats: ['ebook', 'paper'],
+    });
+    assert.equal(both.status, 201, JSON.stringify(both.body));
+    assert.equal(both.body.id, owned.body.id);
+    assert.deepEqual((await check(reader, HARDCOVER)).formats, ['paper', 'ebook']);
+    const shelf = await call('GET', 'collection/owned-books', reader);
+    assert.deepEqual(shelf.body[0].entries[0].formats, ['paper', 'ebook']);
+    assert.equal(
+      (
+        await call('POST', 'collection/owned-books', reader, {
+          bookId,
+          isbn: PAPERBACK,
+          formats: [],
+        })
+      ).status,
+      400,
+    );
     assert.equal((await check(stranger, PAPERBACK)).ownership, 'not-owned');
 
     const path = `collection/owned-books/${owned.body.id}`;

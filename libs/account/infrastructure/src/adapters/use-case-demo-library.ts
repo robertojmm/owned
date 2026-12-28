@@ -30,7 +30,7 @@ export class UseCaseDemoLibrary extends DemoLibrary {
   async fill(userId: string, today: Date): Promise<void> {
     const { addOwnedBook, addWantedBook, saveReading, rateBook } = this.useCases;
 
-    for (const { isbn, match, shelf, readings, rating } of DEMO_BOOKS) {
+    for (const { isbn, match, shelf, formats, readings, rating } of DEMO_BOOKS) {
       const { book } = await this.uow.run(() =>
         this.catalog.findOrAdd(Isbn.fromString(isbn), match),
       );
@@ -41,7 +41,7 @@ export class UseCaseDemoLibrary extends DemoLibrary {
         continue;
       }
 
-      await addOwnedBook.execute({ userId, bookId, isbn });
+      await addOwnedBook.execute({ userId, bookId, isbn, formats });
 
       for (const reading of readings) {
         await saveReading.execute({ userId, bookId, id: randomUUID(), ...datesOf(reading, today) });

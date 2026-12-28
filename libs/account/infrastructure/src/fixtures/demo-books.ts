@@ -9,6 +9,7 @@ export interface DemoBook {
   isbn: string;
   match: BookMatch;
   shelf: 'owned' | 'wanted';
+  formats?: ('paper' | 'ebook')[];
   readings: DemoReading[];
   rating?: number;
 }
@@ -105,6 +106,7 @@ export const DEMO_BOOKS: DemoBook[] = [
       coverUrl: 'https://covers.openlibrary.org/b/id/15278237-M.jpg',
     }),
     shelf: 'owned',
+    formats: ['paper', 'ebook'],
     readings: [
       { finishedDaysAgo: 400, days: 30 },
       { finishedDaysAgo: 20, days: 25 },
@@ -178,6 +180,7 @@ export const DEMO_BOOKS: DemoBook[] = [
       coverUrl: 'https://covers.openlibrary.org/b/id/13589200-M.jpg',
     }),
     shelf: 'owned',
+    formats: ['ebook'],
     readings: [{ finishedDaysAgo: 110, days: 14 }],
     rating: 3,
   },
@@ -237,6 +240,7 @@ export const DEMO_BOOKS: DemoBook[] = [
       coverUrl: 'https://covers.openlibrary.org/b/id/7387235-M.jpg',
     }),
     shelf: 'owned',
+    formats: ['ebook'],
     readings: [{ finishedDaysAgo: 40, days: 21 }],
     rating: 4,
   },

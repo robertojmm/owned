@@ -1,4 +1,4 @@
-import type { EntryList } from '@owned/collection-domain';
+import type { EntryList, Format } from '@owned/collection-domain';
 
 export interface Register<Value> {
   value: Value;
@@ -17,4 +17,5 @@ export interface EntryState {
   isKept: Register<boolean>;
   bookId?: Register<string>;
   label?: Register<EntryLabel>;
+  formats?: Register<Format[]>;
 }

@@ -1,3 +1,5 @@
+import { sql } from 'kysely';
+
 import { type ShelfEntry, type ShelfList, ShelfReader } from '@owned/collection-application';
 import type { Database } from '@owned/database';
 import type { KyselyUnitOfWork } from '@owned/kysely-unit-of-work';
@@ -24,6 +26,7 @@ export class KyselyShelfReader extends ShelfReader {
         'entry.isbn',
         'entry.labelTitle',
         'entry.labelCoverUrl',
+        (list === 'owned' ? sql<string[] | null>`entry.formats` : sql<null>`null`).as('formats'),
         'book.title as bookTitle',
         'book.authors',
         'edition.title as editionTitle',
@@ -45,6 +48,7 @@ export class KyselyShelfReader extends ShelfReader {
       id: row.id,
       addedAt: row.createdAt,
       isbn: row.isbn ?? undefined,
+      formats: row.formats ?? undefined,
       label: row.labelTitle
         ? { title: row.labelTitle, coverUrl: row.labelCoverUrl ?? undefined }
         : undefined,

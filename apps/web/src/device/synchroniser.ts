@@ -128,8 +128,8 @@ export class Synchroniser {
 
     while (hasMore) {
       const page = await this.api.pull(cursor);
-      const stamps = page.entries.flatMap(({ isKept, bookId, label }) =>
-        [isKept, bookId, label].flatMap(register => register?.hlc ?? []),
+      const stamps = page.entries.flatMap(({ isKept, bookId, label, formats }) =>
+        [isKept, bookId, label, formats].flatMap(register => register?.hlc ?? []),
       );
 
       await this.changes.observe(userId, [...stamps, ...page.readings.map(({ hlc }) => hlc)]);

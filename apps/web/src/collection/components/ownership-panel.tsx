@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
+import { useEditionFormat } from '../../books/api';
 import { SearchForm } from '../../books/components/search-form';
 import { SMALL_MAIN_BUTTON, SMALL_OTHER_BUTTON } from '../../components/button-styles';
 import { Icon, type IconName } from '../../components/icon';
@@ -7,10 +8,12 @@ import { Notice } from '../../components/notice';
 import type { Tone } from '../../components/status-badge';
 import { useChangeCollection, useCheck } from '../api';
 import { getActions } from '../get-actions';
-import type { BookLabel, BookToCheck, CheckResult, CollectionChange } from '../types';
+import type { BookLabel, BookToCheck, CheckResult, CollectionChange, Format } from '../types';
+import { FormatPicker } from './format-picker';
 
 const BLOCKS: Record<Tone, { box: string; icon: string; title: string }> = {
   owned: { box: 'border-owned/35 bg-owned/8', icon: 'bg-owned/15 text-owned', title: 'text-owned' },
+  ebook: { box: 'border-ebook/38 bg-ebook/7', icon: 'bg-ebook/18 text-ebook', title: 'text-ebook' },
   other: { box: 'border-other/35 bg-other/8', icon: 'bg-other/15 text-other', title: 'text-other' },
   wanted: {
     box: 'border-wanted/35 bg-wanted/8',
@@ -89,14 +92,24 @@ function Answer({
   check,
   isFromDevice,
 }: OwnershipPanelProps & { check: CheckResult; isFromDevice: boolean }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const change = useChangeCollection(userId);
   const actions = getActions(check, book);
+  const editionFormat = useEditionFormat(book.isbn, i18n.language);
+  const suggested: Format[] | undefined = editionFormat.data === 'ebook' ? ['ebook'] : undefined;
+  const kept =
+    actions.entriesToDisown.length === 1
+      ? check.ownedBooks.find(entry => entry.isbn === book.isbn)
+      : undefined;
+  const keptFormats = kept?.formats ?? ['paper'];
+  const isEbookOnly = kept !== undefined && keptFormats.length === 1 && keptFormats[0] === 'ebook';
   const isEdition = book.isbn !== undefined;
   const isOwned = check.ownership !== 'not-owned';
   const isUnknown = isFromDevice && !isOwned && !book.bookId;
   const headline = isOwned && !isEdition ? 'unknown-edition' : check.ownership;
-  const [tone, icon] = look(headline, check.isWanted, isEdition);
+  const [tone, icon] = isEbookOnly
+    ? (['ebook', 'ebook'] as const)
+    : look(headline, check.isWanted, isEdition);
   const style = BLOCKS[tone];
   const otherIsbns = check.ownedBooks
     .map(({ isbn }) => isbn)
@@ -118,7 +131,13 @@ function Answer({
   ].filter(hint => typeof hint === 'string');
 
   const buttons = [
-    actions.canOwn && option(t(OWN_LABELS[check.ownership]), { type: 'own', ...book, label }),
+    actions.canOwn &&
+      option(t(OWN_LABELS[check.ownership]), {
+        type: 'own',
+        ...book,
+        label,
+        formats: suggested,
+      }),
     actions.canWantAnyEdition &&
       option(t('collection.want'), { type: 'want', bookId: book.bookId, label }),
     actions.canWantThisEdition &&
@@ -143,11 +162,15 @@ function Answer({
         </span>
         <span className="flex flex-col gap-1">
           <span className={`font-semibold text-[17px] ${style.title}`}>
-            {!isOwned && check.isWanted
-              ? t('collection.inWishes')
-              : t(
-                  isFromDevice && !isOwned ? 'pwa.notOnDevice' : `collection.ownership.${headline}`,
-                )}
+            {isEbookOnly
+              ? t('status.ebook')
+              : !isOwned && check.isWanted
+                ? t('collection.inWishes')
+                : t(
+                    isFromDevice && !isOwned
+                      ? 'pwa.notOnDevice'
+                      : `collection.ownership.${headline}`,
+                  )}
           </span>
           {hints.map(hint => (
             <span key={hint} className="text-sm leading-snug">
@@ -156,6 +179,22 @@ function Answer({
           ))}
         </span>
       </div>
+
+      {kept && (
+        <FormatPicker
+          formats={keptFormats}
+          isBusy={change.isPending}
+          onChange={formats =>
+            change.mutate({
+              type: 'own',
+              bookId: kept.bookId ?? book.bookId,
+              isbn: kept.isbn,
+              formats,
+            })
+          }
+          onRemove={() => change.mutate({ type: 'disown', entries: actions.entriesToDisown })}
+        />
+      )}
 
       {isUnknown && <SearchForm initialText="" placeholder={t('pwa.searchByTitle')} />}
 

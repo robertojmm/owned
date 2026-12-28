@@ -1,4 +1,4 @@
-import { BookReference, createEntryKey, type EntryList } from '@owned/collection-domain';
+import { BookReference, createEntryKey, type EntryList, Formats } from '@owned/collection-domain';
 import type { Nullish } from '@owned/custom-types';
 
 import type { EntryLabel, EntryState } from '../entries/entry-state';
@@ -14,11 +14,16 @@ export interface Operation extends EntryReference {
   type: 'add' | 'remove';
   list: EntryList;
   label?: Nullish<EntryLabel>;
+  formats?: Nullish<readonly string[]>;
   hlc: string;
 }
 
 export function toEntryState(operation: Operation): EntryState {
   const { type, list, label } = operation;
+  const formats =
+    type === 'add' && list === 'owned' && operation.formats
+      ? Formats.fromPrimitives(operation.formats).toPrimitives()
+      : undefined;
   const reference = BookReference.fromPrimitives(operation);
   const { bookId, isbn } = reference.toPrimitives();
   const hlc = Hlc.fromString(operation.hlc).toPrimitives();
@@ -35,5 +40,6 @@ export function toEntryState(operation: Operation): EntryState {
         hlc,
       },
     }),
+    ...(formats && { formats: { value: formats, hlc } }),
   };
 }

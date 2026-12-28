@@ -143,16 +143,20 @@ export function useChangeCollection(userId: string) {
 
   return useMutation({
     mutationFn: async (change: CollectionChange) => {
-      const isWished =
-        change.type === 'own' &&
-        shelves !== undefined &&
-        checkShelves(shelves, { bookId: change.bookId, isbn: change.isbn }).isWanted;
+      const owned = change.type === 'own' ? change : undefined;
+      const check =
+        owned && shelves
+          ? checkShelves(shelves, { bookId: owned.bookId, isbn: owned.isbn })
+          : undefined;
       await addChanges(userId, toNewChanges(change, shelves));
 
-      return isWished;
+      return {
+        isWished: Boolean(check?.isWanted),
+        wasKept: Boolean(check?.ownedBooks.some(({ isbn }) => isbn === owned?.isbn)),
+      };
     },
-    onSuccess: (isWished, change) => {
-      if (change.type === 'own') {
+    onSuccess: ({ isWished, wasKept }, change) => {
+      if (change.type === 'own' && !wasKept) {
         playSound(isWished ? 'fulfilled' : 'shelved');
       } else if (change.type === 'disown' || change.type === 'unwant') {
         playSound('removed');

@@ -49,6 +49,28 @@ const isbnsOf = (books: readonly ShelfBook[]) =>
   books.flatMap(({ entries }) => entries.map(({ isbn }) => isbn));
 
 describe('Changes not sent yet', () => {
+  test('change the formats of a book already kept, where it is', () => {
+    const kept = { ...shelfBook(DUNE, PAPERBACK), addedAt: '2020-01-01T00:00:00.000Z' };
+    const saved = { ...empty, owned: [shelfBook(newId()), kept] };
+    const shelves = applyChanges(saved, [
+      change('add', 'owned', { bookId: DUNE, isbn: PAPERBACK }, { formats: ['ebook'] }),
+    ]);
+
+    assert.equal(shelves.owned[1].addedAt, kept.addedAt);
+    assert.deepEqual(shelves.owned[1].entries[0].formats, ['ebook']);
+    assert.deepEqual(checkShelves(shelves, { isbn: PAPERBACK }).formats, ['ebook']);
+  });
+
+  test('keep a new book in the formats chosen, or in paper', () => {
+    const inEbook = applyChanges(empty, [
+      change('add', 'owned', { isbn: PAPERBACK }, { formats: ['ebook'] }),
+    ]);
+    const inPaper = applyChanges(empty, [change('add', 'owned', { isbn: OLD_PAPERBACK })]);
+
+    assert.deepEqual(checkShelves(inEbook, { isbn: PAPERBACK }).formats, ['ebook']);
+    assert.deepEqual(checkShelves(inPaper, { isbn: OLD_PAPERBACK }).formats, ['paper']);
+  });
+
   test('are seen at once, the newest first', () => {
     const added = change('add', 'owned', { isbn: PAPERBACK }, { book: shelfBook(DUNE) });
     const shelves = applyChanges({ ...empty, owned: [shelfBook(newId())] }, [added]);

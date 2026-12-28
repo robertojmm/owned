@@ -126,6 +126,7 @@ export const es = {
   status: {
     owned: 'Ya lo tienes',
     otherEdition: 'Tienes otra edición',
+    ebook: 'Lo tienes en ebook',
     wanted: 'En tus deseos',
   },
   books: {
@@ -256,6 +257,8 @@ export const es = {
       withoutEdition: 'Sin edición',
       completing: 'Completándose',
       manual: 'Hechos a mano',
+      paper: 'En papel',
+      ebook: 'En ebook',
     },
     order: 'Ordenar',
     orders: { recent: 'Más recientes', title: 'Por título', author: 'Por autor' },
@@ -276,6 +279,8 @@ export const es = {
     otherEditionOwned: 'Tienes otra edición de este libro',
     gotIt: 'Lo tengo',
     showMore: 'Mostrar más',
+    ebookBadge: 'Ebook',
+    bothBadge: '+ papel',
   },
   reading: {
     title: 'Tu lectura',
@@ -581,6 +586,13 @@ export const es = {
     version: 'Versión {{version}}',
   },
   profile: {
+    formats: {
+      title: 'Por formato',
+      paperOnly: 'Solo papel',
+      both: 'Los dos',
+      ebookOnly: 'Solo ebook',
+      summary: '{{paper}} en papel y {{ebook}} en ebook',
+    },
     title: 'Tu perfil',
     memberSince: 'Miembro desde {{date}}',
     loading: 'Calculando tus estadísticas…',
@@ -1276,6 +1288,19 @@ export const es = {
     wantThisEdition: 'Quiero esta edición',
     unwant: 'Ya no lo quiero',
     changeFailed: 'No se ha podido guardar el cambio. Inténtalo de nuevo.',
+    formats: {
+      title: 'Lo tienes en',
+      paper: 'Papel',
+      ebook: 'Ebook',
+      hints: {
+        paper: 'Marca ebook si también lo tienes en tu lector.',
+        ebook: 'Solo en ebook: el escáner te avisará de que no lo tienes en papel.',
+        both: 'En papel y en ebook.',
+      },
+      removeTitle: '¿Quitarlo de tu colección?',
+      removeText: 'Si no lo tienes en ningún formato, lo quitamos de tu colección.',
+      keepIn: { paper: 'Dejarlo en papel', ebook: 'Dejarlo en ebook' },
+    },
   },
   addMany: {
     scanHint: 'Escanea un libro tras otro: cada uno se añade a la lista.',
@@ -1335,6 +1360,11 @@ export const es = {
     },
   },
   scanner: {
+    notOnPaper: 'en papel no lo tienes',
+    alsoOnPaper: 'También en papel',
+    ownOnPaper: 'En papel',
+    ownAsEbook: 'En ebook',
+    addTo: 'Añadir a mi colección',
     scan: 'Escanear un libro',
     scanAnother: 'Escanear otro',
     result: 'Resultado del escaneo',

@@ -9,6 +9,7 @@ export const CSV_COLUMNS = [
   'Authors',
   'ISBN',
   'Shelf',
+  'Format',
   'Date Added',
   'Reading Status',
   'Date Started',
@@ -25,6 +26,7 @@ interface Row {
   authors: string[];
   isbn: string;
   shelf: string;
+  format: string;
   addedOn: string;
   bookId: string | null;
 }
@@ -39,7 +41,7 @@ export function toCsv(data: PersonalDataView): string {
   for (const book of [...data.readings, ...data.ratings, ...data.reviews]) {
     if (!listed.has(book.bookId)) {
       listed.add(book.bookId);
-      rows.push({ ...book, isbn: '', shelf: '', addedOn: '' });
+      rows.push({ ...book, isbn: '', shelf: '', format: '', addedOn: '' });
     }
   }
 
@@ -54,6 +56,7 @@ export function toCsv(data: PersonalDataView): string {
       row.authors.join(', '),
       row.isbn,
       row.shelf,
+      row.format,
       row.addedOn,
       shown ? (shown.isFinished ? 'read' : 'reading') : '',
       shown?.startedOn ?? '',
@@ -73,6 +76,7 @@ function toRow(entry: CollectionEntryView, shelf: string): Row {
     authors: entry.authors,
     isbn: entry.isbn ?? '',
     shelf,
+    format: entry.formats?.join(', ') ?? '',
     addedOn: entry.addedAt.slice(0, 10),
     bookId: entry.bookId,
   };

@@ -15,6 +15,7 @@ export interface ShelfBook {
     isbn: Nullish<string>;
     publisher: Nullish<string>;
     publishedYear: Nullish<number>;
+    formats: Nullish<string[]>;
   }[];
 }
 
@@ -43,11 +44,12 @@ function toShelfBook(entries: ShelfEntry[]): ShelfBook {
     isManual: book?.isManual ?? false,
     coverUrl: shown.find(({ coverUrl }) => coverUrl)?.coverUrl,
     addedAt: addedAt.toISOString(),
-    entries: entries.map(({ id, isbn, edition }) => ({
+    entries: entries.map(({ id, isbn, edition, formats }) => ({
       id,
       isbn,
       publisher: edition?.publisher,
       publishedYear: edition?.publishedYear,
+      formats: formats ? [...formats] : undefined,
     })),
   };
 }

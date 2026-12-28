@@ -117,4 +117,31 @@ describe('Merging entries', () => {
   test('rejects an operation without a book', () => {
     assert.throws(() => merge([change(1, { isbn: undefined })]), InvariantViolationException);
   });
+
+  test('keeps the latest formats, and not when a later change lacks them', () => {
+    const entry = only(
+      merge([
+        change(3, { formats: ['paper', 'ebook'] }),
+        change(1, { formats: ['ebook'] }),
+        change(4),
+      ]),
+    );
+
+    assert.deepEqual(entry.formats?.value, ['paper', 'ebook']);
+  });
+
+  test('rejects formats it does not know, or none', () => {
+    assert.throws(
+      () => merge([change(1, { formats: ['audiobook'] })]),
+      InvariantViolationException,
+    );
+    assert.throws(() => merge([change(1, { formats: [] })]), InvariantViolationException);
+  });
+
+  test('keeps no formats for wishes', () => {
+    assert.equal(
+      only(merge([change(1, { list: 'wanted', formats: ['ebook'] })])).formats,
+      undefined,
+    );
+  });
 });

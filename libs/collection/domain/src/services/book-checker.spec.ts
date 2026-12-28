@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
+import { Uuid } from '@owned/domain-driven-design-domain';
+
+import { OwnedBook } from '../entities/owned-book.entity';
 import {
   anotherBook,
   dune,
@@ -11,6 +14,7 @@ import {
   want,
 } from '../test-support/books';
 import type { BookReference } from '../value-objects/book-reference.value-object';
+import { Formats } from '../value-objects/formats.value-object';
 import { BookChecker, type CheckResult } from './book-checker';
 
 interface Scenario {
@@ -18,7 +22,7 @@ interface Scenario {
   owned?: BookReference[];
   wanted?: BookReference[];
   scanned: BookReference;
-  expected: CheckResult;
+  expected: Omit<CheckResult, 'formats'>;
 }
 
 const SCENARIOS: Scenario[] = [
@@ -109,7 +113,29 @@ describe('BookChecker', () => {
     test(name, () => {
       const entries = { ownedBooks: owned.map(own), wantedBooks: wanted.map(want) };
 
-      assert.deepEqual(BookChecker.check(scanned, entries), expected);
+      const { formats: _, ...result } = BookChecker.check(scanned, entries);
+
+      assert.deepEqual(result, expected);
     });
   }
+});
+
+describe('BookChecker formats', () => {
+  const kept = (reference: BookReference, formats: string[]) =>
+    new OwnedBook(Uuid.generate(), reference, undefined, Formats.fromPrimitives(formats));
+
+  test('tells the formats in which any edition of the book is kept', () => {
+    const entries = {
+      ownedBooks: [kept(duneIllustrated, ['ebook']), kept(dune, ['paper']), own(anotherBook)],
+      wantedBooks: [],
+    };
+
+    assert.deepEqual(BookChecker.check(dunePaperback, entries).formats, ['paper', 'ebook']);
+  });
+
+  test('tells no formats when the book is not owned', () => {
+    const entries = { ownedBooks: [kept(anotherBook, ['ebook'])], wantedBooks: [] };
+
+    assert.deepEqual(BookChecker.check(dunePaperback, entries).formats, []);
+  });
 });

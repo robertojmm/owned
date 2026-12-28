@@ -89,6 +89,29 @@ describe('Synchronising with the server', () => {
     assert.deepEqual(await storedKeys(), tablet.kept);
   });
 
+  test('takes the formats changed on a device to the others, and back to paper', async () => {
+    phone.change('add', 'owned', paperback);
+    await phone.push();
+    sync.time.now += 1_000;
+    phone.change('add', 'owned', { ...paperback, formats: ['paper', 'ebook'] });
+    assert.deepEqual(
+      (await phone.push()).map(({ status }) => status),
+      ['accepted'],
+    );
+    await tablet.pull();
+
+    const key = `owned:isbn:${PAPERBACK}`;
+    assert.deepEqual(tablet.entries.get(key)?.formats?.value, ['paper', 'ebook']);
+    const stored = await sync.db.selectFrom('ownedBook').select('formats').execute();
+    assert.deepEqual(stored, [{ formats: ['paper', 'ebook'] }]);
+
+    sync.time.now += 1_000;
+    await sync.addOwnedBook.execute({ userId: reader, ...paperback, formats: ['paper'] });
+    await tablet.pull();
+
+    assert.deepEqual(tablet.entries.get(key)?.formats?.value, ['paper']);
+  });
+
   test('tells the devices what was changed from the web', async () => {
     await sync.addOwnedBook.execute({ userId: reader, ...paperback });
     await phone.pull();

@@ -2,6 +2,7 @@ import {
   ALREADY_OWNED,
   BookReference,
   CollectionChanges,
+  Formats,
   OwnedBook,
   WantedBook,
 } from '@owned/collection-domain';
@@ -10,7 +11,7 @@ import { Hlc, isReadingChange } from '@owned/sync-protocol';
 
 import type { DeviceChange, EntryDeviceChange } from '../device/device-database';
 import { findEntries, findOnShelves, type Shelves } from './check-shelves';
-import type { ShelfBook, ShelfEntry } from './types';
+import type { Format, ShelfBook, ShelfEntry } from './types';
 
 const CHANGES = { owned: CollectionChanges.owning, wanted: CollectionChanges.wanting };
 
@@ -39,6 +40,15 @@ function applyChange(shelves: Shelves, change: EntryDeviceChange, saved: Shelves
         shelves[change.list],
         removed.map(({ id }) => id),
       ),
+    };
+  }
+
+  const kept = owned.find(entry => BookReference.fromPrimitives(entry).key === reference.key);
+
+  if (change.list === 'owned' && change.formats && kept) {
+    return {
+      ...shelves,
+      owned: keptIn(shelves.owned, kept.id, Formats.fromPrimitives(change.formats).toPrimitives()),
     };
   }
 
@@ -75,7 +85,12 @@ function applyChange(shelves: Shelves, change: EntryDeviceChange, saved: Shelves
     [change.list]: withEntry(without(left[change.list], [completedId]), change, {
       bookId,
       known: findOnShelves(saved, { bookId, isbn }),
-      entry: { id: isCompleted ? completedId : change.id, isbn },
+      entry: {
+        id: isCompleted ? completedId : change.id,
+        isbn,
+        ...(change.list === 'owned' &&
+          change.formats && { formats: Formats.fromPrimitives(change.formats).toPrimitives() }),
+      },
     }),
   };
 }
@@ -110,6 +125,23 @@ function withEntry(
         },
         ...books,
       ];
+}
+
+function keptIn(
+  books: readonly ShelfBook[],
+  id: string,
+  formats: readonly Format[],
+): readonly ShelfBook[] {
+  return books.map(book =>
+    book.entries.some(entry => entry.id === id)
+      ? {
+          ...book,
+          entries: book.entries.map(entry =>
+            entry.id === id ? { ...entry, formats: [...formats] } : entry,
+          ),
+        }
+      : book,
+  );
 }
 
 function without(books: readonly ShelfBook[], ids: readonly string[]): readonly ShelfBook[] {

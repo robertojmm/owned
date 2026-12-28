@@ -316,7 +316,7 @@ describe('Account API', () => {
     assert.equal(lines[0]?.startsWith('Title,Authors,ISBN,Shelf'), true);
     assert.equal(
       lines[1],
-      `Dune,Someone,${DUNE.isbn},owned,${lines[1]?.split(',')[4]},read,,2026-02-01,1,5,"Sand, ""spice"""`,
+      `Dune,Someone,${DUNE.isbn},owned,paper,${lines[1]?.split(',')[5]},read,,2026-02-01,1,5,"Sand, ""spice"""`,
     );
     assert.equal(lines[2]?.split(',').slice(2, 4).join(','), `${HOBBIT.isbn},wanted`);
 

@@ -1,4 +1,6 @@
-import { BookReference, createEntryKey, type EntryList } from '@owned/collection-domain';
+import { sql } from 'kysely';
+
+import { BookReference, createEntryKey, type EntryList, Formats } from '@owned/collection-domain';
 import type { Nullish } from '@owned/custom-types';
 import type { Database } from '@owned/database';
 import type { Clock } from '@owned/domain-driven-design-application';
@@ -102,6 +104,7 @@ export class EntryJournal {
       const rows = await this.uow.db
         .selectFrom(TABLES[list])
         .select(['bookId', 'isbn', 'labelTitle', 'labelCoverUrl'])
+        .select((list === 'owned' ? sql<string[] | null>`formats` : sql<null>`null`).as('formats'))
         .where('userId', '=', userId)
         .where(({ eb, or, and }) =>
           or([
@@ -113,13 +116,17 @@ export class EntryJournal {
         )
         .execute();
 
-      for (const { bookId, isbn, labelTitle, labelCoverUrl } of rows) {
+      for (const { bookId, isbn, labelTitle, labelCoverUrl, formats } of rows) {
         const key = createEntryKey(list, BookReference.fromPrimitives({ bookId, isbn }));
         const label: EntryLabel | undefined = labelTitle
           ? { title: labelTitle, ...(labelCoverUrl && { coverUrl: labelCoverUrl }) }
           : undefined;
 
-        stored.set(key, { bookId: bookId ?? undefined, label });
+        stored.set(key, {
+          bookId: bookId ?? undefined,
+          label,
+          formats: formats ? Formats.fromPrimitives(formats).toPrimitives() : undefined,
+        });
       }
     }
 

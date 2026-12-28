@@ -119,6 +119,7 @@ function Stats({ userId }: { userId: string }) {
           <RatingSummary average={stats.averageRating} ratings={stats.ratings} />
         </section>
       )}
+      <Formats formats={stats.formats} />
       {stats.authors.length > 0 && (
         <section className={PANEL}>
           <h2 className={TITLE}>{t('profile.authors')}</h2>
@@ -139,6 +140,64 @@ function Stats({ userId }: { userId: string }) {
       )}
       <p className="text-[13px] text-muted">{t('profile.privacy')}</p>
     </>
+  );
+}
+
+function Formats({ formats }: { formats: ProfileStats['formats'] }) {
+  const { t } = useTranslation();
+  const { paperOnly, both, ebookOnly } = formats;
+
+  if (both + ebookOnly === 0) {
+    return null;
+  }
+
+  const parts = [
+    { key: 'paperOnly', count: paperOnly, bar: 'bg-owned', ink: 'text-owned', show: 'paper' },
+    {
+      key: 'both',
+      count: both,
+      bar: 'bg-linear-to-r from-owned to-ebook',
+      ink: 'text-ink',
+      show: 'paper',
+    },
+    { key: 'ebookOnly', count: ebookOnly, bar: 'bg-ebook', ink: 'text-ebook', show: 'ebook' },
+  ] as const;
+
+  return (
+    <section className={PANEL}>
+      <h2 className={TITLE}>{t('profile.formats.title')}</h2>
+      <div
+        role="img"
+        aria-label={parts
+          .map(({ key, count }) => `${t(`profile.formats.${key}`)}: ${count}`)
+          .join(', ')}
+        className="flex h-3.5 gap-0.5 overflow-hidden rounded-full"
+      >
+        {parts
+          .filter(({ count }) => count > 0)
+          .map(({ key, count, bar }) => (
+            <span key={key} className={bar} style={{ flexGrow: count }} />
+          ))}
+      </div>
+      <ul className="grid grid-cols-3 gap-2">
+        {parts.map(({ key, count, ink, show }) => (
+          <li key={key}>
+            <Link
+              to={`/owned?show=${show}`}
+              className="flex flex-col gap-0.5 rounded-[14px] bg-raised px-2.5 py-3 hover:bg-ink/10"
+            >
+              <span className={`font-display font-semibold text-[26px] leading-none ${ink}`}>
+                {count}
+              </span>
+              <span className="text-muted text-xs">{t(`profile.formats.${key}`)}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <p className="text-[13px] text-muted">
+        {t('profile.formats.summary', { paper: paperOnly + both, ebook: ebookOnly + both })}
+      </p>
+    </section>
   );
 }
 

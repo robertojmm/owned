@@ -48,7 +48,13 @@ export class EntryOperations {
 
     try {
       const addBook = state.list === 'owned' ? this.addOwnedBook : this.addWantedBook;
-      await addBook.execute({ userId, bookId, isbn: state.isbn, label: state.label?.value });
+      await addBook.execute({
+        userId,
+        bookId,
+        isbn: state.isbn,
+        label: state.label?.value,
+        formats: state.formats?.value,
+      });
     } catch (error) {
       if (error instanceof AlreadyOwnedException) {
         return { status: 'rejected', reason: 'already-owned' };

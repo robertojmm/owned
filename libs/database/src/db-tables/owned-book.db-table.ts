@@ -11,5 +11,6 @@ export interface OwnedBookTuple {
   isbn: string | null;
   labelTitle: ColumnType<string | null, string | undefined>;
   labelCoverUrl: ColumnType<string | null, string | undefined>;
+  formats: ColumnType<string[], string[] | undefined, string[]>;
   createdAt: Generated<Date>;
 }

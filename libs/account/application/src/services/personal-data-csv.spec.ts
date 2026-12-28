@@ -31,8 +31,12 @@ const DATA: PersonalDataView = {
   invitedBy: null,
   invitations: [],
   owned: [
-    { ...entry(DUNE, '9788497596671'), editionTitle: 'Dune, "la saga"' },
-    entry(MESSIAH, '9788466356961'),
+    {
+      ...entry(DUNE, '9788497596671'),
+      editionTitle: 'Dune, "la saga"',
+      formats: ['paper', 'ebook'],
+    },
+    { ...entry(MESSIAH, '9788466356961'), formats: ['ebook'] },
     {
       ...entry({ bookId: '', title: 'Pending', authors: [] }, '9780000000002'),
       bookId: null,
@@ -69,11 +73,11 @@ test('the CSV has a row for each book, with how it was read, rated and reviewed'
   const lines = toCsv(DATA).split('\r\n');
 
   assert.deepEqual(lines, [
-    'Title,Authors,ISBN,Shelf,Date Added,Reading Status,Date Started,Date Finished,Read Count,Rating,Review',
-    `"Dune, ""la saga""",Frank Herbert,9788497596671,owned,2026-03-04,read,2026-01-01,2026-02-01,2,5,"'=SUM(1)\nwonderful, truly"`,
-    'Dune Messiah,Frank Herbert,9788466356961,owned,2026-03-04,reading,2026-11-01,,,,',
-    ',,9780000000002,owned,2026-03-04,,,,,,',
-    'The Hobbit,J. R. R. Tolkien,9780261102217,wanted,2026-03-04,,,,,,',
-    'Given away,Someone,,,,read,,2024-05-05,1,,',
+    'Title,Authors,ISBN,Shelf,Format,Date Added,Reading Status,Date Started,Date Finished,Read Count,Rating,Review',
+    `"Dune, ""la saga""",Frank Herbert,9788497596671,owned,"paper, ebook",2026-03-04,read,2026-01-01,2026-02-01,2,5,"'=SUM(1)\nwonderful, truly"`,
+    'Dune Messiah,Frank Herbert,9788466356961,owned,ebook,2026-03-04,reading,2026-11-01,,,,',
+    ',,9780000000002,owned,,2026-03-04,,,,,,',
+    'The Hobbit,J. R. R. Tolkien,9780261102217,wanted,,2026-03-04,,,,,,',
+    'Given away,Someone,,,,,read,,2024-05-05,1,,',
   ]);
 });

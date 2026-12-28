@@ -1,14 +1,20 @@
+import type { Format } from '@owned/collection-domain';
+
+export type { Format };
+
 export type Ownership = 'this-edition' | 'unknown-edition' | 'another-edition' | 'not-owned';
 
 export interface Entry {
   id: string;
   bookId?: string;
   isbn?: string;
+  formats?: Format[];
 }
 
 export interface CheckResult {
   ownership: Ownership;
   isWanted: boolean;
+  formats: Format[];
   ownedBooks: Entry[];
   wantedBooks: Entry[];
 }
@@ -30,6 +36,7 @@ export interface ShelfEntry {
   isbn?: string;
   publisher?: string;
   publishedYear?: number;
+  formats?: Format[];
 }
 
 export interface ShelfBook {
@@ -58,12 +65,13 @@ export interface BookDetails
     Pick<ShelfEntry, 'publisher' | 'publishedYear'> {}
 
 export type CollectionChange =
-  | { type: 'own' | 'want'; bookId?: string; isbn?: string; label?: BookLabel }
+  | { type: 'own' | 'want'; bookId?: string; isbn?: string; label?: BookLabel; formats?: Format[] }
   | { type: 'disown' | 'unwant'; entries: BookToCheck[] };
 
 export interface NewChange extends BookToCheck {
   type: 'add' | 'remove';
   list: ShelfList;
   label?: BookLabel;
+  formats?: Format[];
   book?: BookDetails;
 }

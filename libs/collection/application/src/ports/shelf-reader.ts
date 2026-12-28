@@ -7,6 +7,7 @@ export interface ShelfEntry {
   id: string;
   addedAt: Date;
   isbn: Nullish<string>;
+  formats?: Nullish<readonly string[]>;
   label: Nullish<{ title: string; coverUrl: Nullish<string> }>;
   book: Nullish<{ id: string; title: string; authors: readonly string[]; isManual: boolean }>;
   edition: Nullish<{

@@ -1,4 +1,4 @@
-import { type BookLabel, BookReference } from '@owned/collection-domain';
+import { type BookLabel, BookReference, Formats } from '@owned/collection-domain';
 import type { Nullish } from '@owned/custom-types';
 import { NotFoundException } from '@owned/domain-driven-design-application';
 import { UserId } from '@owned/shared-kernel';
@@ -10,12 +10,14 @@ export interface BookInput {
   bookId?: Nullish<string>;
   isbn?: Nullish<string>;
   label?: Nullish<BookLabel>;
+  formats?: Nullish<readonly string[]>;
 }
 
-export function parseBookInput({ userId, bookId, isbn }: BookInput) {
+export function parseBookInput({ userId, bookId, isbn, formats }: BookInput) {
   return {
     userId: UserId.fromString(userId),
     reference: BookReference.fromPrimitives({ bookId, isbn }),
+    formats: formats ? Formats.fromPrimitives(formats) : undefined,
   };
 }
 

@@ -160,7 +160,11 @@ export class TestDevice {
       .sort();
   }
 
-  change(type: Operation['type'], list: Operation['list'], reference: EntryReference): Operation {
+  change(
+    type: Operation['type'],
+    list: Operation['list'],
+    reference: EntryReference & Pick<Operation, 'formats'>,
+  ): Operation {
     const operation: Operation = {
       id: Uuid.derive(this.id, String(this.changeCount++)).toPrimitives(),
       type,

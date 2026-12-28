@@ -122,7 +122,7 @@ describe('Books added by hand and pending books', () => {
     const pending = await call('GET', 'collection/pending-books', reader);
     PendingBooksResponseSchema.validate(pending.body);
     assert.deepEqual(pending.body, {
-      ownedBooks: [{ id: kept.body.id, isbn: OTHER_ISBN }],
+      ownedBooks: [{ id: kept.body.id, isbn: OTHER_ISBN, formats: ['paper'] }],
       wantedBooks: [],
     });
     const check = await call('GET', `collection/check?isbn=${OTHER_ISBN}`, reader);

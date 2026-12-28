@@ -5,10 +5,11 @@ import { useEdition } from '../../books/api';
 import { BookCover } from '../../books/components/book-cover';
 import { SearchForm } from '../../books/components/search-form';
 import { getLookupProblem } from '../../books/lookup-problem';
-import { useCheck, useKeptShelves } from '../../collection/api';
+import { useChangeCollection, useCheck, useKeptShelves } from '../../collection/api';
 import { findOnShelves } from '../../collection/check-shelves';
-import type { CheckResult } from '../../collection/types';
+import type { CheckResult, Format } from '../../collection/types';
 import { SMALL_OTHER_BUTTON } from '../../components/button-styles';
+import { Icon } from '../../components/icon';
 import { StatusBadge } from '../../components/status-badge';
 import { useIsOnline } from '../../pwa/use-is-online';
 import { playSound } from '../../sounds/play-sound';
@@ -36,6 +37,23 @@ export function ScanResult({ userId, isbn, onSee, onNext, onAnswer }: ScanResult
   const answer =
     check.data && (edition.data || check.isFromDevice) ? soundOf(check.data) : undefined;
   const hasSounded = useRef(false);
+  const change = useChangeCollection(userId);
+  const bookId = edition.data?.book.id ?? kept?.bookId;
+  const canAdd = check.data && (edition.data || check.isFromDevice);
+  const missingFormats: Format[] =
+    !canAdd || !check.data
+      ? []
+      : check.data.ownership === 'not-owned'
+        ? ['paper', 'ebook']
+        : isEbookOnly(check.data) && check.data.ownership === 'this-edition'
+          ? ['paper']
+          : [];
+  const own = (format: Format) => {
+    const formats: Format[] =
+      check.data?.ownership === 'not-owned' ? [format] : [...(check.data?.formats ?? []), format];
+
+    change.mutate({ type: 'own', bookId, isbn, formats });
+  };
 
   useEffect(() => {
     if (answer && check.data && !hasSounded.current) {
@@ -70,7 +88,11 @@ export function ScanResult({ userId, isbn, onSee, onNext, onAnswer }: ScanResult
           </h2>
           <p className="text-[13px] text-muted">
             {title
-              ? [authors.join(', '), check.data && detailOf(check.data, t('scanner.sameEdition'))]
+              ? [
+                  authors.join(', '),
+                  check.data &&
+                    detailOf(check.data, t('scanner.sameEdition'), t('scanner.notOnPaper')),
+                ]
                   .filter(Boolean)
                   .join(' · ')
               : isMissing
@@ -82,6 +104,42 @@ export function ScanResult({ userId, isbn, onSee, onNext, onAnswer }: ScanResult
         </div>
       </div>
       {isMissing && !title && <SearchForm initialText="" placeholder={t('pwa.searchByTitle')} />}
+      {missingFormats.length > 0 && !change.isSuccess && (
+        <div className="flex flex-col gap-2">
+          {missingFormats.length > 1 && (
+            <span className="font-semibold text-[13px] text-muted">{t('scanner.addTo')}</span>
+          )}
+          <div className="grid auto-cols-fr grid-flow-col gap-2">
+            {missingFormats.map(format => (
+              <button
+                key={format}
+                type="button"
+                disabled={change.isPending}
+                className={`inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-[14px] font-semibold text-[15px] disabled:opacity-60 ${
+                  format === 'paper'
+                    ? 'border-[1.5px] border-owned/55 bg-owned/10 text-ink hover:bg-owned/15'
+                    : 'border-[1.5px] border-ebook/55 bg-ebook/10 text-ink hover:bg-ebook/15'
+                }`}
+                onClick={() => own(format)}
+              >
+                <Icon name={format} className="size-[19px]" strokeWidth={2} />
+                {t(
+                  missingFormats.length === 1
+                    ? 'scanner.alsoOnPaper'
+                    : format === 'paper'
+                      ? 'scanner.ownOnPaper'
+                      : 'scanner.ownAsEbook',
+                )}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      {change.isError && (
+        <p role="alert" className="text-accent text-sm">
+          {t('collection.changeFailed')}
+        </p>
+      )}
       <div className="flex gap-2.5">
         <button type="button" className={`flex-1 ${SMALL_OTHER_BUTTON}`} onClick={onSee}>
           {t('scanner.see')}
@@ -101,6 +159,14 @@ export function ScanResult({ userId, isbn, onSee, onNext, onAnswer }: ScanResult
 function Answer({ check, isFromDevice }: { check: CheckResult; isFromDevice: boolean }) {
   const { t } = useTranslation();
   const label = t(labelOf(check, isFromDevice));
+
+  if (check.ownership !== 'not-owned' && isEbookOnly(check)) {
+    return (
+      <StatusBadge tone="ebook" icon="ebook">
+        {label}
+      </StatusBadge>
+    );
+  }
 
   switch (check.ownership) {
     case 'this-edition':
@@ -134,7 +200,15 @@ function Answer({ check, isFromDevice }: { check: CheckResult; isFromDevice: boo
   }
 }
 
+function isEbookOnly({ formats }: CheckResult): boolean {
+  return formats.length === 1 && formats[0] === 'ebook';
+}
+
 function labelOf(check: CheckResult, isFromDevice: boolean) {
+  if (check.ownership !== 'not-owned' && isEbookOnly(check)) {
+    return 'status.ebook';
+  }
+
   switch (check.ownership) {
     case 'this-edition':
       return 'status.owned';
@@ -152,6 +226,10 @@ function labelOf(check: CheckResult, isFromDevice: boolean) {
 }
 
 function soundOf(check: CheckResult): SoundName {
+  if (check.ownership !== 'not-owned' && isEbookOnly(check)) {
+    return 'edition';
+  }
+
   switch (check.ownership) {
     case 'this-edition':
       return 'owned';
@@ -163,6 +241,10 @@ function soundOf(check: CheckResult): SoundName {
   }
 }
 
-function detailOf(check: CheckResult, sameEdition: string): string | undefined {
+function detailOf(check: CheckResult, sameEdition: string, notOnPaper: string): string | undefined {
+  if (check.ownership !== 'not-owned' && isEbookOnly(check)) {
+    return notOnPaper;
+  }
+
   return check.ownership === 'this-edition' ? sameEdition : undefined;
 }

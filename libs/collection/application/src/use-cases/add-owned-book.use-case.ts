@@ -20,12 +20,12 @@ export class AddOwnedBookUseCase extends UseCase<BookInput, { id: string }> {
   }
 
   async execute(input: BookInput): Promise<{ id: string }> {
-    const { userId, reference } = parseBookInput(input);
+    const { userId, reference, formats } = parseBookInput(input);
 
     const { id, isPending } = await this.uow.run(async () => {
       await ensureIsKnown(this.directory, reference, userId);
       const entries = await this.collection.findByBook(userId, reference);
-      const change = CollectionChanges.owning(reference, entries, input.label);
+      const change = CollectionChanges.owning(reference, entries, input.label, formats);
 
       if (change === ALREADY_OWNED) {
         throw new AlreadyOwnedException(reference);

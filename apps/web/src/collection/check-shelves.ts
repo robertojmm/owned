@@ -1,4 +1,10 @@
-import { BookChecker, BookReference, OwnedBook, WantedBook } from '@owned/collection-domain';
+import {
+  BookChecker,
+  BookReference,
+  Formats,
+  OwnedBook,
+  WantedBook,
+} from '@owned/collection-domain';
 import { Uuid } from '@owned/domain-driven-design-domain';
 
 import type { BookToCheck, CheckResult, PendingBook, ShelfBook } from './types';
@@ -16,8 +22,13 @@ export function checkShelves(shelves: Shelves, { bookId, isbn }: BookToCheck): C
   return {
     ...BookChecker.check(BookReference.fromPrimitives(book), {
       ownedBooks: owned.map(
-        ({ id, ...entry }) =>
-          new OwnedBook(Uuid.fromString(id), BookReference.fromPrimitives(entry)),
+        ({ id, formats, ...entry }) =>
+          new OwnedBook(
+            Uuid.fromString(id),
+            BookReference.fromPrimitives(entry),
+            undefined,
+            formats && Formats.fromPrimitives(formats),
+          ),
       ),
       wantedBooks: wanted.map(
         ({ id, ...entry }) =>
@@ -58,6 +69,11 @@ export function findEntries(books: readonly ShelfBook[], { bookId, isbn }: BookT
           (bookId !== undefined && book.bookId === bookId) ||
           (isbn !== undefined && entry.isbn === isbn),
       )
-      .map(entry => ({ id: entry.id, bookId: book.bookId, isbn: entry.isbn })),
+      .map(entry => ({
+        id: entry.id,
+        bookId: book.bookId,
+        isbn: entry.isbn,
+        ...(entry.formats && { formats: entry.formats }),
+      })),
   );
 }

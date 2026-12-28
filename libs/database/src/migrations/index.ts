@@ -30,6 +30,7 @@ import * as bookDescriptions from './027_book_descriptions';
 import * as borrowedCovers from './028_borrowed_covers';
 import * as invitations from './029_invitations';
 import * as chosenCovers from './030_chosen_covers';
+import * as ownedFormats from './031_owned_formats';
 
 /** Listed here, rather than read from the disk, because Vercel only deploys the files we import. */
 export const MIGRATIONS: Record<string, Migration> = {
@@ -63,4 +64,5 @@ export const MIGRATIONS: Record<string, Migration> = {
   '028_borrowed_covers': borrowedCovers,
   '029_invitations': invitations,
   '030_chosen_covers': chosenCovers,
+  '031_owned_formats': ownedFormats,
 };

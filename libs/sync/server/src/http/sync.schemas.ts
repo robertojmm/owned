@@ -1,6 +1,6 @@
 import { type TSchema, Type } from '@sinclair/typebox';
 
-import { ISBN, LABEL, UUID } from '@owned/collection-infrastructure';
+import { FORMATS, ISBN, LABEL, UUID } from '@owned/collection-infrastructure';
 import { DAY, PROGRESS, STARS } from '@owned/reading-infrastructure';
 import { type GetSchema, Schema } from '@owned/schema';
 
@@ -29,6 +29,7 @@ const OPERATION = Type.Union([
       bookId: Type.Optional(UUID),
       isbn: Type.Optional(ISBN),
       label: Type.Optional(LABEL),
+      formats: Type.Optional(FORMATS),
     },
     { additionalProperties: false, description: 'It needs a book or an ISBN' },
   ),
@@ -122,6 +123,7 @@ export const PullResponseSchema = Schema.create(Type =>
                 Type.Object({ title: Type.String(), coverUrl: Type.Optional(Type.String()) }),
               ),
             ),
+            formats: Type.Optional(register(Type.Array(Type.String()))),
           },
           { additionalProperties: false },
         ),

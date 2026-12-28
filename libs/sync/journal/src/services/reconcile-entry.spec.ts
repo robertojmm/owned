@@ -44,4 +44,22 @@ describe('reconcileEntry', () => {
     assert.equal(reconcileEntry(entry, labelled, { label }, now), labelled);
     assert.equal(reconcileEntry(entry, undefined, undefined, now), undefined);
   });
+
+  test('writes down the formats only once they are other than paper', () => {
+    assert.equal(reconcileEntry(entry, kept, { formats: ['paper'] }, now), kept);
+    assert.deepEqual(reconcileEntry(entry, kept, { formats: ['ebook'] }, now), {
+      ...kept,
+      formats: { value: ['ebook'], hlc: 'now' },
+    });
+  });
+
+  test('writes down going back to paper', () => {
+    const inEbook: EntryState = { ...kept, formats: { value: ['ebook'], hlc: 'before' } };
+
+    assert.deepEqual(reconcileEntry(entry, inEbook, { formats: ['paper'] }, now), {
+      ...kept,
+      formats: { value: ['paper'], hlc: 'now' },
+    });
+    assert.equal(reconcileEntry(entry, inEbook, { formats: ['ebook'] }, now), inEbook);
+  });
 });

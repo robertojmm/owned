@@ -12,12 +12,20 @@ const ENTRIES = Type.Array(
     {
       id: Type.String(),
       isbn: Type.Optional(Type.String({ description: 'Missing when the edition is unknown' })),
+      formats: Type.Optional(Type.Array(Type.String(), { description: 'Only in the collection' })),
     },
     { additionalProperties: false },
   ),
 );
 
 export const ISBN = Type.String({ minLength: 1, maxLength: 30 });
+
+export const FORMATS = Type.Array(Type.Union([Type.Literal('paper'), Type.Literal('ebook')]), {
+  minItems: 1,
+  maxItems: 2,
+  uniqueItems: true,
+  description: 'How the reader keeps it; paper when not told',
+});
 
 export const LABEL = Type.Object(
   {
@@ -33,11 +41,16 @@ export const LABEL = Type.Object(
 export const BookRequestSchema = Schema.create(Type =>
   Type.Union([
     Type.Object(
-      { bookId: UUID, isbn: Type.Optional(ISBN), label: Type.Optional(LABEL) },
+      {
+        bookId: UUID,
+        isbn: Type.Optional(ISBN),
+        label: Type.Optional(LABEL),
+        formats: Type.Optional(FORMATS),
+      },
       { additionalProperties: false, description: 'Without an ISBN, any edition' },
     ),
     Type.Object(
-      { isbn: ISBN },
+      { isbn: ISBN, formats: Type.Optional(FORMATS) },
       { additionalProperties: false, description: 'A book to be identified later on' },
     ),
   ]),
@@ -102,6 +115,7 @@ export const ShelfResponseSchema = Schema.create(Type =>
               isbn: Type.Optional(Type.String()),
               publisher: Type.Optional(Type.String()),
               publishedYear: Type.Optional(Type.Integer()),
+              formats: Type.Optional(FORMATS),
             },
             { additionalProperties: false },
           ),
@@ -132,6 +146,9 @@ export const CheckResponseSchema = Schema.create(Type =>
         Type.Literal('not-owned'),
       ]),
       isWanted: Type.Boolean(),
+      formats: Type.Array(Type.Union([Type.Literal('paper'), Type.Literal('ebook')]), {
+        description: 'Those of every edition owned; none when not owned',
+      }),
       ownedBooks: ENTRIES,
       wantedBooks: ENTRIES,
     },

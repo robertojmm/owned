@@ -4,6 +4,7 @@ import { CollectionRepository } from '@owned/collection-application';
 import {
   BookReference,
   type CollectionChange,
+  Formats,
   type MatchingEntries,
   OwnedBook,
   WantedBook,
@@ -67,9 +68,13 @@ export class KyselyCollectionRepository extends CollectionRepository {
   ): Promise<MatchingEntries> {
     const ownedBooks = await this.findEntries('ownedBook', userId, condition);
     const wantedBooks = await this.findEntries('wantedBook', userId, condition);
+    const formats = await this.findFormats(ownedBooks.map(({ id }) => id));
 
     return {
-      ownedBooks: ownedBooks.map(({ id, reference }) => new OwnedBook(id, reference)),
+      ownedBooks: ownedBooks.map(
+        ({ id, reference }) =>
+          new OwnedBook(id, reference, undefined, formats.get(id.toPrimitives())),
+      ),
       wantedBooks: wantedBooks.map(({ id, reference }) => new WantedBook(id, reference)),
     };
   }
@@ -90,12 +95,32 @@ export class KyselyCollectionRepository extends CollectionRepository {
     }));
   }
 
+  private async findFormats(ids: readonly Uuid[]): Promise<Map<string, Formats>> {
+    if (ids.length === 0) {
+      return new Map();
+    }
+
+    const rows = await this.uow.db
+      .selectFrom('ownedBook')
+      .select(['id', 'formats'])
+      .where(
+        'id',
+        'in',
+        ids.map(id => id.toPrimitives()),
+      )
+      .execute();
+
+    return new Map(rows.map(({ id, formats }) => [id, Formats.fromPrimitives(formats)]));
+  }
+
   private async save(
     table: EntryTable,
     userId: UserId,
-    { id, reference, label }: OwnedBook | WantedBook,
+    entry: OwnedBook | WantedBook,
   ): Promise<Uuid> {
+    const { id, reference, label } = entry;
     const { bookId, isbn } = reference.toPrimitives();
+    const formats = entry instanceof OwnedBook ? entry.formats.toPrimitives() : undefined;
     const saved = await this.uow.db
       .insertInto(table)
       .values({
@@ -105,6 +130,7 @@ export class KyselyCollectionRepository extends CollectionRepository {
         isbn: isbn ?? null,
         labelTitle: label?.title,
         labelCoverUrl: label?.coverUrl,
+        ...(formats && { formats }),
       })
       .onConflict(conflict =>
         (isbn
@@ -112,6 +138,7 @@ export class KyselyCollectionRepository extends CollectionRepository {
           : conflict.columns(['userId', 'bookId']).where('isbn', 'is', null)
         ).doUpdateSet({
           bookId: sql`coalesce(excluded.book_id, ${sql.ref(`${table}.bookId`)})`,
+          ...(formats && { formats: sql`excluded.formats` }),
         }),
       )
       .returning('id')

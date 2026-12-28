@@ -15,6 +15,7 @@ export interface CollectionEntryView {
   publisher: string | null;
   publishedYear: number | null;
   isAddedByHand: boolean;
+  formats?: string[];
   addedAt: string;
 }
 
@@ -144,6 +145,7 @@ function toEntryView(entry: CollectionEntryData): CollectionEntryView {
     publisher: entry.publisher ?? null,
     publishedYear: entry.publishedYear ?? null,
     isAddedByHand: entry.isAddedByHand,
+    ...(entry.formats && { formats: entry.formats }),
     addedAt: entry.addedAt.toISOString(),
   };
 }

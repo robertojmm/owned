@@ -189,6 +189,9 @@ export class KyselyPersonalDataReader extends PersonalDataReader {
         'edition.publisher',
         'edition.publishedYear',
         eb('book.ownerId', 'is not', null).as('isAddedByHand'),
+        (table === 'ownedBook' ? sql<string[] | null>`entry.formats` : sql<null>`null`).as(
+          'formats',
+        ),
         'entry.createdAt',
       ])
       .where('entry.userId', '=', userId)

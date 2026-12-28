@@ -10,7 +10,7 @@ export function toNewChanges(change: CollectionChange, shelves?: Shelves): NewCh
     return change.entries.map(({ bookId, isbn }) => ({ type: 'remove', list, bookId, isbn }));
   }
 
-  const { type, bookId, isbn, label } = change;
+  const { type, bookId, isbn, label, formats } = change;
 
   return [
     {
@@ -19,6 +19,7 @@ export function toNewChanges(change: CollectionChange, shelves?: Shelves): NewCh
       bookId,
       isbn,
       label: isbn ? undefined : toLabel(label),
+      ...(type === 'own' && formats && { formats }),
       book: describeBook({ bookId, isbn }, label, shelves),
     },
   ];

@@ -11,7 +11,14 @@ import { ShareWishList } from '../../sharing/components/share-wish-list';
 import { useShelf } from '../api';
 import { arrangeShelf, SHELF_ORDERS, toShelfOrder } from '../arrange-shelf';
 import type { ShelfFilter } from '../shelf-filter';
-import { filterShelf, isReadingFilter, SHELF_FILTERS, toShelfFilter } from '../shelf-filter';
+import {
+  FORMAT_FILTERS,
+  filterShelf,
+  hasEbooks,
+  isReadingFilter,
+  SHELF_FILTERS,
+  toShelfFilter,
+} from '../shelf-filter';
 import type { ShelfBook, ShelfList } from '../types';
 import { ShelfTile } from './shelf-tile';
 import { WishRow } from './wish-row';
@@ -32,7 +39,12 @@ export function Shelf({ userId, list }: { userId: string; list: ShelfList }) {
   const [shownCount, setShownCount] = useState(PAGE_SIZE);
   const text = searchParams.get('q') ?? '';
   const order = toShelfOrder(searchParams.get('order'));
-  const filters = SHELF_FILTERS.filter(value => readings || !isReadingFilter(value));
+  const isMixed = hasEbooks(shelf.data ?? []);
+  const filters = SHELF_FILTERS.filter(
+    value =>
+      (readings || !isReadingFilter(value)) &&
+      (isMixed || !FORMAT_FILTERS.some(format => format === value)),
+  );
   const asked = list === 'owned' ? toShelfFilter(searchParams.get('show')) : 'all';
   const filter = filters.includes(asked) ? asked : 'all';
   const total = shelf.data?.length ?? 0;

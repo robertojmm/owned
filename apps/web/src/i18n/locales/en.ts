@@ -128,6 +128,7 @@ export const en: Translations = {
   status: {
     owned: 'You own it',
     otherEdition: 'You own another edition',
+    ebook: 'You own it as an ebook',
     wanted: 'In your wishes',
   },
   books: {
@@ -258,6 +259,8 @@ export const en: Translations = {
       withoutEdition: 'No edition',
       completing: 'Being completed',
       manual: 'Made by hand',
+      paper: 'On paper',
+      ebook: 'As ebooks',
     },
     order: 'Sort',
     orders: { recent: 'Newest', title: 'By title', author: 'By author' },
@@ -278,6 +281,8 @@ export const en: Translations = {
     otherEditionOwned: 'You own another edition of this book',
     gotIt: 'Got it',
     showMore: 'Show more',
+    ebookBadge: 'Ebook',
+    bothBadge: '+ paper',
   },
   reading: {
     title: 'Your reading',
@@ -585,6 +590,13 @@ export const en: Translations = {
     version: 'Version {{version}}',
   },
   profile: {
+    formats: {
+      title: 'By format',
+      paperOnly: 'Paper only',
+      both: 'Both',
+      ebookOnly: 'Ebook only',
+      summary: '{{paper}} on paper and {{ebook}} as ebooks',
+    },
     title: 'Your profile',
     memberSince: 'Member since {{date}}',
     loading: 'Working out your statistics…',
@@ -1279,6 +1291,19 @@ export const en: Translations = {
     wantThisEdition: 'I want this edition',
     unwant: "I don't want it any more",
     changeFailed: "The change couldn't be saved. Please try again.",
+    formats: {
+      title: 'You have it as',
+      paper: 'Paper',
+      ebook: 'Ebook',
+      hints: {
+        paper: 'Tick ebook if you also have it on your e-reader.',
+        ebook: 'Only as an ebook: the scanner will tell you that you lack it on paper.',
+        both: 'On paper and as an ebook.',
+      },
+      removeTitle: 'Remove it from your collection?',
+      removeText: 'If you have it in no format, it leaves your collection.',
+      keepIn: { paper: 'Keep it on paper', ebook: 'Keep it as an ebook' },
+    },
   },
   addMany: {
     scanHint: 'Scan one book after another: each one goes to the list.',
@@ -1339,6 +1364,11 @@ export const en: Translations = {
     },
   },
   scanner: {
+    notOnPaper: 'not on paper',
+    alsoOnPaper: 'Also on paper',
+    ownOnPaper: 'On paper',
+    ownAsEbook: 'As an ebook',
+    addTo: 'Add to my collection',
     scan: 'Scan a book',
     scanAnother: 'Scan another',
     result: 'Scan result',
